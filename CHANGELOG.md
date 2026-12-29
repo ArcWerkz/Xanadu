@@ -1,3 +1,10 @@
+## 2026-12-29 — Remove duplicate authored wall spans from False Wall demolition
+
+- World Instance advanced to **1.7.34**.
+- Fixed the axis-aligned authored-wall builder's no-door fallback: the span cursor already emitted the complete segment, so the fallback was creating a second identical wall mesh. False Wall demolition could cut one registered mesh while the duplicate remained visible.
+- The tile-registered wall resolver and shared door-aperture subtraction from 1.7.33 remain in place.
+- Source-level verification only; live browser/gameplay geometry and collision verification remain outstanding.
+
 ## 2026-12-29 — Resolve False Wall demolition through tile-registered door aperture
 
 - World Instance advanced to **1.7.33**.
