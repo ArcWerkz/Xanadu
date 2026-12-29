@@ -4825,3 +4825,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Added Interface Authority setCombatDataTarget(participantId) and made the full active Battle participant snapshot available to the Interface. The targeting-selection owner is not yet wired to this setter, so Combat Data remains at No enemy selected until that integration is made.
 - Preserved Utility Box drag, resize, minimize, restore, and existing Event Log persistence behavior. Interface Authority advanced to **1.27.19**.
 - Source-level inspection only; live browser layout, interaction, and targeting integration were not tested.
+
+
+## 2026-12-29 — Add Embalm enemy selection and Combat Data attribution
+
+- Dosa's Embalm action now opens an eligible-enemy picker instead of submitting a bare `occult.embalm` command.
+- The picker lists living enemies without an active Embalm mark, matching CORE's eligibility rules. Selecting an enemy sets the Combat Data target, switches Utility Box to Combat Data, and submits `occult.embalm.<participantId>` through the existing CORE route.
+- Cancel clears pending target selection and Combat Data attribution. Battle snapshot updates clear stale/dead target attribution and close an Embalm picker when no eligible targets remain.
+- Interface Authority advanced to **1.27.20**. Updated the Interface dossier and its earlier Utility Box integration note.
+- Scope is action-specific Embalm selection; universal world-space targeting and other action targeting remain subsequent work. Source-level verification only; no live browser or in-game interaction test was performed.
