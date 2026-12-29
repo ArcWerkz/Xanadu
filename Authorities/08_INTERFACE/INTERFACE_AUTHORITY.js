@@ -7238,6 +7238,17 @@ function handleProductContextDocumentClick(event) {
 function handleClick(event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    const logBookToggle = target.closest("[data-logbook-toggle]");
+    if (logBookToggle && state.root.contains(logBookToggle)) { state.logBookOpen = !state.logBookOpen; renderLogBook(); return; }
+    if (target.closest("[data-logbook-close]") && state.root.contains(target.closest("[data-logbook-close]"))) { state.logBookOpen = false; renderLogBook(); return; }
+    const logBookTab = target.closest("[data-logbook-tab]");
+    if (logBookTab && state.root.contains(logBookTab)) { state.logBookTab = logBookTab.dataset.logbookTab; renderLogBook(); return; }
+    const runtimeSegment = target.closest("[data-runtime-segment]");
+    if (runtimeSegment && state.root.contains(runtimeSegment)) { state.runtimeSegment = runtimeSegment.dataset.runtimeSegment; renderLogBook(); return; }
+    const worldReference = target.closest("[data-world-object-reference]");
+    if (worldReference && state.root.contains(worldReference)) { const success = state.world?.highlightObject?.(worldReference.dataset.worldObjectReference); if (!success) console.warn("[XANADU] World object reference is no longer available:", worldReference.dataset.worldObjectReference); return; }
+    const refreshButton = target.closest("[data-logbook-refresh]");
+    if (refreshButton && state.root.contains(refreshButton)) { refreshButton.disabled = true; refreshFromAuthorities().catch(error => { console.error("[XANADU] Live UI recovery failed.", error); refreshButton.disabled = false; }); return; }
     const optionsConfirm = target.closest("[data-options-confirm]");
     if (optionsConfirm && state.root.contains(optionsConfirm)) {
         const choice = optionsConfirm.dataset.optionsConfirm;
@@ -7623,6 +7634,7 @@ function handleFusionDrop(event) {
 function handleInput(event) {
     const target = event.target;
 
+    if (target instanceof HTMLInputElement && target.matches("[data-message-speed]")) { state.messageSpeed = Math.max(0.5, Math.min(2, Number(target.value) || 1)); renderLogBook(); return; }
     if (target instanceof HTMLInputElement && target.matches("[data-minimap-opacity]")) {
         state.minimapOpacity = Math.max(0.25, Math.min(1, Number(target.value) / 100));
         const panel = state.root?.querySelector('[data-role="minimap-window"]');
@@ -7836,6 +7848,7 @@ function render() {
     renderVitals();
     renderPanel();
     renderLog();
+    renderLogBook();
     renderTurnMenu();
     renderDoorPrompt();
     renderPressTurns();
@@ -8063,6 +8076,7 @@ function initialize(context = {}) {
 function getPersistenceState() {
     return {
         schemaVersion: 1,
+        messageSpeed: state.messageSpeed,
         activePanel: state.activePanel,
         brawlerStatusTab: state.brawlerStatusTab || null,
         disciplineSidebarExpanded: Boolean(state.disciplineSidebarExpanded),
@@ -8182,6 +8196,7 @@ function restorePersistenceState(input, options = {}) {
             snapshot.menu.confirmedMapId = null;
         }
     }
+    state.messageSpeed = Number.isFinite(snapshot.messageSpeed) ? Math.max(0.5, Math.min(2, snapshot.messageSpeed)) : 1;
     state.activePanel = snapshot.activePanel;
     state.brawlerStatusTab = snapshot.brawlerStatusTab;
     state.disciplineSidebarExpanded = snapshot.disciplineSidebarExpanded;
@@ -8366,6 +8381,9 @@ export const INTERFACE_AUTHORITY = Object.freeze({
     restorePersistenceState,
     subscribePersistence,
     addLog,
+    setRuntimeLogs,
+    setWorldLogSnapshot,
+    refreshFromAuthorities,
 
     setPanel,
     getPanel,
@@ -8396,6 +8414,9 @@ export {
     restorePersistenceState,
     subscribePersistence,
     addLog,
+    setRuntimeLogs,
+    setWorldLogSnapshot,
+    refreshFromAuthorities,
 
     setPanel,
     getPanel,
