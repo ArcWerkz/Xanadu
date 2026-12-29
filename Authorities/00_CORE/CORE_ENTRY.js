@@ -435,6 +435,7 @@ function startInteractUiuxBlobCapture() {
         window.XANADU_INTERACT_UIUX_PERSISTENCE = Object.freeze({
             getStatus: () => interactUiuxBlobRuntime?.getStatus?.() || { enabled: false },
             getLatestEvent: () => interactUiuxBlobRuntime?.receptacle?.getLatestEvent?.() || null,
+            getEvents: (limit = 100) => interactUiuxBlobRuntime?.receptacle?.getEvents?.(limit) || Promise.resolve([]),
             readBlob: token => interactUiuxBlobRuntime?.receptacle?.readBlob?.(token),
             restoreExact: token => interactUiuxBlobRuntime?.restoreExact?.(token),
             restorePresentation: token => interactUiuxBlobRuntime?.restorePresentation?.(token),
