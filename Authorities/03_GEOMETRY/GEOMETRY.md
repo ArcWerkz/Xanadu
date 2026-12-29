@@ -287,3 +287,5 @@ The Map-Map Structure Editor's existing Three.js 0.180.0 WebGL scene supports di
 The existing World Instance material-layer pipeline reconstructs a 1024×1024 CanvasTexture from the authored UV stroke records and samples it in the material shader. The base Material Authority profile remains intact. Paint data is stored inside the existing mapMap.data.materialLayers XMAP payload; generated CanvasTexture and shader/GPU resources remain transient runtime resources and are disposed with their material clones.
 
 Limits: 32 layers per target, 4,096 brush dabs per layer, normalized UV coordinates, and existing UV-mapped runtime targets only. The feature does not create a second renderer, alter material-profile assets, or change the XMAP envelope. Browser/WebGL painting, UV seam behavior, and XMAP round-trip remain unverified.
+
+- Follow-up safety bound: World Instance also limits a material payload to 16,384 total UV paint dabs across all targets and layers, in addition to the per-layer and per-target limits.
