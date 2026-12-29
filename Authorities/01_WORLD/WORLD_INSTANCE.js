@@ -3560,7 +3560,8 @@ export function createWorldInstance(options = {}) {
                 floorCount: worldFloorSet.size,
                 edgeMarkerCount: mapData.edges.length,
                 transitionCount: (mapData.transitions || []).length,
-                transitionPointMarkerCount: transitionPointMarkers.length
+                transitionPointMarkerCount: transitionPointMarkers.length,
+                transitionFootprintCount: transitionFootprints.length
             }) : null;
         },
 
