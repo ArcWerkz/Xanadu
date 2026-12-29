@@ -1,3 +1,10 @@
+## 2026-12-29 — Cut 2-unit openings into destructible wall geometry
+
+- World Instance advanced to **1.7.29**. False Wall DEMOLISH now cuts a 2.0-world-unit-high opening from floor level through the wall's full thickness, using the False Wall target's horizontal footprint.
+- The wall is no longer removed as a whole: remaining side/top geometry stays intact, including the upper lintel. Multiple cutouts on one wall are retained independently.
+- Persistent-state restoration removes the corresponding cutout and rebuilds the original wall geometry when that False Wall is restored.
+- Updated the World and Geometry dossiers. Static source/contract checks only; live browser and in-game geometry/collision verification remain outstanding.
+
 ## 2026-12-29 — Reconcile Xanadu dossiers through current runtime state
 
 - Updated CORE, World, Geometry, Movement Input, Interface, and Stalker dossiers to reflect the current source contracts and implementation versions.
