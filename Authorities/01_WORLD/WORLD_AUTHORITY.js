@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.16.3";
+const AUTHORITY_VERSION = "1.16.4";
 
 const state = {
     status: "uninitialized",
@@ -446,6 +446,7 @@ function initialize(context = {}) {
             "resetPlayerPosition",
             "setPlayerPosition",
             "getTransitions",
+            "getTransitionFootprints",
             "moveForward",
             "turn",
             "isWalkable",
@@ -661,6 +662,10 @@ function updateStalkerFootprintDecal(id, x, z, direction = 0, onComplete = null)
 
 function removeStalkerFootprintDecal(id) {
     return requireWorld().removeStalkerFootprintDecal(id);
+}
+
+function getTransitionFootprints() {
+    return requireWorld().getTransitionFootprints();
 }
 
 function setPlayerPosition(position) {
@@ -1123,6 +1128,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     replaceWorld,
     getWorldRoot,
     getPlayerState,
+    getTransitionFootprints,
     createStalkerFootprintDecal,
     updateStalkerFootprintDecal,
     removeStalkerFootprintDecal,
@@ -1196,6 +1202,7 @@ export {
     replaceWorld,
     getWorldRoot,
     getPlayerState,
+    getTransitionFootprints,
     createStalkerFootprintDecal,
     updateStalkerFootprintDecal,
     removeStalkerFootprintDecal,
