@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.188
+   Version: 1.9.189
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2664,10 +2664,10 @@ function resolveSoulEtcherPrimeDetonate(allowDetonate = false) {
     }
 
     if (!allowDetonate) {
-        throw new Error("Detonate is routed through Point while Primed.");
+        throw new Error("Detonate must be invoked through its separate Action Command.");
     }
     if (metadata.soulEtcherDetonateReady !== true) {
-        throw new Error("Point becomes Detonate on the Player return after the Primed Companions complete their turn.");
+        throw new Error("Detonate becomes available on the Player return after the Primed Companions complete their turn.");
     }
     const enemies = getLivingEnemies();
     if (!enemies.length) throw new Error("Detonate requires at least one living enemy.");
