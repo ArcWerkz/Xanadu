@@ -112,7 +112,7 @@ The Maps README is the detailed interchange/runtime companion. In particular, it
 | GitHub XMAP upload | Code path and destination documented; authenticated end-to-end upload not yet tested. |
 | XMAP round-trip | Existing archive contract documented in Maps README; do not infer a new round-trip test from static checks. |
 | Canvas pointer/gesture behavior | Source-level checks only unless a specific browser test is recorded. |
-| Runtime Authority versions | No version changed in the 2026-12-29 UI passes. |
+| Runtime Authority versions | World Instance **1.7.49**; World Authority **1.16.4** for transition-footprint reservation; no XMAP or Map-Map payload version change. |
 
 When a test is performed, record its environment, exact operation, result, and any failure. Keep unverified behavior explicitly marked.
 
