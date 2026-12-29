@@ -22,6 +22,12 @@ This register records differences between the current runtime, its declarative r
 
 ## Runtime / registry discrepancies still present
 
+### Companion and Enemy phase completion could become stranded
+- **Turn registry defect:** Companion phase completion captured the first companion ID at phase entry. When a later companion became active, the completion callback still submitted the first ID and Turn Authority rejected the stale actor.
+- **Enemy execution defect:** An exception during an enemy skill or Split utility-turn cleanup escaped the per-enemy loop. The callback then exited without completing the Enemy phase.
+- **Runtime correction:** Turn Authority now resolves Companion completion against the currently active actor. CORE catches automatic Companion execution failures, isolates individual Enemy action and cleanup failures, and completes either phase when recovery is required.
+- **Status:** Corrected in Turn Authority 1.3.22 and CORE_ENTRY 1.9.179. Source-level verification only; live combat verification remains outstanding.
+
 ### 1. Hunter Hound has conflicting Discipline ownership metadata
 - **Runtime class registry:** `PLAYER_CLASS_COMBAT_AUTHORITY.js` registers `eat`, `roar`, and `swipe` under Hunter's `hound` Discipline group and executable set.
 - **Actor catalogue:** `COMBAT_ACTORS.js` exposes Hunter's `hunt` Discipline only.
