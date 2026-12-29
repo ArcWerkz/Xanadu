@@ -586,3 +586,21 @@ The current implementation has point-light construction for authored Light setti
 - Live browser confirmation, cancel, and XMAP round-trip behavior have not been exercised in this environment.
 
 **Pass 20 outcome:** Map-Map changes are staged and become part of the floor's Map-Map data only after the user clicks RECOMPILE and confirms.
+
+
+## 28. Implementation pass 18 — pass map edges into deceptive-door validation
+
+- `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js` — Dungeon Builder **1.7.13 → 1.7.14**.
+  - Corrected the XMAP mapdata parsing path so the edge collection decoded from the floor bitmap is passed into `parseMapDataText()` and then into `parseMapObjectData()`.
+  - Deceptive-door validation now reads the supplied `mapEdges` collection for the target edge and its contiguous run, instead of referencing an undeclared `edges` variable.
+  - Existing door-state validation rules and edge-run checks are retained.
+  - The optional parser argument defaults to an empty array for callers that do not provide edge data; the XMAP loading path explicitly supplies the decoded bitmap edges.
+
+### Verification and limits
+
+- Re-fetched the updated Builder from `Performance/garbage-collection` and confirmed version **1.7.14**.
+- Confirmed `parseMapBitmap()` returns the frozen edge collection, XMAP floor parsing passes `decodedMap.edges`, and both deceptive-door lookups use `mapEdges`.
+- Confirmed no remaining bare `edges.find()` or `edges.filter()` references in `parseMapObjectData()`.
+- Browser startup and loading the affected XMAP have not been exercised in this environment.
+
+**Pass 18 outcome:** deceptive-door validation receives the actual floor bitmap edges and no longer throws `ReferenceError: edges is not defined`.
