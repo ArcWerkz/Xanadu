@@ -1257,7 +1257,7 @@ async function renderMapMapViewfinder(placementKey){
       mapMapPreviewWorldInstance=createWorldInstance({canvas,mapData,previewMapMap:floor.mapMap||mapMapData||null,previewOnly:true,previewWidth:960,previewHeight:540});
       mapMapPreviewWorldInstance.setPlayerPosition(previewPosition);
       mapMapPreviewPlacementKey=placementKey;mapMapPreviewFloorIndex=activeFloorIndex;
-      await mapMapPreviewWorldInstance.applyMapMapMaterialOverrides(floor.mapMap?.data?.materialOverridesXml||mapMapData?.data?.materialOverridesXml||null);
+      await mapMapPreviewWorldInstance.waitForMapMapMaterials();
     }
     populateMapMapMaterialTargets();
     const blob=await mapMapPreviewWorldInstance.renderSnapshot();
