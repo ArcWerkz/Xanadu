@@ -2810,20 +2810,27 @@ export function createWorldInstance(options = {}) {
         const authority = await mapMapMaterialAuthorityPromise;
         const targets = getMaterialTargetsById();
         const targetIds = new Set(targets.map(target => target.id));
-        for (const id of overrides.keys()) {
+        const knownProfiles = new Set(authority.getProfiles().map(profile => profile.id));
+        const validOverrides = new Map();
+        for (const [id, materialId] of overrides) {
             if (!targetIds.has(id)) {
-                throw new Error("[XANADU] Map-Map material override references an unknown target: " + id);
+                console.warn("[XANADU] Ignoring a Map-Map material override for a target that no longer exists: " + id);
+                continue;
             }
+            if (!knownProfiles.has(materialId)) {
+                console.warn("[XANADU] Ignoring a Map-Map material override with an unknown material profile: " + materialId);
+                continue;
+            }
+            validOverrides.set(id, materialId);
         }
         const assignments = targets.map(target => ({
             target,
-            materialId: overrides.get(target.id) || target.materialId
+            materialId: validOverrides.get(target.id) || target.materialId
         }));
         const materialIds = [...new Set(assignments.map(item => item.materialId))];
-        const knownProfiles = new Set(authority.getProfiles().map(profile => profile.id));
         for (const materialId of materialIds) {
             if (!knownProfiles.has(materialId)) {
-                throw new Error("[XANADU] Map-Map material override references an unknown material: " + materialId);
+                throw new Error("[XANADU] World material metadata references an unknown registry profile: " + materialId);
             }
             await authority.loadMaterial(materialId);
         }
