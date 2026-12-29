@@ -1,5 +1,12 @@
 > Branch audit: [Gameplay Code Discrepancy Register](../../CODE_DISCREPANCY_REGISTER.md).
 
+## Enemy defeat, model despawn, and paced death processing — implementation
+
+CORE_ENTRY **1.9.191** records each hostile Yōma defeat and reward transaction, then removes that enemy from Battle Authority immediately. The Yōma Battle Adapter **1.3.1** observes Battle participant updates/removals and removes the corresponding generated battle model as soon as its participant is missing or has 0 HP. The remaining battle models are unaffected.
+
+Enemy defeat and reward log transactions are drained sequentially with a **120 ms per-enemy gap**. CORE holds Turn Authority's existing transient phase-entry gate while the queue drains; Companion and Enemy actor loops wait for pending death processing before advancing to the next actor, and battle resolution waits until all queued death transactions complete. Gold, XP, keys, and kill counters are applied when the defeat is recorded; their log messages and Dog Subsume completion are emitted in the paced per-enemy sequence. No Battle or Turn persistence schema changes are introduced. Battle Authority remains **1.1.5** and Turn Authority remains **1.3.22**.
+
+
 ## Battle actor registration and phase transition gate — implementation
 
 CORE_ENTRY **1.9.175** coordinates the Battle-facing actor registration contract and phase presentation without taking ownership of actor state. Player, Dog, and Hound registrations explicitly identify family, control mode, stable registration order, and owner; Dog and Hound also specify their fixed Companion slot. Battle Authority fills the same contract for other Companion, summoned Charm Yōma, hostile Yōma, and Talker participants from their existing identifiers and metadata.
