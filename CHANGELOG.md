@@ -1,7 +1,7 @@
 ## 2026-12-28 — Attach Stalker footprints to the existing Stalker marker
 
 - Removed the separate `stalkerFootstepsMarker` placement type from XMAP authoring, validation, and CORE registration. The existing `stalkerSpawnMarker` now produces the footprint decal automatically.
-- Converted the isolated `test-002` fixture to use the existing Stalker marker; no additional placement is required.
+- The behavior applies to existing `stalkerSpawnMarker` placements in authored maps; no test map or additional placement is required.
 - Corrected footprint chase progression so the decal gradually closes the recorded route gap and reaches the Player on the existing 12th movement step, rather than snapping onto the Player on the second step.
 - Updated Stalker dossier, discrepancy register, and regression tests to enforce the single-marker design.
 - CORE_ENTRY is now version 1.9.187. DUNGEON_BUILDER is now version 1.7.5.
