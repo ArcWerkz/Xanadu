@@ -708,10 +708,15 @@ export function createWorldInstance(options = {}) {
         wall.updateWorldMatrix(true,false);
         targetSegment.updateWorldMatrix(true,false);
         const local=wall.worldToLocal(targetSegment.getWorldPosition(new THREE.Vector3()));
-        const targetWidth=Number(targetSegment.geometry?.parameters?.width);
-        if(!Number.isFinite(targetWidth)||targetWidth<=0)return false;
+        const targetParameters=targetSegment.geometry?.parameters||{};
+        const targetWidth=Number(targetParameters.width),targetHeight=Number(targetParameters.height),targetDepth=Number(targetParameters.depth);
+        if(!Number.isFinite(targetWidth)||targetWidth<=0||!Number.isFinite(targetHeight)||!Number.isFinite(targetDepth))return false;
         if(!wall.geometry.boundingBox)wall.geometry.computeBoundingBox();
-        const halfWall=(wall.geometry.boundingBox.max.x-wall.geometry.boundingBox.min.x)/2;
+        const wallBounds=wall.geometry.boundingBox;
+        const wallDepth=wallBounds.max.z-wallBounds.min.z;
+        if(Math.abs(local.z)>(wallDepth+targetDepth)/2+0.025)return false;
+        if(local.y+targetHeight/2<=wallBounds.min.y||local.y-targetHeight/2>=wallBounds.max.y)return false;
+        const halfWall=(wallBounds.max.x-wallBounds.min.x)/2;
         const half=targetWidth/2;
         const interval=[Math.max(-halfWall,local.x-half),Math.min(halfWall,local.x+half)];
         if(interval[1]-interval[0]<=0.0001)return false;
