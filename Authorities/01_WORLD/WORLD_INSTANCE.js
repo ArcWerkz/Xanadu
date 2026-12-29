@@ -3005,6 +3005,7 @@ export function createWorldInstance(options = {}) {
         const patched = materials.map(base => {
             if (!base?.isMaterial) throw new TypeError("[XANADU] Material layer target has no valid Three.js material.");
             const material = base.clone();
+            material.defines = { ...(material.defines || {}), USE_UV: "" };
             const originalCompile = material.onBeforeCompile;
             const originalKey = material.customProgramCacheKey;
             const signature = layers.map(layer => layer.id + ":" + layer.blendMode + ":" + layer.color + ":" + layer.opacity + ":" + (layer.paintStrokes?.length || 0)).join("|");
