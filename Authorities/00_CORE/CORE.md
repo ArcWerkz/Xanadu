@@ -1,3 +1,11 @@
+## Current World / Battle Map integration — CORE_ENTRY 1.9.196
+
+CORE_ENTRY **1.9.196** validates Battle Map arrival against the authored room category. Standard encounters require `battleRoom`, Boss encounters require `bossRoom`, and Stalker encounters require the dedicated `stalkerRoom`. A Stalker encounter may include supporting non-Stalker enemies; the room requirement is based on the encounter category, not on every roster member being a Stalker.
+
+During Stalker footprint initialization, CORE requests the nearest eligible walkable tile outside the active view through World Authority's `findNearestWalkableTileOutsideView(x, z)` API. World Authority validates and delegates the request to the World Instance implementation. World Instance **1.7.28** now exposes the existing resolver on its frozen instance API, satisfying the startup contract without changing the resolver algorithm or moving World ownership.
+
+CORE also supplies structured World object references to Runtime records for the Log Book. Interface renders the referenced object name as a gold inline link and delegates the click to World Authority highlighting. This is a presentation interaction only; it does not change object state or persistence.
+
 > Branch audit: [Gameplay Code Discrepancy Register](../../CODE_DISCREPANCY_REGISTER.md).
 
 ## Enemy defeat, model despawn, and paced death processing — implementation
