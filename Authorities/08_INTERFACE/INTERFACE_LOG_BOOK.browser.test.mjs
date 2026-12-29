@@ -108,9 +108,15 @@ try {
         if (!root.querySelector('[data-role="logbook-content"]').textContent.includes("panel-changed")) throw new Error("UI/UX persistence event history was not rendered.");
         const refresh = root.querySelector("[data-logbook-refresh]");
         if (!refresh) throw new Error("Refresh UI control is missing.");
+        const beforeSessionSteps = gameplay.getState().session.steps;
+        const beforeLocation = window.location.href;
+        runtimeLogs.Runtime_Talk.push({ eventId: "talk-refreshed", segment: "Runtime_Talk", eventType: "talk.updated", timestamp: 5000, result: { refreshed: true } });
         refresh.click();
         await new Promise(resolve => setTimeout(resolve, 50));
         if (!root.querySelector('[data-role="logbook-content"]').textContent.includes("panel-changed")) throw new Error("Refresh UI did not rebuild the live Log Book view.");
+        root.querySelector("[data-logbook-tab='Runtime']").click();
+        if (!root.querySelector('[data-role="logbook-content"]').textContent.includes("talk updated")) throw new Error("Refresh UI did not reread the latest Runtime segment.");
+        if (gameplay.getState().session.steps !== beforeSessionSteps || window.location.href !== beforeLocation) throw new Error("Refresh UI changed the live session or reloaded the page.");
         const persistedSpeed = interfaceAuthority.getPersistenceState().messageSpeed;
         interfaceAuthority.shutdown();
         gameplay.shutdown();
