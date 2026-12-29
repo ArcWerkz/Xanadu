@@ -412,7 +412,7 @@ The current implementation has point-light construction for authored Light setti
 ## 22. Implementation pass 12 — XML-backed per-target material assignment
 
 - `Authorities/01_WORLD/WORLD_INSTANCE.js` — World Instance **1.7.41 → 1.7.43**.
-  - Added version-1 XML parsing for `<material-overrides>` with explicit `<target id="…" material="…"/>` assignments. Malformed XML, duplicate target IDs, unknown target IDs, and unknown registry material IDs are rejected.
+  - Added version-1 XML parsing for `<material-overrides>` with explicit `<target id="…" material="…"/>` assignments. Malformed XML and duplicate target IDs are rejected. Stale target IDs and unknown profile IDs are warned about and skipped, allowing the affected target to retain its metadata fallback while valid assignments continue to apply.
   - Material profiles are loaded through the existing Material Authority and Material Resources pipeline. The implementation does not create a parallel texture or material registry.
   - Every registered target retains its original `xanaduMaterialFallbackId`. An explicit XML assignment overrides that profile; clearing an assignment reapplies the original metadata profile.
   - Persisted XML is consumed at World Instance startup, including gameplay map assets. The async application method is also exposed for Map-Map preview updates.
