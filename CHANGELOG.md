@@ -5024,3 +5024,8 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Absorb retains the existing random-other-Companion target selection and caster-specific success/failure effects.
 - Removed the automatic 75% Shoot roll and random enemy selection.
 - Implemented in CORE_ENTRY **1.9.199** and Interface Authority **1.27.27**; Soul Etcher dossier updated.
+
+## 2026-12-29 — Reconcile legacy Geometry and Maps README summaries
+
+- Updated the older Geometry file-menu summary to match branch-selectable Git commits, staged import confirmation, and the append-only XMAP cache workflows.
+- Corrected the Maps README Toolbox disclosure default to collapsed, matching the executable Designer.
