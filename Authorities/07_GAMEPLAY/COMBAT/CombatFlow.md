@@ -440,3 +440,10 @@ This section records the required architecture and behavior; runtime changes and
 ### Press Turn ailment classification
 - Yellow glyph pulse applies to damage-over-time conditions (Burn, generic damage-over-time, Lantern Burn, Grenade Burn, and Phosphorous Burn) and disabling conditions (Freeze, Mercenary Freeze/Stasis, Roar Stagger, Soul Etcher Stun, Stagger, Concussed, Sedative, Abilities Sealed, and Subsume Latched).
 - The classification affects glyph presentation only; it does not add, remove, or modify the underlying condition.
+
+
+## Actor-registered Press Turn execution — runtime implementation
+
+- Turn Authority **1.3.21** owns actor-linked glyph records and the active actor ID. Party and Enemy pools register each living participant by stable Battle participant ID. A consumed glyph is associated with the actor whose action consumed it; bonus glyphs are registered to the actor receiving the extra action.
+- CORE_ENTRY **1.9.173** sets the executing Companion / Enemy as active before its scheduled action. Actor-only state publications refresh the Interface but do not replay phase-transition presentation; the presentation key is phase + round.
+- Interface Authority **1.27.11** derives wounded from HP ≤50% max HP and ailment from DoT / disabling conditions, and suppresses glyphs for dead, inactive, ineligible, or removed participants. Actor state remains owned by Battle; Turn owns sequencing and glyph association; Interface only renders.
