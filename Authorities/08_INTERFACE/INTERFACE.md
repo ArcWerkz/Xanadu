@@ -456,3 +456,18 @@ The Log Book includes a **DIAG** tab for lightweight in-game recovery and captur
 - **Refresh Logs** re-reads the latest available Gameplay, World, Battle, Runtime, and UI/UX authority state and rebuilds the cached views. It preserves persisted histories and uses their latest available records as the refreshed starting data. It does not clear persisted histories, reset gameplay, change World state, or interrupt running services.
 
 Diagnostics is a presentation/debug surface; it does not own or mutate the persistence sources it reads.
+
+
+## Actor-state Press Turn glyph presentation — specification
+
+The existing top-edge, unframed diamond Press Turn display remains hidden outside active combat. Each glyph is rendered from its explicit actor ID association in the latest Turn snapshot and the matching participant state from Battle. Interface must not infer glyph ownership from its position in a side's row or from aggregate Press Turn counts.
+
+- **Active actor:** show a faint, feathery beige outline around that actor's glyph while their action is in progress.
+- **Wounded:** show a slowly flashing / pulsing feathery beige outline when the actor's HP is **50% or less of maximum HP**. Wounded is determined directly from the HP ratio, not a separate status condition.
+- **Ailment:** slowly pulse the glyph yellow, replacing its normal Party blue or Enemy red color.
+- **Dead or removed:** do not render that participant's glyph.
+- **Normal:** retain the existing side color and spent / bonus visual treatment.
+
+These treatments may coexist where applicable: the ailment pulse controls glyph color, while active / wounded states control the beige outline; the wounded outline uses the slower pulse treatment. Spent / bonus state remains visible and does not sever actor association.
+
+All animation is decorative and must not alter Turn / Battle state, action availability, or combat behavior. This is a specification update only; implementation and visual / accessibility verification remain outstanding.
