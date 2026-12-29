@@ -64,7 +64,7 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
 .mapMapPane{min-width:0;min-height:0;display:flex;flex-direction:column;gap:7px;padding:9px;background:#22262b;border:1px solid #424951;overflow:hidden}
 .mapMapPane h2{flex:none;color:#c4ccd4}.mapMapSurface{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px;background:#111519;border:1px solid #343b43;color:#84909c;text-align:center;font-size:10px;line-height:1.5}
 #mapMapRoomPane{grid-column:2/4;grid-row:1}#mapMapPropPane{grid-column:1;grid-row:1/3}#mapMapStructurePane{grid-column:2;grid-row:2}#mapMapConfigPane{grid-column:3;grid-row:2}
-#mapMapObjectList{display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:0}.mapMapObjectItem{width:100%;padding:6px 7px;text-align:left;background:#292e34;border:1px solid #3e454d;color:#dce1e6;font-size:10px;cursor:pointer}.mapMapObjectItem.active{border-color:#c4cdd6;background:#39424b}
+#mapMapObjectList{display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:0}#mapMapZoneEditor{display:grid;gap:5px;min-height:0;overflow:auto;border-top:1px solid #414951;padding-top:7px}#mapMapZoneGrid{display:grid;grid-template-columns:repeat(var(--zone-cols,8),minmax(12px,1fr));gap:2px}#mapMapZoneGrid button{min-width:0;aspect-ratio:1;border:1px solid #46515a;background:#151a1f;padding:0}#mapMapZoneGrid button.active{background:#63a9c7;border-color:#c8e7f3}#mapMapZoneStatus{font-size:9px;color:#aeb7c0;line-height:1.35}.mapMapObjectItem{width:100%;padding:6px 7px;text-align:left;background:#292e34;border:1px solid #3e454d;color:#dce1e6;font-size:10px;cursor:pointer}.mapMapObjectItem.active{border-color:#c4cdd6;background:#39424b}
 #mapMapConfigForm{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:start;overflow:auto;color:#dce1e6;font-size:10px}#mapMapConfigForm fieldset{min-width:0;border:1px solid #424951;padding:7px;display:grid;gap:6px}#mapMapConfigForm legend{color:#c4ccd4;font-weight:700}#mapMapConfigForm label{display:grid;gap:3px;color:#aeb7c0}#mapMapConfigForm input,#mapMapConfigForm select{width:100%;min-width:0;background:#111519;border:1px solid #4a535d;color:#e7edf2;padding:5px}#mapMapConfigForm input[type=checkbox]{width:auto;justify-self:start}#mapMapConfigForm input[type=color]{height:28px;padding:2px}#mapMapConfigForm .wide{grid-column:1/-1}#mapMapConfigHint{grid-column:1/-1;color:#929ba5;line-height:1.4}#mapMapFooter{height:26px;flex:none;padding:6px 10px;color:#929ba5;background:#202429;border-top:1px solid #343940;font-size:9px}
 @media(max-width:760px){#mapMapDialog{padding:0}#mapMapPanel{width:100vw;height:100vh}#mapMapWorkspace{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,minmax(150px,1fr));overflow:auto}#mapMapRoomPane,#mapMapPropPane,#mapMapStructurePane,#mapMapConfigPane{grid-column:1;grid-row:auto}}
 </style>
@@ -765,7 +765,7 @@ function openMapMapApplet(key){
     item.addEventListener("click",()=>openMapMapApplet(objectKey));list.appendChild(item);
   }
   render();
-  ensureMapMapObject(key);renderMapMapControls(key);scheduleMapMapViewfinder(key);
+  ensureMapMapObject(key);renderMapMapControls(key);renderMapMapZoneEditor(key);scheduleMapMapViewfinder(key);
   const dialog=document.getElementById("mapMapDialog");dialog.style.display="flex";dialog.setAttribute("aria-hidden","false");
   document.getElementById("mapMapClose").focus();
 }
@@ -799,6 +799,42 @@ function renderMapMapControls(key){
     root.append(field("CANDLEHOLDER · EMITTER POSITION",holderBox));
   }
   const hint=document.createElement("div");hint.id="mapMapConfigHint";hint.className="wide";hint.textContent="Values are saved to this placed object in the active floor's Map-Map XMAP data. Light and Candleholder emitter settings are consumed by the World runtime.";root.append(hint);
+}
+function renderMapMapZoneEditor(key){
+  const root=document.getElementById("mapMapZoneEditor");if(!root)return;
+  root.replaceChildren();
+  const title=document.createElement("strong");title.textContent="ZONE · EVENT FOOTPRINT";root.append(title);
+  const record=mapMapData?.data?.zones?.[key]||null;
+  const type=document.createElement("select");type.setAttribute("aria-label","Zone event type");
+  for(const [value,label] of [["","No Zone"],["trap","Trap"],["trigger","Trigger"]]){const option=document.createElement("option");option.value=value;option.textContent=label;type.append(option);}
+  type.value=record?.eventType||"";
+  type.addEventListener("change",()=>{
+    snapshot();if(!mapMapData.data.zones)mapMapData.data.zones={};
+    if(!type.value)delete mapMapData.data.zones[key];
+    else mapMapData.data.zones[key]={eventType:type.value,tiles:record?.tiles?record.tiles.map(tile=>({...tile})):[]};
+    floorLayers[activeFloorIndex].mapMap=JSON.parse(JSON.stringify(mapMapData));
+    renderMapMapZoneEditor(key);scheduleMapMapViewfinder(key);
+  });
+  root.append(type);
+  if(!record){const note=document.createElement("div");note.id="mapMapZoneStatus";note.textContent="Choose Trap or Trigger to author a tile footprint for this placed event instance.";root.append(note);return;}
+  const floor=floorLayers[activeFloorIndex],grid=document.createElement("div");grid.id="mapMapZoneGrid";grid.style.setProperty("--zone-cols",String(floor.width));
+  const occupied=new Set(record.tiles.map(tile=>tile.x+","+tile.z));
+  for(let z=0;z<floor.height;z++)for(let x=0;x<floor.width;x++){
+    const button=document.createElement("button");button.type="button";button.title=(x+1)+", "+(z+1);
+    const walkable=floor.cells[z*floor.width+x]!=="black";
+    button.disabled=!walkable;button.classList.toggle("active",occupied.has(x+","+z));
+    button.addEventListener("click",()=>{
+      snapshot();const current=mapMapData.data.zones[key],next=new Set(current.tiles.map(tile=>tile.x+","+tile.z));
+      const tileKey=x+","+z;if(next.has(tileKey))next.delete(tileKey);else next.add(tileKey);
+      current.tiles=[...next].map(value=>{const [tx,tz]=value.split(",").map(Number);return {x:tx,z:tz};});
+      floorLayers[activeFloorIndex].mapMap=JSON.parse(JSON.stringify(mapMapData));
+      renderMapMapZoneEditor(key);scheduleMapMapViewfinder(key);
+      document.getElementById("mapMapFooter").textContent="Zone footprint saved to active floor Map-Map data.";
+    });
+    grid.append(button);
+  }
+  root.append(grid);
+  const status=document.createElement("div");status.id="mapMapZoneStatus";status.textContent=record.eventType.toUpperCase()+" · "+record.tiles.length+" tiles · click walkable tiles to add or remove footprint cells.";root.append(status);
 }
 function updateMapMapRecord(key,section,value){
   ensureMapMapObject(key);snapshot();mapMapData.data.objects[key][section]=value;
@@ -1247,7 +1283,7 @@ document.getElementById("undo").disabled=true;
     <div id="mapMapHeader"><strong id="mapMapTitle">MAP-MAP</strong><span id="mapMapContext"></span><button class="action" id="mapMapClose" type="button">CLOSE</button></div>
     <div id="mapMapWorkspace">
       <section class="mapMapPane" id="mapMapRoomPane"><h2>ROOM VIEW · VIEWFINDER</h2><div class="mapMapSurface"><img id="mapMapViewfinderImage" alt="Live Map-Map room view" style="display:none;width:100%;height:100%;object-fit:contain;background:#08090b"><span id="mapMapViewfinderStatus">Preparing runtime room view…</span></div></section>
-      <section class="mapMapPane" id="mapMapPropPane"><h2>PROP BROWSER</h2><div id="mapMapObjectList"></div><div class="mapMapSurface">Select an object above. Model preview is not connected yet.</div></section>
+      <section class="mapMapPane" id="mapMapPropPane"><h2>PROP BROWSER</h2><div id="mapMapObjectList"></div><div id="mapMapZoneEditor"></div><div class="mapMapSurface" id="mapMapPropPreview">Select an object above to inspect its model.</div></section>
       <section class="mapMapPane" id="mapMapStructurePane"><h2>STRUCTURE MATERIAL EDITOR</h2><label>Target ID<select id="mapMapMaterialTarget"><option value="">Waiting for runtime targets…</option></select></label><label>Material profile<select id="mapMapMaterialSelect"><option value="MAT-FLOOR-001">Charcoal and Pale Checkerboard Marble</option><option value="MAT-FLOOR-START-001">Start Room Floor</option><option value="MAT-WALL-001">Weathered Cool Grey Masonry</option><option value="MAT-PILLAR-001">Weathered Vertical Masonry</option></select></label><div class="panelActions"><button class="action" id="mapMapApplyMaterial" type="button">APPLY TO TARGET</button><button class="action" id="mapMapClearMaterial" type="button">CLEAR OVERRIDE</button></div><div id="mapMapMaterialStatus" class="mapMapSurface">Material target registry is loading.</div></section>
       <section class="mapMapPane" id="mapMapConfigPane"><h2>OBJECT LIGHTING · AMBIENT</h2><div id="mapMapConfigForm"></div></section>
     </div>
@@ -1281,7 +1317,7 @@ async function renderMapMapViewfinder(placementKey){
     syncActiveFloor();
     const floor=floorLayers[activeFloorIndex];
     if(!floor)throw new Error("No active floor is available.");
-    if(!mapMapWorldModulePromise)mapMapWorldModulePromise=import("https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@d1c0ffb1d042f8466268901a411b6917a14b46ec/Authorities/01_WORLD/WORLD_INSTANCE.js");
+    if(!mapMapWorldModulePromise)mapMapWorldModulePromise=import("https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@430cb34384794de6c63579945f3bc7225327859d/Authorities/01_WORLD/WORLD_INSTANCE.js");
     const [{createWorldInstance}]=await Promise.all([mapMapWorldModulePromise]);
     if(token!==mapMapPreviewToken)return;
     const tiles=[];
