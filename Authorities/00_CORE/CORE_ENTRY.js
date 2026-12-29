@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.186
+   Version: 1.9.187
 
    Responsibilities:
    - Register all runtime authorities.
@@ -958,7 +958,7 @@ function updateStalkerFootsteps(marker, playerState, stepCount, onComplete = nul
     if (segments <= 0) return false;
     const travel = Math.min(
         segments,
-        Math.max(0, (stepCount - 1) * (STALKER_AMBUSH_STEP_THRESHOLD + 1) / STALKER_AMBUSH_STEP_THRESHOLD)
+        Math.max(0, segments * (stepCount - 1) / STALKER_AMBUSH_STEP_THRESHOLD)
     );
     let targetX, targetZ, pathDirection = playerState.direction;
     let from, to, segmentProgress = 0;
@@ -1076,8 +1076,7 @@ function buildStalkerMarkers(mapData) {
     const pool = new Set(YOMA_MANIFESTATION_AUTHORITY.getManifestationPool());
     const placements = (mapData.placements || []).filter(placement =>
         placement.type === "stalkerSpawnMarker" ||
-        placement.type === "stalkerMimicChestMarker" ||
-        placement.type === "stalkerFootstepsMarker"
+        placement.type === "stalkerMimicChestMarker"
     );
     placements.forEach((placement, index) => {
         const roomId = activeMapRoomLookup.get(placement.x + "," + placement.z);
@@ -1095,7 +1094,7 @@ function buildStalkerMarkers(mapData) {
             roomId,
             type: placement.type,
             mimic: placement.type === "stalkerMimicChestMarker",
-            footsteps: placement.type === "stalkerFootstepsMarker",
+            footsteps: placement.type === "stalkerSpawnMarker",
             mimicHintShown: false,
             footstepsStartPosition: null,
             footstepsPath: [],
