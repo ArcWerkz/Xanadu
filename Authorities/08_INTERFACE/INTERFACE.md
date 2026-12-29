@@ -481,11 +481,13 @@ All animation is decorative and must not alter Turn / Battle state, action avail
 
 ## Actor-registered Press Turn glyph presentation — runtime implementation
 
-- Interface Authority **1.27.11** renders each glyph from its registered Battle participant ID and the latest Turn snapshot. Missing, dead, inactive, or ineligible participants have no glyph.
+- Interface Authority **1.27.12** renders each glyph from its registered Battle participant ID and the latest Turn snapshot. Missing, dead, inactive, or ineligible participants have no glyph.
 - The active actor receives a faint, shape-following beige glow. HP at or below 50% max HP adds a slow beige pulse. DoT and disabling conditions replace the normal Party blue / Enemy red glyph color with a slow yellow pulse. Wounded and ailment effects coexist: yellow controls glyph color while beige controls the outline glow.
 - DoT classification: Burn, generic damage-over-time, Lantern Burn, Grenade Burn, and Phosphorous Burn. Disabling classification: Freeze, Mercenary Freeze, Mercenary Stasis, Roar Stagger, Soul Etcher Stun, Stagger, Concussed, Sedative, Abilities Sealed, and Subsume Latched.
 - Glyph presentation is cosmetic and does not modify combat rules. The unframed top-edge diamond layout remains hidden outside combat.
 
 
 ## Verification status
-Interface Authority **1.27.11** contains the actor-registered glyph rendering and state animation. Browser verification of these new visual states remains outstanding; repository regression runs are being completed.
+Interface Authority **1.27.12** contains the actor-registered glyph rendering and state animation. Browser verification of these new visual states remains outstanding; repository regression runs are being completed.
+
+- Interface Authority **1.27.12** detects DoT by explicit DoT / burn condition type or positive per-turn / per-round damage metadata, and detects disabling conditions including Hidden Potential Stun and Subsume Active. Only active conditions pulse.
