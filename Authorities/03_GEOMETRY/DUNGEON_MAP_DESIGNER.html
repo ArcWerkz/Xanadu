@@ -724,8 +724,7 @@ function openMapMapApplet(key){
   const dialog=document.getElementById("mapMapDialog");dialog.style.display="flex";dialog.setAttribute("aria-hidden","false");
   document.getElementById("mapMapClose").focus();
 }
-document.getElementById("mapMapClose").addEventListener("click",closeMapMapApplet);
-document.getElementById("mapMapDialog").addEventListener("click",event=>{if(event.target.id==="mapMapDialog")closeMapMapApplet();});
+document.addEventListener("DOMContentLoaded",()=>{document.getElementById("mapMapClose").addEventListener("click",closeMapMapApplet);document.getElementById("mapMapDialog").addEventListener("click",event=>{if(event.target.id==="mapMapDialog")closeMapMapApplet();});});
 canvas.addEventListener("pointerdown",e=>{
   if(e.button===1||(e.button===0&&spaceDown)){e.preventDefault();panning=true;panPointerId=e.pointerId;panLast={x:e.clientX,y:e.clientY};scroll.style.cursor="grabbing";scroll.setPointerCapture(e.pointerId);return;}
   if((mode==="select"||mode==="object"&&active==="erase")&&e.button===2){e.preventDefault();const hit=mode==="select"?placementAt(e):null,transitionHit=transitionAt(e);if(hit||transitionHit){snapshot();if(hit){chestSettings.delete(hit);deceptions.delete("p:"+hit);placements.delete(hit);selectedPlacementKey=null;}if(transitionHit)deleteTransition(transitionHit);render();}return;}
