@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.13";
+const AUTHORITY_VERSION = "1.27.14";
 
 const xmapPreviewTasks = new Map();
 
@@ -3156,16 +3156,17 @@ function createStyles() {
 
         .xan-press-turns { position:absolute; z-index:80; top:14px; right:16px; display:flex; align-items:center; gap:12px; pointer-events:none; }
         .xan-press-turn-side { display:flex; align-items:center; gap:3px; min-height:24px; }
-        .xan-press-turn-glyph { display:block; width:clamp(15px,2.4vw,23px); height:clamp(15px,2.4vw,23px); flex:0 0 auto; background:currentColor; filter:drop-shadow(0 0 3px currentColor); }
+        .xan-press-turn-glyph-wrap { position:relative; display:block; width:clamp(15px,2.4vw,23px); height:clamp(15px,2.4vw,23px); flex:0 0 auto; }
+        .xan-press-turn-glyph-outline { position:absolute; inset:-3px; z-index:0; background:rgba(224,205,164,.92); filter:blur(3px); opacity:0; transform:scale(1.16); pointer-events:none; }
+        .xan-press-turn-glyph-wrap.is-active .xan-press-turn-glyph-outline { opacity:.68; }
+        .xan-press-turn-glyph-wrap.is-wounded .xan-press-turn-glyph-outline { opacity:.42; animation:xan-press-turn-wounded-outline 2.4s ease-in-out infinite; }
+        .xan-press-turn-glyph { position:absolute; inset:0; z-index:1; display:block; width:100%; height:100%; background:currentColor; filter:drop-shadow(0 0 3px currentColor); }
         .xan-press-turn-side.is-party { color:#4b9cff; }
         .xan-press-turn-side.is-enemy { color:#e23b45; }
         .xan-press-turn-glyph.is-spent { opacity:.18; filter:none; }
         .xan-press-turn-glyph.is-bonus { filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 3px currentColor); }
-        .xan-press-turn-glyph.is-active { filter:drop-shadow(0 0 1px rgba(224,205,164,.55)) drop-shadow(0 0 2px rgba(224,205,164,.32)); }
-        .xan-press-turn-glyph.is-wounded { animation:xan-press-turn-wounded 2.4s ease-in-out infinite; }
         .xan-press-turn-glyph.is-ailment { background:#f2d34e; filter:drop-shadow(0 0 2px rgba(242,211,78,.38)); animation:xan-press-turn-ailment 2.4s ease-in-out infinite; }
-        .xan-press-turn-glyph.is-wounded.is-ailment { animation:xan-press-turn-wounded 2.4s ease-in-out infinite, xan-press-turn-ailment 2.4s ease-in-out infinite; }
-        @keyframes xan-press-turn-wounded { 0%,100% { filter:drop-shadow(0 0 1px rgba(224,205,164,.24)) drop-shadow(0 0 2px rgba(224,205,164,.12)); } 50% { filter:drop-shadow(0 0 4px rgba(224,205,164,.78)) drop-shadow(0 0 7px rgba(224,205,164,.42)); } }
+        @keyframes xan-press-turn-wounded-outline { 0%,100% { opacity:.3; filter:blur(2px); } 50% { opacity:.9; filter:blur(4px); } }
         @keyframes xan-press-turn-ailment { 0%,100% { background:#c6a92f; } 50% { background:#ffe66a; } }
         .xan-press-turns[hidden] { display:none; }
         .xan-combat-stim-skull { display:block; margin:0 auto 10px; text-align:center; font:700 clamp(38px,7vw,58px)/1 Georgia,serif; transition:color .12s ease, text-shadow .12s ease; }
@@ -3801,19 +3802,26 @@ function renderPressTurns() {
             const wounded = Number.isFinite(hp) && Number.isFinite(maxHp) && maxHp > 0 && hp <= maxHp * 0.5;
             const ailment = isPressTurnAilment(participant);
             const active = snapshot.activeActorId === record.actorId;
+            const wrapperClasses = ["xan-press-turn-glyph-wrap"];
+            if (active) wrapperClasses.push("is-active");
+            if (wounded) wrapperClasses.push("is-wounded");
+            const wrapper = element("span", wrapperClasses.join(" "));
+            wrapper.setAttribute("aria-hidden", "true");
+            wrapper.dataset.actorId = record.actorId;
+            const glyphUrl = new URL("./ASSETS/press-turn-glyph.svg", import.meta.url).href;
+            const outline = element("span", "xan-press-turn-glyph-outline");
+            outline.style.maskImage = `url("${glyphUrl}")`;
+            outline.style.webkitMaskImage = `url("${glyphUrl}")`;
             const classes = ["xan-press-turn-glyph"];
             if (record.spent) classes.push("is-spent");
             if (record.bonus) classes.push("is-bonus");
-            if (active) classes.push("is-active");
-            if (wounded) classes.push("is-wounded");
             if (ailment) classes.push("is-ailment");
             const glyph = element("span", classes.join(" "));
-            glyph.setAttribute("aria-hidden", "true");
             glyph.dataset.actorId = record.actorId;
-            const glyphUrl = new URL("./ASSETS/press-turn-glyph.svg", import.meta.url).href;
             glyph.style.maskImage = `url("${glyphUrl}")`;
             glyph.style.webkitMaskImage = `url("${glyphUrl}")`;
-            group.appendChild(glyph);
+            wrapper.append(outline, glyph);
+            group.appendChild(wrapper);
         }
         group.style.opacity = activeSide && activeSide !== side ? ".68" : "1";
         display.appendChild(group);
