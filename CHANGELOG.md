@@ -1,3 +1,9 @@
+## 2026-12-28 — Keep Stalker footprint rotation floor-aligned
+
+- Corrected the paired-footprint plane to rotate around the floor's vertical normal for cardinal route alignment. The prior Z-axis rotation tipped the plane away from horizontal when facing east, south, or west.
+- Advanced World Instance to **1.7.26** and extended the Chromium World browser integration contract to reject the tilted-plane rotation.
+- No World Authority API, CORE movement ownership, encounter threshold, or marker behavior changed.
+
 ## 2026-12-28 — Persist the Stalker 12th-step arrival transition
 
 - CORE now advances the existing marker step count to 12 before queuing the final decal animation. The asynchronous encounter callback therefore captures the completed step state, not an armed marker still at step 11.
