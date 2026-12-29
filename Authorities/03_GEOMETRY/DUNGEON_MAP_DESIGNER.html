@@ -86,7 +86,7 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
     <details class="toolSection"><summary data-tip="Backdrop Paint tools. Place and adjust non-colliding scenery anchors and their height/depth offsets." aria-label="Backdrop Paint"><span class="toolSectionGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="16.5" cy="7.5" r="1.5"/><path d="m4 17 5-5 3 3 2-2 6 6"/></svg></span><span class="srOnly">Backdrop Paint</span></summary><div class="toolSectionBody"><div class="palette" id="backdropPalette"></div><label>Preset<select id="backdropPreset"><option value="village">Village</option><option value="mountains">Mountains</option><option value="forest">Forest</option><option value="ruins">Ruins</option><option value="clutter">Junk / Clutter</option></select></label><div class="dimensions"><label>Height offset<input id="backdropHeight" type="number" min="-20" max="50" step="0.1" value="0"></label><label>Depth offset<input id="backdropDepth" type="number" min="-50" max="50" step="0.1" value="3"></label></div><p class="note">Paint presentational scenery anchors. Height moves vertically; depth offsets along the map depth axis. No collision or gameplay effect.</p></div></details><details class="toolSection"><summary data-tip="Wall tools. Paint top-down wall profiles, erase walls, or draw continuous Smart Trace segments." aria-label="Walls · top-down profiles"><span class="toolSectionGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20 20 4M4 20h5M20 4v5"/><path d="M4 4v16h16"/></svg></span><span class="srOnly">Walls · top-down profiles</span></summary><div class="toolSectionBody"><div class="palette" id="wallPalette"></div><div class="wallBrushControls"><label>Brush<select id="wallBrush" data-tip="Choose a 1×1, 3×3, or 5×5 wall-painting area."><option value="1">1×1 · 1 segment</option><option value="3">3×3 · 9 segments</option><option value="5">5×5 · 25 segments</option></select></label><button class="action" id="wallSubtract" type="button" aria-pressed="false" data-tip="Erase wall profiles by brushing across tiles, or erase traced wall segments by clicking or dragging across them.">ERASE WALLS</button></div><button class="action" id="wallLineMode" type="button" aria-pressed="false" data-tip="Smart Trace: drag along grid points and edges. The wall follows snapped boundaries only.">SMART TRACE</button></div></details>
     <details class="toolSection"><summary data-tip="Edge Markings. Author locked doors, unlocked doors, and Yōma wall edges." aria-label="Edge markings"><span class="toolSectionGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/><path d="M7 4v6m10-6v6M7 14v6m10-6v6"/></svg></span><span class="srOnly">Edge markings</span></summary><div class="toolSectionBody"><div class="palette" id="edgePalette"></div></div></details>
     <details class="toolSection"><summary data-tip="Room Markers. Place Player and Preview Player positions, encounter markers, keys, and the Obelisk." aria-label="Room markers"><span class="toolSectionGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 5c5-4 8 4 14 0v10c-6 4-9-4-14 0"/></svg></span><span class="srOnly">Room markers</span></summary><div class="toolSectionBody"><div class="palette" id="markerPalette"></div></div></details>
-    <details class="toolSection"><summary data-tip="Selection and Falsifier. Select, move, rotate, or delete authored objects and apply deceptive states." aria-label="Selection"><span class="toolSectionGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3 19 14l-6 1-3 6L5 3Z"/><path d="M14 17l4 4"/></svg></span><span class="srOnly">Selection</span></summary><div class="toolSectionBody"><div class="palette" id="selectionPalette"></div><label>Falsifier state<select id="falsifierState" data-tip="Choose the deceptive state for the selected object, door edge, or wall profile."><option value="falseWall">False Wall</option><option value="falseDoor">False Door</option><option value="falseCandle">False Candle</option><option value="boobyTrappedChest">Booby Trapped Chest</option><option value="boobyTrappedDoor">Booby Trapped Door</option><option value="magicallySealedDoor">Magically Sealed Door</option><option value="blockedDoor">Blocked Door · won’t budge</option></select></label><div id="falsifierTarget" class="muted">No Falsifier target selected.</div><button class="action" id="applyFalsifier" type="button" disabled>APPLY FALSIFIER</button></div></details>
+    <details class="toolSection"><summary data-tip="Selection and Falsifier. Select, move, rotate, or delete authored objects and apply deceptive states." aria-label="Selection"><span class="toolSectionGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3 19 14l-6 1-3 6L5 3Z"/><path d="M14 17l4 4"/></svg></span><span class="srOnly">Selection</span></summary><div class="toolSectionBody"><div class="palette" id="selectionPalette"></div><div class="propertyNote">Select a placed object, door edge, or wall profile to edit its deceptive state in Object Properties.</div></div></details>
     <details class="toolSection"><summary data-tip="Objects. Place torches, chests, candles, pillars, and the Old Hag." aria-label="Objects"><span class="toolSectionGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z"/><path d="m3 7 9 5 9-5m-9 5v10"/></svg></span><span class="srOnly">Objects</span></summary><div class="toolSectionBody"><div class="palette" id="objectPalette"></div></div></details>
     <details class="toolSection"><summary data-tip="Transitions. Place paired portals, UP/DN stairs, or move a selected transition." aria-label="Transitions"><span class="toolSectionGlyph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h15l-3-3m3 3-3 3M20 16H5l3-3m-3 3 3 3"/></svg></span><span class="srOnly">Transitions</span></summary><div class="toolSectionBody"><div class="palette" id="transitionPalette"></div></div></details>
     
@@ -133,6 +133,31 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
         </select>
       </label>
       <p class="propertyNote">Setting either field to a specific value guarantees an accessory in this chest. Random leaves that property to runtime selection; if both fields are Random, the chest uses the normal 20% accessory drop chance.</p>
+    </section>
+    <section class="propertyGroup" id="advancedObjectProperties">
+      <h2>Advanced · Falsifier state</h2>
+      <div id="falsifierTarget" class="propertyEmpty">Select an object, door edge, or wall profile to edit its state.</div>
+      <label>Appended state
+        <select id="falsifierState" disabled data-tip="Apply a supported deceptive state to the selected object, door edge, or wall profile.">
+          <option value="">No appended state</option>
+          <option value="falseWall">False Wall</option>
+          <option value="falseDoor">False Door</option>
+          <option value="falseCandle">False Candle</option>
+          <option value="boobyTrappedChest">Booby Trapped Chest</option>
+          <option value="boobyTrappedDoor">Booby Trapped Door</option>
+          <option value="magicallySealedDoor">Magically Sealed Door</option>
+          <option value="blockedDoor">Blocked Door</option>
+        </select>
+      </label>
+      <div class="panelActions">
+        <button class="action" id="applyFalsifier" type="button" disabled>APPLY STATE</button>
+        <button class="action" id="clearFalsifier" type="button" disabled>CLEAR STATE</button>
+      </div>
+      <p id="falsifierHelp" class="propertyNote">Existing Falsifier validation is retained. Unsupported object/state combinations cannot be applied.</p>
+    </section>
+    <section class="propertyGroup" id="otherEditingProcesses">
+      <h2>Other editing processes</h2>
+      <p class="propertyNote">Placement, movement, rotation, deletion, and specialized editing remain available through their existing Toolbox tools. Applicable properties appear here when their editor controls are connected.</p>
     </section>
   </aside>
 </main>
@@ -398,13 +423,23 @@ function updateStatus(){
 }
 function renderObjectProperties(){
   const label=document.getElementById("propertySelection"),typeSelect=document.getElementById("chestAccessoryType"),raritySelect=document.getElementById("chestAccessoryRarity");
-  if(!label||!typeSelect||!raritySelect)return;
+  const falsifierLabel=document.getElementById("falsifierTarget"),falsifierSelect=document.getElementById("falsifierState"),applyButton=document.getElementById("applyFalsifier"),clearButton=document.getElementById("clearFalsifier");
+  if(!label||!typeSelect||!raritySelect||!falsifierLabel||!falsifierSelect||!applyButton||!clearButton)return;
   const selectedType=selectedPlacementKey&&placements.has(selectedPlacementKey)?placements.get(selectedPlacementKey):null;
   const isChest=selectedType==="chest";
-  label.textContent=!selectedType?"Select a placed chest with the Selection tool to edit its accessory drop.":isChest?"Selected: Chest":"Selected: "+String(selectedType)+" · no accessory loot properties.";
+  label.textContent=!selectedType?"No placed object selected.":isChest?"Selected: Chest":"Selected: "+String(selectedType)+" · no chest loot properties.";
   typeSelect.disabled=!isChest;raritySelect.disabled=!isChest;
   const settings=isChest?(chestSettings.get(selectedPlacementKey)||{accessoryType:"random",accessoryRarity:"random"}):{accessoryType:"random",accessoryRarity:"random"};
   typeSelect.value=settings.accessoryType||"random";raritySelect.value=settings.accessoryRarity||"random";
+  let selection=falsifierSelection;
+  if(!selection&&selectedType)selection={target:"p:"+selectedPlacementKey,kind:"placement",key:selectedPlacementKey,label:String(selectedType)+" at "+selectedPlacementKey.split(",").slice(0,2).join(", ")};
+  const state=selection?deceptions.get(selection.target)||"": "";
+  falsifierLabel.textContent=selection?"Selected target: "+selection.label:"Select an object, door edge, or wall profile with Selection / Falsifier Select.";
+  falsifierSelect.disabled=!selection;falsifierSelect.value=state;
+  applyButton.disabled=!selection||!falsifierSelect.value;
+  clearButton.disabled=!selection||!state;
+  const help=document.getElementById("falsifierHelp");
+  if(help)help.textContent=selection?"Current appended state: "+(state||"None")+". Choose a state and apply, or clear the current state.":"Falsifier states are available for supported objects, door edges, and authored wall profiles.";
 }
 function updateSelectedChestSetting(){
   if(!selectedPlacementKey||placements.get(selectedPlacementKey)!=="chest")return;
@@ -676,8 +711,9 @@ function selectFalsifierTarget(event){
   document.getElementById("status").textContent=selection?"Falsifier target selected: "+selection.label+". Choose a state and apply.":"No selectable object, door edge, or wall profile at that point.";
 }
 function applySelectedFalsifier(){
-  if(!falsifierSelection){document.getElementById("status").textContent="Select a Falsifier target first.";return;}
-  const state=document.getElementById("falsifierState").value,selection=falsifierSelection;
+  const selection=falsifierSelection||(selectedPlacementKey&&placements.has(selectedPlacementKey)?{target:"p:"+selectedPlacementKey,kind:"placement",key:selectedPlacementKey,label:String(placements.get(selectedPlacementKey))+" at "+selectedPlacementKey.split(",").slice(0,2).join(", ")}:null);
+  if(!selection){document.getElementById("status").textContent="Select a Falsifier target first.";return;}
+  const state=document.getElementById("falsifierState").value;
   let valid=false;
   if(selection.kind==="placement"){
     const type=placements.get(selection.key);
@@ -707,7 +743,7 @@ function applySelectedFalsifier(){
   render();
   document.getElementById("status").textContent=state+" applied to "+selection.label+".";
 }
-document.getElementById("applyFalsifier").addEventListener("click",applySelectedFalsifier);
+document.getElementById("applyFalsifier").addEventListener("click",applySelectedFalsifier);\ndocument.getElementById("clearFalsifier").addEventListener("click",()=>{const selection=falsifierSelection||(selectedPlacementKey&&placements.has(selectedPlacementKey)?{target:"p:"+selectedPlacementKey,kind:"placement",key:selectedPlacementKey,label:String(placements.get(selectedPlacementKey))+" at "+selectedPlacementKey.split(",").slice(0,2).join(", ")}:null);if(!selection||!deceptions.has(selection.target))return;snapshot();deceptions.delete(selection.target);render();document.getElementById("status").textContent="Falsifier state cleared from "+selection.label+".";});
 function applyAt(event){
   const p=pointerCell(event);
   if(mode==="wall"&&wallSubtract&&(event.type==="pointerdown"||event.type==="pointermove")){const rect=canvas.getBoundingClientRect(),sx=canvas.width/rect.width,sy=canvas.height/rect.height,px=(event.clientX-rect.left)*sx,py=(event.clientY-rect.top)*sy;let hit=null,best=7;for(const [key,wall] of walls){if(wall?.kind!=="segment")continue;const x1=(wall.x1+.5)*CELL,y1=(wall.z1+.5)*CELL,x2=(wall.x2+.5)*CELL,y2=(wall.z2+.5)*CELL,dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy))),distance=Math.hypot(px-(x1+t*dx),py-(y1+t*dy));if(distance<best){best=distance;hit=key;}}if(hit){walls.delete(hit);render();return;}}
