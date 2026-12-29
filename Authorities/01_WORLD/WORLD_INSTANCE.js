@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.31
+   Version: 1.7.32
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -703,21 +703,54 @@ export function createWorldInstance(options = {}) {
         const previous=wall.geometry;wall.geometry=geometry;if(previous!==original)previous.dispose?.();return true;
     }
 
-    function getFalseWallCutoutInterval(wall,targetSegment) {
-        if(!wall?.geometry||!targetSegment?.isMesh)return null;
-        wall.updateWorldMatrix(true,false);
-        targetSegment.updateWorldMatrix(true,false);
-        const local=wall.worldToLocal(targetSegment.getWorldPosition(new THREE.Vector3()));
-        const targetParameters=targetSegment.geometry?.parameters||{};
-        const targetWidth=Number(targetParameters.width),targetHeight=Number(targetParameters.height),targetDepth=Number(targetParameters.depth);
-        if(!Number.isFinite(targetWidth)||targetWidth<=0||!Number.isFinite(targetHeight)||!Number.isFinite(targetDepth))return null;
-        if(!wall.geometry.boundingBox)wall.geometry.computeBoundingBox();
-        const wallBounds=wall.geometry.boundingBox,wallDepth=wallBounds.max.z-wallBounds.min.z;
-        if(Math.abs(local.z)>(wallDepth+targetDepth)/2+0.025)return null;
-        if(local.y+targetHeight/2<=wallBounds.min.y||local.y-targetHeight/2>=wallBounds.max.y)return null;
-        const halfWall=(wallBounds.max.x-wallBounds.min.x)/2,half=targetWidth/2;
-        const interval=[Math.max(-halfWall,local.x-half),Math.min(halfWall,local.x+half)];
-        return interval[1]-interval[0]>0.0001?interval:null;
+    // Spatial solver boundary: project the target's actual geometry bounds
+    // into each candidate wall's local coordinate space. This deliberately
+    // avoids map coordinates, object names, BoxGeometry parameters, and
+    // world-axis AABB overlap as proxies for the wall/target relationship.
+    function solveFalseWallCutoutInterval(wall, targetSegment) {
+        if (!wall?.geometry || !targetSegment?.isMesh || !targetSegment.geometry) return null;
+
+        wall.updateWorldMatrix(true, false);
+        targetSegment.updateWorldMatrix(true, false);
+
+        const wallGeometry = wall.userData?.xanaduOriginalWallGeometry || wall.geometry;
+        if (!wallGeometry.boundingBox) wallGeometry.computeBoundingBox();
+        if (!targetSegment.geometry.boundingBox) targetSegment.geometry.computeBoundingBox();
+
+        const wallBounds = wallGeometry.boundingBox;
+        const targetBounds = targetSegment.geometry.boundingBox;
+        if (!wallBounds || !targetBounds || wallBounds.isEmpty() || targetBounds.isEmpty()) return null;
+
+        const minimum = new THREE.Vector3(Infinity, Infinity, Infinity);
+        const maximum = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+
+        for (const x of [targetBounds.min.x, targetBounds.max.x]) {
+            for (const y of [targetBounds.min.y, targetBounds.max.y]) {
+                for (const z of [targetBounds.min.z, targetBounds.max.z]) {
+                    const point = targetSegment.localToWorld(new THREE.Vector3(x, y, z));
+                    wall.worldToLocal(point);
+                    minimum.min(point);
+                    maximum.max(point);
+                }
+            }
+        }
+
+        if (![minimum.x, minimum.y, minimum.z, maximum.x, maximum.y, maximum.z].every(Number.isFinite)) {
+            return null;
+        }
+
+        const epsilon = 0.0001;
+        const depthOverlap = Math.min(maximum.z, wallBounds.max.z) -
+            Math.max(minimum.z, wallBounds.min.z);
+        const heightOverlap = Math.min(maximum.y, wallBounds.max.y) -
+            Math.max(minimum.y, wallBounds.min.y);
+        if (depthOverlap <= epsilon || heightOverlap <= epsilon) return null;
+
+        const interval = [
+            Math.max(wallBounds.min.x, minimum.x),
+            Math.min(wallBounds.max.x, maximum.x)
+        ];
+        return interval[1] - interval[0] > epsilon ? interval : null;
     }
 
     function addFalseWallCutout(wall,interval,id) {
@@ -2705,12 +2738,11 @@ export function createWorldInstance(options = {}) {
             if (!targetSegments.length) return false;
             const plannedCuts = [];
             for (const targetSegment of targetSegments) {
-                const bounds = new THREE.Box3().setFromObject(targetSegment);
                 let segmentMatches = 0;
-                for (const obstacle of [...placementObstacles]) {
-                    if (!obstacle?.isMesh || !obstacle.name?.toUpperCase().includes("WALL")) continue;
-                    if (!bounds.intersectsBox(new THREE.Box3().setFromObject(obstacle))) continue;
-                    const interval = getFalseWallCutoutInterval(obstacle, targetSegment);
+                // Material Authority registration is the wall identity contract;
+                // labels and map placement collections are not spatial authority.
+                for (const obstacle of materialTargets[MATERIAL_IDS.WALL]) {
+                    const interval = solveFalseWallCutoutInterval(obstacle, targetSegment);
                     if (!interval) continue;
                     plannedCuts.push({ obstacle, interval });
                     segmentMatches++;
