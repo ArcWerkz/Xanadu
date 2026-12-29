@@ -71,7 +71,7 @@ The following dossier/catalogue contracts are not currently implemented end-to-e
 
 ### 8. Battle Log Book still exposes an extra Battle subtab
 - **Required specification:** The top-level Battle section contains exactly two subtabs: **Party** (all Player and Companion actions/reactions) and **Notifications** (everything else).
-- **Runtime truth:** Interface Authority **1.27.18** still renders three subtabs: Battle, Party, and Notifications. The current Battle subtab filters Gameplay combat log entries; Party and Notifications filter the shared `Runtime_Notification_Party` segment.
+- **Runtime truth:** Interface Authority **1.27.19** still renders three subtabs: Battle, Party, and Notifications. The current Battle subtab filters Gameplay combat log entries; Party and Notifications filter the shared `Runtime_Notification_Party` segment.
 - **Persistence boundary:** Runtime remains one file with three segments. Party / Notifications is presentation-only and does not split the Runtime persistence segment.
 - **Status:** Documentation now reflects the required two-subtab contract. Runtime UI correction remains outstanding. DIAG is present as a top-level Log Book tab.
 
