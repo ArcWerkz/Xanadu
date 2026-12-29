@@ -2,7 +2,7 @@
 
 - Moved the persistent TEST SANDBOX indicator down from the top edge to a safe upper-right offset (`top: max(58px, safe-area inset + 48px)`) so it no longer occupies the Press Turn display's upper-right region.
 - The change is limited to the sandbox indicator's CSS position. Press Turn glyphs, Eye of Inspection, and all gameplay/UI behavior remain unchanged.
-- Interface Authority advanced to **1.26.119**; updated the Interface dossier. No live browser visual verification was performed.
+- Interface Authority advanced to **1.26.119**; reconciled the Interface dossier, Persistence Model dossier (Section 10.16), and Persistence Catalog. No live browser visual verification was performed.
 
 ## 2026-12-28 — Implement Interact UI/UX cross-model persistence
 
