@@ -83,10 +83,27 @@ export function createRuntimeBlobRuntime({
     let unsubscribe = null;
     let queue = Promise.resolve();
     let lastError = null;
+    const subscribers = new Set();
 
     function dispatch(method, event) {
         if (!accepting) return Promise.resolve(null);
-        const task = queue.then(() => receptacle[method](event));
+        const task = queue.then(async () => {
+            const result = await receptacle[method](event);
+            const segment = method === "recordTalk" ? "Runtime_Talk" :
+                method === "recordInspect" ? "Runtime_Inspect" : "Runtime_Notification_Party";
+            for (const callback of [...subscribers]) {
+                try {
+                    callback(result, {
+                        method: event?.eventType || "runtime-interaction",
+                        segment,
+                        source: event?.source || "CORE_ENTRY"
+                    });
+                } catch (error) {
+                    console.error("[XANADU] Runtime persistence subscriber failed.", error);
+                }
+            }
+            return result;
+        });
         queue = task.catch(error => {
             lastError = error;
             try { onError(error, { segment: method }); } catch (callbackError) {
@@ -123,8 +140,14 @@ export function createRuntimeBlobRuntime({
     }
 
     return Object.freeze({
+        id: "RUNTIME",
         enabled: true,
         receptacle,
+        subscribe(callback) {
+            if (typeof callback !== "function") throw new TypeError("Runtime persistence subscriber must be a function.");
+            subscribers.add(callback);
+            return () => subscribers.delete(callback);
+        },
         headless,
         recordTalk: headless.Runtime_Talk,
         recordInspect: headless.Runtime_Inspect,
@@ -143,6 +166,7 @@ export function createRuntimeBlobRuntime({
                 accepting = false;
                 if (unsubscribe) unsubscribe();
                 unsubscribe = null;
+                subscribers.clear();
             }
             await queue;
             await receptacle.flush();
