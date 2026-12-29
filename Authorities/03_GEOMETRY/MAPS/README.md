@@ -128,7 +128,9 @@ The standalone Designer uses a compact, desktop-first workspace:
 ### Boss and Stalker marker appearance
 
 - Boss Marker and Stalker Spawn Marker use skull-shaped icons in the Designer toolbox and on the map canvas.
-- Boss remains red and Stalker remains violet. Their placement types and runtime manifestation behavior are unchanged.
+- Stalker (Mimic Chest) retains its lilac marker symbol.
+- Stalker Footsteps is a separate centered room marker with a deep stale-blood-crimson symbol. It uses the room's existing Stalker manifestation selection and 12-step approach, displaying the moving floor footprint decal rather than a chest or visible creature.
+- Boss remains red and the original Stalker Spawn marker remains violet.
 
 
 
