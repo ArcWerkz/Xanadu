@@ -585,7 +585,8 @@ function appendWallTracePoint(next){
   else if(previous.axis==="point"&&next.axis==="horizontal"&&Math.abs(previous.z-next.z)>0.0001)corner={x:previous.x,z:next.z,axis:"point"};
   else if(previous.axis==="vertical"&&next.axis==="point"&&Math.abs(previous.x-next.x)>0.0001)corner={x:previous.x,z:next.z,axis:"point"};
   else if(previous.axis==="horizontal"&&next.axis==="point"&&Math.abs(previous.z-next.z)>0.0001)corner={x:next.x,z:previous.z,axis:"point"};
-  else if(previous.axis==="point"&&next.axis==="point"&&Math.abs(previous.x-next.x)>0.0001&&Math.abs(previous.z-next.z)>0.0001)corner={x:next.x,z:previous.z,axis:"point"};
+  // Point-to-point movement is intentionally preserved as a true angled span.
+  // Orthogonal corner insertion remains for explicitly axis-constrained traces.
   if(corner&&!same(points[points.length-1],corner))points.push(corner);
   if(!same(points[points.length-1],next))points.push({...next});
 }
