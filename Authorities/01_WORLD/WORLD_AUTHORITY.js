@@ -832,7 +832,21 @@ function registerFieldObject(record) {
 function updateFieldObject(id, position) {
     const current = state.fieldObjectRecords.get(id);
     if (!current || !position || !Number.isFinite(position.x) || !Number.isFinite(position.z)) return false;
-    state.fieldObjectRecords.set(id, Object.freeze({ ...current, x: position.x, z: position.z }));
+    const updated = { ...current, x: position.x, z: position.z };
+    if (current.metadata?.transform?.position) {
+        updated.metadata = {
+            ...current.metadata,
+            transform: {
+                ...current.metadata.transform,
+                position: {
+                    ...current.metadata.transform.position,
+                    x: position.x + 0.5,
+                    z: position.z + 0.5
+                }
+            }
+        };
+    }
+    state.fieldObjectRecords.set(id, Object.freeze(updated));
     if (current.kind === "talker") requireWorld().updateObservationTarget("talker-eye-" + id, position.x, position.z);
     publishPersistentCommit("updateFieldObject", { id });
     return true;
