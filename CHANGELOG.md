@@ -1,7 +1,7 @@
 ## 2026-12-28 — Implement Battle persistence and Player-turn checkpoints
 
 - Added the Battle state blob receptacle and composite Battle/Turn capture adapter on `Performance/garbage-collection`.
-- Battle Authority: **1.1.3**; Turn Authority: **1.3.18**; CORE_ENTRY: **1.9.159**.
+- Battle Authority: **1.1.3**; Turn Authority: **1.3.19**; CORE_ENTRY: **1.9.159**.
 - Battle captures participant/session state, Participant Log, participant slot metadata, and Turn Authority's phase, round, active actors, action-consumption state, and Press Turn pools.
 - Every Player-turn opening is retained as a distinct `player-turn-checkpoint` occurrence. Identical payloads may reuse the same immutable blob while retaining separate checkpoint history entries.
 - Exact restoration validates and applies through Battle and Turn owner APIs, then verifies the composite read-back. The original encounter setup is retained so retry still restarts from the authored battle baseline. Automatic reload restoration remains disabled.
