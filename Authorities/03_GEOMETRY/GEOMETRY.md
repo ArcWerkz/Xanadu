@@ -157,3 +157,8 @@ Map-authored Chest placements may specify an accessory type (`head_face`, `ring`
 ## Dungeon Map Designer Toolbox presentation
 
 The left Toolbox groups Terrain, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions into independent, vertically stacked disclosure sections. Each section can be expanded or collapsed separately; all are expanded on initial load. Tool and control guidance is surfaced through contextual tooltips instead of persistent explanatory paragraphs in the Toolbox. This is editor presentation only and does not alter map data or runtime geometry.
+
+
+## Stalker Footsteps map placement
+
+The map placement type `stalkerFootstepsMarker` registers a room-conditioned Stalker marker that presents the footprint decal instead of a hidden room ambush marker or Mimic Chest. It is resolved by CORE alongside `stalkerSpawnMarker` and `stalkerMimicChestMarker`. XMAP placement data preserves the marker type; the map preview uses a dark stale-blood-crimson marker symbol. World Instance owns only the decal rendering, while CORE owns room-step progression and encounter dispatch.
