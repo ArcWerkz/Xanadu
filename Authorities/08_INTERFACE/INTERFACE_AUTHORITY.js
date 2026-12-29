@@ -8372,6 +8372,9 @@ function getStatus() {
    ========================================================= */
 
 function shutdown() {
+    if (state.diagnosticsFrameHandle !== null) cancelAnimationFrame(state.diagnosticsFrameHandle);
+    state.diagnosticsFrameHandle = null;
+    state.diagnosticsCapture = false;
     if (state.minimapFrame) cancelAnimationFrame(state.minimapFrame);
     state.minimapFrame = 0;
     state.minimapDrag = null;
