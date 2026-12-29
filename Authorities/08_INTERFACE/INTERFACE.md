@@ -1,3 +1,13 @@
+## Interact UI/UX cross-model persistence contract — requirement; implementation not yet verified
+
+Interact UI/UX is responsible for the visual status and relevant contextual presentation state of interface elements. It must be able to read all persistence models, including future models, and determine what each UI element should display according to the native model(s) that own the represented information.
+
+The Interface Authority presents the composed state and records its own visual/context state for continuity across applicable transitions and restoration. This includes, but is not limited to, toggle status, map presentation/selection, and other contextual UI state. A single interface element may combine information from multiple models. The owning models remain authoritative for their data; Interface Authority must not become a competing store or overwrite owner state.
+
+The Interact UI/UX persistence gate requires both Temperance and Permanence to govern capture, retention, transition continuity, and restoration. Restored presentation must be reconciled with the relevant owner-model state and must not display stale context as authoritative.
+
+This is a required architecture contract, not a claim of completed runtime behavior. Cross-model read access, presentation/context record storage, transition capture/restore, and Temperance/Permanence enforcement have not yet been verified. No Interface Authority runtime version is changed by this documentation entry.
+
 ## Test sandbox identification — Interface Authority 1.26.115
 
 A persistent, non-interactive **TEST SANDBOX** indicator is rendered at the top-right of the Interface Authority root. It identifies the active published environment as **PERFORMANCE / GARBAGE-COLLECTION**. Because it is mounted outside the Main Menu section, it remains visible on both the Main Menu and gameplay screens, including menu sub-screens. It does not alter navigation, input, gameplay state, or the hidden-by-default Service Panel.
