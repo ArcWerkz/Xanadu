@@ -380,8 +380,8 @@ function startInteractUiuxBlobCapture() {
     const sources = [
         GAME_STATE_AUTHORITY,
         WORLD_AUTHORITY,
-        YOMA_ENCOUNTER_AUTHORITY,
-        YOMA_MANIFESTATION_AUTHORITY,
+        hostileBlobRuntime,
+        runtimeBlobRuntime,
         battleBlobRuntime?.authority
     ].filter(source => source && typeof source.subscribe === "function");
     interactUiuxBlobRuntime = createInteractUiuxBlobRuntime({
@@ -416,30 +416,21 @@ function startInteractUiuxBlobCapture() {
 }
 
 function recordRuntimeTalk(eventType, result = {}, source = "CORE_ENTRY") {
-    const task = runtimeBlobRuntime?.headless?.Runtime_Talk?.({
+    return runtimeBlobRuntime?.headless?.Runtime_Talk?.({
         eventType, result, source
     }) || Promise.resolve(null);
-    task.then(() => interactUiuxBlobRuntime?.captureNow?.("runtime-context:" + eventType, "Runtime_Talk"))
-        .catch(error => console.error("[XANADU] Interact UI/UX Runtime context capture failed.", error));
-    return task;
 }
 
 function recordRuntimeInspect(eventType, result = {}, source = "CORE_ENTRY") {
-    const task = runtimeBlobRuntime?.headless?.Runtime_Inspect?.({
+    return runtimeBlobRuntime?.headless?.Runtime_Inspect?.({
         eventType, result, source
     }) || Promise.resolve(null);
-    task.then(() => interactUiuxBlobRuntime?.captureNow?.("runtime-context:" + eventType, "Runtime_Inspect"))
-        .catch(error => console.error("[XANADU] Interact UI/UX Runtime context capture failed.", error));
-    return task;
 }
 
 function recordRuntimeNotificationParty(eventType, result = {}, source = "CORE_ENTRY") {
-    const task = runtimeBlobRuntime?.headless?.Runtime_Notification_Party?.({
+    return runtimeBlobRuntime?.headless?.Runtime_Notification_Party?.({
         eventType, result, source
     }) || Promise.resolve(null);
-    task.then(() => interactUiuxBlobRuntime?.captureNow?.("runtime-context:" + eventType, "Runtime_Notification_Party"))
-        .catch(error => console.error("[XANADU] Interact UI/UX Runtime context capture failed.", error));
-    return task;
 }
 
 function startBattleBlobCapture(captureInitialState = true) {
