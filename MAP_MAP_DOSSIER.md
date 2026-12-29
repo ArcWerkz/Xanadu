@@ -3,7 +3,7 @@
 **Repository:** ArcWerkz/Xanadu  
 **Working branch:** `Performance/garbage-collection`  
 **Authority area:** `Authorities/03_GEOMETRY/`  
-**Status:** Specification recorded; implementation not yet started.
+**Status:** Map-Map XMAP persistence foundation implemented; editor applet and authoring controls remain in progress.
 
 ## 1. Purpose and boundary
 
@@ -140,3 +140,41 @@ The dossier was created on `Performance/garbage-collection` at the repository ro
 4. Runtime parsing must expose validated Map-Map data to the relevant runtime consumers. Merely storing the payload in XMAP is not runtime integration.
 
 **Implementation state:** no runtime, editor, or XMAP source files have been changed in this pass. This section records verified constraints and does not claim feature completion.
+
+
+## 11. Implementation pass 1 — versioned XMAP persistence foundation
+
+**Branch:** `Performance/garbage-collection`
+
+### Changed source files
+
+- `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js` — Dungeon Builder **1.7.8**.
+  - Added optional per-floor `mapMap` payload support inside the existing `dungeon.json` XMAP payload.
+  - Payload envelope is `{ version: 1, data: { ... } }`.
+  - Validates the version and object shape; rejects non-JSON-compatible data and payload data over 4 MiB per floor.
+  - Old XMAP files without `mapMap` remain valid and decode to `mapMap: null`.
+  - XMAP encoding writes the optional field only when present.
+  - `buildMapPlan()` exposes decoded data as `plan.mapMap` for runtime consumers.
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - Added per-floor Map-Map state.
+  - Included the state in floor cloning, active-floor synchronization, floor switching, undo snapshots/restoration, XMAP import, and XMAP export.
+  - Import and export validate the same version-1 envelope and 4 MiB data limit.
+
+- `Authorities/03_GEOMETRY/GEOMETRY_AUTHORITY.js` — Geometry Authority **1.6.8**.
+  - Advanced the Authority version for the changed Geometry runtime data contract.
+
+### Verification performed
+
+- Re-fetched all three changed source files from the authorized branch and confirmed the expected version, parser, encoder, runtime-plan, clone, undo, floor-load, and import/export hooks are present.
+- This was a source-level consistency check only. No browser execution, XMAP round-trip fixture, automated test suite, or runtime scene consumer test has yet been run.
+
+### Remaining work — not claimed complete
+
+- The Map-Map applet and its three viewports are not implemented yet.
+- No authoring controls currently populate the `mapMap.data` object.
+- Light, Candleholder, Ambient, Zone, prop material/texture, snap-point, and prop-editing behavior are not yet wired.
+- Runtime parsing exposes the validated payload on the map plan, but no renderer/runtime subsystem currently consumes its lighting, AO, zone, or prop semantics.
+- Unknown top-level payload properties and unrelated ZIP entries are not yet round-trip preserved by the editor's current archive reconstruction path. The compatibility/preservation requirement in Section 6 remains open and must be addressed before claiming full XMAP extension preservation.
+
+**Pass 1 outcome:** the versioned storage and floor-state transport foundation is implemented. This is not completion of the Map-Map utility.
