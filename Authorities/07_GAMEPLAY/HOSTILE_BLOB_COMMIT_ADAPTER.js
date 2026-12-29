@@ -40,6 +40,7 @@ export function createHostileBlobRuntime({
     let pendingCount = 0;
     let lastError = null;
     const unsubscribers = [];
+    const subscribers = new Set();
 
     function snapshotPayload() {
         const snapshots = {};
@@ -62,10 +63,23 @@ export function createHostileBlobRuntime({
         pendingCount += 1;
         pending = pending.then(async () => {
             try {
-                return await receptacle.captureCommitted(payload, {
+                const result = await receptacle.captureCommitted(payload, {
                     reason: reason || "hostile-owner-commit",
                     source: sourceId ? [sourceId] : sources.map(source => source.id)
                 });
+                for (const callback of [...subscribers]) {
+                    try {
+                        callback(payload, {
+                            method: reason || "hostile-owner-commit",
+                            sourceId: sourceId || null,
+                            blobToken: result?.blobToken || null,
+                            eventId: result?.event?.eventId || null
+                        });
+                    } catch (error) {
+                        console.error("[XANADU] Hostile persistence subscriber failed.", error);
+                    }
+                }
+                return result;
             } catch (error) {
                 lastError = error;
                 try { onError(error, { reason, sourceId, phase: "write" }); } catch {}
@@ -88,8 +102,14 @@ export function createHostileBlobRuntime({
     if (captureInitialState) enqueue("initial-baseline", "Hostile");
 
     return Object.freeze({
+        id: "HOSTILE",
         enabled: true,
         receptacle,
+        subscribe(callback) {
+            if (typeof callback !== "function") throw new TypeError("Hostile persistence subscriber must be a function.");
+            subscribers.add(callback);
+            return () => subscribers.delete(callback);
+        },
         captureNow(reason = "hostile-core-commit", sourceId = "CORE_ENTRY") { return enqueue(reason, sourceId); },
         async flush() {
             await pending;
@@ -100,6 +120,7 @@ export function createHostileBlobRuntime({
             if (accepting) {
                 accepting = false;
                 for (const unsubscribe of unsubscribers) unsubscribe();
+                subscribers.clear();
             }
             await pending;
             await receptacle.flush();
