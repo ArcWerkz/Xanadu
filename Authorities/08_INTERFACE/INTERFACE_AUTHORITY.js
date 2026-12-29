@@ -6804,7 +6804,7 @@ function renderCharacterSelect() {
             ],
             disciplines: [
                 { id: "combat_stim", name: "Combat Stim", description: "A syringe-based discipline for a short damage surge or high-risk subdual.", abilities: [
-                    ["Adrenaline", "0 MP; normally requires one Player turn to prepare, then grants +1 damage to all Class Ability skills for the following Player turn (2-turn cooldown). A red rifle makes it instant-cast and overrides an active cooldown."],
+                    ["Adrenaline", "0 MP; normally costs one Player turn to prepare, then grants +1 Class Ability damage for 1 Player turn (2-turn cooldown). Red rifle makes it instant, overrides cooldown, and each cast spends 1 bullet to stack +1 damage per cast up to 4× while rounds remain."],
                     ["Sedative", "0 MP; success chance follows current ammunition: 1 or fewer bullets = Low (20%), 2 = Medium (40%), 3 or more = High (65%). A miss forfeits the next Player turn unless the rifle is blue. With a blue rifle, Sedative consumes 1 bullet and removes the missed-turn penalty. Bosses and Stalkers are immune."]
                 ]},
                 { id: "bullet_arts", name: "Bullet Arts", description: "Craft up to four abstract elemental rounds. While any remain, Shoot becomes a choice of Fire Shot or Ice Shot.", abilities: [
@@ -6819,16 +6819,22 @@ function renderCharacterSelect() {
             role: "Marksman // companion coordination",
             description: "A precision fighter who marks prey for increased Companion damage and is accompanied by a loyal werebeast Hound with its own HP and MP.",
             abilities: [
-                ["Mark", "0 cost; 2-turn cooldown. Marks one enemy so Charm Yōma and Companions deal +1 damage to it. Active duration is unspecified."],
+                ["Mark", "0 cost; marks one enemy for 2 turns, granting +1 damage to Charm Yōma and Companions (2-turn cooldown)."],
+                ["Shot Correction", "0 cost; while Mark is active and Hound is available, queues a shot at the marked target for the start of Hound's next turn: Shoot damage + Mark bonus +1."],
                 ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."],
-                ["Poach", "Costs 1 MP. Medium Chance (40%) to instantly kill a target other than a Boss or Stalker. On a kill, Medium Chance (40%) to collect a size-marked Hide and Low Chance (20%) to also collect a Tarot. A failed attempt forfeits the next Player turn. Collection capacity: 9 Hides."]
+                ["Poach", "1 MP; Medium Chance (40%) to instantly kill a non-Boss, non-Stalker. Failure forfeits the next Player turn; a kill has independent 40% Hide and 20% Tarot rewards."]
             ],
             disciplines: [
                 { id: "hunt", name: "Hunt", description: "Hunter discipline // interception and focused attacks.", abilities: [
                     ["Bodyguard", "Costs 2 MP. Takes the next blow intended for Hunter; damage is transferred to Hound."],
                     ["Assault", "Costs 1 MP. Deals 2 damage to the selected enemy, or 3 damage while Mark is active."]
                 ]},
-                { id: "hound", name: "Hound", description: "Hunter's controlled Companion. Its active form and form risk are shown in the Hound sidebar tab; its form-dependent combat abilities appear only on its commanded turn.", abilities: [] }
+                { id: "hound", name: "Hound Companion", description: "Hunter-controlled Companion status panel, separate from Hound's commanded-turn skill menu. Baseline 12 HP / 8 MP; wolf form cannot regenerate HP normally. At 0 HP, Hound enters human form and risks death; Eat restores up to 3 HP and 1 MP. Revert is available at 50% HP; reverting at full HP grants +2 damage and +1 HP regeneration for 2 Hound turns.", abilities: [
+                    ["Wolf Form", "0 cost; Hound's commanded turn offers Guard, Roar, and Swipe. Eat is unavailable; wolf form cannot regenerate HP normally."],
+                    ["Human Form", "Automatic at 0 HP; Hound cannot attack and can only Guard or Eat until Hunter chooses Revert."],
+                    ["Eat", "High Chance (65%); deals 1 damage and leeches up to 3 HP and 1 MP to Hound. Target remains eligible for normal loot."],
+                    ["Revert", "Available on Hound's turn at 50% HP. Reverting at 100% HP grants +2 damage and +1 HP regeneration for 2 Hound turns."]
+                ] }
             ]
         },
         {
@@ -6854,23 +6860,23 @@ function renderCharacterSelect() {
             role: "Risk specialist // deception and firearms",
             description: "A volatile combatant who manipulates enemy behavior, wagers resources for temporary advantages, and channels chance through a rotating chamber.",
             abilities: [
-                ["Take Cover — Player Combat action", "0 MP; Medium Chance (40%) to evade the next incoming damage instance against the Player, including DOT. 1-turn cooldown. Whenever Gambler actually takes positive damage, whether or not Take Cover was active, automatically applies Coin Toss Tails' secondary escape effect without a cast or extra Player action and puts the normal Coin Toss skill on a 1-turn cooldown."],
+                ["Take Cover — Player Combat action", "0 MP; Medium Chance (40%) to evade the next incoming damage instance, including damage over time (1-turn cooldown). Taking positive damage automatically triggers Coin Toss's Tails escape effect and starts Coin Toss's 1-turn cooldown."],
                 ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."],
-                ["Coin Toss", "5 Gold and 1 MP; result lasts 2 turns. Heads: Shoot +1 damage and each successful shot drains 1 HP. Tails: retains its 50% secondary escape chance; no Shoot damage penalty."]
+                ["Coin Toss", "5 Gold + 1 MP; 50/50 result lasts 2 turns. Heads: Shoot +1 damage and each successful shot costs 1 HP. Tails: 50% secondary escape chance; no Shoot damage penalty."]
             ],
             disciplines: [
                 { id: "miser", name: "Miser", description: "Turns bargaining and desperation into combat leverage.", abilities: [
-                    ["Haggle", "1 HP and 1 Gold; lasts 1 turn and halves Gambler Class Ability costs."],
-                    ["Bribe", "Offer 333 / 666 / 999 Gold directly from the Player's current Gold balance. Unit: 40% / 75% / 100%; Swarm: 20% / 40% / 75%; Stalker: 0% / 20% / 20%. Success chance scales by current HP / maximum HP. Bosses and other targets are ineligible."],
-                    ["Extort", "3 MP. At 30% HP or less: Medium Chance to extort Tarot or Gold per enemy ledger and size; Low Chance to extort a Yōma Charm."]
+                    ["Haggle", "1 HP + 1 Gold; lasts 1 turn and halves Gambler Class Ability costs."],
+                    ["Bribe", "Offer 333 / 666 / 999 Gold; success scales by current HP / MAX HP. Unit: 40% / 75% / 100%; Swarm: 20% / 40% / 75%; Stalker: 0% / 20% / 20%. Gold is spent on success or failure; Bosses are ineligible."],
+                    ["Extort", "3 MP; target must be at 30% HP or less. Medium Chance to take Tarot or Gold; Low Chance to take a Yōma Charm."]
                 ]},
                 { id: "twelve_chambers", name: "12 Chambers", description: "A double-tumbler weapon: the ghost gun spins opposite the actual gun. Both must match for the effect; identical ghost-gun landing satisfies the bonus condition. Explosion deals half each target's current HP.", abilities: [
-                    ["Devil", "+1 damage; Gambler takes 1 damage per action per turn for 2 turns."],
+                    ["Devil", "+1 damage; take 1 damage per Player action for 2 turns."],
                     ["Empress", "Enemies ignore Gambler for 1 turn."],
-                    ["Tower", "Gambler takes 2 less damage for 2 turns."],
-                    ["Judgement", "All enemies take 1 damage and 1 damage per action per turn for 3 turns."],
-                    ["Hierophant", "Adds current HP value to MP without consuming HP."],
-                    ["Fool", "Seals all abilities for 1 turn; the next ability cast gains +3 damage."]
+                    ["Tower", "Reduce incoming damage by 2 for 2 turns."],
+                    ["Judgement", "All enemies take 1 immediate damage, then 1 damage per Player action for 3 turns."],
+                    ["Hierophant", "Restore MP equal to current HP without spending HP; overflow raises MAX MP and grants one extra Player action."],
+                    ["Fool", "Seal all abilities for 1 turn; the next Ability or Skill gains +3 damage."]
                 ]}
             ],
             note: "Gambler has Shoot and Coin Toss as Class Abilities; Take Cover replaces shared Guard. Bluff is WIP-only. Six of the twelve chamber outcomes are currently specified."
@@ -6880,22 +6886,22 @@ function renderCharacterSelect() {
             role: "Soul-energy combatant // living-flesh cultivation",
             description: "A soul-energy combatant who cultivates living flesh into persistent clones and commands its Companions through direct Action Commands.",
             abilities: [
-                ["Shoot", "Standard Player Shoot action."],
-                ["Absorb", "Medium Chance (40%) to kill a randomly selected living Companion. On success, the caster gains 1 HP per turn for 2 turns; on failure, the caster takes 2 damage. Requires a living Companion."],
-                ["Point", "Costs 2 Player HP and requires at least 3 HP. Commands every living Companion to deal exactly 1 damage to the selected enemy during the Player turn. If no living Companion exists, creates an Organelle that strikes for half the Player's HP after the cost, then joins a Companion slot after the Player turn."]
+                ["Shoot", "0 cost; standard Player Shoot. While Crystallize is active, a successful hit has a 65% chance to fire one additional Shoot at the same target and an independent 40% chance to Reverberate against all living enemies."],
+                ["Absorb", "0 MP; requires a living Companion and has a 40% chance to kill one randomly selected Companion. Success: caster regenerates 1 HP at the start of its next 2 turns and takes at most 1 damage per hit during the following Enemy turn. Failure: caster takes 2 damage."],
+                ["Point", "Costs 1 HP; requires at least 2 HP. Living Companions each deal 1 damage to the target. With no living Companion, creates an Organelle that strikes for half post-cost Player HP and enters a slot with Bio Resilience equal to 50% of post-cost Player HP."]
             ],
             disciplines: [
                 { id: "homunculus_arts", name: "Homunculus Arts", description: "A three-facet Player Crystal system. Successful Shoot hits are the only source of Player facets and also apply temporary Enemy Crystal Stacks for Stun buildup.", abilities: [
-                    ["Crystallize / Process", "Costs 2 MP. Opens a two-Player-turn window: successful Player and automated Perfect Clone Shoot hits generate Player Crystal Facets and apply Enemy Crystal Stacks, each capped at 3. During the window, each hit adds 10 percentage points to the target's cumulative Stun chance; successful Stun resets that chance. Enemy Crystal Stacks and Stun buildup expire two turns after their latest application. Process instantly kills an enemy with 3 Enemy Crystal Stacks and heals Player and each living Companion by 3 HP. One Player-turn cooldown after the window ends."],
-                    ["Point // Crystal", "When targeting an enemy with 3 Enemy Crystal Stacks, Point clears the Player's accumulated Crystal Facets but preserves the enemy's Stacks. It then checks living Companions in slot order: skips Perfect Clones, forces the next flesh clone's evolution, kills a non-Flesh Companion with no bonus, or heals Player 1 HP if both living slots are Perfect Clones."],
-                    ["Prime / Detonate", "Prime costs 2 MP and does not consume the Player turn. Living Companions keep their normal actions and gain +1 damage on their next Companion turn only; a Primed Companion killed before Detonate deals 1 damage to its attacker. On the next Player turn, Detonate requires at least one Player Crystal Facet and hits every enemy for Player facets consumed + surviving Primed Companions. Each survivor has a 20% chance to survive the explosion and a 65% chance to bond into a Perfect Clone."]
+                    ["Crystallize / Process", "Costs 1 MP; active through the next 2 complete Player turns. Successful Player and Perfect Clone Shoot hits guarantee a Player Facet and Enemy Crystal Stack; each hit adds 10 percentage points to Stun chance. At 3 facets, the next Shoot deals triple damage and clears crystal state. Process unlocks against an enemy with 3 stacks: instant kill and heal Player and living Companions by 3 HP."],
+                    ["Point // Crystal", "If target has 3 Enemy Crystal Stacks, clears Player Facets but keeps enemy stacks, then resolves the next living Companion in slot order: skips Perfect Clone, evolves flesh clones one stage, kills a non-flesh Companion, or heals Player 1 HP if both slots are Perfect Clones."],
+                    ["Prime / Detonate", "Prime costs 1 MP and no Player turn; Companions keep normal actions and gain +1 damage on their next turn. A Primed Companion killed before Detonate deals 1 damage to its attacker. Detonate on the next Player turn requires a Facet and hits all enemies for consumed Facets + surviving Primed Companions. Survivors have 20% survival and 65% bonding chances."]
                 ]},
                 { id: "body_horror", name: "Body Horror", description: "A living-flesh cultivation system represented by a Player-HP Heart and two clone-growth slots.", abilities: [
-                    ["Split Off", "Passive at Player-turn start: sheds 1 Player HP to create a 1-HP Pound of Flesh. Not an Action Command."],
-                    ["Pound of Flesh", "1 HP; automatic Base Attack deals 1 damage and costs 1 HP. Medium Chance (40%) Wild Growth once per Player turn evolves it into Organelle."],
-                    ["Organelle", "Starts at 2 HP with no MAX HP cap. +1 expiry turn; Medium Chance (40%) to draw aggression; High Chance (65%) to Absorb another living Companion on its turn. After gaining 3 HP, High Chance (65%) to evolve into Perfect Clone."],
-                    ["Perfect Clone", "5 HP, no expiry. Genetic Hardening adds 1 damage per Organelle HP above 3. Low Chance (20%) automatic Shoot at Player-turn start."],
-                    ["Heart", "Click to spend 1 Player HP and restore 1 HP to every living clone. Greyed out with no living clones."]
+                    ["Split Off", "Passive at Player-turn start after its 1-turn cooldown; sheds 1 HP and creates a 1-HP Pound of Flesh in a free slot, or force-evolves the next eligible flesh clone one stage if both slots are occupied. Not an Action Command."],
+                    ["Pound of Flesh", "1 HP; 40% Substantiate chance to die at its Companion-turn start. If it survives, 65% Wild Growth chance to become Organelle; no attack. Expires after 2 turns if unevolved."],
+                    ["Organelle", "Starts at 2 HP, no MAX HP cap; expiry +1 turn. 40% Substitution chance to absorb the Player's next hit. 65% chance to Absorb another Companion on its turn; its next turn after evolution prioritizes a 65% Perfect Clone evolution attempt."],
+                    ["Perfect Clone", "5 HP, no expiry. Each Companion turn: 20% destabilization death check, then 65% chance to Shoot a random living enemy if it survives. +1 damage per Organelle HP gained above 3."],
+                    ["Heart", "Costs 1 Player HP; once per Player turn, overheals every living Companion by 1 HP without a cap. With no Companion, creates an Organelle if Player has at least 2 HP."]
                 ]}
             ]
         }
