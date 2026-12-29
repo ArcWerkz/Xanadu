@@ -3,7 +3,7 @@
 **Status:** Partially implemented — runtime source-sandbox selection is implemented; cross-world data streaming remains proposed.  
 **Authority:** The implemented entry-page behavior is documented as current runtime behavior. The separate world-data streaming design remains exploratory and does not authorize its implementation.  
 **Scope:** Distinguishes selecting an entire Xanadu runtime from a Git branch from the future capability of streaming independent world-area data during gameplay.  
-**Current capability:** The browser entry page lets the user select a repository branch, resolves it to an immutable commit SHA, and loads the complete runtime entry module from that revision. The selected branch is retained for the current browser tab session.  
+**Current capability:** The browser entry page lets the user select a repository branch, resolves it to an immutable commit SHA, and loads the complete runtime entry module from that revision. The loaded runtime remains pinned to that commit for its lifetime; every fresh page load or reload presents the selector again.
 **Future proposal:** Treat each major-area branch as a content sandbox and stream declarative world data from it when a transition marker requests it, while keeping shared executable authorities on a stable runtime branch.
 
 ## 1. Intent
@@ -361,8 +361,8 @@ The selector is part of the root index.html entry shell, outside CORE and the Ge
 3. **User selection:** LOAD calls window.XANADU_BOOT.start(branchSelect.value). Empty or invalid branch names are rejected.
 4. **Resolve branch:** The entry shell requests the latest commit for the chosen branch through GitHub's Commits API and validates the returned 40-character SHA.
 5. **Pin and import:** It imports Authorities/00_CORE/CORE_ENTRY.js from jsDelivr using that commit SHA. The selected branch name is also passed as the xanaduRef query parameter so CORE can resolve branch-sensitive content from the same source ref. Relative module imports are rooted at the pinned commit.
-6. **Successful startup:** After module import succeeds, the selected branch name is stored in sessionStorage under xanadu.sourceBranch; the selector is hidden.
-7. **Successful startup:** The entry shell marks its in-memory `window.XANADU_BOOT.state.branchSelected` flag true and hides the selector after the selected entry module imports successfully.
+6. **Successful startup:** The entry shell marks its in-memory `window.XANADU_BOOT.state.branchSelected` flag true and hides the selector after the selected entry module imports successfully. No branch choice or selector-dismissal state is written to browser storage.
+
 8. **Reload:** The browser creates a new entry-shell runtime state with `branchSelected: false`. The selector therefore appears on every fresh page load and reload; no branch choice or selector-dismissal flag is restored from browser storage.
 9. **Load failure:** The in-memory selection flag remains false, the selector is shown, and the controls are re-enabled for retry. If the branch-list request fails, the two HTML fallback options remain available.
 
@@ -373,11 +373,11 @@ The selected branch is pinned to the commit SHA resolved for that startup. The b
 - The selector belongs to the root entry shell in index.html.
 - It is independent of CORE's Gearbox/Service Panel, gameplay UI, map loading, and in-game navigation.
 - Loading a map or proceeding through gameplay does not call the selector or reopen it.
-- CORE receives the selected source ref for source-sensitive content lookup; it does not own the entry-page dropdown or its session-storage lifecycle.
+- CORE receives the selected source ref for source-sensitive content lookup; it does not own the entry-page dropdown or its browser-storage lifecycle.
 - No gameplay Authority version is changed by branch selection.
 
 ### 16.6 Current behavior versus a possible future lifecycle
 
-The current same-tab reload behavior is automatic resume. A requirement to display the selector on every fresh page load/reload would be a behavior change to entry-shell startup logic; it is not what the current code does. This dossier records the existing implementation and does not authorize that change.
+The current behavior is to display the selector on every fresh page load and reload. The selected branch is pinned only for the lifetime of the loaded runtime; no automatic branch resume or browser-storage persistence occurs. The in-memory `branchSelected` flag prevents the selector from reappearing during ordinary gameplay after a successful load.
 
 **Current conclusion:** Git branches are usable as independently selectable Xanadu runtime/game-mode sandboxes. They are virtual-server-like only in the limited source/runtime-selection sense. Hosted servers, multiplayer isolation, cross-branch live switching, and cross-branch world streaming remain separate capabilities and are not provided by the dropdown.
