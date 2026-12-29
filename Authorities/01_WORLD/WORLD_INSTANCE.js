@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.36
+   Version: 1.7.37
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -423,6 +423,66 @@ export function createWorldInstance(options = {}) {
     );
 
     scene.add(overhead);
+
+    /* -----------------------------------------------------
+       MAP-MAP LIGHT OVERRIDES
+       ----------------------------------------------------- */
+
+    const mapMapPayload = mapData?.mapMap || null;
+    if (mapMapPayload !== null && (
+        mapMapPayload.version !== 1 ||
+        !mapMapPayload.data ||
+        typeof mapMapPayload.data !== "object" ||
+        Array.isArray(mapMapPayload.data)
+    )) {
+        throw new TypeError("[XANADU] World Instance received invalid Map-Map data.");
+    }
+    const mapMapObjects = mapMapPayload?.data?.objects;
+    if (mapMapObjects !== undefined && (
+        !mapMapObjects ||
+        typeof mapMapObjects !== "object" ||
+        Array.isArray(mapMapObjects)
+    )) {
+        throw new TypeError("[XANADU] Map-Map object settings must be an object.");
+    }
+
+    for (const placement of mapData?.placements || []) {
+        const placementKey = [
+            placement.x,
+            placement.z,
+            placement.slot || "center",
+            placement.direction || "",
+            placement.type
+        ].join(",");
+        const settings = mapMapObjects?.[placementKey]?.light;
+        if (!settings || settings.enabled !== true) continue;
+
+        const intensity = Number(settings.intensity);
+        const warmth = Number(settings.warmth);
+        const offsetX = Number(settings.offsetX);
+        const offsetZ = Number(settings.offsetZ);
+        if (
+            !Number.isFinite(intensity) || intensity < 0 || intensity > 10 ||
+            !Number.isFinite(warmth) || warmth < -1 || warmth > 1 ||
+            !Number.isFinite(offsetX) || offsetX < -10 || offsetX > 10 ||
+            !Number.isFinite(offsetZ) || offsetZ < -10 || offsetZ > 10 ||
+            typeof settings.color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(settings.color)
+        ) {
+            throw new TypeError("[XANADU] Map-Map Light settings are outside their supported ranges.");
+        }
+
+        const color = new THREE.Color(settings.color);
+        const warmthTarget = new THREE.Color(warmth < 0 ? 0x9bbcff : 0xffa45c);
+        color.lerp(warmthTarget, Math.abs(warmth) * 0.65);
+        const light = new THREE.PointLight(color, intensity, 8, 2);
+        light.name = "MAP_MAP_LIGHT_" + placementKey;
+        light.position.set(
+            placement.x + 0.5 + offsetX,
+            1.4,
+            placement.z + 0.5 + offsetZ
+        );
+        world.add(light);
+    }
 
     /* -----------------------------------------------------
        FLOOR
