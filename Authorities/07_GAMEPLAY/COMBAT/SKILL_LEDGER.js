@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.47
+ * Version: 1.0.48
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -30,7 +30,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.47";
+const VERSION = "1.0.48";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -334,16 +334,19 @@ const DEFINITIONS = {
         targets: ["all_living_enemies", "dog"],
         damageMaxHpPercent: 0.50
       },
-      onAnyKill: {
+      onEnemyKill: {
         byproduct: "bakaneko_coin",
         chance: "high",
         chanceValue: 0.75,
         activation: "automatic",
         inventoryItem: false,
         window: "next_enemy_round",
+        survivalTrigger: "first_positive_enemy_damage_that_would_leave_player_below_20_percent_max_hp",
         survivalChance: 0.40,
+        protectUntil: "end_of_enemy_round",
         restorePlayerHpToMaxPercent: 0.20,
-        dissolve: ["after_use", "when_player_returns"]
+        restoreTiming: "after_all_round_end_effects",
+        dissolve: ["after_failed_roll", "after_successful_use", "when_player_returns_unused"]
       }
     },
     rulesStatus: "defined"
