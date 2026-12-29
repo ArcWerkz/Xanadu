@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.4";
+const AUTHORITY_VERSION = "1.27.5";
 
 const xmapPreviewTasks = new Map();
 
@@ -127,7 +127,12 @@ const state = {
     uiuxLogs: [],
     worldLogSnapshot: null,
     messageSpeed: 1,
-    logBookRefresh: null
+    logBookRefresh: null,
+    diagnosticsCapture: false,
+    diagnosticsFrameHandle: null,
+    diagnosticsFrameCount: 0,
+    diagnosticsLastSample: 0,
+    diagnosticsFps: 0
 };
 
 const PANELS = ["ABILITIES", "DOG", "HOUND", "OCCULT", "PURIFICATION"];
@@ -1706,6 +1711,7 @@ function createStyles() {
 
         .xan-logbook-glyph{position:absolute;z-index:30;top:8px;left:48px;width:34px;height:32px;display:grid;place-items:center;padding:0;color:#d6ad58;background:rgba(8,8,7,.92);border:1px solid #494238;cursor:pointer;pointer-events:auto}.xan-logbook-glyph svg{width:23px;height:23px;display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
         .xan-logbook-glyph:hover,.xan-logbook-glyph[aria-expanded="true"]{color:#fff0c9;border-color:#c29a54;background:#29251e}
+        .xan-diagnostics-fps{position:absolute;z-index:30;top:8px;left:86px;padding:8px 9px;background:rgba(8,8,7,.92);border:1px solid #494238;color:#d6ad58;font:10px monospace;pointer-events:none}
         .xan-logbook{position:absolute;z-index:29;top:56px;left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 28px));height:min(560px,calc(100% - 90px));display:flex;flex-direction:column;background:rgba(17,16,14,.98);border:1px solid #8c7045;box-shadow:0 12px 38px rgba(0,0,0,.72);pointer-events:auto}
         .xan-logbook[hidden]{display:none!important}.xan-logbook-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;color:#d6ad58;border-bottom:1px solid #494238;letter-spacing:3px;font:12px monospace}
         .xan-logbook-close{background:none;border:0;color:#d6ad58;font-size:23px;cursor:pointer}.xan-logbook-tabs,.xan-logbook-subtabs{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid #39342b;flex-wrap:wrap}
@@ -3257,6 +3263,7 @@ function createInterface(mount) {
                 <button type="button" data-logbook-tab="Battle">BATTLE</button>
                 <button type="button" data-logbook-tab="Map">MAP</button>
                 <button type="button" data-logbook-tab="World">WORLD</button>
+                <button type="button" data-logbook-tab="Diagnostics">DIAG</button>
             </nav>
             <nav class="xan-logbook-subtabs" data-role="logbook-subtabs" aria-label="Runtime sections">
                 <button type="button" data-runtime-segment="Runtime_Talk" class="active">TALK</button>
@@ -6538,6 +6545,46 @@ function formatRuntimeEvent(event) {
     return parts.join(" — ");
 }
 
+
+function diagnosticsZipCrc32(bytes) {
+ let crc=0xffffffff; for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^(0xedb88320&-(crc&1));} return (crc^0xffffffff)>>>0;
+}
+function diagnosticsZip(files) {
+ const encoder=new TextEncoder(),local=[],central=[];let offset=0;
+ const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+ const now=new Date(),time=(now.getHours()<<11)|(now.getMinutes()<<5)|Math.floor(now.getSeconds()/2),date=((Math.max(1980,now.getFullYear())-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+ for(const file of files){const name=encoder.encode(file.name),data=encoder.encode(file.content),crc=diagnosticsZipCrc32(data);
+ const head=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(time),...u16(date),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...name]);
+ local.push(head,data);central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(time),...u16(date),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset),...name]));offset+=head.length+data.length;}
+ const size=central.reduce((sum,part)=>sum+part.length,0),end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(size),...u32(offset),...u16(0)]);
+ return new Blob([...local,...central,end],{type:"application/zip"});
+}
+async function downloadDiagnosticLogs(){
+ const runtime=window.XANADU_RUNTIME_PERSISTENCE,segments={};
+ for(const key of ["Runtime_Talk","Runtime_Inspect","Runtime_Notification_Party"])segments[key]=await runtime?.getSegmentLog?.(key)||state.runtimeLogs[key]||[];
+ const uiux=await window.XANADU_INTERACT_UIUX_PERSISTENCE?.getEvents?.(100)||state.uiuxLogs;
+ const files=[
+ {name:"gameplay-event-log.json",content:JSON.stringify(state.gameplay?.getState?.()?.log||state.data?.log||[],null,2)},
+ {name:"runtime-history.json",content:JSON.stringify(segments,null,2)},
+ {name:"uiux-history.json",content:JSON.stringify(uiux,null,2)},
+ {name:"diagnostics.json",content:JSON.stringify({exportedAt:new Date().toISOString(),interfaceAuthority:AUTHORITY_VERSION},null,2)}];
+ const url=URL.createObjectURL(diagnosticsZip(files)),link=document.createElement("a");link.href=url;link.download="xanadu-logs-"+new Date().toISOString().replace(/[:.]/g,"-")+".zip";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function diagnosticsFrame(now){
+ if(!state.diagnosticsCapture)return;state.diagnosticsFrameCount++;if(!state.diagnosticsLastSample)state.diagnosticsLastSample=now;
+ const elapsed=now-state.diagnosticsLastSample;if(elapsed>=500){state.diagnosticsFps=state.diagnosticsFrameCount*1000/elapsed;state.diagnosticsFrameCount=0;state.diagnosticsLastSample=now;
+ const badge=state.root?.querySelector("[data-diagnostics-live-fps]");if(badge)badge.textContent=state.diagnosticsFps.toFixed(1)+" FPS";
+ const readout=state.root?.querySelector("[data-diagnostics-fps]");if(readout)readout.textContent="FPS "+state.diagnosticsFps.toFixed(1);}
+ state.diagnosticsFrameHandle=requestAnimationFrame(diagnosticsFrame);
+}
+function setDiagnosticsCapture(enabled){
+ state.diagnosticsCapture=Boolean(enabled);if(state.diagnosticsFrameHandle!==null)cancelAnimationFrame(state.diagnosticsFrameHandle);
+ state.diagnosticsFrameHandle=null;state.diagnosticsFrameCount=0;state.diagnosticsLastSample=0;
+ const glyph=state.root?.querySelector("[data-logbook-toggle]");let badge=state.root?.querySelector("[data-diagnostics-live-fps]");
+ if(state.diagnosticsCapture){if(!badge&&glyph){badge=element("span","xan-diagnostics-fps");badge.dataset.diagnosticsLiveFps="true";glyph.insertAdjacentElement("afterend",badge);}if(badge)badge.textContent="— FPS";state.diagnosticsFrameHandle=requestAnimationFrame(diagnosticsFrame);}
+ else if(badge)badge.remove();renderLogBook();
+}
+
 function renderLogBook() {
     const panel = state.root?.querySelector('[data-role="logbook"]');
     if (!panel) return;
@@ -6556,7 +6603,13 @@ function renderLogBook() {
     const actions = panel.querySelector('[data-role="logbook-actions"]');
     clear(content); clear(actions);
     const entries = [];
-    if (state.logBookTab === "Runtime") {
+    if (state.logBookTab === "Diagnostics") {
+        const capture=element("button","",state.diagnosticsCapture?"STOP FPS CAPTURE":"CAPTURE FPS");capture.type="button";capture.dataset.diagnosticsCapture="true";actions.appendChild(capture);
+        const fps=element("span","",state.diagnosticsCapture?"FPS "+state.diagnosticsFps.toFixed(1):"FPS capture idle");fps.dataset.diagnosticsFps="true";actions.appendChild(fps);
+        const download=element("button","","DOWNLOAD LOGS (.ZIP)");download.type="button";download.dataset.diagnosticsDownload="true";actions.appendChild(download);
+        const refresh=element("button","","REFRESH LOGS");refresh.type="button";refresh.dataset.diagnosticsRefresh="true";actions.appendChild(refresh);
+        content.appendChild(element("div","xan-logbook-empty","Reinitialize cached log views from the latest persisted entries. Histories, gameplay state, World state, and running services are preserved."));
+    } else if (state.logBookTab === "Runtime") {
         entries.push(...(state.runtimeLogs[state.runtimeSegment] || []).map(event => ({ kind:"runtime", event, timestamp:event.timestamp, text:formatRuntimeEvent(event), refs:event.result?.worldReferences || [] })));
     } else if (state.logBookTab === "Battle") {
         if (state.battleLogTab === "Battle") {
@@ -7279,6 +7332,9 @@ function handleClick(event) {
     if (target.closest("[data-logbook-close]") && state.root.contains(target.closest("[data-logbook-close]"))) { state.logBookOpen = false; renderLogBook(); return; }
     const logBookTab = target.closest("[data-logbook-tab]");
     if (logBookTab && state.root.contains(logBookTab)) { state.logBookTab = logBookTab.dataset.logbookTab; renderLogBook(); if (state.logBookTab === "UI/UX") loadUiuxLogs().catch(error => console.warn("[XANADU] UI/UX log could not be loaded.", error)); return; }
+    const diagnosticsCapture=target.closest("[data-diagnostics-capture]");if(diagnosticsCapture&&state.root.contains(diagnosticsCapture)){setDiagnosticsCapture(!state.diagnosticsCapture);return;}
+    const diagnosticsDownload=target.closest("[data-diagnostics-download]");if(diagnosticsDownload&&state.root.contains(diagnosticsDownload)){diagnosticsDownload.disabled=true;downloadDiagnosticLogs().catch(error=>console.error("[XANADU] Log export failed.",error)).finally(()=>{if(diagnosticsDownload.isConnected)diagnosticsDownload.disabled=false;});return;}
+    const diagnosticsRefresh=target.closest("[data-diagnostics-refresh]");if(diagnosticsRefresh&&state.root.contains(diagnosticsRefresh)){diagnosticsRefresh.disabled=true;refreshFromAuthorities().then(()=>{state.logBookTab="Diagnostics";renderLogBook();}).catch(error=>{console.error("[XANADU] Log cache refresh failed.",error);diagnosticsRefresh.disabled=false;});return;}
     const runtimeSegment = target.closest("[data-runtime-segment]");
     if (runtimeSegment && state.root.contains(runtimeSegment)) { state.runtimeSegment = runtimeSegment.dataset.runtimeSegment; renderLogBook(); return; }
     const battleLogTab = target.closest("[data-battle-log-tab]");
