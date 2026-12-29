@@ -447,3 +447,9 @@ This section records the required architecture and behavior; runtime changes and
 - Turn Authority **1.3.21** owns actor-linked glyph records and the active actor ID. Party and Enemy pools register each living participant by stable Battle participant ID. A consumed glyph is associated with the actor whose action consumed it; bonus glyphs are registered to the actor receiving the extra action.
 - CORE_ENTRY **1.9.173** sets the executing Companion / Enemy as active before its scheduled action. Actor-only state publications refresh the Interface but do not replay phase-transition presentation; the presentation key is phase + round.
 - Interface Authority **1.27.11** derives wounded from HP ≤50% max HP and ailment from DoT / disabling conditions, and suppresses glyphs for dead, inactive, ineligible, or removed participants. Actor state remains owned by Battle; Turn owns sequencing and glyph association; Interface only renders.
+
+
+## Current runtime versions
+Battle Authority **1.1.5** · Turn Authority **1.3.21** · CORE_ENTRY **1.9.174** · Interface Authority **1.27.11**.
+
+The Battle/Turn Node suite now includes actor-linked glyph consumption, bonus-action ownership, active actor updates, validation, and restoration coverage. Full CI verification is pending.
