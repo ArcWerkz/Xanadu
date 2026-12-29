@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.160
+   Version: 1.9.161
 
    Responsibilities:
    - Register all runtime authorities.
@@ -148,7 +148,7 @@ let gameplayBlobRuntime = null;
 let hostileBlobRuntime = null;
 let worldBlobRuntime = null;
 let battleBlobRuntime = null;
-let runtimeBlobRuntime = null;
+let runtimeBlobRuntime = null;\nlet interactUiuxBlobRuntime = null;\nconst interactUiuxModelReaders = new Map();
 let worldRestoreUnsubscribe = null;
 let talkerMapData = null;
 const talkerRecords = new Map();
@@ -259,22 +259,169 @@ function startRuntimeBlobCapture() {
     return runtimeBlobRuntime;
 }
 
+function registerInteractUiuxModelReader(modelId, reader) {
+    if (typeof modelId !== "string" || !modelId.trim() || typeof reader !== "function") {
+        throw new TypeError("[XANADU] Interact UI/UX model reader registration is invalid.");
+    }
+    interactUiuxModelReaders.set(modelId, reader);
+}
+
+async function readInteractUiuxModelContext() {
+    const context = {};
+    for (const [modelId, reader] of interactUiuxModelReaders) {
+        context[modelId] = await reader();
+    }
+    return context;
+}
+
+function configureInteractUiuxModelReaders() {
+    registerInteractUiuxModelReader("Gameplay", () => {
+        const snapshot = GAME_STATE_AUTHORITY.getState();
+        return {
+            authorityId: GAME_STATE_AUTHORITY.id,
+            authorityVersion: GAME_STATE_AUTHORITY.version,
+            revision: GAME_STATE_AUTHORITY.getRevision(),
+            playerClass: snapshot.player?.class || null,
+            playerLevel: snapshot.player?.level ?? null,
+            playerHp: snapshot.player?.hp ?? null,
+            playerMaxHp: snapshot.player?.maxHp ?? null,
+            inventoryCount: Array.isArray(snapshot.inventory) ? snapshot.inventory.length : 0
+        };
+    });
+    registerInteractUiuxModelReader("World", () => {
+        const snapshot = WORLD_AUTHORITY.getState();
+        return {
+            authorityId: WORLD_AUTHORITY.id,
+            authorityVersion: WORLD_AUTHORITY.version,
+            revision: WORLD_AUTHORITY.getRevision(),
+            mapId: snapshot.mapId || null,
+            fieldObjectCount: Array.isArray(snapshot.fieldObjects) ? snapshot.fieldObjects.length : 0,
+            runtimeRecordCount: Array.isArray(snapshot.runtimeRecords) ? snapshot.runtimeRecords.length : 0
+        };
+    });
+    registerInteractUiuxModelReader("Hostile", () => {
+        const encounter = YOMA_ENCOUNTER_AUTHORITY.getState();
+        const manifestations = YOMA_MANIFESTATION_AUTHORITY.getState();
+        return {
+            categoryVersion: "0.1.0",
+            encounterAuthorityVersion: YOMA_ENCOUNTER_AUTHORITY.version,
+            manifestationAuthorityVersion: YOMA_MANIFESTATION_AUTHORITY.version,
+            movementSteps: encounter.movementSteps,
+            encounterNumber: encounter.encounterNumber,
+            manifestationCount: manifestations.manifestationCount,
+            activeManifestationCount: manifestations.availableCount,
+            stalkerMarkerCount: activeStalkerMarkers.length,
+            mapId: WORLD_AUTHORITY.getMapData()?.id || null
+        };
+    });
+    registerInteractUiuxModelReader("Runtime", async () => {
+        const file = await runtimeBlobRuntime?.receptacle?.getCurrentFile?.();
+        const segments = file?.segments || {};
+        return {
+            receptacleVersion: "0.1.0",
+            revision: file?.revision ?? null,
+            eventCounts: {
+                Runtime_Talk: Array.isArray(segments.Runtime_Talk) ? segments.Runtime_Talk.length : 0,
+                Runtime_Inspect: Array.isArray(segments.Runtime_Inspect) ? segments.Runtime_Inspect.length : 0,
+                Runtime_Notification_Party: Array.isArray(segments.Runtime_Notification_Party) ? segments.Runtime_Notification_Party.length : 0
+            }
+        };
+    });
+    registerInteractUiuxModelReader("Battle", () => {
+        const snapshot = battleBlobRuntime?.authority?.getState?.() || null;
+        const battle = snapshot?.battle || BATTLE_AUTHORITY.getPersistenceSnapshot();
+        const turn = snapshot?.turn || TURN_AUTHORITY.getPersistenceSnapshot();
+        return {
+            persistenceVersion: "0.1.0",
+            battleAuthorityVersion: BATTLE_AUTHORITY.version,
+            turnAuthorityVersion: TURN_AUTHORITY.version,
+            battleRevision: BATTLE_AUTHORITY.getRevision(),
+            turnRevision: TURN_AUTHORITY.getRevision(),
+            phase: battle.phase,
+            encounterId: battle.encounterId,
+            participantCount: Array.isArray(battle.participants) ? battle.participants.length : 0,
+            turnPhase: turn.phase,
+            turnRound: turn.round,
+            activeActorId: turn.activeActorId
+        };
+    });
+}
+
+function startInteractUiuxBlobCapture() {
+    if (interactUiuxBlobRuntime) {
+        interactUiuxBlobRuntime.close().catch(error =>
+            console.error("[XANADU] Previous Interact UI/UX capture did not close cleanly.", error)
+        );
+        interactUiuxBlobRuntime = null;
+    }
+    const sessionId = getSessionSeed();
+    if (!sessionId) {
+        console.error("[XANADU] Interact UI/UX persistence was not started because the canonical session seed is missing.");
+        return null;
+    }
+    configureInteractUiuxModelReaders();
+    const sources = [
+        GAME_STATE_AUTHORITY,
+        WORLD_AUTHORITY,
+        YOMA_ENCOUNTER_AUTHORITY,
+        YOMA_MANIFESTATION_AUTHORITY,
+        battleBlobRuntime?.authority
+    ].filter(source => source && typeof source.subscribe === "function");
+    interactUiuxBlobRuntime = createInteractUiuxBlobRuntime({
+        sessionId,
+        interfaceAuthority: INTERFACE_AUTHORITY,
+        readModels: readInteractUiuxModelContext,
+        sources,
+        onError: (error, context) =>
+            console.error("[XANADU] Interact UI/UX persistence capture failed.", context, error)
+    });
+    if (!interactUiuxBlobRuntime.enabled) {
+        console.warn("[XANADU] Interact UI/UX persistence is disabled for this session.", interactUiuxBlobRuntime.error);
+        return interactUiuxBlobRuntime;
+    }
+    if (typeof window !== "undefined") {
+        window.XANADU_INTERACT_UIUX_PERSISTENCE = Object.freeze({
+            getStatus: () => interactUiuxBlobRuntime?.getStatus?.() || { enabled: false },
+            getLatestEvent: () => interactUiuxBlobRuntime?.receptacle?.getLatestEvent?.() || null,
+            readBlob: token => interactUiuxBlobRuntime?.receptacle?.readBlob?.(token),
+            restoreExact: token => interactUiuxBlobRuntime?.restoreExact?.(token),
+            captureNow: (reason, source) => interactUiuxBlobRuntime?.captureNow?.(reason, source),
+            flush: () => interactUiuxBlobRuntime?.flush?.(),
+            registerModelReader: registerInteractUiuxModelReader
+        });
+    }
+    console.info("[XANADU] Interact UI/UX cross-model persistence connected.", {
+        sessionId,
+        models: [...interactUiuxModelReaders.keys()]
+    });
+    return interactUiuxBlobRuntime;
+}
+
 function recordRuntimeTalk(eventType, result = {}, source = "CORE_ENTRY") {
-    return runtimeBlobRuntime?.headless?.Runtime_Talk?.({
+    const task = runtimeBlobRuntime?.headless?.Runtime_Talk?.({
         eventType, result, source
     }) || Promise.resolve(null);
+    task.then(() => interactUiuxBlobRuntime?.captureNow?.("runtime-context:" + eventType, "Runtime_Talk"))
+        .catch(error => console.error("[XANADU] Interact UI/UX Runtime context capture failed.", error));
+    return task;
 }
 
 function recordRuntimeInspect(eventType, result = {}, source = "CORE_ENTRY") {
-    return runtimeBlobRuntime?.headless?.Runtime_Inspect?.({
+    const task = runtimeBlobRuntime?.headless?.Runtime_Inspect?.({
         eventType, result, source
     }) || Promise.resolve(null);
+    task.then(() => interactUiuxBlobRuntime?.captureNow?.("runtime-context:" + eventType, "Runtime_Inspect"))
+        .catch(error => console.error("[XANADU] Interact UI/UX Runtime context capture failed.", error));
+    return task;
 }
 
 function recordRuntimeNotificationParty(eventType, result = {}, source = "CORE_ENTRY") {
-    return runtimeBlobRuntime?.headless?.Runtime_Notification_Party?.({
+    const task = runtimeBlobRuntime?.headless?.Runtime_Notification_Party?.({
         eventType, result, source
     }) || Promise.resolve(null);
+    task.then(() => interactUiuxBlobRuntime?.captureNow?.("runtime-context:" + eventType, "Runtime_Notification_Party"))
+        .catch(error => console.error("[XANADU] Interact UI/UX Runtime context capture failed.", error));
+    return task;
 }
 
 function startBattleBlobCapture(captureInitialState = true) {
@@ -9625,7 +9772,7 @@ console.info(
            ================================================= */
 
         connectBattleSystems(runtime);
-        startBattleBlobCapture();
+        startBattleBlobCapture();\n        startInteractUiuxBlobCapture();
         WORLD_AUTHORITY.setStepHandler(handlePlayerStep);
         WORLD_AUTHORITY.setEncounterStepModifier(() => {
             if (spectreProtectionStepsRemaining <= 0) return 1;
@@ -9739,7 +9886,7 @@ console.info(
                     hunterPoachSkipNextPlayerTurn=false; hunterShotCorrection=null; mercenarySedativeSkipNextPlayerTurn=false; gamblerCylinderState=null; companionTurnState=null; spectreProtectionStepsRemaining=0; activeTalkerEncounter=null;
                     startHostileBlobCapture();
                     startWorldBlobCapture();
-                    startBattleBlobCapture();
+                    startBattleBlobCapture();\n        startInteractUiuxBlobCapture();
                     GAME_STATE_AUTHORITY.addLog("Run reset. The instance has returned to its beginning.","system");
                     console.info("[XANADU] Run reset to the current instance starting position.");
                 } catch(error){GAME_STATE_AUTHORITY.addLog("Run reset failed: "+error.message,"system");console.error("[XANADU] Run reset failed.",error);}
@@ -9801,7 +9948,7 @@ console.info(
                     activeTalkerEncounter = null;
                     startHostileBlobCapture();
                     startWorldBlobCapture();
-                    startBattleBlobCapture();
+                    startBattleBlobCapture();\n        startInteractUiuxBlobCapture();
                     console.info("[XANADU] Fresh gameplay session prepared at the map's authored starting position.", {
                         player: GAME_STATE_AUTHORITY.getPlayerState(),
                         world: WORLD_AUTHORITY.getPlayerState()
