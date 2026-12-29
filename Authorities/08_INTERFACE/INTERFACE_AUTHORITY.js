@@ -7896,7 +7896,7 @@ function renderCharacterSelect() {
                     ["Split Off", "Passive at Player-turn start after a 1-Player-turn cooldown; sheds 1 HP and creates a 1-HP Pound of Flesh in a free slot, or force-evolves the next eligible flesh clone one stage if both slots are occupied. It does not consume the Player action."],
                     ["Pound of Flesh", "1 HP; Medium Chance (40%) to die at its Companion-turn start. If it survives, High Chance (75%) to evolve into Organelle; a failed attempt leaves it at 1 HP with no attack. Expires after 2 turns if unevolved."],
                     ["Organelle", "Starts at 2 HP with no MAX HP cap; reaching this stage extends expiry by 1 turn. Medium Chance (40%) Substitution to absorb the Player's next incoming damage instance. If another living Companion exists, High Chance (75%) to cast Absorb on its turn; after evolving, its next turn instead prioritizes one High Chance (75%) Perfect Clone evolution attempt."],
-                    ["Perfect Clone", "5 HP, no expiry. Each Companion turn: Low Chance (20%) destabilization death check, then High Chance (75%) to Shoot a random living enemy if it survives. Gains +1 damage for each Organelle HP gained above 3."],
+                    ["Perfect Clone", "5 HP, no expiry. Each Companion turn it first has a Low Chance (20%) to destabilize and die. If it survives, it is manually commanded with exactly two actions: Shoot (select a living enemy) or Absorb (randomly select another living Companion). Shoot retains Genetic Hardening and Soul Etcher crystal / Crystallize hit effects."],
                     ["Heart", "Costs 1 Player HP, does not consume the Player turn, and can be used once per Player turn. Overheals every living Companion by 1 HP without a MAX HP cap. With no living Companion, creates an Organelle instead if Player has at least 2 HP."]
                 ]}
             ]
@@ -7927,7 +7927,7 @@ function renderCharacterSelect() {
         "Empress":"CHAMBER EFFECT", "Tower":"CHAMBER EFFECT", "Judgement":"CHAMBER EFFECT", "Hierophant":"CHAMBER EFFECT", "Fool":"CHAMBER EFFECT",
         "Absorb":"0 MP", "Point":"1 HP", "Crystallize / Process":"1 MP", "Point // Crystal":"1 HP",
         "Prime":"1 MP", "Re-Genesis":"PLAYER TURN", "Split Off":"PASSIVE", "Pound of Flesh":"PASSIVE",
-        "Organelle":"PASSIVE", "Perfect Clone":"PASSIVE", "Heart":"1 HP"
+        "Organelle":"PASSIVE", "Perfect Clone":"SHOOT // ABSORB", "Heart":"1 HP"
     };
     const abilityMarkup = ability => {
         const [name, description] = ability;
