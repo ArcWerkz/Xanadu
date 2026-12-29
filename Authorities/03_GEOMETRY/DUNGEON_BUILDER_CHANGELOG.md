@@ -1,9 +1,9 @@
-# 2026-12-28 — Add dark-grey Battle Room terrain
+# 2026-12-29 — Give Stalkers a dedicated Battle Map room type
 
-- Dungeon Builder advanced to **1.7.6**.
-- Added `battleRoomDark` (`#404040`) as the dark-grey Stalker Battle Room terrain alongside yellow standard Battle Room and red Boss Room. CORE reserves this terrain for Stalker encounters only.
-- Added BMP palette import and XMAP/mapdata validation support. Battle Player placement and Battle Floor presets accept the new type; legacy yellow edge pixels retain their Yōma compatibility behavior.
-- Dark-grey Battle Room terrain is restricted to Battle Map floors and participates in the same contiguous-room footprint/capacity rules as other Battle Room terrain. Boss Yōma remain restricted to red Boss Room terrain.
+- Dungeon Builder advanced to **1.7.7**.
+- Renamed the dark-grey terrain to the dedicated `stalkerRoom` type (`#404040`), parallel to `bossRoom` and `battleRoom`. It is a distinct Stalker Room terrain, not a dark-grey variant of the standard Battle Room.
+- Updated BMP palette import, XMAP/mapdata validation, Battle Player placement, Battle Floor presets, and Free Draw tooling to use `stalkerRoom`. Legacy `battleRoomDark` mapdata is normalized on load.
+- Stalker Room terrain is restricted to Battle Map floors and participates in the same contiguous-room footprint/capacity rules as other Battle Map room types. CORE enforces Stalker-only encounter eligibility; Boss Yōma remain restricted to red Boss Room terrain.
 
 ## 2026-12-28 — Remove separate Stalker Footsteps placement
 
