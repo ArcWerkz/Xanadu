@@ -1,3 +1,17 @@
+## Battle phase transitions, actor registration, and Press Turn authority — architecture direction
+
+The Battle / Turn / Interface boundary is being clarified before runtime changes.
+
+- **Battle Authority** remains the owner of the active encounter and its registered participants, participant identity, encounter membership, participant log, and battle-local participant state. Hostile continues to own hostile-world entities and encounter initiation; Gameplay continues to own persistent Player and Companion progression/resources.
+- **Turn Authority** remains the sole owner of phase, round, active actor selection, action availability, and Party / Enemy Press Turn pools. Press Turn icons are charged when an individual participant action begins, not merely because a phase advances. One action consumes one icon regardless of target count; the existing consumption and spent-glyph rules remain unchanged.
+- **Actor registration** must provide a consistent Battle-facing identity and participation record for every actor that can enter the encounter: Player, special commanded Companions, automatic Companion-turn actors, summoned Charm Yōma, and hostile Yōma. The registration contract must make identity, side, ordering/slot, control mode, eligibility, and the authoritative owner/reference discoverable. It must not move actor stats, skills, effects, or persistent progression out of their existing owners. Exact field names and migration are subject to the source audit; this section does not authorize a duplicate actor-state store.
+- **Phase transition presentation** is a transient presentation gate between committed Battle phases. Turn Authority commits the destination phase and its Press Turn state first. CORE then holds phase-opening actor execution and player input until the transition presentation reports completion. The presentation gate cannot advance/rewind phases, grant/spend icons, select actors, or resolve actions.
+- Transition presentation state is not Battle participant state and is not part of the Battle / Turn persistence payload. Restoring a committed phase must not replay phase callbacks or leave the encounter permanently gated; restore/re-entry behavior must be handled explicitly by the implementation.
+- Existing battle-intro, ambush, boss-entry, victory, defeat, escape, and chained-encounter presentations remain distinct lifecycle events. Phase transitions must not replace or silently suppress those effects.
+
+This is an architecture direction for the next implementation pass, not a claim that the registration contract or transition gate is already implemented. The existing combat rules and action costs remain authoritative unless separately changed.
+
+
 ## Exploration deceptive-object interaction boundary
 
 The Eye acquisition ring and deceptive-object actions are exploration-only. The Eye remains unavailable during active battle and Talk phases; DISARM, LOCKPICK, EXTINGUISH, DEMOLISH, and DISPEL do not create combat actions or alter battle targeting, turn order, or combat resolution.
