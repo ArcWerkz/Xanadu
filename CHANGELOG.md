@@ -1,3 +1,9 @@
+## 2026-12-28 — Align Stalker decal facing and browser version checks
+
+- Aligned the footprint pair's rotation to the actual cardinal route segment, including when the Player turns or backtracks.
+- Updated the World browser integration test to validate the current World Authority, World Instance, and Interface version families instead of obsolete pinned versions.
+- Updated the Stalker dossier with route-aligned footprint orientation.
+
 ## 2026-12-28 — Add Stalker map-validation regression coverage
 
 - Added `Authorities/03_GEOMETRY/DUNGEON_BUILDER.test.mjs` to verify the Footsteps marker parses as a centered room marker, is rejected on Safe Room terrain, and is present in the `test-002` fixture.
