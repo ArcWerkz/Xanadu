@@ -97,3 +97,13 @@ The following dossier/catalogue contracts are not currently implemented end-to-e
 ## Audit boundary
 
 This is a source/dossier audit, not a live in-game visual or playtest certification. The chance corrections were verified by source inspection; no live browser or in-game combat test is claimed. Remaining entries describe current runtime limitations or registry drift and have not been implemented in this pass.
+
+
+## Map-Map implementation audit — 2026-12-29
+
+- **Runtime/configuration path:** World Instance **1.7.43** consumes the version-1 Map-Map payload carried by the XMAP map asset. The Designer stores authored Light/Ambient values, Candleholder offsets, and per-target material XML in that payload.
+- **Preview:** The Designer uses an isolated temporary World Instance. Setting-only Light/Candleholder updates can be applied in place through `updateMapMapData(payload)`; the Viewfinder refresh is debounced. The preview is a captured image, not a continuously interactive GL viewport.
+- **Material targets:** Floor tiles, authored wall meshes, and pillars receive stable IDs from authored mesh names. XML assignments use the existing Material Authority/Resources pipeline and metadata fallback. Malformed XML and duplicate target IDs are rejected; stale targets and unknown profiles are skipped with warnings.
+- **Emitter handle:** The main canvas crosshair adjusts selected enabled Light or Candleholder emitter X/Z offsets in Select mode. It does not move or rotate the source placement; one undo snapshot is recorded at drag start.
+- **Known limits:** Ambient AO remains stored-only; no shadow/surface-attenuation pipeline is present. Zone footprint runtime behavior, full prop/model editing, and snap-point editing remain unavailable. Browser interaction, WebGL appearance, texture loading, and XMAP round-trip behavior have not been verified.
+- **Status:** Documentation now matches the source-level implementation boundary recorded in `MAP_MAP_DOSSIER.md`. This is not a live-render or end-to-end persistence certification.
