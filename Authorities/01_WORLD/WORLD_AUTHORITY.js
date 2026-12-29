@@ -783,6 +783,10 @@ function validateSnapshot(snapshot) {
         if (!record || typeof record.id !== "string" || !record.id.trim() ||
             typeof record.kind !== "string" || !Number.isFinite(record.x) || !Number.isFinite(record.z) ||
             ids.has(record.id)) throw new TypeError("[XANADU] World field-object snapshot is invalid.");
+        if (record.kind === "talker" &&
+            (typeof record.talkerId !== "string" || record.encounterStart !== "talk")) {
+            throw new TypeError("[XANADU] World Talker snapshot must retain identity and its NPC-conversation start trigger.");
+        }
         ids.add(record.id);
     }
     return JSON.parse(JSON.stringify(snapshot));
