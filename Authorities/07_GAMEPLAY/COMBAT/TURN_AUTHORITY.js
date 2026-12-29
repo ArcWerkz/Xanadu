@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.17";
+const AUTHORITY_VERSION = "1.3.18";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -34,6 +34,8 @@ function createTurnAuthority(dependencies = {}) {
         advancing: false,
         revision: 0
     };
+
+    const subscribers = new Set();
 
     let callbacks = {
         onPlayerTurn: null,
@@ -192,12 +194,13 @@ function createTurnAuthority(dependencies = {}) {
     function publish() {
         state.revision += 1;
 
+        const snapshot = getState();
         if (typeof callbacks.onPhaseChange === "function") {
-            try {
-                callbacks.onPhaseChange(getState());
-            } catch (error) {
-                setError(error);
-            }
+            try { callbacks.onPhaseChange(snapshot); } catch (error) { setError(error); }
+        }
+        for (const subscriber of subscribers) {
+            try { subscriber(snapshot, state.revision); }
+            catch (error) { console.error("[XANADU] Turn subscriber error:", error); }
         }
     }
 
@@ -724,6 +727,7 @@ function createTurnAuthority(dependencies = {}) {
             ]),
             actionRequired: state.actionRequired,
             playerBonusActions: state.playerBonusActions,
+            playerActionConsumed: state.playerActionConsumed,
             pressTurns: Object.freeze({
                 party: Object.freeze({ ...state.pressTurns.party }),
                 enemy: Object.freeze({ ...state.pressTurns.enemy })
@@ -733,6 +737,64 @@ function createTurnAuthority(dependencies = {}) {
             revision: state.revision
         });
     }
+
+
+    function getPersistenceSnapshot() {
+        return {
+            phase: state.phase, round: state.round, activeActorId: state.activeActorId,
+            activeActorIds: [...state.activeActorIds], actionRequired: state.actionRequired,
+            playerBonusActions: state.playerBonusActions, playerActionConsumed: state.playerActionConsumed,
+            pressTurns: { party: { ...state.pressTurns.party }, enemy: { ...state.pressTurns.enemy } }
+        };
+    }
+
+    function validateSnapshot(input) {
+        if (!input || typeof input !== "object" || !Object.values(TURN_PHASES).includes(input.phase)) {
+            throw new TypeError("Invalid Turn persistence snapshot phase.");
+        }
+        if (!Number.isInteger(input.round) || input.round < 0) throw new TypeError("Invalid Turn round.");
+        if (!Array.isArray(input.activeActorIds) ||
+            (input.activeActorId !== null && typeof input.activeActorId !== "string")) {
+            throw new TypeError("Invalid Turn active actor registry.");
+        }
+        if (input.activeActorIds.some(id => typeof id !== "string" || !id.trim())) throw new TypeError("Invalid Turn active actor ID.");
+        const pools = {};
+        for (const side of ["party", "enemy"]) {
+            const pool = input.pressTurns?.[side];
+            if (!pool || ["total", "remaining", "spent", "bonus"].some(key => !Number.isInteger(pool[key]) || pool[key] < 0)) {
+                throw new TypeError("Invalid " + side + " Press Turn pool.");
+            }
+            if (pool.remaining + pool.spent !== pool.total) throw new TypeError("Inconsistent " + side + " Press Turn pool.");
+            pools[side] = { total: pool.total, remaining: pool.remaining, spent: pool.spent, bonus: pool.bonus };
+        }
+        return {
+            phase: input.phase, round: input.round, activeActorId: input.activeActorId,
+            activeActorIds: [...input.activeActorIds], actionRequired: Boolean(input.actionRequired),
+            playerBonusActions: Number.isInteger(input.playerBonusActions) && input.playerBonusActions >= 0 ? input.playerBonusActions : 0,
+            playerActionConsumed: Boolean(input.playerActionConsumed), pressTurns: pools
+        };
+    }
+
+    function restoreSnapshot(input) {
+        const value = validateSnapshot(input);
+        Object.assign(state, {
+            phase: value.phase, round: value.round, activeActorId: value.activeActorId,
+            activeActorIds: [...value.activeActorIds], actionRequired: value.actionRequired,
+            playerBonusActions: value.playerBonusActions, playerActionConsumed: value.playerActionConsumed,
+            pressTurns: { party: { ...value.pressTurns.party }, enemy: { ...value.pressTurns.enemy } },
+            advancing: false, error: null
+        });
+        state.revision += 1;
+        return getPersistenceSnapshot();
+    }
+
+    function subscribe(callback) {
+        if (typeof callback !== "function") throw new TypeError("Turn subscriber must be a function.");
+        subscribers.add(callback);
+        return () => subscribers.delete(callback);
+    }
+
+    function getRevision() { return state.revision; }
 
     function getCurrentPhase() {
         return state.phase;
@@ -811,6 +873,7 @@ function createTurnAuthority(dependencies = {}) {
         state.unsubscribeBattle = null;
         state.battle = null;
 
+        subscribers.clear();
         callbacks = {
             onPlayerTurn: null,
             onPlayerTurnEnd: null,
@@ -844,6 +907,11 @@ function createTurnAuthority(dependencies = {}) {
         getStatus,
 
         getState,
+        getPersistenceSnapshot,
+        validateSnapshot,
+        restoreSnapshot,
+        subscribe,
+        getRevision,
         getCurrentPhase,
         getActiveActor,
         getActiveParticipants,
