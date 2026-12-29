@@ -9638,6 +9638,7 @@ console.info(
                     hunterPoachSkipNextPlayerTurn=false; hunterShotCorrection=null; mercenarySedativeSkipNextPlayerTurn=false; gamblerCylinderState=null; companionTurnState=null; spectreProtectionStepsRemaining=0; activeTalkerEncounter=null;
                     startHostileBlobCapture();
                     startWorldBlobCapture();
+                    startBattleBlobCapture();
                     GAME_STATE_AUTHORITY.addLog("Run reset. The instance has returned to its beginning.","system");
                     console.info("[XANADU] Run reset to the current instance starting position.");
                 } catch(error){GAME_STATE_AUTHORITY.addLog("Run reset failed: "+error.message,"system");console.error("[XANADU] Run reset failed.",error);}
@@ -9694,6 +9695,7 @@ console.info(
                     activeTalkerEncounter = null;
                     startHostileBlobCapture();
                     startWorldBlobCapture();
+                    startBattleBlobCapture();
                     console.info("[XANADU] Fresh gameplay session prepared at the map's authored starting position.", {
                         player: GAME_STATE_AUTHORITY.getPlayerState(),
                         world: WORLD_AUTHORITY.getPlayerState()
