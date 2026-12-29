@@ -3812,6 +3812,10 @@ function renderPressTurns() {
             const outline = element("span", "xan-press-turn-glyph-outline");
             outline.style.maskImage = `url("${glyphUrl}")`;
             outline.style.webkitMaskImage = `url("${glyphUrl}")`;
+            outline.style.maskSize = "100% 100%";
+            outline.style.webkitMaskSize = "100% 100%";
+            outline.style.maskRepeat = "no-repeat";
+            outline.style.webkitMaskRepeat = "no-repeat";
             const classes = ["xan-press-turn-glyph"];
             if (record.spent) classes.push("is-spent");
             if (record.bonus) classes.push("is-bonus");
@@ -3820,6 +3824,10 @@ function renderPressTurns() {
             glyph.dataset.actorId = record.actorId;
             glyph.style.maskImage = `url("${glyphUrl}")`;
             glyph.style.webkitMaskImage = `url("${glyphUrl}")`;
+            glyph.style.maskSize = "100% 100%";
+            glyph.style.webkitMaskSize = "100% 100%";
+            glyph.style.maskRepeat = "no-repeat";
+            glyph.style.webkitMaskRepeat = "no-repeat";
             wrapper.append(outline, glyph);
             group.appendChild(wrapper);
         }
