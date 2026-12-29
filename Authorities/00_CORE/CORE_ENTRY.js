@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.189
+   Version: 1.9.190
 
    Responsibilities:
    - Register all runtime authorities.
@@ -179,6 +179,7 @@ const STALKER_AMBUSH_STEP_THRESHOLD = 11;
 const LOW_CHANCE = 0.20;
 const MEDIUM_CHANCE = 0.40;
 const HIGH_CHANCE = 0.75;
+const SOUL_ETCHER_DETONATE_BOND_CHANCE = 0.65;
 // Bribe uses the Combat dossier's canonical High Chance tier (75%).
 const BRIBE_HIGH_CHANCE = 0.75;
 let activeStalkerMarkers = [];
@@ -2723,7 +2724,7 @@ function resolveSoulEtcherPrimeDetonate(allowDetonate = false) {
             effects.push({ type: "detonation_companion_lost", actorId: companion.id });
             continue;
         }
-        if (Math.random() < HIGH_CHANCE) {
+        if (Math.random() < SOUL_ETCHER_DETONATE_BOND_CHANCE) {
             const previousPeak = Number(latest.metadata?.organellePeakHp) || Number(latest.vitals?.hp) || 3;
             const bonus = latest.metadata?.soulEtcherStage === "perfect_clone"
                 ? Number(latest.metadata?.geneticHardeningDamage) || 0
@@ -2742,7 +2743,7 @@ function resolveSoulEtcherPrimeDetonate(allowDetonate = false) {
             logCombat(companion.name + " survived Detonation and bonded into a Perfect Clone.");
             effects.push({ type: "detonation_perfect_clone", actorId: companion.id, damageBonus: bonus });
         } else {
-            logCombat(companion.name + " survived Detonation but failed the High Chance bonding check.");
+            logCombat(companion.name + " survived Detonation but failed the 65% bonding check.");
             effects.push({ type: "detonation_survivor", actorId: companion.id });
         }
     }
