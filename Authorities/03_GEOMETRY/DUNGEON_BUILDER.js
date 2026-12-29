@@ -394,10 +394,13 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
             generatedFrom: item.generatedFrom || null
         });
     });
+    const backdropPresets=new Set(["village","mountains","forest","ruins","clutter"]),backdropKeys=new Set();
+    const normalizedBackdrops=backdrops.map((item,index)=>{if(!Number.isInteger(item.x)||!Number.isInteger(item.z)||item.x<0||item.z<0||item.x>=mapWidth||item.z>=mapHeight||!backdropPresets.has(item.preset)||!Number.isFinite(item.height)||item.height< -20||item.height>50||!Number.isFinite(item.depth)||item.depth< -50||item.depth>50)throw new Error(`[XANADU] Invalid backdrop paint record at entry ${index}.`);const key=item.x+","+item.z;if(backdropKeys.has(key))throw new Error("[XANADU] Duplicate backdrop paint tile.");backdropKeys.add(key);return Object.freeze({...item});});
     return Object.freeze({
         placements: Object.freeze(placements),
         walls: Object.freeze(walls),
         deceptions: Object.freeze(deceptions),
+        backdrops: Object.freeze(normalizedBackdrops),
         startPosition,
         transitions: Object.freeze(normalizedTransitions),
         voidSettings: normalizeVoidSettings(data.voidSettings),
@@ -749,7 +752,7 @@ function parseMapDataText(text, mapTiles = null) {
     if (typeof text !== "string") throw new TypeError("[XANADU] Map data must be plain text.");
     const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#"));
     if (lines.shift() !== "XANADU_MAPDATA_V1") throw new TypeError("[XANADU] Unsupported mapdata header.");
-    const values = new Map(), placements = [], transitions = [], walls = [], deceptions = [];
+    const values = new Map(), placements = [], transitions = [], walls = [], deceptions = [], backdrops = [];
     let startPosition = null, battlePosition = null, previewPosition = null, role = "dungeon", roleSeen = false, battleFloorSize = "free", battleFloorSizeSeen = false, battleFloorType = "battleRoom", battleFloorTypeSeen = false;
     for (const line of lines) {
         const split = line.indexOf("=");
@@ -790,6 +793,8 @@ function parseMapDataText(text, mapTiles = null) {
             const parts=value.split("|");
             if(parts.length!==2)throw new Error("[XANADU] Deception record requires target|state.");
             deceptions.push({target:parts[0],state:parts[1]});
+        } else if (key === "backdrop") {
+            const parts=value.split("|");if(parts.length!==5)throw new Error("[XANADU] Backdrop record requires x|z|preset|height|depth.");const [x,z,preset,height,depth]=parts;backdrops.push({x:Number(x),z:Number(z),preset,height:Number(height),depth:Number(depth)});
         } else if (key === "wall") {
             const parts = value.split("|");
             if (parts.length !== 3) throw new Error("[XANADU] Wall record requires x|z|profile.");
@@ -824,7 +829,7 @@ function parseMapDataText(text, mapTiles = null) {
     }
     const legacy = parseMapObjectData({
         format: "XANADU_DUNGEON_OBJECTS_V1", width, height,
-        placements, walls, deceptions, startPosition,
+        placements, walls, deceptions, backdrops, startPosition,
         voidSettings: {
             voidDepth: values.has("voidDepth") ? Number(values.get("voidDepth")) : undefined,
             voidEdgeThickness: values.has("voidEdgeThickness") ? Number(values.get("voidEdgeThickness")) : undefined,
