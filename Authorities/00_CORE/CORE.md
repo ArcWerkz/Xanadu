@@ -350,7 +350,7 @@ CORE routes Player turn completion through Turn Authority's `onPlayerTurnEnd` ca
 Exceptions remain explicit: Enemy Crystal Stacks and accumulated Stun buildup expire after their separately defined two-turn interval; Crystallize remains active through two complete Player turns after casting and expires at the third subsequent return before the Player acts. This clock contract does not convert cooldowns into effect durations or change the documented duration counts.
 
 
-## Log Book model injection and World references — CORE_ENTRY 1.9.166
+## Log Book model injection and World references — CORE_ENTRY 1.9.167
 
 CORE injects the three Runtime segments and the current World persistence snapshot into the Interface Log Book. Runtime remains one persistence file with three segments; Interface is only a presentation consumer. CORE's Runtime recording wrappers add a structured `worldReferences` array to event results when a result identifies a World object through `talkerInstanceId`, `targetId`, or `target.id`. Each reference is resolved by World Authority and stored as the stable World observation-target ID and display label. Interface renders the label as an inline gold link and delegates highlighting to World Authority 1.16.1. CORE does not parse event prose or create a parallel object registry.
 
