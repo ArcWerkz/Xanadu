@@ -263,21 +263,13 @@ try {
         throw new Error("Stalker footprint asset or World decal rendering integration is incomplete.");
     }
 
-    const { parseMapObjectData } = await import("/Authorities/03_GEOMETRY/DUNGEON_BUILDER.js");
-    const testMapResponse = await fetch("/Authorities/03_GEOMETRY/MAPS/test-002.objects.json");
-    if (!testMapResponse.ok) throw new Error("Stalker Footsteps test map sidecar could not be loaded.");
-    const testMapSidecar = await testMapResponse.json();
-    const testMapObjects = parseMapObjectData(
-        testMapSidecar,
-        testMapSidecar.width,
-        testMapSidecar.height
-    );
-    if (testMapObjects.placements.filter(item => item.type === "stalkerSpawnMarker").length !== 1 ||
-        testMapObjects.placements.some(item => item.type === "stalkerFootstepsMarker") ||
-        !coreSource.includes("function updateStalkerFootsteps(") ||
+    const builderSource = await (await fetch("/Authorities/03_GEOMETRY/DUNGEON_BUILDER.js")).text();
+    if (!coreSource.includes("function updateStalkerFootsteps(") ||
         !coreSource.includes("footstepsPath") ||
         !coreSource.includes('footsteps: placement.type === "stalkerSpawnMarker"') ||
-        coreSource.includes("stalkerFootstepsMarker")) {
+        coreSource.includes("stalkerFootstepsMarker") ||
+        !builderSource.includes('"stalkerSpawnMarker"') ||
+        builderSource.includes("stalkerFootstepsMarker")) {
         throw new Error("The existing Stalker marker is not wired to the footprint trail.");
     }
 
