@@ -8,10 +8,10 @@ This register records differences between the current runtime, its declarative r
 ## Resolved in this pass
 
 ### Purify execution chain and declarative rules now agree
-- **Runtime:** CORE implements the redesigned Purify costs, cooldown, independent instant-kill and Yōma-backlash rolls, and automatic Bakaneko Coin byproduct lifecycle.
-- **Skill Ledger:** Purify now declares all-MP/all-5-Light cost, the 3-Player-turn cooldown, canonical 40%/20%/75% chance tiers, 50%-MAX-HP backlash, and non-inventory automatic Coin semantics.
+- **Runtime:** CORE implements the redesigned Purify costs and cooldown, independently pre-rolls the instant-kill and Yōma-backlash branches, records enemy defeats caused by either branch, and resolves the automatic Bakaneko Coin after all Enemy-round effects.
+- **Skill Ledger:** Purify declares all-MP/all-5-Light cost, the 3-Player-turn cooldown, canonical 40%/20%/75% chance tiers, 50%-MAX-HP backlash, and the Coin's exact first-hit trigger, one-round protection window, restore timing, and non-inventory semantics.
 - **Player and Dosa dossiers:** The Player, canonical Dosa, and Dosa path dossiers now describe the same execution chain and temporary Coin behavior.
-- **Status:** Resolved in runtime and documentation. No separate Coin inventory or activation route exists.
+- **Status:** Resolved in runtime and documentation. No separate Coin inventory or activation route exists. Coin protection resolves after every other round-end effect, so later round-end damage cannot bypass its 20%-MAX-HP restoration.
 
 ### High Chance is now consistently 75%
 - **Canonical tiers:** Low 20%, Medium 40%, High 75%, Inevitable 100%.
