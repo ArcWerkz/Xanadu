@@ -3,7 +3,7 @@
 **Repository:** ArcWerkz/Xanadu  
 **Working branch:** `Performance/garbage-collection`  
 **Authority area:** `Authorities/03_GEOMETRY/`  
-**Status:** The specified Map-Map editor and runtime functions are implemented: XMAP persistence and extension preservation, Light/Candleholder authoring, runtime Viewfinder, per-target material overrides, Zone footprints, prop and structure WebGL previews, Material/Texture controls, virtual snap-point editing, prop snapping and pin/rotation configuration, and ambient-occlusion texture/surface attenuation. Browser/WebGL interaction verification remains outstanding.
+**Status:** The specified Map-Map editor and runtime functions are implemented: XMAP persistence and extension preservation, Light/Candleholder authoring, room Viewfinder, per-target material overrides, Zone footprints, separate interactive 3D prop and structure model editors, a virtual vertex envelope fitted to the selected structure, direct 3D prop drag-and-drop attachment to envelope vertices, Material/Texture controls, prop pin/rotation configuration, and ambient-occlusion texture/surface attenuation. Browser/WebGL interaction verification remains outstanding.
 
 ## 1. Purpose and boundary
 
@@ -530,3 +530,25 @@ The current implementation has point-light construction for authored Light setti
 - The fix addresses the reported startup exception. A browser startup and XMAP round-trip test have not been run in this environment.
 
 **Pass 17 outcome:** Map-Map Zone payload normalization no longer reads `data` before initialization.
+
+
+## 28. Implementation pass 18 — replace model snapshots with interactive 3D editors
+
+- \`Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html\`
+  - The Prop Browser viewport and Structure Editor viewport are now independent Three.js WebGL editors. Both display cloned runtime model geometry directly; neither uses a captured image or a room-render snapshot.
+  - The room Viewfinder remains the only image-based pane. Its snapshot continues to communicate room tone and mood and is not reused as the prop or structure editing surface.
+  - Both model editors provide interactive orbit and zoom. The prop model viewport is draggable as a 3D editor object; dropping it into the structure viewport transfers the selected prop model into the structure editor.
+  - Generate Snap Points fits a virtual bounding envelope to the selected structure model. The envelope has 26 virtual vertices on its 3×3×3 surface subdivision (the interior center is omitted). These vertices are editor-only attachment handles, not physical geometry and not additional structure meshes.
+  - Virtual vertices can be dragged in 3D. Dropping a prop onto the structure editor resolves the nearest corresponding envelope vertex under the drop point, attaches the prop model at that vertex, and stores the structure association, vertex ID, local position, and prop pin.
+  - Prop rotation/pin editing now uses a separate control panel and does not replace or destroy either 3D canvas.
+  - Saved prop attachment data is applied to the matching runtime placement in the room Viewfinder.
+  - The prior prop and structure image-preview code has been removed. The shared room Viewfinder render queue remains in place.
+  
+### Verification and limits
+
+- Re-fetched the Map-Map Designer from \`Performance/garbage-collection\`.
+- Both inline Designer scripts pass JavaScript syntax compilation.
+- Source checks confirm two independent Three.js renderer/canvas editors, direct model cloning, camera orbit/zoom, draggable prop canvas, structure drop handling, bounding-envelope vertex generation, virtual vertex drag handling, drop-point-to-vertex resolution, prop attachment persistence, and no image elements in either model editor. The room Viewfinder retains its image element.
+- Live browser/WebGL interaction and visual fit/attachment checks have not been run in this environment.
+
+**Pass 18 outcome:** prop and structure panes are actual 3D object editor windows. The only screenshot-based pane is the room Viewfinder. Virtual snap vertices are fitted to the selected structure's bounding envelope and connect a dragged prop to a corresponding vertex.
