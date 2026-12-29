@@ -3,7 +3,7 @@
 - Bumped DUNGEON_BUILDER to 1.7.5.
 - Removed `stalkerFootstepsMarker` from accepted placement types, centered-marker validation, room validation, and Safe Room exclusion.
 - The existing `stalkerSpawnMarker` is now the sole authoring marker and drives the footprint presentation through CORE.
-- Updated the isolated `test-002` fixture and regression tests to use the existing Stalker marker.
+- Confirmed the existing `stalkerSpawnMarker` remains the sole supported Stalker room marker; no test-map placement is required.
 
 ## 2026-12-28 — Add Stalker Footsteps map placement
 
