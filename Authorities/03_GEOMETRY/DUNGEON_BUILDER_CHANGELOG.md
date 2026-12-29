@@ -426,3 +426,10 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Updated the runtime Room View's `WORLD_INSTANCE.js` dynamic import to use GitHub's explicit `refs/heads/Performance/garbage-collection/...` raw URL form. This avoids ambiguity between the slash-containing branch name and the repository file path.
 - No World Instance logic, room geometry, map data, or preview rendering behavior changed.
 - Source URL resolution was verified against the branch file and its relative `WORLD_ACTUATION.js` dependency. Browser rendering remains unverified.
+
+
+## 2026-12-29 — Correct Room View module delivery
+
+- The prior `refs/heads/` raw-GitHub URL adjustment did not address browser ES-module loading: `raw.githubusercontent.com` serves JavaScript source with a non-JavaScript MIME type, which strict browser module loading rejects.
+- Replaced the Room View import with a jsDelivr URL pinned to the verified `Performance/garbage-collection` commit `8b9ef1ad5b86dad3e5c8d43cee5c88ab8ac6162`. The relative `WORLD_ACTUATION.js` dependency consequently resolves from that same commit.
+- The pin must be advanced when World Instance or its relative module dependencies change. Browser rendering remains unverified.
