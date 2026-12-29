@@ -62,11 +62,11 @@ The two input sequences are intentionally different while sharing the same targe
 
 Player Action Resolver dispatches every class-sourced action through the generic class-skill handler. The pipeline retains Dosa's existing executor only as a class-specific compatibility adapter; it is no longer the resolver's routing model or a prerequisite for initializing combat for another class. Player Class Combat Authority does not infer Dosa when class state is absent: action eligibility requires the actual active class identity. Class-specific catalogues and executors remain data/handler registrations behind the shared Player action contract.
 
-Dosa's Embalm no longer opens a separate class-specific target-picker panel; it now enters the same target layer as other target-requiring Disciplines. Runtime versions for this pass: Interface Authority **1.27.24**, Player Action Pipeline **1.2.2**, Player Action Resolver **1.1.2**, Player Class Combat Authority **1.4.11**. The shared Combat Target Validator remains **1.0.0**. Source-level integration and browser interaction tests are required to verify every registered target-requiring Discipline and the two distinct UI sequences.
+Dosa's Embalm no longer opens a separate class-specific target-picker panel; it now enters the same target layer as other target-requiring Disciplines. Runtime versions for this pass: Interface Authority **1.27.25**, Player Action Pipeline **1.2.2**, Player Action Resolver **1.1.2**, Player Class Combat Authority **1.4.11**. The shared Combat Target Validator remains **1.0.0**. Source-level integration and browser interaction tests are required to verify every registered target-requiring Discipline and the two distinct UI sequences.
 
 # Combat Flow
 
-## Enemy-first Player Action Command targeting — Interface Authority 1.27.24
+## Enemy-first Player Action Command targeting — Interface Authority 1.27.25
 
 The active Player turn exposes no Player Action Command menu until the Player clicks an eligible enemy model in the 3D world. The click selects the target and opens the detached Action Command menu beside the click; the menu is owned by the active Player turn, not by a party member card or model. It is populated from the existing Player class combat-action and class-ability registries and preserves their availability rules.
 
