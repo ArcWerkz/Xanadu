@@ -1,9 +1,20 @@
+## 2026-12-28 — Implement single-file segmented Runtime persistence
+
+- Added `Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.js` **0.1.0**: one session-scoped Runtime file containing the three segments `Runtime_Talk`, `Runtime_Inspect`, and `Runtime_Notification_Party`.
+- Added `Authorities/00_CORE/RUNTIME_BLOB_COMMIT_ADAPTER.js` as the single Runtime handler. It exposes one contextual headless call per segment; a matching event appends only to that segment while preserving the other two logs.
+- Wired CORE Talk lifecycle/command/offering events, World/talker/combat Inspect results, Dog Feed/Infuse events, and Gameplay-observed inventory deltas into the corresponding Runtime segment.
+- Runtime uses immutable SHA-256 content-addressed blobs, session-scoped revisions/event identities, parent linkage, IndexedDB storage, integrity verification, explicit read/restore access, and isolated capture errors.
+- Advanced `Authorities/00_CORE/CORE_ENTRY.js` to **1.9.160** and connected Runtime capture at startup and both explicit fresh-session reset paths. Gameplay remains the global state record; Runtime does not duplicate inventory state.
+- Added four Runtime Node regression tests and a Chromium IndexedDB integration test. Extended the shared persistence workflow to syntax-check and test Runtime with Gameplay, Hostile, World, and Battle.
+- Verification: GitHub Actions run **156** passed. Runtime Node tests (4/4), Runtime IndexedDB integration, and all existing Gameplay/Hostile/World/Battle suites passed.
+- Updated the Persistence Model dossier and `Authorities/00_CORE/CORE.md`. Root `Persistence_Catalog.md` remains untouched.
+
 ## 2026-12-28 — Clarify single-file Runtime persistence architecture
 
 - Corrected the Persistence Model dossier: Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party are three separately addressable segments within one Runtime persistence file, not three separate files or persistence models.
 - Defined one Runtime handler that contextually invokes the matching segment's headless call. A matching event updates that segment's log entry; unrelated segments are not written for that event.
 - Each segment uses the same immutable blob, event-reference, integrity, and restoration pattern as the other persistence streams.
-- This is an architecture clarification only. Runtime persistence implementation remains outstanding; no Runtime source files or gameplay Authorities were changed in this documentation pass.
+- The initial clarification was followed by implementation in the Runtime persistence pass below.
 
 ## 2026-12-28 — Reconcile branch sandbox and persistence dossier status
 
