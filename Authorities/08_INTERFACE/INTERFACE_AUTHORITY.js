@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.3";
+const AUTHORITY_VERSION = "1.27.4";
 
 const xmapPreviewTasks = new Map();
 
@@ -122,6 +122,7 @@ const state = {
     logBookOpen: false,
     logBookTab: "Runtime",
     runtimeSegment: "Runtime_Talk",
+    battleLogTab: "Battle",
     runtimeLogs: { Runtime_Talk: [], Runtime_Inspect: [], Runtime_Notification_Party: [] },
     uiuxLogs: [],
     worldLogSnapshot: null,
@@ -3260,7 +3261,11 @@ function createInterface(mount) {
             <nav class="xan-logbook-subtabs" data-role="logbook-subtabs" aria-label="Runtime sections">
                 <button type="button" data-runtime-segment="Runtime_Talk" class="active">TALK</button>
                 <button type="button" data-runtime-segment="Runtime_Inspect">INSPECT</button>
-                <button type="button" data-runtime-segment="Runtime_Notification_Party">NOTIFICATION / PARTY</button>
+            </nav>
+            <nav class="xan-logbook-subtabs" data-role="logbook-battle-subtabs" aria-label="Battle log sections" hidden>
+                <button type="button" data-battle-log-tab="Battle" class="active">BATTLE</button>
+                <button type="button" data-battle-log-tab="Party">PARTY</button>
+                <button type="button" data-battle-log-tab="Notifications">NOTIFICATIONS</button>
             </nav>
             <div class="xan-logbook-content" data-role="logbook-content" aria-live="polite"></div>
             <footer class="xan-logbook-actions" data-role="logbook-actions"></footer>
@@ -6542,8 +6547,11 @@ function renderLogBook() {
     if (!state.logBookOpen) return;
     for (const button of panel.querySelectorAll("[data-logbook-tab]")) button.classList.toggle("active", button.dataset.logbookTab === state.logBookTab);
     const subnav = panel.querySelector('[data-role="logbook-subtabs"]');
+    const battleSubnav = panel.querySelector('[data-role="logbook-battle-subtabs"]');
     subnav.hidden = state.logBookTab !== "Runtime";
+    battleSubnav.hidden = state.logBookTab !== "Battle";
     for (const button of panel.querySelectorAll("[data-runtime-segment]")) button.classList.toggle("active", button.dataset.runtimeSegment === state.runtimeSegment);
+    for (const button of panel.querySelectorAll("[data-battle-log-tab]")) button.classList.toggle("active", button.dataset.battleLogTab === state.battleLogTab);
     const content = panel.querySelector('[data-role="logbook-content"]');
     const actions = panel.querySelector('[data-role="logbook-actions"]');
     clear(content); clear(actions);
@@ -6551,7 +6559,14 @@ function renderLogBook() {
     if (state.logBookTab === "Runtime") {
         entries.push(...(state.runtimeLogs[state.runtimeSegment] || []).map(event => ({ kind:"runtime", event, timestamp:event.timestamp, text:formatRuntimeEvent(event), refs:event.result?.worldReferences || [] })));
     } else if (state.logBookTab === "Battle") {
-        entries.push(...(Array.isArray(state.data?.log) ? state.data.log : []).filter(entry => String(entry.type || "").toLowerCase() === "combat").map(entry => ({kind:"battle",timestamp:entry.time || entry.timestamp,text:entry.text || "",type:entry.type})));
+        if (state.battleLogTab === "Battle") {
+            entries.push(...(Array.isArray(state.data?.log) ? state.data.log : []).filter(entry => String(entry.type || "").toLowerCase() === "combat").map(entry => ({kind:"battle",timestamp:entry.time || entry.timestamp,text:entry.text || "",type:entry.type})));
+        } else {
+            const partyEvents = state.runtimeLogs.Runtime_Notification_Party || [];
+            const isPartyEvent = event => /^(party|player|companion)[._]/i.test(String(event?.eventType || ""));
+            const selectedEvents = partyEvents.filter(event => state.battleLogTab === "Party" ? isPartyEvent(event) : !isPartyEvent(event));
+            entries.push(...selectedEvents.map(event => ({kind:"runtime",event,timestamp:event.timestamp,text:formatRuntimeEvent(event),refs:event.result?.worldReferences || []})));
+        }
     } else if (state.logBookTab === "Map") {
         entries.push(...(Array.isArray(state.data?.log) ? state.data.log : []).filter(entry => String(entry.type || "").toLowerCase() !== "combat").map(entry => ({kind:"map",timestamp:entry.time || entry.timestamp,text:entry.text || "",type:entry.type})));
     } else if (state.logBookTab === "World") {
@@ -6580,7 +6595,7 @@ function renderLogBook() {
         row.appendChild(body);
         content.appendChild(row);
     }
-    if (state.logBookTab === "Battle" || state.logBookTab === "Map") {
+    if ((state.logBookTab === "Battle" && state.battleLogTab === "Battle") || state.logBookTab === "Map") {
         const label = element("label");
         label.appendChild(element("span","","MESSAGE SPEED " + state.messageSpeed.toFixed(1) + "× "));
         const slider = element("input");
@@ -7266,6 +7281,8 @@ function handleClick(event) {
     if (logBookTab && state.root.contains(logBookTab)) { state.logBookTab = logBookTab.dataset.logbookTab; renderLogBook(); if (state.logBookTab === "UI/UX") loadUiuxLogs().catch(error => console.warn("[XANADU] UI/UX log could not be loaded.", error)); return; }
     const runtimeSegment = target.closest("[data-runtime-segment]");
     if (runtimeSegment && state.root.contains(runtimeSegment)) { state.runtimeSegment = runtimeSegment.dataset.runtimeSegment; renderLogBook(); return; }
+    const battleLogTab = target.closest("[data-battle-log-tab]");
+    if (battleLogTab && state.root.contains(battleLogTab)) { state.battleLogTab = battleLogTab.dataset.battleLogTab; renderLogBook(); return; }
     const worldReference = target.closest("[data-world-object-reference]");
     if (worldReference && state.root.contains(worldReference)) { const success = state.world?.highlightObject?.(worldReference.dataset.worldObjectReference); if (!success) console.warn("[XANADU] World object reference is no longer available:", worldReference.dataset.worldObjectReference); return; }
     const refreshButton = target.closest("[data-logbook-refresh]");
