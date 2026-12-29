@@ -3,7 +3,7 @@
 **Repository:** ArcWerkz/Xanadu  
 **Working branch:** `Performance/garbage-collection`  
 **Authority area:** `Authorities/03_GEOMETRY/`  
-**Status:** Map-Map XMAP persistence foundation and preservation of unknown payload fields / uncompressed ZIP entries implemented; editor applet and authoring controls remain in progress.
+**Status:** Map-Map XMAP persistence foundation, unknown-field / uncompressed-entry preservation, and applet shell / non-drag entry point implemented; authoring controls and runtime consumers remain in progress.
 
 ## 1. Purpose and boundary
 
@@ -213,3 +213,32 @@ The dossier was created on `Performance/garbage-collection` at the repository ro
 - No browser execution, fixture-based XMAP round-trip, automated test suite, or runtime consumer test has yet been run. Source-level checks do not establish runtime correctness.
 
 **Pass 2 outcome:** unknown JSON properties and unrelated uncompressed ZIP entries are now carried through the Map Designer's import/edit/export state instead of being unconditionally discarded. This is not full arbitrary-ZIP compatibility and does not complete Map-Map.
+
+
+## 13. Implementation pass 3 — applet shell and non-drag entry point
+
+**Branch:** `Performance/garbage-collection`
+
+### Changed source files
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - Added the Map-Map applet shell with the specified high-level viewport arrangement: room view, prop browser, structure editor, and prop configuration pane.
+  - The prop browser lists the current floor's placed objects and room markers. Selecting a listed item updates the applet's selected-object context.
+  - Integrated the applet entry point into the existing Select pointer flow. A pointer-up on a selected placement opens Map-Map only when the pointer did not cross the existing drag threshold. Existing pointer-down selection, drag-to-move, right-click deletion, rotation-handle dragging, and double-click rotation handlers remain in place.
+  - Added close-button and backdrop dismissal.
+  - The applet surfaces explicitly identify preview and editing functions that are not yet connected. No placeholder controls were added for the two unspecified prop-browser toggles.
+
+### Verification performed
+
+- Re-fetched the latest source before editing and confirmed the existing pointer-down, pointer-move, pointer-up, and double-click handlers.
+- Applied the entry-point change against the current file blob SHA on the authorized branch.
+- The edit is a source-level implementation only. No browser interaction test was run; therefore, preservation of selection/drag/rotation behavior is not yet runtime-verified.
+
+### Remaining work
+
+- Room GL/Viewfinder preview is not connected.
+- Light, Candleholder, Ambient, and Zone controls and their authoring data are not implemented.
+- Prop model preview, Material/Texture behavior, the two unspecified toggles, structure-object listing, structure material override, snap-point generation/editing, snap mode, and prop pin editing are not implemented.
+- Runtime consumers for Map-Map lighting, ambient occlusion, zones, and prop/structure configuration remain unimplemented.
+
+**Pass 3 outcome:** the applet shell and a click-without-drag entry point are present. This is not a functional Map-Map editor and does not claim runtime preview or authoring behavior.
