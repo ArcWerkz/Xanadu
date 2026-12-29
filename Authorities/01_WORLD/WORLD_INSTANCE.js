@@ -703,27 +703,28 @@ export function createWorldInstance(options = {}) {
         const previous=wall.geometry;wall.geometry=geometry;if(previous!==original)previous.dispose?.();return true;
     }
 
-    function addFalseWallCutout(wall,targetSegment,id) {
-        if(!wall?.geometry||!targetSegment?.isMesh)return false;
+    function getFalseWallCutoutInterval(wall,targetSegment) {
+        if(!wall?.geometry||!targetSegment?.isMesh)return null;
         wall.updateWorldMatrix(true,false);
         targetSegment.updateWorldMatrix(true,false);
         const local=wall.worldToLocal(targetSegment.getWorldPosition(new THREE.Vector3()));
         const targetParameters=targetSegment.geometry?.parameters||{};
         const targetWidth=Number(targetParameters.width),targetHeight=Number(targetParameters.height),targetDepth=Number(targetParameters.depth);
-        if(!Number.isFinite(targetWidth)||targetWidth<=0||!Number.isFinite(targetHeight)||!Number.isFinite(targetDepth))return false;
+        if(!Number.isFinite(targetWidth)||targetWidth<=0||!Number.isFinite(targetHeight)||!Number.isFinite(targetDepth))return null;
         if(!wall.geometry.boundingBox)wall.geometry.computeBoundingBox();
-        const wallBounds=wall.geometry.boundingBox;
-        const wallDepth=wallBounds.max.z-wallBounds.min.z;
-        if(Math.abs(local.z)>(wallDepth+targetDepth)/2+0.025)return false;
-        if(local.y+targetHeight/2<=wallBounds.min.y||local.y-targetHeight/2>=wallBounds.max.y)return false;
-        const halfWall=(wallBounds.max.x-wallBounds.min.x)/2;
-        const half=targetWidth/2;
+        const wallBounds=wall.geometry.boundingBox,wallDepth=wallBounds.max.z-wallBounds.min.z;
+        if(Math.abs(local.z)>(wallDepth+targetDepth)/2+0.025)return null;
+        if(local.y+targetHeight/2<=wallBounds.min.y||local.y-targetHeight/2>=wallBounds.max.y)return null;
+        const halfWall=(wallBounds.max.x-wallBounds.min.x)/2,half=targetWidth/2;
         const interval=[Math.max(-halfWall,local.x-half),Math.min(halfWall,local.x+half)];
-        if(interval[1]-interval[0]<=0.0001)return false;
+        return interval[1]-interval[0]>0.0001?interval:null;
+    }
+
+    function addFalseWallCutout(wall,interval,id) {
+        if(!wall?.geometry||!Array.isArray(interval)||interval.length!==2)return false;
         if(!wall.userData.xanaduOriginalWallGeometry)wall.userData.xanaduOriginalWallGeometry=wall.geometry.clone();
-        const cuts=falseWallCutoutsByObstacle.get(wall)||new Map();
-        const existing=cuts.get(id);
-        cuts.set(id,existing?[Math.min(existing[0],interval[0]),Math.max(existing[1],interval[1])]:interval);
+        const cuts=falseWallCutoutsByObstacle.get(wall)||new Map(),existing=cuts.get(id);
+        cuts.set(id,existing?[Math.min(existing[0],interval[0]),Math.max(existing[1],interval[1])]:interval.slice());
         falseWallCutoutsByObstacle.set(wall,cuts);
         return rebuildFalseWallCutoutGeometry(wall,[...cuts.values()]);
     }
@@ -908,11 +909,26 @@ export function createWorldInstance(options = {}) {
         );
         glow.renderOrder = 9;
         world.add(glow);
-        hintOutlineRecords.push({
-            outlines,
-            glow,
-            roomId: getHintRoomId(x, z)
-        });
+        const record = { outlines, glow, roomId: getHintRoomId(x, z) };
+        hintOutlineRecords.push(record);
+        object.userData.xanaduHintOutlineRecord = record;
+        return record;
+    }
+
+    function removeHintOutline(object) {
+        const record = object?.userData?.xanaduHintOutlineRecord;
+        if (!record) return false;
+        for (const outline of record.outlines) {
+            world.remove(outline);
+            outline.geometry?.dispose?.();
+            outline.material?.dispose?.();
+        }
+        world.remove(record.glow);
+        record.glow.material?.dispose?.();
+        const index = hintOutlineRecords.indexOf(record);
+        if (index >= 0) hintOutlineRecords.splice(index, 1);
+        delete object.userData.xanaduHintOutlineRecord;
+        return true;
     }
     function refreshHintOutlines() {
         const roomId = getHintRoomId(player.x, player.z);
@@ -1091,6 +1107,7 @@ export function createWorldInstance(options = {}) {
     function removeObservationTarget(id) {
         const object = observationTargetById.get(id); if (!object) return false;
         if (activeObjectHighlightId === id && activeObjectHighlight) { world.remove(activeObjectHighlight); activeObjectHighlight.geometry?.dispose?.(); activeObjectHighlight.material?.dispose?.(); activeObjectHighlight = null; activeObjectHighlightId = null; }
+        removeHintOutline(object);
         observationTargetById.delete(id); return observationTargets.delete(object);
     }
 
@@ -2686,19 +2703,23 @@ export function createWorldInstance(options = {}) {
             scene.updateMatrixWorld(true);
             const targetSegments = object.isMesh ? [object] : object.children.filter(child => child.isMesh);
             if (!targetSegments.length) return false;
-            let cutSegments = 0;
+            const plannedCuts = [];
             for (const targetSegment of targetSegments) {
                 const bounds = new THREE.Box3().setFromObject(targetSegment);
-                let segmentCut = false;
+                let segmentMatches = 0;
                 for (const obstacle of [...placementObstacles]) {
                     if (!obstacle?.isMesh || !obstacle.name?.toUpperCase().includes("WALL")) continue;
-                    const obstacleBounds = new THREE.Box3().setFromObject(obstacle);
-                    if (!bounds.intersectsBox(obstacleBounds)) continue;
-                    segmentCut = addFalseWallCutout(obstacle, targetSegment, id) || segmentCut;
+                    if (!bounds.intersectsBox(new THREE.Box3().setFromObject(obstacle))) continue;
+                    const interval = getFalseWallCutoutInterval(obstacle, targetSegment);
+                    if (!interval) continue;
+                    plannedCuts.push({ obstacle, interval });
+                    segmentMatches++;
                 }
-                if (segmentCut) cutSegments++;
+                if (!segmentMatches) return false;
             }
-            if (cutSegments !== targetSegments.length) return false;
+            for (const cut of plannedCuts) {
+                if (!addFalseWallCutout(cut.obstacle, cut.interval, id)) return false;
+            }
             destroyedFalseWalls.add(id);
             world.remove(object);
             removeObservationTarget(id);
