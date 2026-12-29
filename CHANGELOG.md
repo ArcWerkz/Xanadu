@@ -1,3 +1,11 @@
+## 2026-12-28 — Add Stalker Footsteps to XMAP authoring and test map
+
+- Added the Stalker Footsteps tool to Dungeon Map Designer, including its deep-crimson marker color, placement tooltip, and centered room-marker validation.
+- Updated DUNGEON_BUILDER to version 1.7.4 and accepted `stalkerFootstepsMarker` in runtime map validation, room terrain checks, and Safe Room exclusion.
+- Changed the existing Stalker marker in the isolated `test-002` map fixture to the Footsteps variant so the feature can be exercised in-game without altering a production dungeon floor.
+- Refined CORE's approach path to retain the Player's cardinal tile route and interpolate only along those grid segments; no diagonal shortcut is used.
+- Updated Geometry and MAPS documentation.
+
 ## 2026-12-28 — Implement Stalker Footsteps floor decal
 
 - Added the `stalkerFootstepsMarker` map placement variant and included it in CORE's existing room-conditioned Stalker registry.
