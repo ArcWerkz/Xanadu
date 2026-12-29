@@ -393,7 +393,7 @@ The Log Book is a separate presentation window opened by its own scroll glyph be
 - Runtime entries are injected from the three segments of the single Runtime persistence file. CORE adds structured `worldReferences` IDs to Runtime event results when an event refers to a World observation target. Interface resolves the IDs through World and renders the corresponding object label as a gold inline link; surrounding event text remains ordinary log text. Clicking the link delegates to World Authority's `highlightObject(id)`.
 - UI/UX displays the retained UI/UX persistence event history, current persistence status, and latest event. Its **Refresh UI** action rereads current live Gameplay, World, and Runtime authority state and rebuilds the presentation without reloading the page, resetting the session/run, or restoring an older snapshot.
 - Gameplay displays the canonical Gameplay Event Log and includes a message-speed control. This affects only cosmetic message reveal pacing, not combat, turn timing, or gameplay state. The speed value is retained in the Interact UI/UX presentation snapshot.
-- World displays the World persistence model's current field-object and runtime-record sections.
+- World displays the World persistence model's current field-object and runtime-record sections. Active field-object names are also rendered as gold inline links and delegate highlighting to World Authority; unavailable or hidden objects remain ordinary text.
 
 The scroll glyph/window is independent of the Service Panel. The Service Panel remains hidden by default and the header remains hidden by default. Log Book open state is transient and is not retained as a persistent UI setting.
 
