@@ -52,9 +52,13 @@ Mercenary combat actions include Shoot, shared Guard, conditional elemental shot
 
 # Combat Flow
 
-## Loaded-skill target selection — Interface Authority 1.27.21 / CORE_ENTRY 1.9.197
+## Enemy-first Player Action Command targeting — Interface Authority 1.27.22
 
-Targeted Player actions enter a transient selection phase after the action is selected and before it is sent for resolution. The Interface displays Nocturne-inspired red reticles on eligible targets, supports direct 3D enemy-model clicks and arrow-key cycling, and commits only after click or Enter/Space confirmation. Escape cancels without spending the action. Multi-target actions expose all eligible targets and resolve their existing full target set on confirmation. The Utility Box Combat Data preview tracks the selected enemy. CORE passes explicit single-target participant IDs into the existing action pipeline; Battle/Turn authorities remain responsible for legality, costs, and Press Turn consumption.
+The active Player turn exposes no Player Action Command menu until the Player clicks an eligible enemy model in the 3D world. The click selects the target and opens the detached Action Command menu beside the click; the menu is owned by the active Player turn, not by a party member card or model. It is populated from the existing Player class combat-action and class-ability registries and preserves their availability rules.
+
+Selecting a single-enemy action submits the selected enemy participant ID through the existing command route. Multi-enemy actions retain their full declared target set. Actions with a different target side continue through the existing target-selection route. Clicking another eligible enemy changes the current target and moves the menu beside the new click. Escape closes the contextual menu without spending the action. The Utility Box Combat Data preview follows the selected enemy.
+
+This is an Interface interaction change only. The Interface does not take ownership of the active actor, ability definitions, target validation, execution, costs, effects, or Press Turn consumption. Those remain in the existing Combat, Skill, and Turn authorities.
 
 ## Enemy defeat, model despawn, and paced death processing — implementation
 
