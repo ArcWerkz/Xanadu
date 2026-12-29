@@ -775,9 +775,9 @@ function parseMapDataText(text, mapTiles = null) {
         wallHeight: values.has("wallHeight") ? Number(values.get("wallHeight")) : 3
     }, width, height, mapTiles);
     if (role !== "battleMap" && (battlePosition || battleFloorSizeSeen || battleFloorTypeSeen)) throw new Error("[XANADU] Battle Floor metadata requires a Battle Map floor.");
-    if (role !== "battleMap" && Array.isArray(mapTiles) && mapTiles.some(tile => ["bossRoom", "stalkerRoom"].includes(tile.terrain))) throw new Error("[XANADU] Battle Room and Boss Room terrain require a Battle Map floor.");
+    if (role !== "battleMap" && Array.isArray(mapTiles) && mapTiles.some(tile => ["bossRoom", "stalkerRoom"].includes(tile.terrain))) throw new Error("[XANADU] Battle Room, Boss Room, and Stalker Room terrain require a Battle Map floor.");
     if (battlePosition && (role !== "battleMap" || !Number.isInteger(battlePosition.x) || !Number.isInteger(battlePosition.z) || !Number.isInteger(battlePosition.direction) || battlePosition.x < 0 || battlePosition.z < 0 || battlePosition.x >= width || battlePosition.z >= height || battlePosition.direction < 0 || battlePosition.direction > 3)) throw new Error("[XANADU] Battle Player marker is invalid for this map.");
-    if (battlePosition && Array.isArray(mapTiles) && !mapTiles.some(tile => tile.x === battlePosition.x && tile.z === battlePosition.z && ["battleRoom", "bossRoom", "stalkerRoom"].includes(tile.terrain))) throw new Error("[XANADU] Battle Player must stand on Battle Room or Boss Room terrain.");
+    if (battlePosition && Array.isArray(mapTiles) && !mapTiles.some(tile => tile.x === battlePosition.x && tile.z === battlePosition.z && ["battleRoom", "bossRoom", "stalkerRoom"].includes(tile.terrain))) throw new Error("[XANADU] Battle Player must stand on Battle Room, Boss Room, or Stalker Room terrain.");
     if (role === "battleMap" && battleFloorSize !== "free" && Array.isArray(mapTiles)) {
         const size = Number(battleFloorSize), roomTiles = mapTiles.filter(tile => tile.terrain === battleFloorType);
         if (roomTiles.length !== size * size) throw new Error("[XANADU] Battle Floor preset does not match its saved tile footprint.");
