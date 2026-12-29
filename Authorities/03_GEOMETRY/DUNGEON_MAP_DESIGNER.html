@@ -1362,7 +1362,7 @@ document.getElementById("undo").disabled=true;
 </div>
 <script>
 let previewWorldInstance=null,previewObjectUrl=null,previewRenderToken=0;
-let mapMapPreviewWorldInstance=null,mapMapPreviewObjectUrl=null,mapMapPreviewToken=0,mapMapWorldModulePromise=null,mapMapPreviewTimer=null,mapMapPreviewPlacementKey=null,mapMapPreviewFloorIndex=-1;
+let mapMapPreviewWorldInstance=null,mapMapPreviewObjectUrl=null,mapMapPreviewToken=0,mapMapWorldModulePromise=null,mapMapPreviewTimer=null,mapMapPreviewPlacementKey=null,mapMapPreviewFloorIndex=-1,mapMapPreviewBackdropSignature="";
 function scheduleMapMapViewfinder(placementKey){
   mapMapPreviewToken++;
   if(mapMapPreviewTimer!==null){clearTimeout(mapMapPreviewTimer);mapMapPreviewTimer=null;}
@@ -1372,7 +1372,7 @@ function closeMapMapViewfinder(){
   mapMapPreviewToken++;
   if(mapMapPreviewTimer!==null){clearTimeout(mapMapPreviewTimer);mapMapPreviewTimer=null;}
   mapMapPreviewWorldInstance?.shutdown();mapMapPreviewWorldInstance=null;
-  mapMapPreviewPlacementKey=null;mapMapPreviewFloorIndex=-1;
+  mapMapPreviewPlacementKey=null;mapMapPreviewFloorIndex=-1;mapMapPreviewBackdropSignature="";
   if(mapMapPreviewObjectUrl)URL.revokeObjectURL(mapMapPreviewObjectUrl);mapMapPreviewObjectUrl=null;
   const image=document.getElementById("mapMapViewfinderImage"),status=document.getElementById("mapMapViewfinderStatus");
   if(image){image.removeAttribute("src");image.style.display="none";}
@@ -1404,7 +1404,7 @@ async function renderMapMapViewfinder(placementKey){
     const previewTile=tiles.filter(tile=>!occupied.has(tile.x+","+tile.z)).sort((a,b)=>(Math.abs(a.x-selectedX)+Math.abs(a.z-selectedZ))-(Math.abs(b.x-selectedX)+Math.abs(b.z-selectedZ)))[0];
     if(!previewTile)throw new Error("The active floor has no unoccupied walkable tile for the Viewfinder camera.");
     const previewPosition={x:previewTile.x,z:previewTile.z,direction:0};
-    const samePreview=mapMapPreviewWorldInstance&&mapMapPreviewPlacementKey===placementKey&&mapMapPreviewFloorIndex===activeFloorIndex;
+    const backdropSignature=JSON.stringify(mapData.backdrops||[]);const samePreview=mapMapPreviewWorldInstance&&mapMapPreviewPlacementKey===placementKey&&mapMapPreviewFloorIndex===activeFloorIndex&&mapMapPreviewBackdropSignature===backdropSignature;
     if(samePreview){
       mapMapPreviewWorldInstance.updateMapMapData(floor.mapMap||mapMapData||null);
       await mapMapPreviewWorldInstance.applyMapMapMaterialOverrides(floor.mapMap?.data?.materialOverridesXml||mapMapData?.data?.materialOverridesXml||null);
@@ -1415,7 +1415,7 @@ async function renderMapMapViewfinder(placementKey){
       const canvas=document.createElement("canvas");canvas.width=960;canvas.height=540;
       mapMapPreviewWorldInstance=createWorldInstance({canvas,mapData,previewMapMap:floor.mapMap||mapMapData||null,previewOnly:true,previewWidth:960,previewHeight:540});
       mapMapPreviewWorldInstance.setPlayerPosition(previewPosition);
-      mapMapPreviewPlacementKey=placementKey;mapMapPreviewFloorIndex=activeFloorIndex;
+      mapMapPreviewPlacementKey=placementKey;mapMapPreviewFloorIndex=activeFloorIndex;mapMapPreviewBackdropSignature=backdropSignature;
       await mapMapPreviewWorldInstance.waitForMapMapMaterials();
     }
     populateMapMapMaterialTargets();
