@@ -71,7 +71,10 @@ try {
         const runtimeLogs = {
             Runtime_Talk: [{ eventId: "talk-1", segment: "Runtime_Talk", eventType: "talk.encounter.started", timestamp: 1000, result: { worldReferences: [{ id: "door-1", label: "False Door" }] } }],
             Runtime_Inspect: [{ eventId: "inspect-1", segment: "Runtime_Inspect", eventType: "inspect.world.result", timestamp: 2000, result: { success: true } }],
-            Runtime_Notification_Party: [{ eventId: "party-1", segment: "Runtime_Notification_Party", eventType: "party.dog.feed", timestamp: 3000, result: { gpAward: 1 } }]
+            Runtime_Notification_Party: [
+                { eventId: "party-1", segment: "Runtime_Notification_Party", eventType: "party.dog.feed", timestamp: 3000, result: { gpAward: 1 } },
+                { eventId: "notification-1", segment: "Runtime_Notification_Party", eventType: "inventory.changed", timestamp: 3500, result: { operation: "commit" } }
+            ]
         };
         window.XANADU_RUNTIME = runtime;
         window.XANADU_RUNTIME_PERSISTENCE = {
@@ -91,7 +94,8 @@ try {
         root.querySelector("[data-logbook-toggle]").click();
         if (root.querySelector('[data-role="logbook"]').hidden) throw new Error("Log Book did not open.");
         if (root.querySelectorAll("[data-logbook-tab]").length !== 5) throw new Error("Log Book main tabs are incomplete.");
-        if (root.querySelectorAll("[data-runtime-segment]").length !== 3) throw new Error("Runtime subtabs are incomplete.");
+        if (root.querySelectorAll("[data-runtime-segment]").length !== 2) throw new Error("Runtime subtabs are incomplete.");
+        if (root.querySelectorAll("[data-battle-log-tab]").length !== 3) throw new Error("Battle subtabs are incomplete.");
         const objectLink = root.querySelector("[data-world-object-reference='door-1']");
         if (!objectLink || !objectLink.textContent.includes("False Door")) throw new Error("Runtime World object reference did not render as an inline link.");
         objectLink.click();
@@ -99,6 +103,13 @@ try {
         root.querySelector("[data-logbook-tab='Battle']").click();
         let logContent = root.querySelector('[data-role="logbook-content"]');
         if (!logContent.textContent.includes("Battle-only test entry.") || logContent.textContent.includes("Map-only test entry.")) throw new Error("Battle tab did not isolate combat records.");
+        root.querySelector("[data-battle-log-tab='Party']").click();
+        logContent = root.querySelector('[data-role="logbook-content"]');
+        if (!logContent.textContent.includes("party dog feed") || logContent.textContent.includes("inventory changed")) throw new Error("Battle Party tab did not isolate player/companion events.");
+        root.querySelector("[data-battle-log-tab='Notifications']").click();
+        logContent = root.querySelector('[data-role="logbook-content"]');
+        if (!logContent.textContent.includes("inventory changed") || logContent.textContent.includes("party dog feed")) throw new Error("Battle Notifications tab did not isolate non-party events.");
+        root.querySelector("[data-battle-log-tab='Battle']").click();
         root.querySelector("[data-logbook-tab='Map']").click();
         logContent = root.querySelector('[data-role="logbook-content"]');
         if (!logContent.textContent.includes("Map-only test entry.") || logContent.textContent.includes("Battle-only test entry.")) throw new Error("Map tab did not isolate non-combat records.");
