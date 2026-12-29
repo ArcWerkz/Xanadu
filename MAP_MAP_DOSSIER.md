@@ -3,7 +3,7 @@
 **Repository:** ArcWerkz/Xanadu  
 **Working branch:** `Performance/garbage-collection`  
 **Authority area:** `Authorities/03_GEOMETRY/`  
-**Status:** Map-Map XMAP persistence foundation, unknown-field / uncompressed-entry preservation, applet shell / non-drag entry point, and per-object Light / Ambient authoring implemented; runtime consumers and remaining editor systems are in progress.
+**Status:** Map-Map XMAP persistence and extension preservation, Light/Candleholder authoring and runtime consumption, runtime Viewfinder, per-target material overrides, and Zone footprint authoring/runtime visualization are implemented. Prop model preview, prop/structure snap editing, and full Ambient AO remain outstanding.
 
 ## 1. Purpose and boundary
 
@@ -109,7 +109,7 @@ Map Designer floor cloning, undo/history, load, and save paths must be audited b
 
 ## 9. Current status and exclusions
 
-No Map-Map implementation is recorded as complete by this dossier. The requirements above are a design specification, not evidence of working code.
+The dossier records implementation status by pass. Completion is not claimed while specified editor or runtime functions remain outstanding.
 
 Not specified and therefore not authorized by this dossier:
 - New event types or event execution semantics beyond placing event types already supported by the project.
@@ -461,3 +461,31 @@ The current implementation has point-light construction for authored Light setti
 - The pin must be advanced again when the imported World modules or their relative dependencies change.
 
 **Pass 14 outcome:** corrected a concrete Map-Map integration discrepancy. This does not complete the remaining Map-Map dossier requirements, including Zone footprint authoring/runtime behavior, prop model preview, and snap-point/prop editing.
+
+## 25. Implementation pass 15 — Zone footprint authoring and runtime visualization
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - Added a Zone editor to the Map-Map prop browser for the currently selected placed event instance.
+  - Supports the dossier's Trap and Trigger event categories without introducing new gameplay event semantics.
+  - The tile grid follows the active floor's authored dimensions. Walkable cells can be toggled into or out of the footprint; void cells are disabled. No default footprint is created.
+  - Zone records are stored per placement/event instance at `mapMap.data.zones[placementKey]` and follow the existing per-floor XMAP, clone, undo, and export persistence paths.
+  - Changes refresh the isolated Viewfinder through the existing coalesced preview update path.
+
+- `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js` — Dungeon Builder **1.7.9 → 1.7.10**.
+  - Validates Zone records in the version-1 Map-Map envelope: supported event type, array shape, non-negative integer tile coordinates, and no duplicate footprint cells.
+
+- `Authorities/03_GEOMETRY/GEOMETRY_AUTHORITY.js` — Geometry Authority **1.6.9 → 1.6.10**.
+  - Advanced the Authority version for the validated Map-Map payload contract.
+
+- `Authorities/01_WORLD/WORLD_INSTANCE.js` — World Instance **1.7.43 → 1.7.44**.
+  - Reconstructs translucent, short 3D footprint volumes from validated Zone tile records.
+  - Applies Zone data both when constructing gameplay/preview instances and when Map-Map updates an existing preview instance.
+  - Zone visualization is presentation only; it does not invent trap/trigger activation or gameplay effects.
+
+### Verification and limits
+
+- Re-fetched source after the edits and confirmed the Builder and Geometry Authority versions, Zone editor data path, runtime Zone construction/update path, and the current World Instance import pin.
+- Source-level verification only. Browser interaction, XMAP fixture round-trip, and rendered WebGL appearance have not been exercised.
+- Prop model preview, Material/Texture browser controls, snap-point generation/dragging, snap mode, and prop pin/rotation editing remain outstanding.
+
+**Pass 15 outcome:** Zone tile footprints are authored, persisted per event instance, validated, and visualized in the runtime scene. Gameplay activation semantics remain unchanged.
