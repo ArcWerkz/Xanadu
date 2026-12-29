@@ -10886,7 +10886,7 @@ console.info(
                         let purifyKilled = false;
                         if (Math.random() < LOW_CHANCE) {
                             const yomaTargets = [
-                                ...getLivingEnemies(),
+                                ...BATTLE_AUTHORITY.getParticipants("enemy").filter(participant => participant.vitals?.hp > 0),
                                 BATTLE_AUTHORITY.getParticipant("dog")
                             ].filter((participant, index, all) =>
                                 participant && participant.vitals?.hp > 0 &&
