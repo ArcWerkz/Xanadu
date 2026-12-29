@@ -2,7 +2,7 @@
 /*
  * XANADU — BATTLE AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/BATTLE_AUTHORITY.js
- * Version: 1.1.4
+ * Version: 1.1.5
  *
  * Generic battle lifecycle and participant registry.
  *
@@ -22,7 +22,7 @@
  */
 
 const AUTHORITY_ID = "BATTLE";
-const AUTHORITY_VERSION = "1.1.4";
+const AUTHORITY_VERSION = "1.1.5";
 
 const VALID_PHASES = new Set([
     "idle",
@@ -159,6 +159,10 @@ function normalizeParticipant(input) {
     if (rawSlot !== null && (!Number.isInteger(rawSlot) || rawSlot < 1)) {
         throw new TypeError("Battle actor slot must be a positive integer or null.");
     }
+    const registrationOrder = input.registrationOrder ?? null;
+    if (registrationOrder !== null && (!Number.isInteger(registrationOrder) || registrationOrder < 0)) {
+        throw new TypeError("Battle actor registrationOrder must be a non-negative integer or null.");
+    }
     const ownerId = isNonEmptyString(input.ownerId) ? input.ownerId.trim() : input.id.trim();
 
     const participant = {
@@ -171,6 +175,7 @@ function normalizeParticipant(input) {
         actorFamily,
         controlMode,
         slot: rawSlot,
+        registrationOrder,
         active: input.active !== false,
         eligibleToAct: input.eligibleToAct !== false,
         ownerId,
@@ -211,17 +216,24 @@ function validateEncounter(input) {
         throw new TypeError("Encounter participants must be an array.");
     }
 
-    const participants = input.participants.map(normalizeParticipant);
+    const participants = input.participants.map((participant, index) =>
+        normalizeParticipant({
+            ...participant,
+            registrationOrder: participant.registrationOrder ?? index
+        })
+    );
     const ids = new Set();
+    const orders = new Set();
 
     for (const participant of participants) {
         if (ids.has(participant.id)) {
-            throw new Error(
-                `Duplicate battle participant id: ${participant.id}`
-            );
+            throw new Error(`Duplicate battle participant id: ${participant.id}`);
         }
-
+        if (orders.has(participant.registrationOrder)) {
+            throw new Error("Duplicate Battle participant registration order: " + participant.registrationOrder);
+        }
         ids.add(participant.id);
+        orders.add(participant.registrationOrder);
     }
 
     if (!participants.some(participant => participant.side === "party")) {
@@ -268,7 +280,19 @@ export function createBattleAuthority() {
     const subscribers = new Set();
 
     function getParticipantArray() {
-        return Array.from(state.participants.values()).map(clone);
+        return Array.from(state.participants.values())
+            .sort((a, b) => (a.registrationOrder ?? Number.MAX_SAFE_INTEGER) - (b.registrationOrder ?? Number.MAX_SAFE_INTEGER))
+            .map(clone);
+    }
+
+    function getNextRegistrationOrder() {
+        let highest = -1;
+        for (const participant of state.participants.values()) {
+            if (Number.isInteger(participant.registrationOrder)) {
+                highest = Math.max(highest, participant.registrationOrder);
+            }
+        }
+        return highest + 1;
     }
 
     function getSnapshot() {
@@ -374,7 +398,10 @@ export function createBattleAuthority() {
     function addParticipant(input) {
         requireActiveBattle();
 
-        const participant = normalizeParticipant(input);
+        const participant = normalizeParticipant({
+            ...input,
+            registrationOrder: input.registrationOrder ?? getNextRegistrationOrder()
+        });
 
         if (state.participants.has(participant.id)) {
             throw new Error(
@@ -461,11 +488,19 @@ export function createBattleAuthority() {
         if (!idle && !isNonEmptyString(input.encounterId)) throw new TypeError("Battle persistence snapshot requires an encounter ID.");
         const source = input.source ?? "other";
         if (!idle && !VALID_SOURCES.has(source)) throw new TypeError("Invalid Battle source in persistence snapshot.");
-        const participants = Array.isArray(input.participants) ? input.participants.map(normalizeParticipant) : [];
+        const participants = Array.isArray(input.participants)
+            ? input.participants.map((participant, index) => normalizeParticipant({
+                ...participant,
+                registrationOrder: participant.registrationOrder ?? index
+            }))
+            : [];
         const ids = new Set();
+        const orders = new Set();
         for (const participant of participants) {
             if (ids.has(participant.id)) throw new Error("Duplicate Battle participant ID: " + participant.id);
+            if (orders.has(participant.registrationOrder)) throw new Error("Duplicate Battle participant registration order: " + participant.registrationOrder);
             ids.add(participant.id);
+            orders.add(participant.registrationOrder);
         }
         if (input.phase === "active" &&
             (!participants.some(item => item.side === "party") || !participants.some(item => item.side === "enemy"))) {
