@@ -53,7 +53,7 @@ Damage = Size Base Damage + Category Damage Modifier
 
 ## Battle model lifetime — implementation
 
-Hostile Yōma battle models are owned by Yōma Instance Authority and tracked by Yōma Battle Adapter. When a Battle participant reaches 0 HP or is removed from Battle Authority, the adapter removes only that participant's generated battle model from the World root. Defeated enemies do not remain visible until the whole encounter ends; surviving enemy models remain intact. CORE_ENTRY **1.9.191** removes defeated hostile participants after recording their death and rewards; Yōma Battle Adapter is **1.3.1**.
+Hostile Yōma battle models are owned by Yōma Instance Authority and tracked by Yōma Battle Adapter. When a Battle participant reaches 0 HP or is removed from Battle Authority, the adapter removes only that participant's generated battle model from the World root. Defeated enemies do not remain visible until the whole encounter ends; surviving enemy models remain intact. CORE_ENTRY **1.9.191** removes defeated hostile participants after recording their death and rewards; Yōma Battle Adapter is **1.3.2**; it reconciles active enemy instances against every Battle event snapshot so a defeated or removed participant cannot leave a generated model in the World root.
 
 ## Map-authored Boss and Stalker encounters
 
