@@ -159,11 +159,8 @@ Map-authored Chest placements may specify an accessory type (`head_face`, `ring`
 The left Toolbox groups Terrain, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions into independent, vertically stacked disclosure sections. Each section can be expanded or collapsed separately; all are expanded on initial load. Tool and control guidance is surfaced through contextual tooltips instead of persistent explanatory paragraphs in the Toolbox. This is editor presentation only and does not alter map data or runtime geometry.
 
 
-## Stalker Footsteps map placement
+## Stalker marker footprint presentation
 
-The map placement type `stalkerFootstepsMarker` registers a room-conditioned Stalker marker that presents the footprint decal instead of a hidden room ambush marker or Mimic Chest. It is resolved by CORE alongside `stalkerSpawnMarker` and `stalkerMimicChestMarker`. XMAP placement data preserves the marker type; the map preview uses a dark stale-blood-crimson marker symbol. World Instance owns only the decal rendering, while CORE owns room-step progression and encounter dispatch.
-
-
-## Stalker Footsteps marker authoring
+The existing `stalkerSpawnMarker` is the sole room-ambush placement. CORE attaches the stale-blood-red paired footprint trail to that marker's existing room-step lifecycle; the trail appears behind the Player on the first successful in-room movement step, creeps along the recorded cardinal route as the Player moves, and stops while the Player is stationary. The 12th successful in-room step completes the approach and dispatches the existing Stalker manifestation. No separate footprint marker type or Designer tool exists.
 
 Dungeon Map Designer exposes `Stalker Footsteps` as a centered room marker, using a deep stale-blood-crimson toolbox/map symbol. The object sidecar parser and runtime Dungeon Builder validate it as a room-only Stalker encounter marker, with the same room/start-room terrain restrictions and Safe Room exclusion as the other Stalker markers.
