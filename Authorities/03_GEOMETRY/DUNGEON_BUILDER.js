@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.7.3";
+const DUNGEON_BUILDER_VERSION = "1.7.4";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -190,7 +190,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
     const profileKeys = walls.filter(wall => wall.kind !== "segment").map(wall => tileKey(wall.x, wall.z));
     if (new Set(profileKeys).size !== profileKeys.length) throw new Error("[XANADU] Dungeon object sidecar contains duplicate wall profiles.");
 
-    const validTypes = new Set(["torch", "candle", "chest", "pillar", "oldHag", "obelisk", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
+    const validTypes = new Set(["torch", "candle", "chest", "pillar", "oldHag", "obelisk", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "stalkerFootstepsMarker", "rustyKey", "silverKey", "bossKey"]);
     const validSlots = new Set(["center", "edge", "corner"]);
     const validDirections = new Set(["north", "east", "south", "west", "NW", "NE", "SW", "SE"]);
     const seen = new Set();
@@ -207,7 +207,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
                 north: "north", east: "east", south: "south", west: "west"
             })[item.direction] || item.direction
             : item.direction;
-        const centerType = ["candle", "chest", "oldHag", "obelisk", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type);
+        const centerType = ["candle", "chest", "oldHag", "obelisk", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "stalkerFootstepsMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type);
         const validSlot = centerType
             ? item.slot === "center" && item.direction == null
             : item.type === "candle"
@@ -232,7 +232,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         )) {
             throw new Error("[XANADU] Obelisk must be placed on light-pink safe-room terrain.");
         }
-        if (["bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type)) {
+        if (["bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "stalkerFootstepsMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type)) {
             const roomTile = Array.isArray(mapTiles) && mapTiles.some(tile =>
                 tile.x === item.x && tile.z === item.z && ["room", "startRoom"].includes(tile.terrain)
             );
@@ -271,7 +271,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
                 }
             }
         }
-        const enemySpawnMarkers = new Set(["bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
+        const enemySpawnMarkers = new Set(["bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "stalkerFootstepsMarker", "rustyKey", "silverKey", "bossKey"]);
         if (placements.some(item => enemySpawnMarkers.has(item.type) && safeRoomCells.has(item.x + "," + item.z))) {
             throw new Error("[XANADU] Enemy and Yōma key spawn markers cannot be placed in an Obelisk Safe Room.");
         }
