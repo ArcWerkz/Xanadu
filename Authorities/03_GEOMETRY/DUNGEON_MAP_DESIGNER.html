@@ -1259,6 +1259,7 @@ async function renderMapMapViewfinder(placementKey){
   }catch(error){
     if(token!==mapMapPreviewToken)return;
     mapMapPreviewWorldInstance?.shutdown();mapMapPreviewWorldInstance=null;
+    mapMapPreviewPlacementKey=null;mapMapPreviewFloorIndex=-1;
     status.textContent="Room view unavailable: "+(error?.message||String(error));
   }
 }
