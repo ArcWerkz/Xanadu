@@ -404,9 +404,10 @@ export function createBattleAuthority() {
         });
 
         if (state.participants.has(participant.id)) {
-            throw new Error(
-                `Participant already exists: ${participant.id}`
-            );
+            throw new Error(`Participant already exists: ${participant.id}`);
+        }
+        if (getParticipantArray().some(existing => existing.registrationOrder === participant.registrationOrder)) {
+            throw new Error("Battle participant registration order is already assigned: " + participant.registrationOrder);
         }
 
         state.participants.set(participant.id, participant);
@@ -460,7 +461,12 @@ export function createBattleAuthority() {
         if (safeUpdates.vitals && current.vitals && Number(current.vitals.hp) <= 0 && !dogRecoveringFromHibernate) {
             safeUpdates.vitals = { ...current.vitals, ...safeUpdates.vitals, hp: 0 };
         }
-        const updated = normalizeParticipant({ ...current, ...safeUpdates, id: current.id });
+        const updated = normalizeParticipant({
+            ...current,
+            ...safeUpdates,
+            id: current.id,
+            registrationOrder: current.registrationOrder
+        });
 
         state.participants.set(participantId, updated);
 
