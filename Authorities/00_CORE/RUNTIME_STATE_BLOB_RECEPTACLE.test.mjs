@@ -58,7 +58,7 @@ test("a matching event appends only to its segment and preserves the other segme
     assert.deepEqual(after.segments.Runtime_Talk, before.segments.Runtime_Talk);
     assert.equal(after.segments.Runtime_Inspect.length, 1);
     assert.equal(after.segments.Runtime_Notification_Party.length, 0);
-    assert.throws(() => runtime.getSegmentLog("Runtime_Unknown"), /Unknown Runtime segment/);
+    await assert.rejects(runtime.getSegmentLog("Runtime_Unknown"), /Unknown Runtime segment/);
 });
 
 test("Runtime headless calls route contextually and inventory commits update Notification_Party", async () => {
