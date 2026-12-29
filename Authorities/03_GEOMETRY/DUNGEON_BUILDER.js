@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.7.7";
+const DUNGEON_BUILDER_VERSION = "1.7.8";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -636,6 +636,23 @@ function unzipStoredEntry(buffer, wantedName) {
     throw new Error("[XANADU] XMAP archive is missing " + wantedName + ".");
 }
 
+
+function normalizeMapMapPayload(value, label = "Map-Map data") {
+    if (value == null) return null;
+    if (!value || typeof value !== "object" || Array.isArray(value) ||
+        value.version !== 1 || !value.data || typeof value.data !== "object" || Array.isArray(value.data)) {
+        throw new TypeError("[XANADU] " + label + " must be a version-1 object with a data object.");
+    }
+    let serialized;
+    try { serialized = JSON.stringify(value.data); }
+    catch (_) { throw new TypeError("[XANADU] " + label + " must contain JSON-compatible data."); }
+    if (typeof serialized !== "string" || serialized.length > 4 * 1024 * 1024) {
+        throw new RangeError("[XANADU] " + label + " exceeds the 4 MiB per-floor limit.");
+    }
+    const data = JSON.parse(serialized);
+    return Object.freeze({ version: 1, data: Object.freeze(data) });
+}
+
 async function parseXmapBuffer(buffer) {
     const payloadBytes = unzipStoredEntry(buffer, XMAP_ARCHIVE_ENTRY);
     if (!payloadBytes.length || payloadBytes.length > XMAP_MAX_PAYLOAD) throw new RangeError("[XANADU] XMAP payload length is invalid.");
@@ -656,7 +673,8 @@ async function parseXmapBuffer(buffer) {
         if (record.role && sidecar.role && record.role !== sidecar.role) throw new TypeError("[XANADU] XMAP floor role metadata does not match its mapdata.");
         return Object.freeze({ ...map, id: record.id, role: record.role || sidecar.role || "dungeon", instanceMode: record.instanceMode || "shared", battlePosition: sidecar.battlePosition, battleFloorSize: sidecar.battleFloorSize, battleFloorType: sidecar.battleFloorType, previewPosition: sidecar.previewPosition, floorIndex: index, floorCount: payload.floors.length,
             placements: sidecar.placements, walls: sidecar.walls, deceptions: sidecar.deceptions, startPosition: sidecar.startPosition,
-            transitions: sidecar.transitions, voidSettings: sidecar.voidSettings, wallHeight: sidecar.wallHeight });
+            transitions: sidecar.transitions, voidSettings: sidecar.voidSettings, wallHeight: sidecar.wallHeight,
+            mapMap: normalizeMapMapPayload(record.mapMap, "XMAP floor " + index + " Map-Map data") });
     });
     const architecturalProfile = payload.architecturalProfile == null
         ? Object.freeze({ wallHeight: floors[0].wallHeight ?? 3 })
@@ -680,7 +698,8 @@ async function encodeXmapBuffer(id, floors, architecturalProfile = { wallHeight:
         if (role !== sidecar.role || (role === "previewFloor") !== !!sidecar.previewPosition) throw new TypeError("[XANADU] XMAP floor role and Preview Player sidecar data must agree.");
         const bytes = new Uint8Array(floor.bitmap); let binary = "";
         for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + 0x8000, bytes.length)));
-        return { index, id: floor.id, role, instanceMode: floor.instanceMode === "unique" ? "unique" : "shared", bitmap: btoa(binary), mapdata: floor.mapdata };
+        return { index, id: floor.id, role, instanceMode: floor.instanceMode === "unique" ? "unique" : "shared", bitmap: btoa(binary), mapdata: floor.mapdata,
+            ...(floor.mapMap == null ? {} : { mapMap: normalizeMapMapPayload(floor.mapMap, "XMAP floor " + index + " Map-Map data") }) };
     }) };
     const payload = new TextEncoder().encode(JSON.stringify(payloadObject));
     if (!payload.length || payload.length > XMAP_MAX_PAYLOAD) throw new RangeError("[XANADU] XMAP payload exceeds the 64 MiB limit.");
@@ -1096,6 +1115,7 @@ function createDungeonBuilder(options = {}) {
         plan.mapHeight = mapData.height;
         plan.placementCount = plan.placements.length;
         plan.transitions = Array.isArray(mapData.transitions) ? mapData.transitions : [];
+        plan.mapMap = mapData.mapMap || null;
 
         // Door runs are generated from consecutive red locked and green unlocked edge markers.
         // Yellow wall Yōma runs and room-sidecar markers are consumed by CORE.
