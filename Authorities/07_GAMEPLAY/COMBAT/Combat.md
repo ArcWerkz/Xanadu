@@ -423,5 +423,7 @@ This is a specification update. Runtime registration, state publication, renderi
 
 
 ## Verification status
-- Runtime versions for this implementation: Battle Authority **1.1.5**, Turn Authority **1.3.21**, CORE_ENTRY **1.9.175**, Interface Authority **1.27.11**.
+- Runtime versions for this implementation: Battle Authority **1.1.5**, Turn Authority **1.3.21**, CORE_ENTRY **1.9.175**, Interface Authority **1.27.12**.
 - Actor-linked Turn snapshot regression coverage is included in the Battle persistence Node suite. Full CI verification is pending after the CORE phase-key assertion update.
+
+- Interface Authority **1.27.12** additionally classifies all active DoT conditions by their condition type / damage-per-turn metadata and includes the complete disabling set: Freeze, Mercenary Freeze/Stasis, Roar Stagger, Soul Etcher Stun, Hidden Potential Stun, Stun, Stagger, Concussed, Sedative, Abilities Sealed, and Subsume Latched/Active.
