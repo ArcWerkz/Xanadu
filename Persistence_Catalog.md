@@ -46,7 +46,7 @@
 
 - `Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.js` **0.1.0** — one session-scoped Runtime file with three separately addressable segments.
 - `Authorities/00_CORE/RUNTIME_BLOB_COMMIT_ADAPTER.js` — the single Runtime handler and contextual segment calls.
-- `Authorities/00_CORE/CORE_ENTRY.js` **1.9.161** — Runtime startup/reset integration and `window.XANADU_RUNTIME_PERSISTENCE` inspection bridge.
+- `Authorities/00_CORE/CORE_ENTRY.js` **1.9.162** — Runtime startup/reset integration and `window.XANADU_RUNTIME_PERSISTENCE` inspection bridge.
 - Runtime Node regression tests and Chromium IndexedDB integration test cover the shared-file shape, segment isolation, contextual routing, inventory-delta capture, malformed-event rejection, and explicit exact restore.
 - GitHub Actions workflow run **162** passed Runtime source syntax, five Runtime Node tests, Runtime IndexedDB integration (including exact restore), and the Gameplay, Hostile, World, and Battle suites.
 
@@ -55,7 +55,7 @@
 - `Authorities/08_INTERFACE/INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` **0.1.0** — immutable, content-addressed Interact UI/UX blobs, SHA-256 integrity, IndexedDB storage, distinct event references, and exact restore support.
 - `Authorities/08_INTERFACE/INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js` — captures Interface presentation state with context read from every registered persistence-model reader; stores UI state and owner-context references, not duplicate owner payloads.
 - `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` **1.26.118** — exposes validated presentation snapshot/restore and persistence subscriptions. Its retained allowlist covers active panel/tab, discipline disclosure, Event Log minimized state, menu/map selection, help topic, minimap opacity, inventory category/sort, and merchant category. Transient searches, hover/drag, prompts, and open Service Panel state are excluded; the Service Panel remains hidden by default.
-- `Authorities/00_CORE/CORE_ENTRY.js` **1.9.161** — reads Gameplay, World, Hostile, Runtime, and Battle context and exposes `window.XANADU_INTERACT_UIUX_PERSISTENCE`; additional model readers can be registered for future models.
+- `Authorities/00_CORE/CORE_ENTRY.js` **1.9.162** — reads Gameplay, World, Hostile, Runtime, and Battle context and exposes `window.XANADU_INTERACT_UIUX_PERSISTENCE`; additional model readers can be registered for future models.
 - UI presentation changes and owner-model commits trigger captures. Explicit exact restore requires the saved owner context to match; transition restore can rebind the saved presentation to current context and writes a new record. Automatic reload restoration is not enabled.
 - Node regression tests and Chromium IndexedDB integration tests are registered in the shared persistence workflow. GitHub Actions run **180** passed all source syntax checks, all model Node suites, and all five Chromium IndexedDB integration tests, including Interact UI/UX exact restore. Live visual/transition verification remains outstanding.
 
