@@ -1022,7 +1022,7 @@ This section records the user's canonical ownership model and is authoritative o
 - **Gameplay:** canonical session identity and runtime blob capture are connected. Exact-state capture/restore model and browser integration tests exist. Automatic reload restoration is not enabled.
 - **Hostile:** capture and exact-restore model are connected to runtime startup and fresh-session reset. Encounter, manifestation, map identity, and stalker progression are included. Allocator continuity and post-restore history-retention failure behavior are covered.
 - **World:** World-owned durable capture and exact-restore interfaces are implemented and connected to runtime startup and both fresh-session paths. Capture covers the active map identity/data, World Instance object progression, World-owned field-object identity/location, and World runtime progression records. Restore is explicit and restricted to the matching active map. No automatic reload restoration is enabled.
-- **Battle:** separate persistence model remains outstanding. Its scope is the active battle session and the three named Battle records; it must not be folded into Hostile.
+- **Battle:** a separate Battle + Turn persistence model is now implemented and connected. It captures the active battle session, Participant Log, participant slot metadata, Turn Order Registry, Press Turn pools, and unique Player-turn-opening checkpoints. Exact restore is explicit; no automatic reload restoration is enabled.
 - **Runtime_Talk, Runtime_Inspect, Runtime_Notification_Party:** ownership is assigned; dedicated persistence capture/restore integrations remain outstanding.
 - **Logs access/interface, retention pruning/garbage collection, and measured allocation/GC/frame-time benchmarks:** remain outstanding. No implementation or performance result is implied by this ownership update.
 
@@ -1057,7 +1057,40 @@ This section records the user's canonical ownership model and is authoritative o
 
 ### Diagnostics and remaining work
 
-- Added World Node regression tests and real Chromium IndexedDB integration coverage. CI now runs source syntax checks plus Gameplay, Hostile, and World Node/browser persistence suites.
+- Added World Node regression tests and real Chromium IndexedDB integration coverage. CI now runs source syntax checks plus Gameplay, Hostile, World, and Battle Node/browser persistence suites.
 - CORE remains the orchestrator for Talker model construction and projection; the World owner stores only field identity, presence/location, model transform, inspect target geometry, and conversation-start classification. Runtime_Talk owns demands and dialogue outcomes.
-- Runtime_Talk, Runtime_Inspect, Runtime_Notification_Party, and Battle remain separate outstanding owner models. Talker demand/dialogue persistence belongs to Runtime_Talk, not World.
+- Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party remain separate outstanding owner models. Talker demand/dialogue persistence belongs to Runtime_Talk, not World.
 - No automatic reload restore, retention pruning/garbage collection, or measured allocation/GC/frame-time benchmark is claimed.
+
+
+## 10.12 Battle persistence implementation — 2026-12-28
+
+### Owner integration
+
+- Added `Authorities/07_GAMEPLAY/BATTLE_STATE_BLOB_RECEPTACLE.js` **0.1.0** and `BATTLE_BLOB_COMMIT_ADAPTER.js`. Battle is the persistence category; the adapter composes existing owners without creating a new gameplay Authority.
+- `BATTLE_AUTHORITY.js` advanced to **1.1.2**. It now exposes detached persistence snapshots, non-mutating validation, owner-mediated restoration, a committed Participant Log, and its owner revision.
+- `TURN_AUTHORITY.js` advanced to **1.3.18**. It now exposes detached persistence snapshots, validation, restoration, revision subscriptions, and its player-action-consumed state alongside phase, round, active actors, bonus actions, and both Press Turn pools.
+- `CORE_ENTRY.js` advanced to **1.9.159**. It connects Battle capture after combat systems are connected and reconnects it after both explicit fresh-session reset paths. The persistence bridge is exposed as `window.XANADU_BATTLE_PERSISTENCE`; no new always-visible UI was added.
+- The composite payload records both owner snapshots and their exact versions. A restore from a blob created against different Battle or Turn Authority versions is rejected before either owner is changed.
+- Battle participant records retain their existing metadata, including companion-slot assignments. Gambler cylinder chambers, validator, last landing, and spin sequence are projected into Player participant metadata so that the slot state is included in the Battle snapshot and can rehydrate the runtime projection.
+- Combat narrative written through CORE's `logCombat()` is appended to Battle's Participant Log. The existing Gameplay log continues to receive the same message as the current UI-feed compatibility mirror; Gameplay remains the existing global state record and is not split.
+
+### Capture and checkpoint behavior
+
+- Battle and Turn owner commits feed one serialized capture queue. Battle participant/session changes and Turn state changes are retained as distinct event occurrences; identical payload content can reuse an immutable blob without merging event identities.
+- The adapter detects entry into the Player phase for a new round and records the operation as `player-turn-checkpoint`. The Turn Authority notifies persistence subscribers before phase callbacks can consume or advance the newly opened turn, preserving the exact opening state.
+- Each checkpoint receives a distinct revision/event occurrence even when its payload hash matches an earlier checkpoint. The checkpoint payload includes the Battle participant/session state, Participant Log, Turn Order Registry state, active actor registry, action-consumption state, and Party/Enemy Press Turn pools.
+- The storage model uses typed canonical payload encoding, SHA-256 integrity verification, content-addressed blob reuse, per-session revision/event history, parent linkage, and IndexedDB. Capture errors are isolated from gameplay.
+
+### Exact restoration
+
+- Exact restoration reads and verifies the selected blob, validates Battle and Turn snapshots through their respective owners, applies them through owner restoration APIs, then reads back the composite payload and verifies an exact hash match.
+- Battle restoration is silent at the owner-notification boundary so it does not replay CORE's encounter-start/end orchestration as if a new encounter had begun. Turn restoration does not invoke phase callbacks or spend/advance actions during the restore.
+- The composite restore is explicit through the exposed persistence bridge. Automatic restoration after browser reload is not enabled.
+- The Battle Participant Log and participant metadata are part of the Battle snapshot. Hostile encounter/manifestation/stalker state remains Hostile-owned; Gameplay remains unchanged as the global state record; World field objects and map progression remain World-owned.
+
+### Diagnostics and remaining work
+
+- Added Battle Node regression tests and a real Chromium IndexedDB integration test covering baseline capture, Player-turn checkpoint creation, owner-version validation, participant/turn restoration, and exact read-back.
+- The shared persistence workflow now checks Battle and Turn source syntax and runs the Battle Node and browser integration suites alongside Gameplay, Hostile, and World.
+- Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party remain outstanding. Logs applet access, retention pruning/garbage collection, and measured allocation/GC/frame-time benchmarks also remain outstanding.
