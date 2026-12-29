@@ -27,7 +27,7 @@
 - Advanced `CORE_ENTRY.js` to **1.9.165** to inject Runtime segment and World model sections and subscribe to their commits.
 - Updated `Persistence_Catalog.md`, `Authorities/08_INTERFACE/INTERFACE.md`, `Authorities/01_WORLD/WORLD.md`, `Authorities/00_CORE/CORE.md`, and `STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md`.
 - Added `Authorities/08_INTERFACE/INTERFACE_LOG_BOOK.browser.test.mjs` and wired it into `.github/workflows/gameplay-blob-model-tests.yml`.
-- GitHub Actions runs **247** and **248** passed all model Node suites, all six IndexedDB browser suites, and the new Chromium Log Book interaction test. Run 248 also verified Runtime subscription reconnection after session reset. Full live-game visual/transition verification remains outstanding; no live-game visual clearance is claimed.
+- GitHub Actions runs **247**, **248**, and **250** passed all model Node suites, all six IndexedDB browser suites, and the new Chromium Log Book interaction test. Run 248 verified Runtime subscription reconnection after session reset; run 250 verified Runtime and World field-object links, message-speed persistence, UI/UX event history, and Refresh UI. Full live-game visual/transition verification remains outstanding; no live-game visual clearance is claimed.
 
 ## 2026-12-28 — Add World-owned object reference and highlight bridge
 
