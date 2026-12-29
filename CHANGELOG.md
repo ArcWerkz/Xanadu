@@ -4434,3 +4434,9 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Routed World mutations through World Authority commit APIs and retained room key-loot queues, false-door requirements, and candle progression as World runtime records. CORE remains orchestration and restore projection only.
 - Added World Node and Chromium IndexedDB tests and extended CI to run Gameplay, Hostile, and World persistence suites.
 - Exact World restoration is explicit and requires the matching map to be active. Automatic reload restore remains disabled. Runtime_Talk, Runtime_Inspect, Runtime_Notification_Party, Battle, Logs UI, retention pruning, and measured GC/frame-time benchmarks remain outstanding.
+## 2026-12-28 — Correct World object interaction in Log Book specification
+
+- Replaced the proposed manual **Mark Object** function with inline World-object references in runtime-displayed log text.
+- World-handled objects and interaction points (including false objects and doors) appear as gold clickable text within the sentence; surrounding text keeps its normal styling.
+- Clicking the object name highlights the specific referenced object in the world. Highlighting is presentation-only and does not change object behavior, state, or persistence ownership.
+- Reconciled the persistence architecture dossier and Interface dossier. Specification only; no runtime code or Authority version changed, and implementation is not claimed.
