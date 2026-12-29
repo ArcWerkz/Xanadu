@@ -4909,3 +4909,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Changed the Room View import to jsDelivr, pinned to the verified branch commit `328aa69b81386e99ec3d1123acf722e7982a66ef`. The World Instance's relative module dependency resolves from the same commit. Update this pin when that module graph changes.
 - This corrects the diagnosed delivery mechanism; browser Room View rendering still requires confirmation.
 - Updated Temporary Preview's `WORLD_INSTANCE.js` and `MAP_SNAPSHOT_CACHE.js` dynamic imports from raw GitHub to jsDelivr, pinned to the same commit as Room View (`328aa69b81386e99ec3d1123acf722e7982a66ef`). Relative module dependencies resolve from that immutable revision.
+
+
+## 2026-12-29 — Complete Map-Map implementation documentation reconciliation
+
+- Reconciled `Authorities/01_WORLD/WORLD.md`, `Authorities/03_GEOMETRY/GEOMETRY.md`, and `Authorities/03_GEOMETRY/MAPS/README.md` with the Map-Map implementation recorded in `MAP_MAP_DOSSIER.md`.
+- Documented World Instance 1.7.40 in-place preview updates, 1.7.41 stable material target IDs, 1.7.43 XML material overrides, and the Designer's draggable Light/Candleholder emitter handle.
+- Clarified the authored-XMAP versus runtime-generated GL resource boundary, the screenshot-only Viewfinder limitation, and outstanding AO/shadow, Zone, prop, snap-point, browser/WebGL, and XMAP round-trip work.
+- Documentation-only reconciliation; no runtime code or Authority version changed in this entry.
