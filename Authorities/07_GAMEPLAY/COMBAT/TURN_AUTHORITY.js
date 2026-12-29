@@ -179,7 +179,7 @@ function createTurnAuthority(dependencies = {}) {
     function grantCompanionBonusAction(count = 1) {
         if (state.phase !== TURN_PHASES.DOG || !isBattleActive()) return false;
         const granted = addPressTurnActions("party", count);
-        if (granted) state.revision += 1;
+        if (granted) publish();
         return granted;
     }
 
