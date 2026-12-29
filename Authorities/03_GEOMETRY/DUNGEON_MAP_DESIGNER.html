@@ -986,7 +986,7 @@ function mapMapBuildTransformGizmo(editor){
     return raycaster;
   };
   editor.renderer.domElement.addEventListener("pointerdown",event=>{
-    if(editor.kind!=="structure"||!editor.prop||event.button!==0)return;
+    if(editor.kind!=="structure"||!editor.prop||event.button!==0||mapMapPaintMode)return;
     const ray=pointOnPlane(event),hits=ray.intersectObjects(handles.filter(item=>item.visible),true);
     if(!hits.length)return;
     const handle=hits[0].object.userData;
@@ -1736,7 +1736,7 @@ async function renderMapMapViewfinder(placementKey){
     syncActiveFloor();
     const floor=floorLayers[activeFloorIndex];
     if(!floor)throw new Error("No active floor is available.");
-    if(!mapMapWorldModulePromise)mapMapWorldModulePromise=import("https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@b6571097c7ed3a704658f37b45bb2278671a0f2b/Authorities/01_WORLD/WORLD_INSTANCE.js");
+    if(!mapMapWorldModulePromise)mapMapWorldModulePromise=import("https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@40575e29703c16b72642b1f675ab1df951a847a2/Authorities/01_WORLD/WORLD_INSTANCE.js");
     const [{createWorldInstance}]=await Promise.all([mapMapWorldModulePromise]);
     if(token!==mapMapPreviewToken)return;
     const tiles=[];
