@@ -125,7 +125,7 @@ When a test is performed, record its environment, exact operation, result, and a
 - Created the authorized working branch `Designer/map-suite` from `Performance/garbage-collection`.
 - Replaced the Git-commit action's hardcoded branch with a branch list fetched from the GitHub repository API after the user supplies a fine-grained token.
 - Added an explicit YES / NO confirmation dialog that displays the selected branch and exact `Authorities/03_GEOMETRY/MAPS/<id>.xmap` destination before writing.
-- The token is used only for the request and is not saved. Existing-file SHA lookup and create/update behavior remain intact. Cancelling does not write repository data.
+- The token is used only for the request and is not saved. Branch enumeration is paginated (up to 2,000 branches). Existing-file SHA lookup and create/update behavior remain intact. Cancelling does not write repository data.
 - Source inspection confirms branch enumeration, selected-branch validation, selected-branch destination lookup, and the same selected branch in the Contents API payload. Authenticated network execution and upload remain unverified.
 
 
