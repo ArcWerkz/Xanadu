@@ -347,9 +347,11 @@ export function createWorldInstance(options = {}) {
     );
     const transitionFootprintTileKeys = new Set();
     for (const transition of mapData?.transitions || []) {
-        transitionFootprintTileKeys.add(tileKey(transition.x, transition.z));
+        const startKey = tileKey(transition.x, transition.z);
+        if (worldFloorSet.has(startKey)) transitionFootprintTileKeys.add(startKey);
         if (transition.kind === "area") {
-            transitionFootprintTileKeys.add(tileKey(transition.x2, transition.z2));
+            const endKey = tileKey(transition.x2, transition.z2);
+            if (worldFloorSet.has(endKey)) transitionFootprintTileKeys.add(endKey);
         }
     }
     const mapEdgeSet = new Set(
@@ -3510,7 +3512,7 @@ export function createWorldInstance(options = {}) {
             const destroyedChests = new Set(Array.isArray(persistentState.destroyedChests) ? persistentState.destroyedChests : []);
             const emptyChests = new Set(Array.isArray(persistentState.emptyChests) ? persistentState.emptyChests : []);
             const extinguishedCandles = new Set(Array.isArray(persistentState.extinguishedCandles) ? persistentState.extinguishedCandles : []);
-            for(const entry of Array.isArray(persistentState.spawnedChests)?persistentState.spawnedChests:[]){if(!entry||typeof entry.id!=="string"||!Number.isInteger(entry.x)||!Number.isInteger(entry.z)||chestById.has(entry.id))continue;try{addChest(entry.x,entry.z,entry.id,entry.lootSettings||{});const spawned=chestById.get(entry.id);if(spawned)spawned.dynamic=true;}catch{}}
+            for(const entry of Array.isArray(persistentState.spawnedChests)?persistentState.spawnedChests:[]){if(!entry||typeof entry.id!=="string"||!Number.isInteger(entry.x)||!Number.isInteger(entry.z)||chestById.has(entry.id)||transitionFootprintTileKeys.has(tileKey(entry.x,entry.z)))continue;try{addChest(entry.x,entry.z,entry.id,entry.lootSettings||{});const spawned=chestById.get(entry.id);if(spawned)spawned.dynamic=true;}catch{}}
             for (const id of unlockedDoors) {
                 const door = doorById.get(id);
                 if (door && door.deceptionState!=="blockedDoor") door.unlocked = true;
