@@ -1,12 +1,12 @@
-## Interact UI/UX cross-model persistence coordination — CORE_ENTRY 1.9.163
+## Interact UI/UX cross-model persistence coordination — CORE_ENTRY 1.9.164
 
 CORE connects the separate Interact UI/UX persistence model through `INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js`. It registers readers for Gameplay, World, Hostile, Runtime, and Battle. Each reader reads its native model and returns the relevant owner version/revision or context fingerprint and presentation summary; UI/UX stores those references/summaries with its own Interface presentation snapshot rather than duplicating owner payloads.
 
-The reader registry supports additional persistence models through `window.XANADU_INTERACT_UIUX_PERSISTENCE.registerModelReader(modelId, reader)`. Interface presentation changes and owner-model commits trigger capture. Runtime and Hostile persistence handlers publish commit notifications to the UI/UX reader; explicit Runtime exact restore and Hostile restore reconnect the UI/UX subscriptions to the active model handlers.
+The reader registry supports additional persistence models through `window.XANADU_INTERACT_UIUX_PERSISTENCE.registerModelReader(modelId, reader, source)`. The optional `source` must expose `subscribe()` so its commits trigger UI/UX capture; without a source, the reader is still included in captures initiated by other models or explicit capture. Interface presentation changes and owner-model commits trigger capture. Runtime and Hostile persistence handlers publish commit notifications to the UI/UX reader; explicit Runtime exact restore and Hostile restore reconnect the UI/UX subscriptions to the active model handlers.
 
 CORE exposes `window.XANADU_INTERACT_UIUX_PERSISTENCE` for status, latest event, blob reads, exact restore, reconciled transition restore, explicit capture, flush, and future reader registration. Exact restore requires matching owner context. Reconciled transition restore rebinds the saved presentation to current context and records the new context. Automatic reload restoration is not enabled.
 
-The Interface Authority remains the owner of visual presentation; CORE only coordinates reads, capture, and transitions. Gameplay, World, Hostile, Runtime, and Battle remain authoritative for their respective data. CORE_ENTRY is **1.9.163**; UI/UX receptacle and handler are **0.1.0**. GitHub Actions run **192** passed the UI/UX Node and Chromium IndexedDB tests alongside the existing persistence-model suites.
+The Interface Authority remains the owner of visual presentation; CORE only coordinates reads, capture, and transitions. Gameplay, World, Hostile, Runtime, and Battle remain authoritative for their respective data. CORE_ENTRY is **1.9.164**; UI/UX receptacle and handler are **0.1.0**. GitHub Actions run **192** passed the UI/UX Node and Chromium IndexedDB tests alongside the existing persistence-model suites.
 
 ## Single-file Runtime persistence integration — CORE_ENTRY 1.9.160
 
