@@ -1,33 +1,59 @@
 # Persistence Catalog
 
-**Purpose:** Authority ownership map for the persistence model. This catalog identifies which existing state owner is responsible for each persistence section; it does not create new gameplay authorities or move live state.
+**Purpose:** Canonical ownership and implementation index for Xanadu's persistence model. This catalog identifies existing state owners and summarizes their persistence boundaries and current implementation status. It does not create gameplay authorities or move live state.
+
+**Current branch:** `Performance/garbage-collection`
 
 ## Ownership index
 
 | Persistence section | Owning authority / category | Methods and state covered |
 |---|---|---|
-| Gameplay | `GAME_STATE_AUTHORITY` | The existing global Gameplay state record and its normal validated commits/restores. Gameplay remains whole; do not split it into smaller owners. |
-| World | `WORLD_AUTHORITY` / `WORLD_INSTANCE` | All non-living field objects and their persistent field state; map transitions; encounter starts that lead to NPC conversations. |
-| Hostile | Hostile persistence category, coordinated by CORE and existing Hostile state owners | Bosses, stalkers, Yōma encounter/manifestation state, and encounter starts that lead to combat. Hostile is a persistence category, not a new Authority. |
-| Runtime_Talk | Runtime_Talk | Dialogue state and dialogue results. World owns the NPC-conversation encounter start; Runtime_Talk owns the conversation itself. |
-| Runtime_Inspect | Runtime_Inspect | Results and state produced by Inspect usage. |
-| Runtime_Notification_Party | Runtime_Notification_Party | Party interactions, including Dog's Feed item command, and inventory interactions that change inventory amounts or contents. |
-| Battle | `BATTLE_AUTHORITY` and `TURN_AUTHORITY` | Active battle session; Participant Log; Turn Order Registry; Eliminative slot mechanics. Hostile hands off combat encounters to Battle. |
+| Gameplay | `GAME_STATE_AUTHORITY` | Existing global Gameplay state record and validated commits/restores. Gameplay remains whole and is not split into smaller persistence owners. |
+| World | `WORLD_AUTHORITY` / `WORLD_INSTANCE` | Non-living field objects and persistent field state; map transitions; encounter starts leading to NPC conversations. |
+| Hostile | Hostile persistence category coordinated by CORE and existing Hostile state owners | Bosses, stalkers, Yōma encounter/manifestation state, and encounter starts leading to combat. Hostile is a persistence category, not a new Authority. |
+| Runtime | One Runtime persistence file and one Runtime handler, with three segments: `Runtime_Talk`, `Runtime_Inspect`, and `Runtime_Notification_Party` | Dialogue state/results; Inspect results; Party interactions (including Dog's Feed item command) and inventory interactions that change inventory amounts or contents. Each segment is separately addressable; none has its own file or independent persistence model. |
+| Battle | `BATTLE_AUTHORITY` and `TURN_AUTHORITY` | Active battle session; Participant Log; Turn Order Registry; Eliminative slot mechanics; player-turn-opening checkpoints. Hostile hands off combat encounters to Battle. |
 
 ## Boundary rules
 
 - Gameplay remains the canonical global state record. Persistence observes successful commits; it does not become a gameplay authority or alter live state during capture.
-- World owns non-living field objects and NPC-conversation encounter starts. Hostile owns bosses, stalkers, and combat encounter starts.
-- Hostile-to-Battle is a handoff: Hostile owns the encounter start; Battle owns the active battle session and its participant, turn-order, and slot mechanics.
-- Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party retain their separate interaction-state ownership. Do not fold these states into Gameplay, World, Hostile, or Battle.
-- Battle checkpoints are taken at each player-turn opening. Each checkpoint has a unique silent reference and records the relevant battle/participant state plus turn/phase identity and metadata. Identical payloads may reuse immutable content blobs while retaining distinct checkpoint occurrences.
-- CORE_ENTRY may coordinate capture, restoration, and owner handoffs. It is not a substitute state owner.
+- World owns non-living field objects and NPC-conversation encounter starts. It does not own dialogue outcomes.
+- Hostile owns bosses, stalkers, and combat encounter starts. Once combat begins, Battle owns the active battle session and its participant, turn-order, and slot mechanics.
+- Runtime is one persistence model, one file per canonical session, and one handler. Its three segments remain independently addressable.
+- The Runtime handler contextually invokes the matching headless call: `Runtime_Talk(event)`, `Runtime_Inspect(event)`, or `Runtime_Notification_Party(event)`. A matching event appends to its corresponding segment while preserving the other two segments.
+- Runtime segments use the same immutable blob, event-reference, integrity, and restoration pattern as the other persistence streams. Inventory remains Gameplay-owned; Runtime records the interaction/result and does not become a competing inventory store.
+- Battle creates a distinct silent checkpoint occurrence at every player-turn opening. Identical payloads may reuse an immutable content blob without merging checkpoint identities.
+- All participating categories use the canonical Gameplay run/session ID established by the session seed. A browser tab or runtime instance ID is not a substitute.
+- `CORE_ENTRY` coordinates startup, capture, routing, restoration, and owner handoffs. It is not a persistence state owner.
+- Restoration is explicit and owner-mediated. Automatic restoration after browser reload is not enabled.
 
-## Implementation tracking
+## Implementation status
 
-- **Connected:** Gameplay blob capture and Hostile persistence capture are connected to runtime startup on the current sandbox branch.
-- **Still to implement and verify:** World, Runtime_Talk, Runtime_Inspect, Runtime_Notification_Party, and Battle persistence models and their owner-mediated restore paths.
-- **Do not infer missing APIs:** This catalog assigns responsibilities by method behavior and state ownership. Concrete method names/signatures must be taken from the owning Authority's implementation and verified there; this document does not invent them.
-- **Separate remaining work:** persistence logs/access interface, retention and garbage collection, and measured performance verification.
+| Model | Status | Implementation / verification |
+|---|---|---|
+| Gameplay | Implemented and connected | Existing global state remains intact; persistence capture observes committed Gameplay changes. |
+| Hostile | Implemented and connected | Hostile-owned state capture and restoration remain within the existing Hostile ownership boundary. |
+| World | Implemented and connected | World owner/receptacle/adapter capture field-object and World Instance state; exact restore validates through World Authority and verifies read-back. |
+| Runtime | Implemented and connected | One shared Runtime file and handler; three contextual segments; matching-event append and segment isolation; explicit exact restore. |
+| Battle | Implemented and connected | Composite Battle/Turn capture and owner-mediated exact restore; distinct Player-turn-opening checkpoint occurrences. |
 
-**Scope:** This is an ownership index, not permission to change gameplay behavior, split Gameplay, move state between owners, or broaden the UI.
+### Runtime implementation reference
+
+- `Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.js` **0.1.0** — one session-scoped Runtime file with three separately addressable segments.
+- `Authorities/00_CORE/RUNTIME_BLOB_COMMIT_ADAPTER.js` — the single Runtime handler and contextual segment calls.
+- `Authorities/00_CORE/CORE_ENTRY.js` **1.9.160** — Runtime startup/reset integration and `window.XANADU_RUNTIME_PERSISTENCE` inspection bridge.
+- Runtime Node regression tests and Chromium IndexedDB integration test cover the shared-file shape, segment isolation, contextual routing, inventory-delta capture, malformed-event rejection, and explicit exact restore.
+- GitHub Actions workflow run **162** passed Runtime source syntax, five Runtime Node tests, Runtime IndexedDB integration (including exact restore), and the Gameplay, Hostile, World, and Battle suites.
+
+### Remaining work
+
+- **Logs applet/access interface:** The persistence Logs applet described in the dossier is not implemented. The existing event-log UI is not a substitute for token browsing, payload inspection, or validated recall.
+- **Retention and garbage collection:** No automatic retention pruning or blob deletion is implemented. The retention policy remains undecided; do not delete historical records or blobs until the policy and reference-safety rules are explicitly approved.
+- **Measured performance verification:** Allocation, garbage-collection, and frame-time benchmarks remain outstanding. No performance improvement is claimed without measurements.
+
+## Specification and scope
+
+- Concrete method names and signatures must be taken from the owning Authority implementation and verified there; this catalog does not invent APIs.
+- Preserve immutable blob identity, distinct event/checkpoint occurrences, owner validation, and all references required for exact restoration.
+- This catalog is an ownership/status index. It does not authorize gameplay behavior changes, splitting Gameplay, moving state between owners, automatic reload restoration, retention deletion, or unrequested UI expansion.
+- The architecture and detailed implementation record are maintained in `STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md`.
