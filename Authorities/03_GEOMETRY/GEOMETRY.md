@@ -179,4 +179,4 @@ The existing `stalkerSpawnMarker` is the sole room-ambush placement. CORE attach
 
 ## Map Designer runtime room-view module loading
 
-The runtime Room View loads `WORLD_INSTANCE.js` from the active `Performance/garbage-collection` branch using the explicit `refs/heads/` raw-GitHub path form. This disambiguates the slash-containing branch name from the file path. The change is limited to module URL resolution; room construction and World Instance behavior are unchanged.
+The runtime Room View loads `WORLD_INSTANCE.js` from jsDelivr at a pinned Xanadu repository commit. It must not import JavaScript modules from `raw.githubusercontent.com`: that host serves source as `text/plain`, which browsers reject for ES-module imports under strict MIME checking. The pinned CDN URL serves JavaScript with a module-compatible MIME type, and the module's relative `WORLD_ACTUATION.js` import resolves from the same repository commit. Advance the pinned commit when the World Instance module or its relative dependencies change. This is module delivery only; room construction and World Instance behavior are unchanged.
