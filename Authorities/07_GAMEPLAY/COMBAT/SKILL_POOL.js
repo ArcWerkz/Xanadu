@@ -164,7 +164,7 @@ const SKILL_DEFINITIONS = [
 
     { id: "crystallize", name: "Crystallize", category: "discipline" },
     { id: "process", name: "Process", category: "discipline" },
-    { id: "prime_detonate", name: "Prime / Detonate", category: "discipline" },
+    { id: "prime", name: "Prime", category: "discipline" },
     { id: "re_genesis", name: "Re-Genesis", category: "discipline" },
     { id: "absorb", name: "Absorb", category: "class" },
     { id: "point", name: "Point", category: "class" },
