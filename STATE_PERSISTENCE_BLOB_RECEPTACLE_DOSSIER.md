@@ -1234,3 +1234,10 @@ Runtime event results carry structured `worldReferences` when their data refers 
 Gameplay message speed changes only cosmetic message reveal pacing and is retained in the Interact UI/UX presentation snapshot. It does not affect combat or turn timing.
 
 Authority versions: Interface **1.27.0**, World **1.16.0**, World Instance **1.7.22**, CORE_ENTRY **1.9.165**. Source-level implementation is recorded; live browser visual/interaction verification and final CI completion remain pending.
+
+
+## 10.20 UI/UX event history for Log Book — 2026-12-28
+
+`INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` is now **0.2.0** and exposes ordered session event history through `getEvents(limit)`. The IndexedDB and memory storage adapters return the latest bounded event sequence for the canonical session. CORE exposes that history through `window.XANADU_INTERACT_UIUX_PERSISTENCE.getEvents(limit)`, and the Log Book UI/UX tab renders it. This extends read access only; the UI/UX persistence model remains the sole owner of its event records.
+
+Current versions: Interface **1.27.1**, CORE_ENTRY **1.9.166**. Existing 0.1.0 blobs retain their schema and remain readable; no persistence schema migration is introduced.
