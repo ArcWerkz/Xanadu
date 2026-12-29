@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.169
+   Version: 1.9.170
 
    Responsibilities:
    - Register all runtime authorities.
@@ -9938,7 +9938,7 @@ console.info(
            ================================================= */
 
         INTERFACE_AUTHORITY.onCommand(async ({ command }) => {
-            if (INTERFACE_AUTHORITY.isBattleTransitionActive()) return;
+            if (INTERFACE_AUTHORITY.isBattleTransitionActive() || TURN_AUTHORITY.isPhaseEntryHeld()) return;
             const eyeAcquire=/^eye\.acquire:(.+)$/.exec(command);
             if(eyeAcquire){const target=WORLD_AUTHORITY.getWorld()?.getObservationTarget?.(eyeAcquire[1]);if(target){const action=getEyeActionForType(target.type,target);GAME_STATE_AUTHORITY.addLog(target.message+" Action: "+action+". Hold the Eye until its acquisition ring completes, then release to commit.","interaction");}return;}
             const eyeAction=/^eye\.action:(.+):([A-Z]+)$/.exec(command);
