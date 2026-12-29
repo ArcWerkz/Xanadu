@@ -1,3 +1,10 @@
+## 2026-12-28 — Preserve active Press Turn outlines across status animations
+
+- Interface Authority **1.27.14** now renders active and wounded beige outlines as a separate, masked layer behind each actor-registered diamond glyph. The active participant receives a faint feathered beige outline; Wounded retains its slow beige pulse at 50% HP or less.
+- The outline no longer depends on the glyph's CSS filter, so the yellow Ailment pulse and spent / bonus glyph treatments cannot replace or suppress the active outline. Party and Enemy active-actor ownership continues to come from the explicit actorId registration and Turn snapshot.
+- Player, Companion, and Enemy active-actor publication paths were audited: Player is active at Player phase entry; CORE sets each Companion and Enemy actor before its scheduled action; Turn publishes each actor change and Interface refreshes the glyph snapshot without replaying phase transitions.
+- Updated Interface, Combat, and Combat Flow dossiers. Source-level checks only; live in-game visual verification remains outstanding.
+
 ## 2026-12-28 — Reconcile gameplay dossiers and record code discrepancies
 
 - Audited all 39 Markdown dossiers under `Authorities/` on `Performance/garbage-collection` against the current runtime source and gameplay contracts.
