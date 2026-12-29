@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.47
+   Version: 1.7.48
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -2954,8 +2954,39 @@ export function createWorldInstance(options = {}) {
 
     function disposeMapMapMaterialValue(value) {
         for (const material of Array.isArray(value) ? value : [value]) {
+            for (const texture of material?.userData?.xanaduPaintTextures || []) texture?.dispose?.();
+            if (material?.userData) delete material.userData.xanaduPaintTextures;
             material?.dispose?.();
         }
+    }
+
+    function createMapMapPaintTexture(strokes) {
+        if (!strokes?.length) return null;
+        const canvas = document.createElement("canvas");
+        canvas.width = 1024;
+        canvas.height = 1024;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("[XANADU] Map-Map paint canvas is unavailable.");
+        for (const stroke of strokes) {
+            const x = stroke.u * canvas.width;
+            const y = (1 - stroke.v) * canvas.height;
+            const radius = stroke.radius * canvas.width;
+            const gradient = context.createRadialGradient(x, y, Math.max(0.5, radius * 0.08), x, y, radius);
+            gradient.addColorStop(0, stroke.color);
+            gradient.addColorStop(0.72, stroke.color);
+            gradient.addColorStop(1, "rgba(0,0,0,0)");
+            context.globalAlpha = stroke.opacity;
+            context.fillStyle = gradient;
+            context.beginPath();
+            context.arc(x, y, radius, 0, Math.PI * 2);
+            context.fill();
+        }
+        context.globalAlpha = 1;
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        texture.needsUpdate = true;
+        return texture;
     }
 
     function clearMapMapMaterialLayers() {
@@ -2976,11 +3007,13 @@ export function createWorldInstance(options = {}) {
             const material = base.clone();
             const originalCompile = material.onBeforeCompile;
             const originalKey = material.customProgramCacheKey;
-            const signature = layers.map(layer => layer.id + ":" + layer.blendMode).join("|");
+            const signature = layers.map(layer => layer.id + ":" + layer.blendMode + ":" + Boolean(layer.paintStrokes?.length)).join("|");
+            const paintTextures = [];
+            material.userData.xanaduPaintTextures = paintTextures;
             material.onBeforeCompile = shader => {
                 originalCompile.call(material, shader);
                 const uniforms = {};
-                let declarations = "";
+                let declarations = "varying vec2 xanaduPaintUv;\\n";
                 let code = "";
                 layers.forEach((layer, index) => {
                     const colorName = "xanaduLayerColor" + index;
@@ -2988,6 +3021,14 @@ export function createWorldInstance(options = {}) {
                     uniforms[colorName] = { value: new THREE.Color(layer.color) };
                     uniforms[opacityName] = { value: layer.opacity };
                     declarations += "uniform vec3 " + colorName + ";\\nuniform float " + opacityName + ";\\n";
+                    if (layer.paintStrokes?.length) {
+                        const paintName = "xanaduPaintMap" + index;
+                        const paintTexture = createMapMapPaintTexture(layer.paintStrokes);
+                        paintTextures.push(paintTexture);
+                        uniforms[paintName] = { value: paintTexture };
+                        declarations += "uniform sampler2D " + paintName + ";\\n";
+                        code += "vec4 xanaduPaintSample" + index + " = texture2D(" + paintName + ", xanaduPaintUv);\\ndiffuseColor.rgb = mix(diffuseColor.rgb, xanaduPaintSample" + index + ".rgb, xanaduPaintSample" + index + ".a);\\n";
+                    }
                     if (layer.blendMode === "multiply") {
                         code += "diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * " + colorName + ", " + opacityName + ");\\n";
                     } else if (layer.blendMode === "screen") {
@@ -2998,6 +3039,8 @@ export function createWorldInstance(options = {}) {
                         code += "diffuseColor.rgb = mix(diffuseColor.rgb, " + colorName + ", " + opacityName + ");\\n";
                     }
                 });
+                shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\\nvarying vec2 xanaduPaintUv;\\n");
+                shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\\nxanaduPaintUv = uv;\\n");
                 shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\\n" + declarations);
                 shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\\n" + code);
                 Object.assign(shader.uniforms, uniforms);
@@ -3031,11 +3074,18 @@ export function createWorldInstance(options = {}) {
                     typeof layer.color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(layer.color) ||
                     !Number.isFinite(layer.opacity) || layer.opacity < 0 || layer.opacity > 1 ||
                     typeof layer.enabled !== "boolean" ||
-                    !["normal", "multiply", "screen", "overlay"].includes(layer.blendMode)) {
-                    throw new TypeError("[XANADU] Map-Map material layer contains an invalid ID, color, opacity, enabled flag, or blend mode.");
+                    !["normal", "multiply", "screen", "overlay"].includes(layer.blendMode) ||
+                    (layer.paintStrokes !== undefined && (!Array.isArray(layer.paintStrokes) || layer.paintStrokes.length > 4096)) ||
+                    (layer.paintStrokes || []).some(stroke => !stroke || !Number.isFinite(stroke.u) || stroke.u < 0 || stroke.u > 1 ||
+                        !Number.isFinite(stroke.v) || stroke.v < 0 || stroke.v > 1 ||
+                        !Number.isFinite(stroke.radius) || stroke.radius < 0.0005 || stroke.radius > 0.25 ||
+                        typeof stroke.color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(stroke.color) ||
+                        !Number.isFinite(stroke.opacity) || stroke.opacity < 0 || stroke.opacity > 1)) {
+                    throw new TypeError("[XANADU] Map-Map material layer contains invalid color, opacity, blend mode, or UV paint stroke data.");
                 }
                 ids.add(layer.id);
-                return Object.freeze({ id: layer.id, color: layer.color, opacity: layer.opacity, enabled: layer.enabled, blendMode: layer.blendMode });
+                return Object.freeze({ id: layer.id, color: layer.color, opacity: layer.opacity, enabled: layer.enabled, blendMode: layer.blendMode,
+                    ...(layer.paintStrokes?.length ? { paintStrokes: layer.paintStrokes.map(stroke => Object.freeze({u:stroke.u,v:stroke.v,radius:stroke.radius,color:stroke.color,opacity:stroke.opacity})) } : {}) });
             }).filter(layer => layer.enabled && layer.opacity > 0);
             totalLayers += layers.length;
             if (totalLayers > 512) throw new RangeError("[XANADU] Map-Map material layer payload exceeds 512 active layers.");
