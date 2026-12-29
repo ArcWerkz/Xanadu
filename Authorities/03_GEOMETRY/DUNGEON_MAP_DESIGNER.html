@@ -65,7 +65,7 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
 .mapMapPane h2{flex:none;color:#c4ccd4}.mapMapSurface{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px;background:#111519;border:1px solid #343b43;color:#84909c;text-align:center;font-size:10px;line-height:1.5}
 #mapMapRoomPane{grid-column:2/4;grid-row:1}#mapMapPropPane{grid-column:1;grid-row:1/3}#mapMapStructurePane{grid-column:2;grid-row:2}#mapMapConfigPane{grid-column:3;grid-row:2}
 #mapMapObjectList{display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:0}.mapMapObjectItem{width:100%;padding:6px 7px;text-align:left;background:#292e34;border:1px solid #3e454d;color:#dce1e6;font-size:10px;cursor:pointer}.mapMapObjectItem.active{border-color:#c4cdd6;background:#39424b}
-#mapMapFooter{height:26px;flex:none;padding:6px 10px;color:#929ba5;background:#202429;border-top:1px solid #343940;font-size:9px}
+#mapMapConfigForm{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:start;overflow:auto;color:#dce1e6;font-size:10px}#mapMapConfigForm fieldset{min-width:0;border:1px solid #424951;padding:7px;display:grid;gap:6px}#mapMapConfigForm legend{color:#c4ccd4;font-weight:700}#mapMapConfigForm label{display:grid;gap:3px;color:#aeb7c0}#mapMapConfigForm input,#mapMapConfigForm select{width:100%;min-width:0;background:#111519;border:1px solid #4a535d;color:#e7edf2;padding:5px}#mapMapConfigForm input[type=checkbox]{width:auto;justify-self:start}#mapMapConfigForm input[type=color]{height:28px;padding:2px}#mapMapConfigForm .wide{grid-column:1/-1}#mapMapConfigHint{grid-column:1/-1;color:#929ba5;line-height:1.4}#mapMapFooter{height:26px;flex:none;padding:6px 10px;color:#929ba5;background:#202429;border-top:1px solid #343940;font-size:9px}
 @media(max-width:760px){#mapMapDialog{padding:0}#mapMapPanel{width:100vw;height:100vh}#mapMapWorkspace{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,minmax(150px,1fr));overflow:auto}#mapMapRoomPane,#mapMapPropPane,#mapMapStructurePane,#mapMapConfigPane{grid-column:1;grid-row:auto}}
 </style>
 </head>
@@ -721,8 +721,37 @@ function openMapMapApplet(key){
     item.addEventListener("click",()=>openMapMapApplet(objectKey));list.appendChild(item);
   }
   render();
+  ensureMapMapObject(key);renderMapMapControls(key);
   const dialog=document.getElementById("mapMapDialog");dialog.style.display="flex";dialog.setAttribute("aria-hidden","false");
   document.getElementById("mapMapClose").focus();
+}
+function ensureMapMapObject(key){
+  if(!mapMapData)mapMapData={version:1,data:{objects:{}}};
+  if(!mapMapData.data||typeof mapMapData.data!=="object")mapMapData.data={};
+  if(!mapMapData.data.objects||typeof mapMapData.data.objects!=="object")mapMapData.data.objects={};
+  if(!mapMapData.data.objects[key])mapMapData.data.objects[key]={light:{enabled:false,color:"#ffd39a",intensity:1,warmth:0,offsetX:0,offsetZ:0},ambient:{power:0.5}};
+}
+function renderMapMapControls(key){
+  ensureMapMapObject(key);const record=mapMapData.data.objects[key],light=record.light||{},ambient=record.ambient||{};
+  const root=document.getElementById("mapMapConfigForm");root.replaceChildren();
+  const field=(legend,content)=>{const fs=document.createElement("fieldset"),lg=document.createElement("legend");lg.textContent=legend;fs.append(lg,content);return fs;};
+  const makeInput=(label,type,value,min,max,step,change)=>{const wrap=document.createElement("label"),caption=document.createElement("span"),input=document.createElement("input");caption.textContent=label;input.type=type;input.value=value;if(min!=null)input.min=min;if(max!=null)input.max=max;if(step!=null)input.step=step;input.addEventListener("change",()=>change(input));wrap.append(caption,input);return wrap;};
+  const lightBox=document.createElement("div");lightBox.style.display="grid";lightBox.style.gap="6px";
+  const enabledWrap=document.createElement("label"),enabled=document.createElement("input"),enabledText=document.createElement("span");enabled.type="checkbox";enabled.checked=light.enabled===true;enabledText.textContent="Enable non-object light";enabled.addEventListener("change",()=>updateMapMapRecord(key,"light",{...light,enabled:enabled.checked}));enabledWrap.append(enabled,enabledText);lightBox.append(enabledWrap);
+  lightBox.append(makeInput("Color","color",/^#[0-9a-f]{6}$/i.test(light.color||"")?light.color:"#ffd39a",null,null,null,input=>updateMapMapRecord(key,"light",{...light,color:input.value})));
+  lightBox.append(makeInput("Intensity","number",Number.isFinite(light.intensity)?light.intensity:1,0,10,0.05,input=>updateMapMapRecord(key,"light",{...light,intensity:Number(input.value)})));
+  lightBox.append(makeInput("Warmth / coolness","range",Number.isFinite(light.warmth)?light.warmth:0,-1,1,0.01,input=>updateMapMapRecord(key,"light",{...light,warmth:Number(input.value)})));
+  lightBox.append(makeInput("Placement X offset","number",Number.isFinite(light.offsetX)?light.offsetX:0,-10,10,0.1,input=>updateMapMapRecord(key,"light",{...light,offsetX:Number(input.value)})));
+  lightBox.append(makeInput("Placement Z offset","number",Number.isFinite(light.offsetZ)?light.offsetZ:0,-10,10,0.1,input=>updateMapMapRecord(key,"light",{...light,offsetZ:Number(input.value)})));
+  const ambientBox=document.createElement("div");ambientBox.style.display="grid";ambientBox.style.gap="6px";
+  ambientBox.append(makeInput("Ambient occlusion power","range",Number.isFinite(ambient.power)?ambient.power:0.5,0,1,0.01,input=>updateMapMapRecord(key,"ambient",{...ambient,power:Number(input.value)})));
+  root.append(field("LIGHT",lightBox),field("AMBIENT",ambientBox));
+  const hint=document.createElement("div");hint.id="mapMapConfigHint";hint.className="wide";hint.textContent="Values are saved to this placed object in the active floor's Map-Map XMAP data. Runtime rendering is a separate integration step.";root.append(hint);
+}
+function updateMapMapRecord(key,section,value){
+  ensureMapMapObject(key);snapshot();mapMapData.data.objects[key][section]=value;
+  const floor=floorLayers[activeFloorIndex];if(floor)floor.mapMap=JSON.parse(JSON.stringify(mapMapData));
+  renderMapMapControls(key);document.getElementById("mapMapFooter").textContent="Map-Map settings saved to active floor state · "+section.toUpperCase()+".";
 }
 document.addEventListener("DOMContentLoaded",()=>{document.getElementById("mapMapClose").addEventListener("click",closeMapMapApplet);document.getElementById("mapMapDialog").addEventListener("click",event=>{if(event.target.id==="mapMapDialog")closeMapMapApplet();});});
 canvas.addEventListener("pointerdown",e=>{
@@ -1154,7 +1183,7 @@ document.getElementById("undo").disabled=true;
       <section class="mapMapPane" id="mapMapRoomPane"><h2>ROOM VIEW · VIEWFINDER</h2><div class="mapMapSurface">Room GL preview is not connected yet.</div></section>
       <section class="mapMapPane" id="mapMapPropPane"><h2>PROP BROWSER</h2><div id="mapMapObjectList"></div><div class="mapMapSurface">Select an object above. Model preview is not connected yet.</div></section>
       <section class="mapMapPane" id="mapMapStructurePane"><h2>STRUCTURE EDITOR</h2><div class="mapMapSurface">Structure GL preview and snap-point editing are not connected yet.</div></section>
-      <section class="mapMapPane" id="mapMapConfigPane"><h2>PROP CONFIGURATION</h2><div class="mapMapSurface">Prop placement, material, texture, and pin editing are not connected yet.</div></section>
+      <section class="mapMapPane" id="mapMapConfigPane"><h2>OBJECT LIGHTING · AMBIENT</h2><div id="mapMapConfigForm"></div></section>
     </div>
     <div id="mapMapFooter">Applet shell · authoring controls and runtime preview are not yet wired.</div>
   </div>
