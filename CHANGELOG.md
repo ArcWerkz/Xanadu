@@ -1,3 +1,10 @@
+## 2026-12-28 — Show branch selector on every page load
+
+- Removed automatic branch resume and tab-scoped sessionStorage retention from the root entry shell.
+- The selector now appears on every fresh page load and reload. After a branch is explicitly selected and its entry module imports successfully, the entry shell marks the in-memory `XANADU_BOOT.state.branchSelected` flag and hides the selector for that runtime.
+- Failed branch loads keep the selector available for retry. Map loads and gameplay navigation do not reopen it.
+- Updated WORLD_BRANCH_STREAMING_DOSSIER.md to match the implemented lifecycle. No gameplay Authority version changed.
+
 ## 2026-12-28 — Document branch-backed runtime sandboxes and selector lifecycle
 
 - Expanded WORLD_BRANCH_STREAMING_DOSSIER.md to define Git branches as independently selectable runtime/game-mode sandboxes and distinguish client-side isolation from hosted virtual servers, multiplayer sessions, server-side authority, or security boundaries.
