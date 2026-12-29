@@ -10,11 +10,9 @@ Temperance is applied through the explicit allowlist and exclusion of transient 
 
 Implementation files: `INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` **0.1.0** and `INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js`. CORE_ENTRY **1.9.164** coordinates the cross-model reader. GitHub Actions run **197** passed source syntax checks, all six persistence-model Node suites, and all six Chromium IndexedDB integration tests, including Interact UI/UX exact restore. Live visual/gameplay transition verification remains outstanding.
 
-## Test sandbox identification — Interface Authority 1.26.115
+## Test sandbox identification — Interface Authority 1.26.119
 
-A persistent, non-interactive **TEST SANDBOX** indicator is rendered at the top-right of the Interface Authority root. It identifies the active published environment as **PERFORMANCE / GARBAGE-COLLECTION**. Because it is mounted outside the Main Menu section, it remains visible on both the Main Menu and gameplay screens, including menu sub-screens. It does not alter navigation, input, gameplay state, or the hidden-by-default Service Panel.
-
-Interface Authority: **1.26.115**. Runtime implementation completed; visual browser verification remains outstanding.
+A persistent, non-interactive **TEST SANDBOX** indicator is rendered at the upper-right of the Interface Authority root, offset below the top safe area so it does not occupy the Press Turn display's upper-right region. It identifies the active published environment as **PERFORMANCE / GARBAGE-COLLECTION**. Because it is mounted outside the Main Menu section, it remains visible on both the Main Menu and gameplay screens, including menu sub-screens. Only the sandbox indicator's position changes; the Press Turn glyphs and Eye of Inspection are unchanged. It does not alter navigation, input, gameplay state, or the hidden-by-default Service Panel.
 
 ## Eye Scan default and target-specific action button — Interface Authority 1.26.113
 
