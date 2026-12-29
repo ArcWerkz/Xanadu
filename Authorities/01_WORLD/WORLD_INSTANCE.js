@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.37
+   Version: 1.7.38
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -1532,7 +1532,18 @@ export function createWorldInstance(options = {}) {
         const group=new THREE.Group();group.name="CANDLE_"+id;
         const wax=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.065,0.28,8),new THREE.MeshStandardMaterial({color:0xe8d7a8,roughness:0.9}));wax.position.y=0.18;wax.castShadow=true;group.add(wax);
         const flame=new THREE.Mesh(new THREE.SphereGeometry(0.045,8,8),new THREE.MeshBasicMaterial({color:0xffc76a}));flame.position.y=0.36;group.add(flame);
-        const light=new THREE.PointLight(0xffb85c,0.55,2.2,2);light.position.y=0.4;group.add(light);group.position.set(x+0.5,0,z+0.5);world.add(group);
+        const light=new THREE.PointLight(0xffb85c,0.55,2.2,2);
+        const candlePlacementKey = [x,z,"center","","candle"].join(",");
+        const candleholder = mapMapObjects?.[candlePlacementKey]?.candleholder || {};
+        const candleOffsets = [candleholder.offsetX ?? 0,candleholder.offsetY ?? 0,candleholder.offsetZ ?? 0].map(Number);
+        if (!candleOffsets.every(Number.isFinite) ||
+            candleOffsets[0] < -10 || candleOffsets[0] > 10 ||
+            candleOffsets[1] < -5 || candleOffsets[1] > 5 ||
+            candleOffsets[2] < -10 || candleOffsets[2] > 10) {
+            throw new TypeError("[XANADU] Map-Map Candleholder offsets are outside their supported ranges.");
+        }
+        light.position.set(candleOffsets[0],0.4+candleOffsets[1],candleOffsets[2]);
+        group.add(light);group.position.set(x+0.5,0,z+0.5);world.add(group);
         const candleId="candle_"+id,candleState={group,flame,light,x,z,extinguished:false,deceptionState};
         if(deceptionState==="falseCandle"){addHintOutline(group,x,z);registerObservationTarget({id:candleId,type:"false_candle",object:group,x,z,label:"False Candle",metadata:{candleId,deceptionState},describe:()=>candleState.extinguished?"The false candle is extinguished. Its switch has been triggered.":"A candle burns with an unnatural stillness. It appears to be a switch."});}
         return candleState;
