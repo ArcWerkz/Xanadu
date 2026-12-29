@@ -4986,7 +4986,8 @@ function renderTurnMenu() {
                 if (state.talkEncounter.talkerId === "yamauba") addOption("SHOP", "talk.shop");
             }
         } else {
-            const classId = String(state.data.player?.class || "dosa").toLowerCase();
+            const classId = String(state.data.player?.class || "").toLowerCase();
+            if (!classId) return;
             if (classId === "brawler") addOption("PUMMEL", "ability.pummel");
             else if (classId === "gambler") {
                 const actions = PLAYER_COMBAT_ACTIONS[classId] || [];
@@ -7394,7 +7395,7 @@ function renderServicePane() {
 
 function renderPanel() {
     if (!state.root || !state.data) return;
-    const classId = String(state.data.player?.class || "dosa").toLowerCase();
+    const classId = String(state.data.player?.class || "").toLowerCase();
     if (classId !== "dosa") {
         state.pendingDogTransfer = null;
     }
@@ -7960,7 +7961,7 @@ function renderMapSelect() {
     const entries = Array.isArray(ledger?.entries) ? ledger.entries : [];
     const maps = entries.map(entry => entry.id);
     const player = state.gameplay?.getState?.()?.player || state.data?.player || {};
-    const classId = String(player.class || "dosa");
+    const classId = String(player.class || "");
     const characterName = String(player.name || classId);
     const classLabel = classId.replace(/_/g, " ").toUpperCase();
 
