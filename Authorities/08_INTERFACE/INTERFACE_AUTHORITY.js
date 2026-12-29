@@ -6564,7 +6564,6 @@ function renderLogBook() {
     for (const [entryIndex, entry] of entries.entries()) {
         const row = element("div","xan-logbook-entry");
         row.style.animationDuration = (350 / state.messageSpeed) + "ms";
-        row.style.animationDelay = (entryIndex * 70 / state.messageSpeed) + "ms";
         if (entry.timestamp) {
             const time = element("time","",new Date(entry.timestamp).toLocaleString());
             row.appendChild(time);
@@ -6639,7 +6638,6 @@ function renderLog() {
     for (const entry of entries) {
         const row = element("div", `xan-log-entry ${entry.type || "system"}`, entry.text);
         row.style.animationDuration = (350 / state.messageSpeed) + "ms";
-        row.style.animationDelay = (entries.indexOf(entry) * 70 / state.messageSpeed) + "ms";
         container.appendChild(row);
     }
 
