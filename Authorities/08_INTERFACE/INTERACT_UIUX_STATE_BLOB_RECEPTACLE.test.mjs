@@ -110,7 +110,7 @@ test("Interact UI/UX exact restore is owner-context checked and restores present
         presentation: { schemaVersion: 1, activePanel: "DOG" },
         modelContext: { Gameplay: { revision: 1 }, World: { mapId: "map-a" } }
     });
-    await assert.rejects(runtime.restoreExact(second.blobToken), /does not match/);
+    await assert.rejects(runtime.restoreExact(second.blobToken), /no longer matches/);
     await runtime.close();
 });
 
