@@ -379,3 +379,8 @@ Clicking the gold text highlights the exact referenced object in the world. This
 There is no separate manual Mark Object function. The inline World-object reference itself is the affordance for highlighting. World remains the owner of the object; Runtime remains the owner of its applicable log segment; Interface/UI/UX only renders the reference and presents the highlight interaction.
 
 This section records the approved Log Book behavior and is not an implementation claim.
+
+
+## World object reference bridge status — 2026-12-28
+
+World Authority **1.16.0** now exposes stable-ID reference lookup and presentation-only object highlighting. Interface can consume these through `getObjectReference(id)` and `highlightObject(id)` once the Log Book renderer is wired. Structured Runtime reference fields and inline link rendering remain outstanding; this World-side API does not claim the Log Book is implemented.
