@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.7.6";
+const DUNGEON_BUILDER_VERSION = "1.7.7";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -31,7 +31,8 @@ function normalizeTile(tile) {
         );
     }
 
-    const terrain = typeof tile.terrain === "string" ? tile.terrain : "floor";
+    const rawTerrain = typeof tile.terrain === "string" ? tile.terrain : "floor";
+    const terrain = rawTerrain === "battleRoomDark" ? "stalkerRoom" : rawTerrain;
 
     return { x: tile.x, z: tile.z, terrain };
 }
@@ -48,7 +49,7 @@ const MAP_IMAGE_PALETTE = Object.freeze({
     "216,198,160": "startRoom",
     "244,182,210": "safeRoom",
     "192,0,0": "bossRoom",
-    "64,64,64": "battleRoomDark",
+    "64,64,64": "stalkerRoom",
     "255,255,0": "battleRoom",
     "0,0,255": "water",
     "0,255,0": "unlocked",
@@ -120,7 +121,7 @@ function parseMapImageData(imageData) {
         // Terrain colors in edge pixels mean "no explicit edge marker".
         // The edge channel is independent from tile terrain; only recognized
         // edge markers (Yōma, locked, unlocked) create edge placements.
-        if (["corridor", "room", "startRoom", "safeRoom", "water", "bossRoom", "battleRoomDark"].includes(marker)) return;
+        if (["corridor", "room", "startRoom", "safeRoom", "water", "bossRoom", "stalkerRoom"].includes(marker)) return;
         if (marker !== "yoma" && marker !== "locked" && marker !== "unlocked") {
             throw new Error(
                 `[XANADU] Unsupported edge marker at image pixel ${px},${py}.`
@@ -709,7 +710,8 @@ function parseMapDataText(text, mapTiles = null) {
             if (battleFloorSizeSeen || !["free", "3", "5", "7", "9", "11"].includes(value)) throw new Error("[XANADU] Invalid or duplicate Battle Floor size.");
             battleFloorSizeSeen = true; battleFloorSize = value;
         } else if (key === "battleFloorType") {
-            if (battleFloorTypeSeen || !["battleRoom", "bossRoom", "battleRoomDark"].includes(value)) throw new Error("[XANADU] Invalid or duplicate Battle Floor type.");
+            if (battleFloorTypeSeen || !["battleRoom", "bossRoom", "stalkerRoom", "battleRoomDark"].includes(value)) throw new Error("[XANADU] Invalid or duplicate Battle Floor type.");
+            if (value === "battleRoomDark") value = "stalkerRoom";
             battleFloorTypeSeen = true; battleFloorType = value;
         } else if (key === "previewPlayer") {
             if (previewPosition) throw new Error("[XANADU] Mapdata may contain only one Preview Player record.");
@@ -773,9 +775,9 @@ function parseMapDataText(text, mapTiles = null) {
         wallHeight: values.has("wallHeight") ? Number(values.get("wallHeight")) : 3
     }, width, height, mapTiles);
     if (role !== "battleMap" && (battlePosition || battleFloorSizeSeen || battleFloorTypeSeen)) throw new Error("[XANADU] Battle Floor metadata requires a Battle Map floor.");
-    if (role !== "battleMap" && Array.isArray(mapTiles) && mapTiles.some(tile => ["bossRoom", "battleRoomDark"].includes(tile.terrain))) throw new Error("[XANADU] Battle Room and Boss Room terrain require a Battle Map floor.");
+    if (role !== "battleMap" && Array.isArray(mapTiles) && mapTiles.some(tile => ["bossRoom", "stalkerRoom"].includes(tile.terrain))) throw new Error("[XANADU] Battle Room and Boss Room terrain require a Battle Map floor.");
     if (battlePosition && (role !== "battleMap" || !Number.isInteger(battlePosition.x) || !Number.isInteger(battlePosition.z) || !Number.isInteger(battlePosition.direction) || battlePosition.x < 0 || battlePosition.z < 0 || battlePosition.x >= width || battlePosition.z >= height || battlePosition.direction < 0 || battlePosition.direction > 3)) throw new Error("[XANADU] Battle Player marker is invalid for this map.");
-    if (battlePosition && Array.isArray(mapTiles) && !mapTiles.some(tile => tile.x === battlePosition.x && tile.z === battlePosition.z && ["battleRoom", "bossRoom", "battleRoomDark"].includes(tile.terrain))) throw new Error("[XANADU] Battle Player must stand on Battle Room or Boss Room terrain.");
+    if (battlePosition && Array.isArray(mapTiles) && !mapTiles.some(tile => tile.x === battlePosition.x && tile.z === battlePosition.z && ["battleRoom", "bossRoom", "stalkerRoom"].includes(tile.terrain))) throw new Error("[XANADU] Battle Player must stand on Battle Room or Boss Room terrain.");
     if (role === "battleMap" && battleFloorSize !== "free" && Array.isArray(mapTiles)) {
         const size = Number(battleFloorSize), roomTiles = mapTiles.filter(tile => tile.terrain === battleFloorType);
         if (roomTiles.length !== size * size) throw new Error("[XANADU] Battle Floor preset does not match its saved tile footprint.");
