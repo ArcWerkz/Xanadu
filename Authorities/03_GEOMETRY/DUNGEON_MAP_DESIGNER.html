@@ -1750,21 +1750,21 @@ async function renderMapMapViewfinder(placementKey){
     const previewPosition={x:previewTile.x,z:previewTile.z,direction:0};
     const backdropSignature=JSON.stringify(mapData.backdrops||[]);const samePreview=mapMapPreviewWorldInstance&&mapMapPreviewPlacementKey===placementKey&&mapMapPreviewFloorIndex===activeFloorIndex&&mapMapPreviewBackdropSignature===backdropSignature;
     if(samePreview){
-      mapMapPreviewWorldInstance.updateMapMapData(floor.mapMap||mapMapData||null);
-      await mapMapPreviewWorldInstance.applyMapMapMaterialOverrides(floor.mapMap?.data?.materialOverridesXml||mapMapData?.data?.materialOverridesXml||null);
+      mapMapPreviewWorldInstance.updateMapMapData(mapMapData||floor.mapMap||null);
+      await mapMapPreviewWorldInstance.applyMapMapMaterialOverrides(mapMapData?.data?.materialOverridesXml||floor.mapMap?.data?.materialOverridesXml||null);
     }else{
       mapMapPreviewWorldInstance?.shutdown();mapMapPreviewWorldInstance=null;
       mapMapPreviewPlacementKey=null;mapMapPreviewFloorIndex=-1;
       if(mapMapPreviewObjectUrl)URL.revokeObjectURL(mapMapPreviewObjectUrl);mapMapPreviewObjectUrl=null;
       const canvas=document.createElement("canvas");canvas.width=960;canvas.height=540;
-      mapMapPreviewWorldInstance=createWorldInstance({canvas,mapData,previewMapMap:floor.mapMap||mapMapData||null,previewOnly:true,previewWidth:960,previewHeight:540});
+      mapMapPreviewWorldInstance=createWorldInstance({canvas,mapData,previewMapMap:mapMapData||floor.mapMap||null,previewOnly:true,previewWidth:960,previewHeight:540});
       mapMapPreviewWorldInstance.setPlayerPosition(previewPosition);
       mapMapPreviewPlacementKey=placementKey;mapMapPreviewFloorIndex=activeFloorIndex;mapMapPreviewBackdropSignature=backdropSignature;
       await mapMapPreviewWorldInstance.waitForMapMapMaterials();
     }
     populateMapMapMaterialTargets();
     if(mapMapSelectedStructureId){const structure=mapMapStructureRecords().find(item=>item.id===mapMapSelectedStructureId);if(structure)await mapMapRenderStructurePreview(structure);}
-    const blob=await mapMapRunPreviewRender(()=>{mapMapApplyPropConfigurations(mapMapPreviewWorldInstance,floor.mapMap||mapMapData||null);return mapMapPreviewWorldInstance.renderSnapshot();});
+    const blob=await mapMapRunPreviewRender(()=>{mapMapApplyPropConfigurations(mapMapPreviewWorldInstance,mapMapData||floor.mapMap||null);return mapMapPreviewWorldInstance.renderSnapshot();});
     if(token!==mapMapPreviewToken)return;
     const nextUrl=URL.createObjectURL(blob);
     if(mapMapPreviewObjectUrl)URL.revokeObjectURL(mapMapPreviewObjectUrl);
