@@ -189,3 +189,8 @@ Battle movement locking releases and disables Eye look. Existing forward Inspect
 World exposes `getObjectReference(id)` to resolve a stable observation-target ID into its World-owned identity and display label, and `highlightObject(id)` to request a presentation-only highlight. The World Instance resolves the ID through its observation-target registry and draws a gold outline around the live object; a later highlight replaces the previous one. Unknown or non-visible targets are rejected. This does not mutate World persistence, object state, or interaction behavior.
 
 The bridge currently covers objects registered in the observation-target registry, including doors (including false doors), loot chests, and other registered observation targets. Runtime event records do not yet carry a standardized structured `worldReferences` field, and Interface inline-link rendering is not yet implemented; therefore this API is a World-side prerequisite, not completion of the Log Book feature.
+
+
+## World object reference API — World Authority 1.16.0 / World Instance 1.7.22
+
+World Authority exposes `getObjectReference(id)` and `highlightObject(id)`. Reference lookup resolves observation-target IDs, including the `talker-eye-` registration form used for World-owned Talkers. Highlighting is performed by World Instance using a gold Box3 outline around the live target. Only one highlight is retained; replacing it disposes the prior helper, and unregistering the highlighted target clears its helper. Unknown or non-visible targets return false. Highlighting does not mutate World persistence or object behavior.
