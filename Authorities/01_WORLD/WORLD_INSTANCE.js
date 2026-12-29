@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.46
+   Version: 1.7.47
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -2948,6 +2948,117 @@ export function createWorldInstance(options = {}) {
 
     let mapMapMaterialAuthorityPromise = null;
     let mapMapMaterialAuthority = null;
+    let mapMapMaterialStartupPromise = Promise.resolve(false);
+    const mapMapMaterialLayerBases = new Map();
+    const mapMapMaterialLayerClones = new Map();
+
+    function disposeMapMapMaterialValue(value) {
+        for (const material of Array.isArray(value) ? value : [value]) {
+            material?.dispose?.();
+        }
+    }
+
+    function clearMapMapMaterialLayers() {
+        for (const [mesh, baseMaterial] of mapMapMaterialLayerBases) {
+            const clone = mapMapMaterialLayerClones.get(mesh);
+            mesh.material = baseMaterial;
+            if (clone) disposeMapMapMaterialValue(clone);
+            delete mesh.userData.xanaduMaterialLayerCount;
+        }
+        mapMapMaterialLayerBases.clear();
+        mapMapMaterialLayerClones.clear();
+    }
+
+    function createMapMapLayerMaterial(baseMaterial, layers) {
+        const materials = Array.isArray(baseMaterial) ? baseMaterial : [baseMaterial];
+        const patched = materials.map(base => {
+            if (!base?.isMaterial) throw new TypeError("[XANADU] Material layer target has no valid Three.js material.");
+            const material = base.clone();
+            const originalCompile = material.onBeforeCompile;
+            const originalKey = material.customProgramCacheKey;
+            const signature = layers.map(layer => layer.id + ":" + layer.blendMode).join("|");
+            material.onBeforeCompile = shader => {
+                originalCompile.call(material, shader);
+                const uniforms = {};
+                let code = "";
+                layers.forEach((layer, index) => {
+                    const colorName = "xanaduLayerColor" + index;
+                    const opacityName = "xanaduLayerOpacity" + index;
+                    uniforms[colorName] = { value: new THREE.Color(layer.color) };
+                    uniforms[opacityName] = { value: layer.opacity };
+                    code += "\\nuniform vec3 " + colorName + ";\\nuniform float " + opacityName + ";\\n";
+                    if (layer.blendMode === "multiply") {
+                        code += "diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * " + colorName + ", " + opacityName + ");\\n";
+                    } else if (layer.blendMode === "screen") {
+                        code += "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0) - (vec3(1.0) - diffuseColor.rgb) * (vec3(1.0) - " + colorName + "), " + opacityName + ");\\n";
+                    } else if (layer.blendMode === "overlay") {
+                        code += "vec3 xanaduOverlay" + index + " = mix(2.0 * diffuseColor.rgb * " + colorName + ", vec3(1.0) - 2.0 * (vec3(1.0) - diffuseColor.rgb) * (vec3(1.0) - " + colorName + "), step(vec3(0.5), diffuseColor.rgb));\\ndiffuseColor.rgb = mix(diffuseColor.rgb, xanaduOverlay" + index + ", " + opacityName + ");\\n";
+                    } else {
+                        code += "diffuseColor.rgb = mix(diffuseColor.rgb, " + colorName + ", " + opacityName + ");\\n";
+                    }
+                });
+                shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\\n" + code);
+                Object.assign(shader.uniforms, uniforms);
+            };
+            material.customProgramCacheKey = () => String(originalKey.call(material)) + "|xanadu-map-map-layers-v1|" + signature;
+            material.needsUpdate = true;
+            return material;
+        });
+        return Array.isArray(baseMaterial) ? patched : patched[0];
+    }
+
+    async function applyMapMapMaterialLayers(payload) {
+        if (payload == null) {
+            clearMapMapMaterialLayers();
+            return Object.freeze({ targets: 0, layers: 0 });
+        }
+        if (!payload || payload.version !== 1 || !payload.targets ||
+            typeof payload.targets !== "object" || Array.isArray(payload.targets)) {
+            throw new TypeError("[XANADU] Map-Map material layers require a version-1 targets object.");
+        }
+        const normalized = new Map();
+        let totalLayers = 0;
+        for (const [targetId, sourceLayers] of Object.entries(payload.targets)) {
+            if (!targetId || !Array.isArray(sourceLayers) || sourceLayers.length > 32) {
+                throw new TypeError("[XANADU] Map-Map material layer stacks require a target ID and no more than 32 layers.");
+            }
+            const ids = new Set();
+            const layers = sourceLayers.map(layer => {
+                if (!layer || typeof layer !== "object" || Array.isArray(layer) ||
+                    typeof layer.id !== "string" || !layer.id.trim() || ids.has(layer.id) ||
+                    typeof layer.color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(layer.color) ||
+                    !Number.isFinite(layer.opacity) || layer.opacity < 0 || layer.opacity > 1 ||
+                    typeof layer.enabled !== "boolean" ||
+                    !["normal", "multiply", "screen", "overlay"].includes(layer.blendMode)) {
+                    throw new TypeError("[XANADU] Map-Map material layer contains an invalid ID, color, opacity, enabled flag, or blend mode.");
+                }
+                ids.add(layer.id);
+                return Object.freeze({ id: layer.id, color: layer.color, opacity: layer.opacity, enabled: layer.enabled, blendMode: layer.blendMode });
+            }).filter(layer => layer.enabled && layer.opacity > 0);
+            totalLayers += layers.length;
+            if (totalLayers > 512) throw new RangeError("[XANADU] Map-Map material layer payload exceeds 512 active layers.");
+            normalized.set(targetId, layers);
+        }
+        const targets = new Map(getMaterialTargetsById().map(target => [target.id, target.mesh]));
+        clearMapMapMaterialLayers();
+        let appliedTargets = 0;
+        for (const [targetId, layers] of normalized) {
+            const mesh = targets.get(targetId);
+            if (!mesh) {
+                console.warn("[XANADU] Ignoring material layers for a target that no longer exists: " + targetId);
+                continue;
+            }
+            if (!layers.length) continue;
+            const baseMaterial = mesh.material;
+            const layeredMaterial = createMapMapLayerMaterial(baseMaterial, layers);
+            mapMapMaterialLayerBases.set(mesh, baseMaterial);
+            mapMapMaterialLayerClones.set(mesh, layeredMaterial);
+            mesh.material = layeredMaterial;
+            mesh.userData.xanaduMaterialLayerCount = layers.length;
+            appliedTargets++;
+        }
+        return Object.freeze({ targets: appliedTargets, layers: totalLayers });
+    }
 
     async function applyMapMapMaterialOverrides(xmlText) {
         const overrides = new Map();
@@ -3011,6 +3122,7 @@ export function createWorldInstance(options = {}) {
             }
             validOverrides.set(id, materialId);
         }
+        clearMapMapMaterialLayers();
         const assignments = targets.map(target => ({
             target,
             materialId: validOverrides.get(target.id) || target.materialId
@@ -3051,11 +3163,16 @@ export function createWorldInstance(options = {}) {
 
     updateMapMapData(mapMapPayload);
 
-    if (typeof mapMapPayload?.data?.materialOverridesXml === "string") {
-        applyMapMapMaterialOverrides(mapMapPayload.data.materialOverridesXml).catch(error => {
-            console.error("[XANADU] Map-Map material overrides could not be applied.", error);
-        });
-    }
+    mapMapMaterialStartupPromise = (async () => {
+        if (typeof mapMapPayload?.data?.materialOverridesXml === "string") {
+            await applyMapMapMaterialOverrides(mapMapPayload.data.materialOverridesXml);
+        }
+        await applyMapMapMaterialLayers(mapMapPayload?.data?.materialLayers || null);
+        return true;
+    })().catch(error => {
+        console.error("[XANADU] Map-Map material configuration could not be applied.", error);
+        throw error;
+    });
 
     console.info(
         "[XANADU] World instance created.",
@@ -3357,8 +3474,9 @@ export function createWorldInstance(options = {}) {
         getMaterialTargetCounts,
         updateMapMapData,
         applyMapMapMaterialOverrides,
+        applyMapMapMaterialLayers,
         waitForMapMapMaterials() {
-            return mapMapMaterialAuthorityPromise || Promise.resolve(false);
+            return Promise.all([mapMapMaterialAuthorityPromise || Promise.resolve(false), mapMapMaterialStartupPromise]);
         },
 
         shutdown() {
@@ -3381,6 +3499,7 @@ export function createWorldInstance(options = {}) {
             mapMapLights.clear();
             for (const shadow of mapMapAoMeshes.values()) { world.remove(shadow); shadow.geometry?.dispose(); shadow.material?.dispose(); }
             mapMapAoMeshes.clear();
+            clearMapMapMaterialLayers();
             mapMapAoTexture?.dispose();
             mapMapAoTexture = null;
             stalkerFootprintTexture?.dispose();
