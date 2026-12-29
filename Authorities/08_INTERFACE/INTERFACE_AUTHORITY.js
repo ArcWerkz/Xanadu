@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.119";
+const AUTHORITY_VERSION = "1.27.0";
 
 const xmapPreviewTasks = new Map();
 
@@ -118,7 +118,14 @@ const state = {
     deathScreenVisible: false,
     persistenceSubscribers: new Set(),
     persistenceRevision: 0,
-    lastPersistenceSnapshotKey: null
+    lastPersistenceSnapshotKey: null,
+    logBookOpen: false,
+    logBookTab: "Runtime",
+    runtimeSegment: "Runtime_Talk",
+    runtimeLogs: { Runtime_Talk: [], Runtime_Inspect: [], Runtime_Notification_Party: [] },
+    worldLogSnapshot: null,
+    messageSpeed: 1,
+    logBookRefresh: null
 };
 
 const PANELS = ["ABILITIES", "DOG", "HOUND", "OCCULT", "PURIFICATION"];
@@ -1695,6 +1702,19 @@ function createStyles() {
             display: none !important;
         }
 
+        .xan-logbook-glyph{position:absolute;z-index:30;top:8px;left:48px;width:34px;height:32px;display:grid;place-items:center;padding:0;color:#d6ad58;background:rgba(8,8,7,.92);border:1px solid #494238;cursor:pointer;font:21px/1 Georgia,serif;pointer-events:auto}
+        .xan-logbook-glyph:hover,.xan-logbook-glyph[aria-expanded="true"]{color:#fff0c9;border-color:#c29a54;background:#29251e}
+        .xan-logbook{position:absolute;z-index:29;top:56px;left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 28px));height:min(560px,calc(100% - 90px));display:flex;flex-direction:column;background:rgba(17,16,14,.98);border:1px solid #8c7045;box-shadow:0 12px 38px rgba(0,0,0,.72);pointer-events:auto}
+        .xan-logbook[hidden]{display:none!important}.xan-logbook-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;color:#d6ad58;border-bottom:1px solid #494238;letter-spacing:3px;font:12px monospace}
+        .xan-logbook-close{background:none;border:0;color:#d6ad58;font-size:23px;cursor:pointer}.xan-logbook-tabs,.xan-logbook-subtabs{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid #39342b;flex-wrap:wrap}
+        .xan-logbook-tabs button,.xan-logbook-subtabs button,.xan-logbook-actions button{padding:6px 10px;background:#211f1a;border:1px solid #494238;color:#b8aa91;font:10px monospace;letter-spacing:1px;cursor:pointer}
+        .xan-logbook-tabs button.active,.xan-logbook-subtabs button.active,.xan-logbook-actions button:hover{color:#f0d6a0;border-color:#c29a54}
+        .xan-logbook-content{overflow:auto;flex:1;padding:12px 14px;font:13px/1.55 Georgia,serif;color:#ded6c5}
+        .xan-logbook-entry{padding:7px 0;border-bottom:1px solid rgba(120,105,82,.18);white-space:pre-wrap;overflow-wrap:anywhere}
+        .xan-logbook-entry time{display:block;color:#938873;font:9px monospace;margin-bottom:3px}
+        .xan-world-link{color:#d6ad58;text-decoration:underline;text-decoration-color:rgba(214,173,88,.5);cursor:pointer;background:none;border:0;padding:0;font:inherit}
+        .xan-logbook-actions{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid #494238;color:#9c927f;font:10px monospace}
+        .xan-logbook-actions input{accent-color:#c29a54;width:110px}.xan-logbook-empty{color:#918875;font-style:italic;padding:14px 0}
         .xan-log-glyph {
             position: absolute;
             top: 258px;
@@ -3224,6 +3244,23 @@ function createInterface(mount) {
                     <button class="xan-death-button" type="button" data-death-confirm-action="NO">NO</button>
                 </div>
             </section>
+        </section>
+        <button class="xan-logbook-glyph" type="button" data-logbook-toggle aria-label="Open Log Book" title="Log Book" aria-expanded="false">▤</button>
+        <section class="xan-logbook" data-role="logbook" aria-label="Log Book" hidden>
+            <header class="xan-logbook-head"><span>FIELD RECORDS</span><button class="xan-logbook-close" type="button" data-logbook-close aria-label="Close Log Book">×</button></header>
+            <nav class="xan-logbook-tabs" aria-label="Log categories">
+                <button type="button" data-logbook-tab="Runtime" class="active">RUNTIME</button>
+                <button type="button" data-logbook-tab="UI/UX">UI / UX</button>
+                <button type="button" data-logbook-tab="Gameplay">GAMEPLAY</button>
+                <button type="button" data-logbook-tab="World">WORLD</button>
+            </nav>
+            <nav class="xan-logbook-subtabs" data-role="logbook-subtabs" aria-label="Runtime sections">
+                <button type="button" data-runtime-segment="Runtime_Talk" class="active">TALK</button>
+                <button type="button" data-runtime-segment="Runtime_Inspect">INSPECT</button>
+                <button type="button" data-runtime-segment="Runtime_Notification_Party">NOTIFICATION / PARTY</button>
+            </nav>
+            <div class="xan-logbook-content" data-role="logbook-content" aria-live="polite"></div>
+            <footer class="xan-logbook-actions" data-role="logbook-actions"></footer>
         </section>
         <button class="xan-service-gear" type="button" data-service-gear aria-label="Open service panel" title="Services" aria-expanded="false">⚙</button>
         <header class="xan-header" hidden>
