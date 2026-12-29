@@ -446,3 +446,18 @@ The current implementation has point-light construction for authored Light setti
 - Re-fetched the Designer source after implementation and verified the handle drawing, hit-testing, pointer drag path, Light versus Candleholder offset selection, XMAP floor persistence, and debounced Viewfinder update path.
 - The handle is manipulated on the main map canvas in Select mode; close the Map-Map modal to expose that canvas. It is not a 3D gizmo inside the screenshot-only Viewfinder.
 - Source-level verification only. No browser pointer interaction or rendered-light positioning test has been run.
+
+## 24. Implementation pass 14 — align Map-Map preview runtime imports
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - Updated all three Map-Map / temporary-preview World module imports from the stale pinned revision `328aa69b81386e99ec3d1123acf722e7982a66ef` to the verified current `Performance/garbage-collection` branch head `d1c0ffb1d042f8466268901a411b6917a14b46ec` at the time of this pass.
+  - This ensures the Map-Map Viewfinder and temporary preview load the current World Instance implementation and its relative module dependencies, rather than an earlier runtime revision that predates later Map-Map runtime changes.
+
+### Verification and limits
+
+- Confirmed exactly three stale pinned import occurrences before replacement; all three were updated.
+- Re-fetched the branch head before the edit and verified the new pin against that branch head.
+- Source-level verification only. Browser ES-module loading, WebGL rendering, and interaction were not exercised.
+- The pin must be advanced again when the imported World modules or their relative dependencies change.
+
+**Pass 14 outcome:** corrected a concrete Map-Map integration discrepancy. This does not complete the remaining Map-Map dossier requirements, including Zone footprint authoring/runtime behavior, prop model preview, and snap-point/prop editing.
