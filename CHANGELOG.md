@@ -1,3 +1,10 @@
+## 2026-12-28 — Reconcile branch sandbox and persistence dossier status
+
+- Corrected `WORLD_BRANCH_STREAMING_DOSSIER.md` to match the implemented selector lifecycle: the selector appears on every fresh page load/reload, the selected runtime remains pinned to its resolved commit for that runtime's lifetime, and the in-memory `branchSelected` flag hides the selector after successful startup.
+- Removed contradictory references to `sessionStorage` branch retention and automatic resume.
+- Audited `STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md`: Gameplay, Hostile, World, and Battle are marked implemented; Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party, Logs access, retention/GC, and measured performance benchmarks remain outstanding. Battle Authority **1.1.3**, Turn Authority **1.3.19**, and CORE_ENTRY **1.9.159** are recorded.
+- Left the root `Persistence_Catalog.md` unchanged, per the prior scope instruction.
+ 
 ## 2026-12-28 — Implement Battle persistence and Player-turn checkpoints
 
 - Added the Battle state blob receptacle and composite Battle/Turn capture adapter on `Performance/garbage-collection`.
