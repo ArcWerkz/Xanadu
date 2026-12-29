@@ -10,7 +10,7 @@ import {
 } from "./04_MATERIAL/MATERIAL_RESOURCES.js";
 
 const AUTHORITY_ID = "GEOMETRY";
-const AUTHORITY_VERSION = "1.6.9";
+const AUTHORITY_VERSION = "1.6.10";
 
 const state = {
     status: "uninitialized",
