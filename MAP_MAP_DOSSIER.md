@@ -552,3 +552,19 @@ The current implementation has point-light construction for authored Light setti
 - Live browser/WebGL interaction and visual fit/attachment checks have not been run in this environment.
 
 **Pass 18 outcome:** prop and structure panes are actual 3D object editor windows. The only screenshot-based pane is the room Viewfinder. Virtual snap vertices are fitted to the selected structure's bounding envelope and connect a dragged prop to a corresponding vertex.
+
+
+## 29. Implementation pass 19 — slide attached props between envelope vertices
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - An attached prop can now be grabbed directly in the Structure Editor's 3D viewport and dragged to reposition it between the virtual envelope vertices.
+  - While dragging, the prop tracks the nearest envelope vertex to the pointer's 3D position. Its saved `snapPointId` and local attachment position update together, and the prop remains aligned to its configured pin.
+  - Releasing the pointer persists the new attachment. Dragging an envelope vertex itself continues to reposition that vertex independently.
+
+### Verification and limits
+
+- Re-fetched the updated Designer from `Performance/garbage-collection` and compiled both inline scripts successfully.
+- Source checks confirm prop hit-testing, pointer-plane movement, nearest-vertex reassignment, pin-aware placement, and persistence on release.
+- Live browser/WebGL pointer interaction has not been exercised in this environment.
+
+**Pass 19 outcome:** attached props can be slid directly between virtual envelope vertices in the 3D Structure Editor without changing physical structure geometry.
