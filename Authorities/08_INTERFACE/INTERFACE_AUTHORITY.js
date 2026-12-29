@@ -6557,7 +6557,7 @@ function renderLogBook() {
         const uiux = window.XANADU_INTERACT_UIUX_PERSISTENCE;
         const status = uiux?.getStatus?.();
         if (status) entries.push({kind:"uiux",text:"Persistence status: " + (status.enabled ? "enabled" : "disabled") + " · " + (status.active ? "active" : "inactive")});
-        for (const event of state.uiuxLogs) entries.push({kind:"uiux",timestamp:event.timestamp,text:"UI/UX · " + (event.reason || event.source || event.eventId || "Presentation update") + " — " + JSON.stringify(event.context || event.presentation || {})});
+        for (const event of state.uiuxLogs) entries.push({kind:"uiux",timestamp:event.createdAt || event.timestamp,text:"UI/UX · " + (event.reason || event.eventId || "Presentation update") + (Array.isArray(event.source) && event.source.length ? " · " + event.source.join(", ") : "") + " — " + JSON.stringify(event.context || event.presentation || {})});
         entries.push({kind:"uiux",text:"Message presentation speed: " + state.messageSpeed.toFixed(1) + "×"});
     }
     if (!entries.length) content.appendChild(element("div","xan-logbook-empty","No records in this section."));
