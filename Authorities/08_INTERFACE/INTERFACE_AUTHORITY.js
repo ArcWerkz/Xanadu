@@ -123,6 +123,7 @@ const state = {
     logBookTab: "Runtime",
     runtimeSegment: "Runtime_Talk",
     runtimeLogs: { Runtime_Talk: [], Runtime_Inspect: [], Runtime_Notification_Party: [] },
+    uiuxLogs: [],
     worldLogSnapshot: null,
     messageSpeed: 1,
     logBookRefresh: null
@@ -6554,10 +6555,9 @@ function renderLogBook() {
         if (world.mapId) entries.unshift({kind:"world",text:"Active map: " + world.mapId});
     } else {
         const uiux = window.XANADU_INTERACT_UIUX_PERSISTENCE;
-        const latest = uiux?.getLatestEvent?.();
         const status = uiux?.getStatus?.();
         if (status) entries.push({kind:"uiux",text:"Persistence status: " + (status.enabled ? "enabled" : "disabled") + " · " + (status.active ? "active" : "inactive")});
-        if (latest) entries.push({kind:"uiux",text:"Latest UI/UX persistence event: " + JSON.stringify(latest)});
+        for (const event of state.uiuxLogs) entries.push({kind:"uiux",timestamp:event.timestamp,text:"UI/UX · " + (event.reason || event.source || event.eventId || "Presentation update") + " — " + JSON.stringify(event.context || event.presentation || {})});
         entries.push({kind:"uiux",text:"Message presentation speed: " + state.messageSpeed.toFixed(1) + "×"});
     }
     if (!entries.length) content.appendChild(element("div","xan-logbook-empty","No records in this section."));
@@ -6596,6 +6596,15 @@ function setRuntimeLogs(logs) {
     }
     renderLogBook(); return true;
 }
+function setUiuxLogs(events) {
+    state.uiuxLogs = Array.isArray(events) ? events.slice(-100).map(event => ({...event})) : [];
+    renderLogBook(); return true;
+}
+async function loadUiuxLogs() {
+    const events = await window.XANADU_INTERACT_UIUX_PERSISTENCE?.getEvents?.(100);
+    setUiuxLogs(events || []);
+    return state.uiuxLogs.length;
+}
 function setWorldLogSnapshot(snapshot) {
     state.worldLogSnapshot = snapshot && typeof snapshot === "object" ? snapshot : null;
     renderLogBook(); return true;
@@ -6610,6 +6619,7 @@ async function refreshFromAuthorities() {
         const pairs = await Promise.all(["Runtime_Talk","Runtime_Inspect","Runtime_Notification_Party"].map(async key => [key,await runtime.getSegmentLog(key)]));
         for (const [key, value] of pairs) state.runtimeLogs[key] = value;
     }
+    await loadUiuxLogs().catch(error => console.warn("[XANADU] UI/UX log refresh failed.", error));
     state.minimapLastPosition = null;
     if (state.menuActive) renderMenuScreen(state.menuScreen);
     render();
@@ -7249,7 +7259,7 @@ function handleClick(event) {
     if (logBookToggle && state.root.contains(logBookToggle)) { state.logBookOpen = !state.logBookOpen; renderLogBook(); return; }
     if (target.closest("[data-logbook-close]") && state.root.contains(target.closest("[data-logbook-close]"))) { state.logBookOpen = false; renderLogBook(); return; }
     const logBookTab = target.closest("[data-logbook-tab]");
-    if (logBookTab && state.root.contains(logBookTab)) { state.logBookTab = logBookTab.dataset.logbookTab; renderLogBook(); return; }
+    if (logBookTab && state.root.contains(logBookTab)) { state.logBookTab = logBookTab.dataset.logbookTab; renderLogBook(); if (state.logBookTab === "UI/UX") loadUiuxLogs().catch(error => console.warn("[XANADU] UI/UX log could not be loaded.", error)); return; }
     const runtimeSegment = target.closest("[data-runtime-segment]");
     if (runtimeSegment && state.root.contains(runtimeSegment)) { state.runtimeSegment = runtimeSegment.dataset.runtimeSegment; renderLogBook(); return; }
     const worldReference = target.closest("[data-world-object-reference]");
@@ -8392,6 +8402,8 @@ export const INTERFACE_AUTHORITY = Object.freeze({
     addLog,
     setRuntimeLogs,
     setWorldLogSnapshot,
+    setUiuxLogs,
+    loadUiuxLogs,
     refreshFromAuthorities,
 
     setPanel,
