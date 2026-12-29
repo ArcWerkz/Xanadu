@@ -217,13 +217,17 @@ try {
     const coreResponse = await fetch("/Authorities/00_CORE/CORE_ENTRY.js");
     if (!coreResponse.ok) throw new Error("CORE_ENTRY source could not be loaded for wiring verification.");
     const coreSource = await coreResponse.text();
+    const phaseKeyMatch = coreSource.match(/function getBattlePhasePresentationKey\\(phase\\) \\{([\\s\\S]*?)\\n\\}/);
+    if (!phaseKeyMatch || phaseKeyMatch[1].includes("activeActorId") || phaseKeyMatch[1].includes("activeActorIds")) {
+        throw new Error("Actor-only Turn updates must not replay the phase-transition presentation.");
+    }
     const connectionCalls = (coreSource.match(/startGameplayBlobCapture\(\);/g) || []).length;
     const closeCalls = (coreSource.match(/gameplayBlobRuntime\.close\(\)/g) || []).length;
     if (!coreSource.includes("getSessionSeed()") ||
         !coreSource.includes("createGameplayBlobRuntime({") ||
         connectionCalls !== 3 ||
         closeCalls !== 2 ||
-        !coreSource.includes('Version: 1.9.173') ||
+        !coreSource.includes('Version: 1.9.174') ||
         !coreSource.includes("createHostileBlobRuntime({") ||
         (coreSource.match(/startHostileBlobCapture\(\);/g) || []).length !== 3 ||
         (coreSource.match(/Hostile capture close failed during fresh-session reset/g) || []).length !== 2 ||
