@@ -5043,3 +5043,8 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Added cleanup for transient gizmo geometry/materials and stale prop selection when replacing structure models.
 - No new dependencies, renderer architecture, map-format version, or World Instance Authority version changes.
 - Source checks only; browser/WebGL interaction remains unverified.
+
+## 2026-12-29 — Keep staged WebGL prop transforms visible in Viewfinder
+
+- Corrected Map-Map Viewfinder data precedence so staged in-memory Map-Map state is passed to runtime update, material override, prop configuration, and preview construction before the last recompiled floor payload.
+- This keeps live WebGL transform edits visible before the explicit RECOMPILE action; the floor's saved payload remains unchanged until confirmation.
