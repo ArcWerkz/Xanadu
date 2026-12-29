@@ -32,7 +32,8 @@ Great Hunt can add extra encounter-local Lantern or Mirror charges at the start 
 - No Tarot creation or Tarot-feeding action belongs to Occultism.
 
 ### Purification
-- **Purify:** Costs 2 MP and 1 Mirror charge for a Low Chance (20%) to instantly kill one living enemy. A miss consumes one additional Mirror charge. Gains 2 Light and subtracts 2 Dark.
+- **Purify:** Requires 5 Light charges, consumes all current MP and all 5 Light charges, and has a 3-Player-turn cooldown. Its execution chain independently rolls Medium Chance (40%) to instantly kill the selected living enemy and Low Chance (20%) to damage every living enemy Yōma and Dog for 50% of each target's MAX HP. Either effect may occur, both may occur, or neither may occur.
+- **Bakaneko Coin byproduct:** If Purify kills at least one Yōma, High Chance (75%) creates an implied, automatic one-round protection effect. It is not an inventory item and has no manual activation. During the next Enemy round, when incoming damage would reduce Player HP below 20% MAX HP, Medium Chance (40%) determines whether the Coin reverses the misfortune. On success, it prevents Player defeat through that Enemy round; at round end, if HP is below 20% MAX HP, HP is restored to exactly 20%. The Coin dissolves after its use or unused when control returns to Player. Its old-macaroon form carries a prestigious cat motif; the symbolism is transformation and fortune turning into misfortune, and vice versa.
 - **Osmose:** Costs 1 HP and 1 MP; restores 1 Lantern and 1 Mirror charge up to their normal per-battle maxima. While Light dominates, it additionally restores 2 Player HP, 1 Dog HP, and 1 Dog MP. While Dark dominates, a Medium Chance (40%) damages a random living enemy for 1 at Enemy-turn start; Dog deals 1 more damage and takes 1 less damage.
 
 ## Balance cap and Dog Gnash
@@ -56,7 +57,7 @@ Dog's Gnash consumes the dominant balance: Dark dominance consumes all Dark and 
 |---|---|
 | Lantern / Mirror | Dosa Combat Authority and Dosa Skill Executor |
 | Embalm | CORE Occultism command route |
-| Purify / Osmose | CORE Purification command route |
+| Purify / Osmose | CORE Purification command route (Purify owns its automatic Bakaneko Coin byproduct) |
 | Fuse Tarots | Shared Inventory → CORE transaction; class-independent |
 | Call / Dismiss | Shared Player ability route |
 | Brace / Hibernate | Dog's Companion Discipline and recovery flow |
