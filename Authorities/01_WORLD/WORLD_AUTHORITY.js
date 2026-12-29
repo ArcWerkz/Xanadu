@@ -721,7 +721,7 @@ function setEyeLookOffset(yawDegrees, pitchDegrees) { if (state.movementLocked) 
 function releaseEyeLook() { return state.instance?.releaseEyeLook() || false; }
 function getEyeLookState() { return requireWorld().getEyeLookState(); }
 function getEyeObservation() { if (state.movementLocked) return Object.freeze({ available: false, message: "The Eye is unavailable during Combat." }); return requireWorld().getEyeObservation(); }
-function getObjectReference(id) { const target = requireWorld().getObservationTarget(id); return target ? Object.freeze({ id: target.id, type: target.type, label: target.label, x: target.x, z: target.z }) : null; }
+function getObjectReference(id) { const world = requireWorld(); const target = world.getObservationTarget(id) || (typeof id === "string" ? world.getObservationTarget("talker-eye-" + id) : null); return target ? Object.freeze({ id: target.id, type: target.type, label: target.label, x: target.x, z: target.z }) : null; }
 function highlightObject(id) { return requireWorld().highlightObservationTarget(id); }
 
 function unlockDoor(doorId, keyType) {
