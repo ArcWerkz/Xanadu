@@ -1,3 +1,11 @@
+## 2026-12-28 — Refine Character Select skill previews
+
+- Advanced `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` to **1.27.6**.
+- Character Select skill descriptions are constrained to two visible lines; hovering or keyboard-focusing a skill exposes its full description through the native tooltip.
+- Removed the redundant Discipline explanatory paragraph from each Discipline panel and applied distinct muted game-palette colors to Discipline headers. Parallel Discipline layout remains in place.
+- Preserved class selection, skill catalogue data, skill costs/effects, and gameplay routing. This pass is presentation-only; class catalogue content reconciliation against all six class dossiers remains separate.
+- Source-level edits verified by exact block replacement. Live browser visual verification and automated regression tests have not yet been run.
+
 ## 2026-12-28 — Add modular World actuation throughput
 
 - Added `Authorities/01_WORLD/WORLD_ACTUATION.js` **0.1.0** as a World-local input/actuation support module; it is not a new Authority and does not take ownership of player position or world state.
