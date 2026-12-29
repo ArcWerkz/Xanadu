@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.176
+   Version: 1.9.177
 
    Responsibilities:
    - Register all runtime authorities.
@@ -5328,6 +5328,28 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     }
     let hp = Math.max(0, target.vitals.hp - damage);
     if (killerMpRedirect) hp = target.vitals.hp;
+    let resolvedTargetConditions = targetConditions;
+    const bakanekoCoinIndex = target.id === "player"
+        ? targetConditions.findIndex(condition => condition.type === "dosa_bakaneko_coin")
+        : -1;
+    if (target.id === "player" && source?.side === "enemy" && bakanekoCoinIndex >= 0) {
+        const bakanekoCoin = targetConditions[bakanekoCoinIndex];
+        const criticalHp = Math.max(0, Number(target.vitals.maxHp) || Number(GAME_STATE_AUTHORITY.getPlayerState()?.maxHp) || 0) * 0.2;
+        if (bakanekoCoin.rolled === true) {
+            if (hp <= 0) hp = 1;
+        } else if (hp < criticalHp) {
+            if (Math.random() < MEDIUM_CHANCE) {
+                resolvedTargetConditions = targetConditions.map((condition, index) =>
+                    index === bakanekoCoinIndex ? { ...condition, rolled: true } : condition
+                );
+                if (hp <= 0) hp = 1;
+                logCombat("Bakaneko Coin transformed fatal fortune: the Player survived the Enemy turn.");
+            } else {
+                resolvedTargetConditions = targetConditions.filter((condition, index) => index !== bakanekoCoinIndex);
+                logCombat("Bakaneko Coin dissolved without reversing the Player's misfortune.");
+            }
+        }
+    }
     let enteredDogHibernation = target.id === "dog" && hp <= 0;
     if (target.id === "player" && killerMpRedirect) {
         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
@@ -5371,8 +5393,8 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             ? { ...target.metadata, soulEtcherBioResilienceHpRemaining: bioResilienceRemaining - bioResilienceSpent }
             : target.metadata;
         const conditions = bioResilienceRemaining > 0 && bioResilienceRemaining - bioResilienceSpent <= 0
-            ? targetConditions.filter(condition => condition.type !== "bio_resilience")
-            : targetConditions;
+            ? resolvedTargetConditions.filter(condition => condition.type !== "bio_resilience")
+            : resolvedTargetConditions;
         BATTLE_AUTHORITY.updateParticipant(target.id, {
             vitals: { ...target.vitals, hp },
             ...(metadata ? { metadata } : {}),
@@ -6556,6 +6578,13 @@ function resolvePlayerTurnEndDurations() {
                 ...(Number.isInteger(advanced.condition.remainingSteps) ? { remainingSteps: advanced.condition.remainingSteps } : {})
             });
             else logCombat(condition.conditionName + " expired.");
+        } else if (condition.type === "dosa_purify_cooldown" &&
+            Number(condition.remainingTurns) > 0 &&
+            Number(condition.createdRound ?? -1) < (Number(TURN_AUTHORITY.getState().round) || 1)) {
+            conditions = conditions.filter(item => item !== condition);
+            const remainingTurns = Number(condition.remainingTurns) - 1;
+            if (remainingTurns > 0) conditions.push({ ...condition, remainingTurns });
+            else logCombat("Purify is available again.");
         } else if (["roar_stagger", "chamber_fool_seal"].includes(condition.type) &&
             Number(condition.remainingTurns) > 0 &&
             !(condition.type === "chamber_fool_seal" &&
@@ -6579,10 +6608,39 @@ function resolvePlayerTurnEndDurations() {
     }
 }
 
+function resolveBakanekoCoinRoundEnd() {
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    const coin = (player?.conditions || []).find(condition => condition.type === "dosa_bakaneko_coin");
+    if (!player || !coin) return false;
+
+    const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+    const criticalHp = Math.max(0, Number(player.vitals?.maxHp) || Number(playerState.maxHp) || 0) * 0.2;
+    const currentHp = Math.max(0, Number(player.vitals?.hp) || 0);
+    if (coin.rolled === true && currentHp < criticalHp) {
+        GAME_STATE_AUTHORITY.updatePlayer({ hp: criticalHp });
+        const latest = BATTLE_AUTHORITY.getParticipant("player");
+        if (latest) BATTLE_AUTHORITY.updateParticipant("player", {
+            vitals: { ...latest.vitals, hp: criticalHp },
+            conditions: (latest.conditions || []).filter(condition => condition.type !== "dosa_bakaneko_coin")
+        });
+        logCombat("Bakaneko Coin reversed misfortune: Player HP returned to exactly 20% MAX HP.");
+        return true;
+    }
+
+    BATTLE_AUTHORITY.updateParticipant("player", {
+        conditions: (player.conditions || []).filter(condition => condition.type !== "dosa_bakaneko_coin")
+    });
+    logCombat(coin.rolled === true
+        ? "Bakaneko Coin dissolved after the Enemy turn."
+        : "Unused Bakaneko Coin dissolved as the Enemy turn ended.");
+    return true;
+}
+
 async function resolveRoundEffects() {
     try {
     if (BATTLE_AUTHORITY.getState().phase !== "active") return;
 
+    resolveBakanekoCoinRoundEnd();
     resolveSoulEtcherRoundEnd();
 
     for (const participant of BATTLE_AUTHORITY.getParticipants()) {
@@ -10797,12 +10855,12 @@ console.info(
                     if (purifyMatch) {
                         requirePlayerTurn();
                         if (!inBattle) throw new Error("Purify requires an active battle.");
-                        const player = GAME_STATE_AUTHORITY.getPlayerState();
-                        if (player.mp < 2) throw new Error("Purify requires 2 MP.");
-                        const commandState = getDosaCommandState();
-                        if (!commandState || Number(commandState.mirrorCharges) < 1) {
-                            throw new Error("Purify requires at least 1 available Mirror charge.");
-                        }
+                        const balance = getDosaBalance();
+                        const cooldown = (BATTLE_AUTHORITY.getParticipant("player")?.conditions || [])
+                            .find(condition => condition.type === "dosa_purify_cooldown" && Number(condition.remainingTurns) > 0);
+                        if (cooldown) throw new Error("Purify is on cooldown for " + cooldown.remainingTurns + " more Player turn(s).");
+                        if (balance.light < 5) throw new Error("Purify requires all 5 Light charges.");
+
                         const requestedTargetId = purifyMatch[1] || null;
                         const target = requestedTargetId
                             ? getLivingEnemies().find(enemy => enemy.id === requestedTargetId)
@@ -10811,30 +10869,64 @@ console.info(
                         if (!TURN_AUTHORITY.consumePressTurnAction("party", "player")) {
                             throw new Error("Purify could not consume the Player's Press Turn icon.");
                         }
-                        const remainingMirrorCharges = Math.max(0, Number(commandState.mirrorCharges) - 1);
-                        updateDosaCommandState({
-                            mirrorCharges: remainingMirrorCharges,
-                            ...(remainingMirrorCharges <= 0 ? { reflectMultiplier: 1, successfulDogHits: 0 } : {})
-                        });
-                        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 2 });
+
+                        const currentRound = Number(TURN_AUTHORITY.getState().round) || 1;
+                        GAME_STATE_AUTHORITY.updatePlayer({ mp: 0 });
                         syncDosaPlayerBattleVitals();
-                        gainDosaBalance("light", 2);
+                        updateDosaBalance({ light: 0, capTurns: 0, capSide: null });
+
+                        const playerParticipant = BATTLE_AUTHORITY.getParticipant("player");
+                        BATTLE_AUTHORITY.updateParticipant("player", {
+                            conditions: [
+                                ...(playerParticipant?.conditions || []).filter(condition => condition.type !== "dosa_purify_cooldown"),
+                                { type: "dosa_purify_cooldown", remainingTurns: 3, createdRound: currentRound }
+                            ]
+                        });
+
+                        let purifyKilled = false;
                         if (Math.random() < LOW_CHANCE) {
+                            const yomaTargets = [
+                                ...getLivingEnemies(),
+                                BATTLE_AUTHORITY.getParticipant("dog")
+                            ].filter((participant, index, all) =>
+                                participant && participant.vitals?.hp > 0 &&
+                                all.findIndex(item => item.id === participant.id) === index
+                            );
+                            for (const yoma of yomaTargets) {
+                                const beforeHp = Number(yoma.vitals.hp) || 0;
+                                const maxHp = Number(yoma.vitals.maxHp) || beforeHp;
+                                if (maxHp <= 0) continue;
+                                applyCombatDamage(yoma.id, maxHp * 0.5, null, true, true, false, true);
+                                const after = BATTLE_AUTHORITY.getParticipant(yoma.id);
+                                if (yoma.side === "enemy" && beforeHp > 0 && Number(after?.vitals?.hp) <= 0) purifyKilled = true;
+                            }
+                            logCombat("Purify's misfortune spread through every living Yōma, including Dog, for 50% MAX HP.");
+                        }
+
+                        const latestTarget = BATTLE_AUTHORITY.getParticipant(target.id);
+                        if (latestTarget?.vitals?.hp > 0 && Math.random() < MEDIUM_CHANCE) {
                             BATTLE_AUTHORITY.updateParticipant(target.id, {
-                                vitals: { ...target.vitals, hp: 0 }
+                                vitals: { ...latestTarget.vitals, hp: 0 }
                             });
                             recordEnemyDefeat(target.id);
-                            flushPendingEnemyRewards();
-                            logCombat("Purify succeeded: " + target.name + " was instantly destroyed. Light Balance increased.");
-                        } else {
-                            const latestState = getDosaCommandState();
-                            const missedMirrorCharges = Math.max(0, Number(latestState?.mirrorCharges) - 1);
-                            updateDosaCommandState({
-                                mirrorCharges: missedMirrorCharges,
-                                ...(missedMirrorCharges <= 0 ? { reflectMultiplier: 1, successfulDogHits: 0 } : {})
-                            });
-                            logCombat("Purify failed against " + target.name + ". The attempt consumed an additional Mirror charge. Light Balance increased.");
+                            purifyKilled = true;
+                            logCombat("Purify transformed fortune: " + target.name + " was instantly destroyed.");
+                        } else if (latestTarget?.vitals?.hp > 0) {
+                            logCombat("Purify's instant destruction did not manifest against " + target.name + ".");
                         }
+
+                        flushPendingEnemyRewards();
+                        if (purifyKilled && Math.random() < HIGH_CHANCE) {
+                            const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+                            BATTLE_AUTHORITY.updateParticipant("player", {
+                                conditions: [
+                                    ...(latestPlayer?.conditions || []).filter(condition => condition.type !== "dosa_bakaneko_coin"),
+                                    { type: "dosa_bakaneko_coin", sourceId: "purify", createdRound: currentRound, rolled: false }
+                                ]
+                            });
+                            logCombat("Purify left a Bakaneko Coin: a fleeting reversal of fortune waits for the coming Enemy turn.");
+                        }
+
                         await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
