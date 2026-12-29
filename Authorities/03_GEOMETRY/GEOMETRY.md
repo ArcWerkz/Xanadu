@@ -180,3 +180,19 @@ The existing `stalkerSpawnMarker` is the sole room-ambush placement. CORE attach
 ## Map Designer runtime room-view module loading
 
 The runtime Room View and Temporary Preview load their World modules (`WORLD_INSTANCE.js` and `MAP_SNAPSHOT_CACHE.js`) from jsDelivr at pinned Xanadu repository commit `328aa69b81386e99ec3d1123acf722e7982a66ef`. It must not import JavaScript modules from `raw.githubusercontent.com`: that host serves source as `text/plain`, which browsers reject for ES-module imports under strict MIME checking. The pinned CDN URL serves JavaScript with a module-compatible MIME type, and the module's relative `WORLD_ACTUATION.js` import resolves from the same repository commit. Advance the pinned commit when either runtime module or its relative dependencies change. This is module delivery only; room construction and World Instance behavior are unchanged.
+
+
+## Map-Map authoring and XMAP contract
+
+The Dungeon Map Designer stores Map-Map authored settings in the existing per-floor, version-1 `mapMap` envelope inside the XMAP `dungeon.json` payload. Map-Map does not create a parallel map format or persist generated renderer resources. Existing XMAP unknown-property and uncompressed ZIP-entry preservation behavior remains in the Designer/Builder paths.
+
+Implemented Map-Map behavior:
+- Per-placement Light and Ambient authoring values are stored in the floor's Map-Map data. Enabled Light settings are consumed by World Instance as runtime point lights.
+- Candleholder emitter offsets are authored per centered candle placement and move the existing candle light, not the candle mesh.
+- The Viewfinder builds an isolated temporary World Instance from current editor state, including unsaved Map-Map values. Its refresh is debounced (220 ms), and setting-only edits reuse the preview runtime through World Instance's in-place Map-Map update API.
+- Stable material target IDs are registered for floor tiles, authored wall meshes, and pillars. Version-1 XML assignments in `mapMap.data.materialOverridesXml` apply profiles through the existing Material Authority/Resources pipeline and fall back to target metadata when cleared.
+- A draggable crosshair on the main map canvas adjusts the selected enabled Light or Candleholder emitter's X/Z offsets without moving or rotating the source placement. Drag start records one undo snapshot.
+
+These capabilities are distinct from unimplemented Map-Map work. Ambient AO is stored but not rendered as surface attenuation; there is no shadow pipeline. Zone footprint behavior, full prop/model editing, snap-point editing, and the remaining disconnected panes are not claimed implemented. The Viewfinder remains a captured image rather than a continuously interactive GL viewport.
+
+Verification to date is source-level. Browser interaction, WebGL appearance, texture loading, and XMAP save/load round-trip testing remain outstanding. See the root `MAP_MAP_DOSSIER.md` for the pass-by-pass implementation record and persistence/runtime boundary.
