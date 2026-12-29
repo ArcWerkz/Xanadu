@@ -2774,7 +2774,10 @@ export function createWorldInstance(options = {}) {
             const settings = objects[key]?.ambient;
             let shadow = mapMapAoMeshes.get(key);
             const power = Number(settings?.power ?? 0);
-            if (!settings || !Number.isFinite(power) || power < 0 || power > 1 || power === 0) {
+            if (settings && (!Number.isFinite(power) || power < 0 || power > 1)) {
+                throw new TypeError("[XANADU] Map-Map Ambient power must be between 0 and 1.");
+            }
+            if (!settings || power === 0) {
                 if (shadow) {
                     world.remove(shadow);
                     shadow.geometry?.dispose();
