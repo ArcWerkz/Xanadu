@@ -192,7 +192,7 @@ The dossier was created on `Performance/garbage-collection` at the repository ro
   - Unknown top-level `dungeon.json` properties are retained separately from known schema properties and merged back during export.
   - Unknown per-floor properties are retained on their floor record and survive floor cloning, active-floor synchronization, and export.
   - Archive-level extension state is included in undo snapshots/restoration.
-  - Duplicate ZIP entry names, malformed directory bounds, invalid local headers, and CRC mismatches fail import rather than silently discarding data.
+  - Duplicate ZIP entry names, malformed directory bounds, invalid local headers, and CRC mismatches fail import rather than silently discarding data. Builder-side ZIP writing also rejects duplicate/empty names, excessive entry counts, and entry offsets outside the ZIP32 range.
   - The editor currently accepts only ZIP entries using standard uncompressed storage (ZIP method 0). An archive containing compressed entries is rejected with an explicit error before editing; it is not silently rewritten with missing data.
 
 - `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js` — Dungeon Builder **1.7.9**.
