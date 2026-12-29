@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.30
+   Version: 1.7.31
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -2717,8 +2717,58 @@ export function createWorldInstance(options = {}) {
                 }
                 if (!segmentMatches) return false;
             }
+            // Apply one combined cut per physical wall mesh. Snapshot every
+            // touched mesh and cut registry first so a geometry-build failure
+            // cannot leave a partially demolished multi-segment False Wall.
+            const cutsByObstacle = new Map();
             for (const cut of plannedCuts) {
-                if (!addFalseWallCutout(cut.obstacle, cut.interval, id)) return false;
+                const intervals = cutsByObstacle.get(cut.obstacle) || [];
+                intervals.push(cut.interval);
+                cutsByObstacle.set(cut.obstacle, intervals);
+            }
+            const snapshots = new Map();
+            for (const obstacle of cutsByObstacle.keys()) {
+                snapshots.set(obstacle, {
+                    geometry: obstacle.geometry,
+                    originalGeometry: obstacle.userData.xanaduOriginalWallGeometry,
+                    hadOriginalGeometry: Object.prototype.hasOwnProperty.call(
+                        obstacle.userData,
+                        "xanaduOriginalWallGeometry"
+                    ),
+                    cuts: falseWallCutoutsByObstacle.has(obstacle)
+                        ? new Map(falseWallCutoutsByObstacle.get(obstacle))
+                        : null
+                });
+            }
+            try {
+                for (const [obstacle, intervals] of cutsByObstacle) {
+                    const interval = [
+                        Math.min(...intervals.map(value => value[0])),
+                        Math.max(...intervals.map(value => value[1]))
+                    ];
+                    if (!addFalseWallCutout(obstacle, interval, id)) {
+                        throw new Error("False Wall cutout geometry could not be rebuilt.");
+                    }
+                }
+            } catch (error) {
+                for (const [obstacle, snapshot] of snapshots) {
+                    if (obstacle.geometry !== snapshot.geometry) {
+                        obstacle.geometry?.dispose?.();
+                        obstacle.geometry = snapshot.geometry;
+                    }
+                    if (snapshot.hadOriginalGeometry) {
+                        obstacle.userData.xanaduOriginalWallGeometry = snapshot.originalGeometry;
+                    } else {
+                        delete obstacle.userData.xanaduOriginalWallGeometry;
+                    }
+                    if (snapshot.cuts) {
+                        falseWallCutoutsByObstacle.set(obstacle, snapshot.cuts);
+                    } else {
+                        falseWallCutoutsByObstacle.delete(obstacle);
+                    }
+                }
+                console.error("[XANADU] False Wall demolition was rolled back.", error);
+                return false;
             }
             destroyedFalseWalls.add(id);
             world.remove(object);
