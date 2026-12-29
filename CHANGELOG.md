@@ -1,3 +1,9 @@
+## 2026-12-28 — Correct Stalker decal orientation and arrival callback
+
+- Corrected the decal's cardinal rotation to rotate around its floor-plane normal, keeping the footprint plane horizontal in all four directions.
+- Kept the step-12 encounter pending until the final decal animation completes; repeated step callbacks cannot bypass that animation.
+- Moved the Hostile state capture to the completion callback so the transient pending-animation flag is not saved as a durable encounter state.
+
 ## 2026-12-28 — Add Stalker Footsteps to XMAP authoring and test map
 
 - Added the Stalker Footsteps tool to Dungeon Map Designer, including its deep-crimson marker color, placement tooltip, and centered room-marker validation.
