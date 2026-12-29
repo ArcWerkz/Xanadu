@@ -49,10 +49,35 @@ export function createRuntimeBlobRuntime({
     storage = null,
     onError = error => console.error("[XANADU] Runtime persistence failed:", error)
 } = {}) {
-    const receptacle = createRuntimeStateBlobReceptacle({
-        sessionId,
-        storage: storage || createIndexedDbRuntimeBlobStorage()
-    });
+    let receptacle;
+    try {
+        receptacle = createRuntimeStateBlobReceptacle({
+            sessionId,
+            storage: storage || createIndexedDbRuntimeBlobStorage()
+        });
+    } catch (error) {
+        try { onError(error, { phase: "initialization" }); } catch (callbackError) {
+            console.error("[XANADU] Runtime initialization error callback failed:", callbackError);
+        }
+        const unavailable = async () => null;
+        const headlessUnavailable = Object.freeze({
+            Runtime_Talk: unavailable,
+            Runtime_Inspect: unavailable,
+            Runtime_Notification_Party: unavailable
+        });
+        return Object.freeze({
+            enabled: false,
+            error: String(error?.message || error),
+            receptacle: null,
+            headless: headlessUnavailable,
+            recordTalk: unavailable,
+            recordInspect: unavailable,
+            recordNotificationParty: unavailable,
+            async flush() { return Object.freeze({ active: false, disabled: true }); },
+            async close() { return Object.freeze({ active: false, disabled: true }); },
+            getStatus() { return Object.freeze({ enabled: false, error: String(error?.message || error) }); }
+        });
+    }
     let accepting = true;
     let lastInventory = gameplayAuthority?.getState?.()?.inventory || [];
     let unsubscribe = null;
