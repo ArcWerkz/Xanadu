@@ -223,12 +223,14 @@ try {
         !coreSource.includes("createWorldBlobRuntime({") ||
         connectionCalls !== 3 ||
         closeCalls !== 3 ||
-        !coreSource.includes('Version: 1.9.159') ||
+        !coreSource.includes('Version: 1.9.160') ||
         !coreSource.includes("createHostileBlobRuntime({") ||
         !coreSource.includes("createWorldBlobRuntime({") ||
         (coreSource.match(/startWorldBlobCapture\(\);/g) || []).length !== 3 ||
         (coreSource.match(/startHostileBlobCapture\(\);/g) || []).length !== 3 ||
-        (coreSource.match(/Hostile capture close failed during fresh-session reset/g) || []).length !== 2) {
+        (coreSource.match(/Hostile capture close failed during fresh-session reset/g) || []).length !== 2 ||
+        !coreSource.includes("createRuntimeBlobRuntime({") ||
+        (coreSource.match(/startRuntimeBlobCapture\(\);/g) || []).length !== 3) {
         throw new Error("CORE_ENTRY does not connect and rotate World blob capture at the expected session lifecycle points.");
     }
 
