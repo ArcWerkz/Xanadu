@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.167
+   Version: 1.9.168
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2481,7 +2481,7 @@ function resolveSoulEtcherPointCrystal(target) {
     return true;
 }
 
-function resolveSoulEtcherPrimeDetonate() {
+function resolveSoulEtcherPrimeDetonate(allowDetonate = false) {
     const player = BATTLE_AUTHORITY.getParticipant("player");
     if (!player) throw new Error("Soul Etcher is unavailable.");
     const metadata = player.metadata || {};
@@ -2528,8 +2528,11 @@ function resolveSoulEtcherPrimeDetonate() {
         };
     }
 
+    if (!allowDetonate) {
+        throw new Error("Detonate is routed through Point while Primed.");
+    }
     if (metadata.soulEtcherDetonateReady !== true) {
-        throw new Error("Detonate becomes available on the Player turn after the Primed Companions complete their turn.");
+        throw new Error("Point becomes Detonate on the Player return after the Primed Companions complete their turn.");
     }
     const enemies = getLivingEnemies();
     if (!enemies.length) throw new Error("Detonate requires at least one living enemy.");
@@ -4694,7 +4697,7 @@ async function executePlayerClassAbility(action) {
             if (primedPlayer.metadata?.soulEtcherDetonateReady !== true) {
                 throw new Error("Point becomes Detonate on the Player return after the Primed Companions complete their turn.");
             }
-            return resolveSoulEtcherPrimeDetonate();
+            return resolveSoulEtcherPrimeDetonate(true);
         }
         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
         const playerVitals = BATTLE_AUTHORITY.getParticipant("player")?.vitals;
