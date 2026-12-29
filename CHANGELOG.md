@@ -1,3 +1,10 @@
+## 2026-12-28 — Harden enemy model despawn reconciliation
+
+- Yōma Battle Adapter advanced to **1.3.2**. It now reconciles every active enemy model against every Battle Authority event snapshot, rather than relying only on participant-updated / participant-removed notifications. Dead or missing participants are immediately despawned; surviving enemy instances are preserved.
+- Retained the existing serialized **120 ms per-enemy** death/reward processing gap and Turn phase-entry gate. Model despawn is not delayed by log pacing.
+- Updated Combat and Yōma dossiers. No combat damage, reward, turn-order, or persistence behavior changed.
+- Source-level verification only; live in-game model despawn and log pacing remain to be visually verified.
+
 ## 2026-12-28 — Despawn defeated enemy models and pace death processing
 
 - CORE_ENTRY **1.9.191** now removes defeated hostile participants from Battle Authority after capturing their death/reward data. Enemy consumption uses the same despawn path; consumed party actors retain their existing handling.
