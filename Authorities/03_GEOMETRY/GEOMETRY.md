@@ -60,7 +60,7 @@ The implemented Falsifier Tool and mapdata serialization are described in the im
 
 ## Scope and authority
 
-Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.10**. The Dungeon Builder reports **1.7.13**; Architecture reports **1.1.1**. World Instance reports **1.7.46**.
+Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.10**. The Dungeon Builder reports **1.7.14**; Architecture reports **1.1.1**. World Instance reports **1.7.46**.
 
 Geometry Authority depends on Spatial Authority and the active World scene. It creates the Dungeon Builder and Architecture systems, initializes Material Authority/resources, and exposes map loading, dungeon loading, plan building, and world-rebinding operations.
 
@@ -237,7 +237,7 @@ Verification boundary: source-level checks confirm the snapping candidates, angl
 Dungeon Map Designer includes a separate Backdrop Paint layer. Presets are Village, Mountains, Forest, Ruins, and Junk / Clutter. Each painted tile persists as a `backdrop=x|z|preset|height|depth` record in XANADU_MAPDATA_V1; it does not change the underlying floor terrain, walls, placements, or navigation. Height is a vertical world-space offset; Depth offsets along the map Z axis. Both are editable per painted tile and validated to bounded numeric ranges. Runtime renders grouped InstancedMesh scenery in a dedicated presentational group, excluded from collision, placement obstacles, interaction, material targets, and gameplay registries.
 
 
-Dungeon Builder **1.7.13** validates and carries Backdrop Paint records; World Instance renders the presets as non-colliding instanced scenery. The Map Designer Room View preview imports the backdrop-capable World Instance revision.
+Dungeon Builder **1.7.14** validates and carries Backdrop Paint records; World Instance renders the presets as non-colliding instanced scenery. The Map Designer Room View preview imports the backdrop-capable World Instance revision.
 
 
 ## Object Properties inspector — Falsifier and advanced editing
@@ -271,3 +271,8 @@ The Map-Map implementation boundary is maintained pass-by-pass in the root `MAP_
 
 
 The Map-Map applet's Room View / Viewfinder, Prop Browser, Structure Editor, and Object Lighting / Ambient panes each expose POPOUT / DOCK controls. A popped-out pane is a movable, resizable in-application window that retains its existing DOM, controls, and renderer. Closing the applet returns all panes to the docked grid. This does not create separate OS/browser windows or alter Map-Map persistence.
+
+
+## Dungeon Builder 1.7.14 — map-edge validation handoff
+
+XMAP floor parsing passes the edge collection decoded from the floor bitmap through mapdata parsing into deceptive-door validation. Door-state target and contiguous-run checks use the supplied `mapEdges` collection. Callers that omit the optional parser argument retain the empty-edge default. Existing deceptive-door rules are unchanged.
