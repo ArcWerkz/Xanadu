@@ -4740,5 +4740,5 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Corrected the existing Detonate survivor-bonding roll to its declared 65% value; the runtime had been using the generic 75% High Chance constant.
 - Restored Point as an independent command at all times; it no longer changes its label, availability, or execution behavior when Soul Etcher is Primed.
 - Updated the Soul Etcher class dossier, Player and Combat dossiers, Interface dossier, and command presentation. Prime remains a 1 MP, no-turn Discipline action; the existing 20% Companion survival and 65% Perfect Clone bonding chances are preserved.
-- Updated Combat Actors to 1.4.12, Skill Pool to 1.3.20, Skill Ledger to 1.0.50, Player Class Combat Authority to 1.4.10, CORE_ENTRY to 1.9.190, and Interface Authority to 1.27.16.
+- Updated Combat Actors to 1.4.12, Skill Pool to 1.3.20, Skill Ledger to 1.0.50, Player Class Combat Authority to 1.4.10, CORE_ENTRY to 1.9.190, and Interface Authority to 1.27.17.
 - Source-level verification only; no live browser or in-game combat test was performed.
