@@ -1,3 +1,11 @@
+## 2026-12-28 — Split Log Book Gameplay records into Battle and Map
+
+- Advanced `INTERFACE_AUTHORITY.js` to **1.27.3**.
+- Replaced the combined Gameplay tab with separate **Battle** and **Map** tabs.
+- Battle displays canonical Gameplay log entries classified as `combat`; Map displays all non-combat Gameplay log entries. The source remains the Gameplay Authority's single event log, with no duplicate log store or altered gameplay ownership.
+- Preserved the full combined Event Log and the cosmetic message-speed control in both new Log Book sections.
+- Extended the Chromium Log Book integration test to verify tab count and strict Battle/Map record separation.
+
 ## 2026-12-28 — Reconnect Log Book after Runtime capture replacement
 
 - Advanced `CORE_ENTRY.js` to **1.9.167**.
