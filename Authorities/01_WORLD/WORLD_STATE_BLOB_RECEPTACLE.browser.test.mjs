@@ -245,6 +245,9 @@ try {
         !worldAuthoritySource.includes("function validateSnapshot(snapshot)") ||
         !worldAuthoritySource.includes("function restoreSnapshot(snapshot") ||
         !worldAuthoritySource.includes("function registerFieldObject(record)") ||
+        !worldAuthoritySource.includes("function getObjectReference(id)") ||
+        !worldAuthoritySource.includes("function highlightObject(id)") ||
+        !worldInstanceSource.includes("highlightObservationTarget(id)") ||
         !worldAuthoritySource.includes("function setWorldRuntimeRecord(key, value)") ||
         !worldAuthoritySource.includes("function subscribe(callback)") ||
         !worldAuthoritySource.includes('record.encounterStart !== "talk"') ||
