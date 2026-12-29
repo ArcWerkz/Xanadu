@@ -679,3 +679,27 @@ The current implementation has point-light construction for authored Light setti
 **Pass 25 outcome:** prop manipulation now has explicit WebGL Move / Rotate / Scale controls in the existing 3D structure editor, and the resulting authored transforms flow through Map-Map into the runtime preview.
 
 - Follow-up: the room Viewfinder now prioritizes the staged in-memory `mapMapData` over the last recompiled `floor.mapMap` payload. This ensures WebGL transform edits appear in the live runtime preview before RECOMPILE.
+
+
+## 36. Implementation pass 26 — direct UV-space brush painting in the existing WebGL material pipeline
+
+- Authorities/01_WORLD/WORLD_INSTANCE.js — **1.7.47 → 1.7.48**.
+  - Extended the existing Map-Map material-layer shader path to accept authored UV brush dabs. Each dab stores normalized u/v, UV radius, color, and opacity.
+  - The runtime reconstructs a 1024×1024 CanvasTexture from the stored dabs and samples it in the existing material shader using the target mesh UV coordinates.
+  - Paint textures are attached to the existing cloned material lifecycle and disposed with those clones. Shader cache signatures now change when layer fill properties or paint-dab counts change.
+  - Paint-only layers can have zero base tint opacity while retaining active UV strokes. Validation limits each layer to 4,096 dabs and retains the existing 32-layer-per-target and 512-active-layer payload limits.
+- Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html
+  - Added a Paint on 3D Model mode to the existing Structure Editor. Pointer rays intersect the actual 3D model; hit UV coordinates become brush dabs. Brush color, UV radius, and opacity are configurable.
+  - A completed pointer stroke is appended to the selected material layer and applied through applyMapMapMaterialLayers(). The existing Viewfinder and structure editor continue to use the current World Instance and Three.js runtime.
+  - Switching structure/material targets exits paint mode so a stroke cannot be written against a stale target ID.
+  - Updated both temporary and Map-Map preview imports to the World Instance commit containing version 1.7.48.
+- The XMAP format and Map-Map payload version remain unchanged. Authored UV stroke records persist in the existing mapMap.data.materialLayers field; generated CanvasTextures, shader programs, and GPU resources are runtime-only.
+
+### Verification and limits
+
+- World Instance module body passed syntax compilation after removing its two static imports and export declarations for the check.
+- Designer script 2 passed syntax compilation. Designer script 1 reports the same generic Function-constructor parse error on both the source branch baseline and suite branch; this is a pre-existing check limitation, not a newly introduced error.
+- Source inspection confirms direct 3D raycast UV capture, stroke persistence, layer validation, CanvasTexture reconstruction, shader UV sampling, resource disposal, and both preview imports pinned to the updated runtime.
+- Browser/WebGL pointer painting, shader rendering, UV seam behavior, texture orientation, and XMAP round-trip have not been exercised.
+
+**Pass 26 outcome:** the existing WebGL structure editor can author material paint strokes directly against 3D surface UVs, and the existing runtime material-layer system reconstructs those strokes without replacing the base material or adding a parallel renderer.
