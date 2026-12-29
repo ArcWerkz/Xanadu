@@ -699,7 +699,7 @@ function applySelectedFalsifier(){
     valid=state==="falseWall"&&walls.get(selection.key)?.kind==="segment";
   }
   if(!valid){
-    document.getElementById("status").textContent="That target does not support "+state+". Select a matching chest, candle, door edge, or wall profile.";
+    document.getElementById("status").textContent="Invalid target. Blocked: 1 or 3 red; magical seal: 1 or 3 green; lockpickable: exactly 2 red or green.";
     return;
   }
   snapshot();
