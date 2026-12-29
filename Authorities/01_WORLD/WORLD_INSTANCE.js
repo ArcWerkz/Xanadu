@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.32
+   Version: 1.7.33
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -664,6 +664,45 @@ export function createWorldInstance(options = {}) {
         doorOpeningEdges.get(key).push([start, start + 1]);
     }
 
+    // Physical wall segments are registered to their authored tile and
+    // exact profile endpoints. False Wall resolution uses this registration,
+    // never a proxy-volume overlap against unrelated wall meshes.
+    const authoredWallSegmentsByTile = new Map();
+    const doorOpeningProfile = (() => {
+        const jambWidth = 0.16;
+        const headerHeight = Math.min(0.18, wallHeight * 0.2);
+        return Object.freeze({
+            tileWidth: 1,
+            jambWidth,
+            headerHeight,
+            clearWidth: Math.max(0.25, 1 - jambWidth * 2),
+            clearHeight: Math.max(0.5, wallHeight - headerHeight)
+        });
+    })();
+
+    function authoredSegmentMatches(a, b) {
+        const epsilon = 0.0001;
+        const same = (p, q) =>
+            Math.abs(p.x1 - q.x1) <= epsilon &&
+            Math.abs(p.z1 - q.z1) <= epsilon &&
+            Math.abs(p.x2 - q.x2) <= epsilon &&
+            Math.abs(p.z2 - q.z2) <= epsilon;
+        const reverse = (p, q) =>
+            Math.abs(p.x1 - q.x2) <= epsilon &&
+            Math.abs(p.z1 - q.z2) <= epsilon &&
+            Math.abs(p.x2 - q.x1) <= epsilon &&
+            Math.abs(p.z2 - q.z1) <= epsilon;
+        return same(a, b) || reverse(a, b);
+    }
+
+    function findRegisteredFalseWallObstacle(targetSegment) {
+        const authored = targetSegment?.userData?.xanaduAuthoredSegment;
+        if (!authored) return null;
+        const registrations = authoredWallSegmentsByTile.get(tileKey(authored.tileX, authored.tileZ)) || [];
+        const match = registrations.find(entry => authoredSegmentMatches(entry, authored));
+        return match?.mesh || null;
+    }
+
     function addWallSpan(x1, z1, x2, z2, label) {
         const dx = x2 - x1;
         const dz = z2 - z1;
@@ -681,6 +720,15 @@ export function createWorldInstance(options = {}) {
         wall.rotation.y = -Math.atan2(dz, dx);
         wall.castShadow = true;
         wall.receiveShadow = true;
+        const authoredSegment = {
+            x1, z1, x2, z2,
+            tileX: Math.floor((x1 + x2) / 2),
+            tileZ: Math.floor((z1 + z2) / 2)
+        };
+        wall.userData.xanaduAuthoredSegment = authoredSegment;
+        const tile = tileKey(authoredSegment.tileX, authoredSegment.tileZ);
+        if (!authoredWallSegmentsByTile.has(tile)) authoredWallSegmentsByTile.set(tile, []);
+        authoredWallSegmentsByTile.get(tile).push({ ...authoredSegment, mesh: wall });
         registerMaterialTarget(wall, MATERIAL_IDS.WALL);
         world.add(wall);
         placementObstacles.push(wall);
@@ -692,7 +740,8 @@ export function createWorldInstance(options = {}) {
         if (!original.boundingBox) original.computeBoundingBox();
         const bounds = original.boundingBox;
         const width = bounds.max.x - bounds.min.x, height = bounds.max.y - bounds.min.y, depth = bounds.max.z - bounds.min.z;
-        const low = -width/2, high = width/2, floorY = -height/2, openingTop = Math.min(height/2,floorY+2);
+        const low = -width/2, high = width/2, floorY = -height/2;
+        const openingTop = Math.min(height/2, floorY + doorOpeningProfile.clearHeight);
         const sorted = intervals.map(v=>[Math.max(low,Math.min(v[0],v[1])),Math.min(high,Math.max(v[0],v[1]))]).filter(v=>v[1]-v[0]>0.0001).sort((a,b)=>a[0]-b[0]);
         const merged=[]; for(const v of sorted){const p=merged[merged.length-1];if(p&&v[0]<=p[1]+0.0001)p[1]=Math.max(p[1],v[1]);else merged.push(v.slice());}
         if(!merged.length)return false;
@@ -701,56 +750,6 @@ export function createWorldInstance(options = {}) {
         shape.lineTo(high,floorY);shape.lineTo(high,height/2);shape.lineTo(low,height/2);shape.closePath();
         const geometry=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:1,steps:1});geometry.translate(0,0,-depth/2);applyWorldUnitUVs(geometry,wall.position);
         const previous=wall.geometry;wall.geometry=geometry;if(previous!==original)previous.dispose?.();return true;
-    }
-
-    // Spatial solver boundary: project the target's actual geometry bounds
-    // into each candidate wall's local coordinate space. This deliberately
-    // avoids map coordinates, object names, BoxGeometry parameters, and
-    // world-axis AABB overlap as proxies for the wall/target relationship.
-    function solveFalseWallCutoutInterval(wall, targetSegment) {
-        if (!wall?.geometry || !targetSegment?.isMesh || !targetSegment.geometry) return null;
-
-        wall.updateWorldMatrix(true, false);
-        targetSegment.updateWorldMatrix(true, false);
-
-        const wallGeometry = wall.userData?.xanaduOriginalWallGeometry || wall.geometry;
-        if (!wallGeometry.boundingBox) wallGeometry.computeBoundingBox();
-        if (!targetSegment.geometry.boundingBox) targetSegment.geometry.computeBoundingBox();
-
-        const wallBounds = wallGeometry.boundingBox;
-        const targetBounds = targetSegment.geometry.boundingBox;
-        if (!wallBounds || !targetBounds || wallBounds.isEmpty() || targetBounds.isEmpty()) return null;
-
-        const minimum = new THREE.Vector3(Infinity, Infinity, Infinity);
-        const maximum = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
-
-        for (const x of [targetBounds.min.x, targetBounds.max.x]) {
-            for (const y of [targetBounds.min.y, targetBounds.max.y]) {
-                for (const z of [targetBounds.min.z, targetBounds.max.z]) {
-                    const point = targetSegment.localToWorld(new THREE.Vector3(x, y, z));
-                    wall.worldToLocal(point);
-                    minimum.min(point);
-                    maximum.max(point);
-                }
-            }
-        }
-
-        if (![minimum.x, minimum.y, minimum.z, maximum.x, maximum.y, maximum.z].every(Number.isFinite)) {
-            return null;
-        }
-
-        const epsilon = 0.0001;
-        const depthOverlap = Math.min(maximum.z, wallBounds.max.z) -
-            Math.max(minimum.z, wallBounds.min.z);
-        const heightOverlap = Math.min(maximum.y, wallBounds.max.y) -
-            Math.max(minimum.y, wallBounds.min.y);
-        if (depthOverlap <= epsilon || heightOverlap <= epsilon) return null;
-
-        const interval = [
-            Math.max(wallBounds.min.x, minimum.x),
-            Math.min(wallBounds.max.x, maximum.x)
-        ];
-        return interval[1] - interval[0] > epsilon ? interval : null;
     }
 
     function addFalseWallCutout(wall,interval,id) {
@@ -1184,9 +1183,9 @@ export function createWorldInstance(options = {}) {
                 const doorClass = width === 1 ? "single" : width === 2 ? "double" : "grand";
                 const keyType = group.edgeType === "locked" ? (width === 1 ? "rusty" : width === 2 ? "silver" : "boss") : null;
                 const frameDepth = wallThickness;
-                const jambWidth = 0.16;
-                const headerHeight = Math.min(0.18, wallHeight * 0.2);
-                const doorHeight = Math.max(0.5, wallHeight - headerHeight);
+                const jambWidth = doorOpeningProfile.jambWidth;
+                const headerHeight = doorOpeningProfile.headerHeight;
+                const doorHeight = doorOpeningProfile.clearHeight;
                 const centerAlong = run[0] + width / 2;
                 const centerX = group.axis === "horizontal" ? centerAlong : group.fixed;
                 const centerZ = group.axis === "horizontal" ? group.fixed : centerAlong;
@@ -1230,7 +1229,19 @@ export function createWorldInstance(options = {}) {
 
                 const edgeSide = ({north:"N",east:"E",south:"S",west:"W"})[group.direction];
                 const deceptionState = run.map(start => { const x=group.axis==="horizontal"?start:(group.direction==="west"?group.fixed:group.fixed-1); const z=group.axis==="horizontal"?(group.direction==="north"?group.fixed:group.fixed-1):start; return getDeception("e:"+x+","+z+","+edgeSide); }).find(Boolean) || null;
-                const door = { id: mesh.name, mesh, width, doorClass, keyType, unlocked: group.edgeType === "unlocked", opened: false, damaged:false, deceptionState };
+                const door = {
+                    id: mesh.name, mesh, width, doorClass, keyType,
+                    axis: group.axis, fixed: group.fixed, start: run[0],
+                    openingProfile: Object.freeze({
+                        tileWidth: width,
+                        jambWidth,
+                        headerHeight,
+                        clearWidth: panelWidth,
+                        clearHeight: doorHeight
+                    }),
+                    unlocked: group.edgeType === "unlocked",
+                    opened: false, damaged: false, deceptionState
+                };
                 doorById.set(door.id, door);
                 const observationType = ({falseDoor:"false_door",boobyTrappedDoor:"booby_trapped_door",magicallySealedDoor:"magically_sealed_door"})[deceptionState] || "locked_door";
                 const observationLabel = ({falseDoor:"False Door",boobyTrappedDoor:"Booby Trapped Door",magicallySealedDoor:"Magically Sealed Door"})[deceptionState] || (door.unlocked ? "Unlocked door" : "Locked door");
@@ -1504,6 +1515,12 @@ export function createWorldInstance(options = {}) {
                 new THREE.BoxGeometry(length, 2.4, wallThickness + 0.06),
                 new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
             );
+            targetMesh.userData.xanaduAuthoredSegment = {
+                x1: segment.x1, z1: segment.z1,
+                x2: segment.x2, z2: segment.z2,
+                tileX: Math.floor((segment.x1 + segment.x2) / 2),
+                tileZ: Math.floor((segment.z1 + segment.z2) / 2)
+            };
             targetMesh.position.set((segment.x1 + segment.x2) / 2, 1.2, (segment.z1 + segment.z2) / 2);
             targetMesh.rotation.y = -Math.atan2(dz, dx);
             targetMesh.name = group.name + "_SEGMENT_" + group.children.length;
@@ -2738,16 +2755,25 @@ export function createWorldInstance(options = {}) {
             if (!targetSegments.length) return false;
             const plannedCuts = [];
             for (const targetSegment of targetSegments) {
-                let segmentMatches = 0;
-                // Material Authority registration is the wall identity contract;
-                // labels and map placement collections are not spatial authority.
-                for (const obstacle of materialTargets[MATERIAL_IDS.WALL]) {
-                    const interval = solveFalseWallCutoutInterval(obstacle, targetSegment);
-                    if (!interval) continue;
-                    plannedCuts.push({ obstacle, interval });
-                    segmentMatches++;
-                }
-                if (!segmentMatches) return false;
+                // Tile registration resolves the False Wall to its authored
+                // physical segment. The reusable door aperture supplies only
+                // the opening dimensions; no door panel or frame is spawned.
+                const obstacle = findRegisteredFalseWallObstacle(targetSegment);
+                if (!obstacle) return false;
+                const apertureWidth = Math.min(
+                    doorOpeningProfile.clearWidth,
+                    obstacle.userData.xanaduAuthoredSegment
+                        ? Math.hypot(
+                            obstacle.userData.xanaduAuthoredSegment.x2 - obstacle.userData.xanaduAuthoredSegment.x1,
+                            obstacle.userData.xanaduAuthoredSegment.z2 - obstacle.userData.xanaduAuthoredSegment.z1
+                        )
+                        : doorOpeningProfile.clearWidth
+                );
+                if (apertureWidth <= 0.0001) return false;
+                plannedCuts.push({
+                    obstacle,
+                    interval: [-apertureWidth / 2, apertureWidth / 2]
+                });
             }
             // Apply one combined cut per physical wall mesh. Snapshot every
             // touched mesh and cut registry first so a geometry-build failure
