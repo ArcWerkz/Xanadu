@@ -223,7 +223,7 @@ try {
         !coreSource.includes("createWorldBlobRuntime({") ||
         connectionCalls !== 3 ||
         closeCalls !== 3 ||
-        !coreSource.includes('Version: 1.9.158') ||
+        !coreSource.includes('Version: 1.9.159') ||
         !coreSource.includes("createHostileBlobRuntime({") ||
         !coreSource.includes("createWorldBlobRuntime({") ||
         (coreSource.match(/startWorldBlobCapture\(\);/g) || []).length !== 3 ||
