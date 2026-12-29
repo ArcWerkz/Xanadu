@@ -241,7 +241,7 @@ let xmapPayloadUnknown={};
 let xmapArchiveEntries=[];
 let architecturalProfile={wallHeight:3};
 let lastStairStamp=null,stairStrokeLast=null;
-let selectedPlacementKey=null,selectDrag=null,facingDrag=null;
+let selectedPlacementKey=null,selectDrag=null,facingDrag=null,lightDrag=null;
 let active = "corridor";
 let mode = "terrain";
 let painting = false;
@@ -466,6 +466,21 @@ function render(){
     else {ctx.beginPath();if(side==="N"||side==="S"){const yy=py+(side==="N"?2:CELL-2);ctx.moveTo(px+CELL/2-5,yy);ctx.lineTo(px+CELL/2+5,yy);}else{const xx=px+(side==="W"?2:CELL-2);ctx.moveTo(xx,py+CELL/2-5);ctx.lineTo(xx,py+CELL/2+5);}ctx.stroke();}
     if(k===selectedPlacementKey){ctx.save();ctx.strokeStyle="#ffffff";ctx.lineWidth=2;ctx.setLineDash([3,2]);ctx.strokeRect(px+2,py+2,CELL-4,CELL-4);ctx.restore();if(type==="torch"||type==="pillar")drawFacingHandle(px+CELL/2,py+CELL/2,side);}
   }
+  if(selectedPlacementKey&&placements.has(selectedPlacementKey)){
+    const [lx,lz,, ,lightType]=selectedPlacementKey.split(",");
+    const record=mapMapData?.data?.objects?.[selectedPlacementKey]||{};
+    const light=record.light||{},holder=record.candleholder||{};
+    const hasLight=light.enabled===true,hasCandle=lightType==="candle";
+    if(hasLight||hasCandle){
+      const ox=hasCandle&&!hasLight?(Number(holder.offsetX)||0):(Number(light.offsetX)||0);
+      const oz=hasCandle&&!hasLight?(Number(holder.offsetZ)||0):(Number(light.offsetZ)||0);
+      const hx=(Number(lx)+0.5+ox)*CELL,hy=(Number(lz)+0.5+oz)*CELL;
+      ctx.save();ctx.strokeStyle="#ffe08a";ctx.fillStyle="#182027";ctx.lineWidth=2.5;ctx.shadowColor="#ffbf55";ctx.shadowBlur=9;
+      ctx.beginPath();ctx.moveTo(hx-12,hy);ctx.lineTo(hx+12,hy);ctx.moveTo(hx,hy-12);ctx.lineTo(hx,hy+12);ctx.stroke();
+      ctx.beginPath();ctx.arc(hx,hy,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.shadowBlur=0;
+      ctx.fillStyle="#fff1c7";ctx.font="bold 9px Segoe UI,Arial";ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillText("LIGHT",hx,hy-14);ctx.restore();
+    }
+  }
   for(const [target,state] of deceptions){if(!["falseDoor","falseCandle"].includes(state))continue;const parts=target.slice(2).split(",");const x=Number(parts[0]),z=Number(parts[1]);if(!Number.isFinite(x)||!Number.isFinite(z))continue;ctx.save();ctx.strokeStyle="#fff3a6";ctx.lineWidth=2.5;ctx.shadowColor="#fff0a0";ctx.shadowBlur=5;ctx.strokeRect(x*CELL+3,z*CELL+3,CELL-6,CELL-6);ctx.restore();}
   if(mode==="falsifier"&&falsifierHover){if(falsifierHover.wallKey){const [x,z]=falsifierHover.wallKey.split(",").map(Number);drawWallProfileHighlight(x,z,walls.get(falsifierHover.wallKey));}else{ctx.save();ctx.strokeStyle="#000";ctx.lineWidth=3;ctx.strokeRect(falsifierHover.x*CELL+1,falsifierHover.z*CELL+1,CELL-2,CELL-2);ctx.strokeStyle="#e7e9ec";ctx.lineWidth=1;ctx.strokeRect(falsifierHover.x*CELL+3,falsifierHover.z*CELL+3,CELL-6,CELL-6);ctx.restore();}}
   renderTransitionRegistry();
@@ -500,6 +515,35 @@ function pointerCell(event){
   const distances=[["W",lx],["E",CELL-lx],["N",ly],["S",CELL-ly]].sort((a,b)=>a[1]-b[1]);
   const corners=[["NW",Math.hypot(lx,ly)],["NE",Math.hypot(CELL-lx,ly)],["SW",Math.hypot(lx,CELL-ly)],["SE",Math.hypot(CELL-lx,CELL-ly)]].sort((a,b)=>a[1]-b[1]);
   return {x,y,side:distances[0][0],edgeDistance:distances[0][1],corner:corners[0][0],cornerDistance:corners[0][1]};
+}
+function mapMapLightHandlePosition(key){
+  if(!key||!placements.has(key))return null;
+  const [x,z,,,type]=key.split(",");
+  const record=mapMapData?.data?.objects?.[key]||{};
+  const light=record.light||{},holder=record.candleholder||{};
+  if(light.enabled!==true&&type!=="candle")return null;
+  const useHolder=type==="candle"&&light.enabled!==true;
+  return {x:(Number(x)+0.5+(useHolder?Number(holder.offsetX)||0:Number(light.offsetX)||0))*CELL,
+    y:(Number(z)+0.5+(useHolder?Number(holder.offsetZ)||0:Number(light.offsetZ)||0))*CELL};
+}
+function mapMapLightHandleHit(event){
+  if(mode!=="select")return false;
+  const point=mapMapLightHandlePosition(selectedPlacementKey);if(!point)return false;
+  const rect=canvas.getBoundingClientRect(),px=(event.clientX-rect.left)*canvas.width/rect.width,py=(event.clientY-rect.top)*canvas.height/rect.height;
+  return Math.hypot(px-point.x,py-point.y)<=14;
+}
+function moveMapMapLightHandle(event){
+  if(!lightDrag||lightDrag.pointerId!==event.pointerId)return;
+  const rect=canvas.getBoundingClientRect(),px=(event.clientX-rect.left)*canvas.width/rect.width,py=(event.clientY-rect.top)*canvas.height/rect.height;
+  const [x,z,,,type]=lightDrag.key.split(",");
+  const offsetX=Math.max(-10,Math.min(10,px/CELL-(Number(x)+0.5)));
+  const offsetZ=Math.max(-10,Math.min(10,py/CELL-(Number(z)+0.5)));
+  ensureMapMapObject(lightDrag.key);
+  const record=mapMapData.data.objects[lightDrag.key];
+  if(lightDrag.usesCandleholder)record.candleholder={...(record.candleholder||{}),offsetX:Number(offsetX.toFixed(2)),offsetZ:Number(offsetZ.toFixed(2))};
+  else record.light={...(record.light||{}),offsetX:Number(offsetX.toFixed(2)),offsetZ:Number(offsetZ.toFixed(2))};
+  const floor=floorLayers[activeFloorIndex];if(floor)floor.mapMap=JSON.parse(JSON.stringify(mapMapData));
+  render();scheduleMapMapViewfinder(lightDrag.key);
 }
 function placementAt(event){const r=canvas.getBoundingClientRect(),sx=canvas.width/r.width,sy=canvas.height/r.height,px=(event.clientX-r.left)*sx,py=(event.clientY-r.top)*sy;for(const [key] of [...placements.entries()].reverse()){const [xs,zs,slot,side]=key.split(","),x=Number(xs),z=Number(zs),left=x*CELL,top=z*CELL,cx=left+CELL/2,cy=top+CELL/2;let hit=false;if(slot==="center")hit=Math.hypot(px-cx,py-cy)<=10;else if(slot==="corner"){const tx=left+(side.includes("E")?CELL:0),ty=top+(side.includes("S")?CELL:0);hit=Math.hypot(px-tx,py-ty)<=7;}else if(slot==="edge"){if(side==="N"||side==="S"){const ey=top+(side==="N"?2:CELL-2);hit=Math.abs(py-ey)<=6&&Math.abs(px-cx)<=8;}else{const ex=left+(side==="W"?2:CELL-2);hit=Math.abs(px-ex)<=6&&Math.abs(py-cy)<=8;}}if(hit)return key;}return null;}
 function moveSelectedPlacement(event){if(!selectDrag||!placements.has(selectDrag.key))return;const oldKey=selectDrag.key,parts=oldKey.split(","),type=parts[4],p=pointerCell(event);let slot="center",side="";if(type==="torch"){slot="edge";side=p.side;}else if(type==="pillar"){if(p.cornerDistance<=7){slot="corner";side=p.corner;}else{slot="edge";side=p.side;}}else if(type==="obelisk"&&cells[keyCell(p.x,p.y)]!=="safeRoom"||["bossMarker","stalkerSpawnMarker","rustyKey","silverKey","bossKey"].includes(type)&&!["room","startRoom"].includes(cells[keyCell(p.x,p.y)]))return;const nextKey=[p.x,p.y,slot,side,type].join(",");if(nextKey===oldKey)return;const value=placements.get(oldKey),chestConfig=chestSettings.get(oldKey);placements.delete(oldKey);chestSettings.delete(oldKey);placements.set(nextKey,value);if(chestConfig)chestSettings.set(nextKey,chestConfig);selectDrag.key=nextKey;selectedPlacementKey=nextKey;render();}
@@ -772,14 +816,20 @@ canvas.addEventListener("pointerdown",e=>{
   if(e.button===1||(e.button===0&&spaceDown)){e.preventDefault();panning=true;panPointerId=e.pointerId;panLast={x:e.clientX,y:e.clientY};scroll.style.cursor="grabbing";scroll.setPointerCapture(e.pointerId);return;}
   if((mode==="select"||mode==="object"&&active==="erase")&&e.button===2){e.preventDefault();const hit=mode==="select"?placementAt(e):null,transitionHit=transitionAt(e);if(hit||transitionHit){snapshot();if(hit){chestSettings.delete(hit);deceptions.delete("p:"+hit);placements.delete(hit);selectedPlacementKey=null;}if(transitionHit)deleteTransition(transitionHit);render();}return;}
   if(e.button!==0)return;e.preventDefault();
+  if(mapMapLightHandleHit(e)){
+    const [,,, ,type]=selectedPlacementKey.split(",");
+    const light=mapMapData?.data?.objects?.[selectedPlacementKey]?.light||{};
+    snapshot();lightDrag={pointerId:e.pointerId,key:selectedPlacementKey,usesCandleholder:type==="candle"&&light.enabled!==true};
+    canvas.setPointerCapture(e.pointerId);return;
+  }
   const facingTarget=facingHandleHit(e);if(facingTarget){snapshot();facingDrag={pointerId:e.pointerId,...facingTarget};canvas.setPointerCapture(e.pointerId);return;}
   if(mode==="falsifier"){selectFalsifierTarget(e);canvas.setPointerCapture(e.pointerId);return;}
   if(mode==="select"){selectedPlacementKey=placementAt(e);const transitionId=selectedPlacementKey?null:transitionAt(e);if(transitionId)selectedTransitionId=transitionId;selectDrag=selectedPlacementKey?{pointerId:e.pointerId,key:selectedPlacementKey,startX:e.clientX,startY:e.clientY,moved:false,saved:false}:transitionId?{pointerId:e.pointerId,transitionId,startX:e.clientX,startY:e.clientY,moved:false,saved:false}:null;render();canvas.setPointerCapture(e.pointerId);return;}
   if(!(mode==="wall"&&active==="lineSegment"))snapshot();painting=true;canvas.setPointerCapture(e.pointerId);applyAt(e);
 });
-canvas.addEventListener("pointermove",e=>{if(facingDrag&&e.pointerId===facingDrag.pointerId){updateFacingFromPointer(e);return;}if(mode==="select"&&selectDrag&&e.pointerId===selectDrag.pointerId){if(!selectDrag.moved&&Math.hypot(e.clientX-selectDrag.startX,e.clientY-selectDrag.startY)>3)selectDrag.moved=true;if(selectDrag.moved){if(!selectDrag.saved){snapshot();selectDrag.saved=true;}if(selectDrag.transitionId){const p=pointerCell(e);moveTransitionTo(selectDrag.transitionId,p.x,p.y);render();}else moveSelectedPlacement(e);}return;}if(!painting||panning)return;applyAt(e);});
-canvas.addEventListener("pointerup",e=>{if(facingDrag&&e.pointerId!==facingDrag.pointerId)return;if(selectDrag&&e.pointerId!==selectDrag.pointerId)return;if(mode==="wall"&&active==="lineSegment")commitWallTrace();if(mode==="select"&&selectDrag&&!selectDrag.moved&&selectedPlacementKey)openMapMapApplet(selectedPlacementKey);painting=false;wallStrokeLast=null;selectDrag=null;facingDrag=null;if(stairStrokeLast){lastStairStamp={...stairStrokeLast,floor:activeFloorIndex,kind:active==="upStairs"?"up":"down",facing:transitions.get(selectedTransitionId)?.facing||"north"};stairStrokeLast=null;}});
-canvas.addEventListener("pointercancel",e=>{if(facingDrag&&e.pointerId!==facingDrag.pointerId)return;if(selectDrag&&e.pointerId!==selectDrag.pointerId)return;painting=false;wallStrokeLast=null;wallSegmentStart=null;wallSegmentPreview=null;selectDrag=null;facingDrag=null;if(stairStrokeLast){lastStairStamp={...stairStrokeLast,floor:activeFloorIndex,kind:active==="upStairs"?"up":"down",facing:transitions.get(selectedTransitionId)?.facing||"north"};stairStrokeLast=null;}panning=false;panPointerId=null;scroll.style.cursor="grab";});
+canvas.addEventListener("pointermove",e=>{if(lightDrag&&e.pointerId===lightDrag.pointerId){moveMapMapLightHandle(e);return;}if(facingDrag&&e.pointerId===facingDrag.pointerId){updateFacingFromPointer(e);return;}if(mode==="select"&&selectDrag&&e.pointerId===selectDrag.pointerId){if(!selectDrag.moved&&Math.hypot(e.clientX-selectDrag.startX,e.clientY-selectDrag.startY)>3)selectDrag.moved=true;if(selectDrag.moved){if(!selectDrag.saved){snapshot();selectDrag.saved=true;}if(selectDrag.transitionId){const p=pointerCell(e);moveTransitionTo(selectDrag.transitionId,p.x,p.y);render();}else moveSelectedPlacement(e);}return;}if(!painting||panning)return;applyAt(e);});
+canvas.addEventListener("pointerup",e=>{if(lightDrag){if(e.pointerId!==lightDrag.pointerId)return;const key=lightDrag.key;lightDrag=null;renderMapMapControls(key);document.getElementById("mapMapFooter").textContent="Light source position saved to Map-Map XMAP data.";return;}if(facingDrag&&e.pointerId!==facingDrag.pointerId)return;if(selectDrag&&e.pointerId!==selectDrag.pointerId)return;if(mode==="wall"&&active==="lineSegment")commitWallTrace();if(mode==="select"&&selectDrag&&!selectDrag.moved&&selectedPlacementKey)openMapMapApplet(selectedPlacementKey);painting=false;wallStrokeLast=null;selectDrag=null;facingDrag=null;if(stairStrokeLast){lastStairStamp={...stairStrokeLast,floor:activeFloorIndex,kind:active==="upStairs"?"up":"down",facing:transitions.get(selectedTransitionId)?.facing||"north"};stairStrokeLast=null;}});
+canvas.addEventListener("pointercancel",e=>{if(lightDrag&&e.pointerId!==lightDrag.pointerId)return;lightDrag=null;if(facingDrag&&e.pointerId!==facingDrag.pointerId)return;if(selectDrag&&e.pointerId!==selectDrag.pointerId)return;painting=false;wallStrokeLast=null;wallSegmentStart=null;wallSegmentPreview=null;selectDrag=null;facingDrag=null;if(stairStrokeLast){lastStairStamp={...stairStrokeLast,floor:activeFloorIndex,kind:active==="upStairs"?"up":"down",facing:transitions.get(selectedTransitionId)?.facing||"north"};stairStrokeLast=null;}panning=false;panPointerId=null;scroll.style.cursor="grab";});
 canvas.addEventListener("dblclick",e=>{if(mode!=="select")return;const hit=placementAt(e);if(!hit)return;selectedPlacementKey=hit;rotateSelectedPlacement();});
 scroll.addEventListener("pointerdown",e=>{if(panning||!(e.button===1||(e.button===0&&spaceDown)))return;e.preventDefault();panning=true;panPointerId=e.pointerId;panLast={x:e.clientX,y:e.clientY};scroll.style.cursor="grabbing";scroll.setPointerCapture(e.pointerId);});
 scroll.addEventListener("pointermove",e=>{if(!panning||e.pointerId!==panPointerId)return;viewX+=e.clientX-panLast.x;viewY+=e.clientY-panLast.y;panLast={x:e.clientX,y:e.clientY};syncCanvasView();});
