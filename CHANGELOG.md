@@ -4908,3 +4908,4 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - The previous raw-GitHub `refs/heads/` URL change was insufficient: raw GitHub serves JavaScript source as `text/plain`, which browsers reject for ES-module imports under strict MIME checking.
 - Changed the Room View import to jsDelivr, pinned to the verified branch commit `328aa69b81386e99ec3d1123acf722e7982a66ef`. The World Instance's relative module dependency resolves from the same commit. Update this pin when that module graph changes.
 - This corrects the diagnosed delivery mechanism; browser Room View rendering still requires confirmation.
+- Updated Temporary Preview's `WORLD_INSTANCE.js` and `MAP_SNAPSHOT_CACHE.js` dynamic imports from raw GitHub to jsDelivr, pinned to the same commit as Room View (`328aa69b81386e99ec3d1123acf722e7982a66ef`). Relative module dependencies resolve from that immutable revision.
