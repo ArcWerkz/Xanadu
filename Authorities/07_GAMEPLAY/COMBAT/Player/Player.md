@@ -78,7 +78,7 @@ Call / Dismiss is independent of class and applies only to summoned Charm Yōma;
 - **Embalm** — Marks any living enemy for 2 turns and deals 1 base damage plus SOUL at each round end. If any damage source kills the enemy while the mark is active, it leaves an Unstable Talisman. Normal combat loot is unchanged. The Talisman expires after 5 successful movement steps once the battle has ended.
 
 **Purification**
-- **Purify** — Costs 2 MP and 1 Mirror charge for a 20% Low Chance to instantly kill one living enemy. A miss consumes 1 additional Mirror charge. Raises Light balance by 2 and lowers Dark by 2.
+- **Purify** — Requires 5 Light charges, consumes all current MP and all 5 Light charges, and has a 3-Player-turn cooldown. Medium Chance (40%) to instantly kill one living enemy; independently, Low Chance (20%) to damage all living enemy Yōma and Dog for 50% of each target's MAX HP. If either effect kills a Yōma, High Chance (75%) creates an implied automatic Bakaneko Coin byproduct (not an inventory item). During the next Enemy round, when incoming damage would reduce Player HP below 20% MAX HP, Medium Chance (40%) may protect the Player from defeat; at round end, restore HP to exactly 20% MAX HP if lower. The Coin dissolves after use or unused when control returns to Player.
 - **Osmose** — Costs 1 HP and 1 MP; restores 1 Lantern and 1 Mirror charge. When Light dominates, additionally restores 2 Player HP, 1 Dog HP, and 1 Dog MP. When Dark dominates, a 40% chance deals 1 damage to a random enemy at Enemy-turn start; Dog deals 1 more damage and takes 1 less damage.
 - **Transmog** is retired from active gameplay and retained only as an unassigned, non-executable concept in [WIP_PLAYER_CLASSES.md](./WIP_PLAYER_CLASSES.md).
 
