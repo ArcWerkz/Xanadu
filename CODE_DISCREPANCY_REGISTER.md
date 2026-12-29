@@ -40,7 +40,7 @@ This register records differences between the current runtime, its declarative r
 
 ### Stalker Footsteps / Bakaneko presentation is specified but not implemented
 - **Design contract:** A dedicated Stalker marker form produces deep, stale-blood-red footprints that advance one grid step toward the Player per successful movement step, stop while the Player is stationary, and reach the Player on step 12. A completed Inspector Eye scan reveals a calmly grooming Bakaneko on the footsteps' current endpoint tile.
-- **Runtime truth:** CORE currently supports `stalkerSpawnMarker` and `stalkerMimicChestMarker`, with the existing room-step counter and Stalker encounter dispatch. There is no Footsteps marker type, floor-footprint renderer, Eye target for the trail, or Bakaneko reveal path.
+- **Runtime truth:** CORE currently supports `stalkerSpawnMarker` and `stalkerMimicChestMarker`, with the existing room-step counter and Stalker encounter dispatch. The paired stale-blood footprint artwork now exists at `Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg`, but there is no Footsteps marker type, floor-decal placement/renderer, movement-follow presentation, Eye target for the trail, or Bakaneko reveal path.
 - **Status:** Design documented in `Authorities/07_GAMEPLAY/COMBAT/Stalker.md`; presentation and interaction remain unavailable in runtime. No code change is claimed.
 
 ## Missing or unavailable execution routes
