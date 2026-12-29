@@ -13,7 +13,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.24";
+const AUTHORITY_VERSION = "1.27.25";
 
 const xmapPreviewTasks = new Map();
 
@@ -7869,7 +7869,14 @@ function renderCharacterSelect() {
 
     const currentClassId = String(state.data?.player?.class || "")
         .trim().toLowerCase().replace(/[ōö]/g, "o").replace(/[\s-]+/g, "_");
-    const selectedClass = classes.find(playerClass => playerClass.id === currentClassId) || classes[0];
+    const selectedClass = classes.find(playerClass => playerClass.id === currentClassId) || {
+        id: "",
+        name: "SELECT CLASS",
+        role: "Choose a Player class",
+        description: "Select a class to view its abilities and disciplines.",
+        abilities: [],
+        disciplines: []
+    };
 
     const abilityCosts = {
         "Lantern":"3 / BATTLE", "Mirror":"2 / BATTLE", "Purify":"2 MP + 1 MIRROR", "Osmose":"1 HP + 1 MP",
@@ -7923,7 +7930,7 @@ function renderCharacterSelect() {
         </nav>
         <article class="xan-class-card xan-class-detail-card is-selected">
             <header class="xan-class-card-head">
-                <span class="xan-class-index">PLAYER CLASS//${String(classes.findIndex(item => item.id === selectedClass.id)+1).padStart(2,"0")}</span>
+                <span class="xan-class-index">PLAYER CLASS//${selectedClass.id ? String(classes.findIndex(item => item.id === selectedClass.id)+1).padStart(2,"0") : "—"}</span>
                 <div class="xan-class-heading-copy">
                     <h3>${selectedClass.name}</h3><p class="xan-class-role">${selectedClass.role}</p>
                 </div>
@@ -7949,7 +7956,7 @@ function renderCharacterSelect() {
             </div>
         </article>
         <nav class="xan-character-select-actions" aria-label="Character selection navigation">
-            <button class="xan-menu-button" type="button" data-menu-action="MAP"><span>CONTINUE TO MAP SELECT // ${selectedClass.name.toUpperCase()}</span><span>→</span></button>
+            <button class="xan-menu-button" type="button" data-menu-action="MAP" ${selectedClass.id ? "" : "disabled"}><span>CONTINUE TO MAP SELECT // ${selectedClass.name.toUpperCase()}</span><span>→</span></button>
             <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>
         </nav>`;
 
