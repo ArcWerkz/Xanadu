@@ -1164,9 +1164,9 @@ This section defines the architecture and ownership boundary implemented in Sect
 
 ### Cross-model reader and owner boundary
 
-- Updated `CORE_ENTRY.js` to **1.9.163** with registered model readers for **Gameplay**, **World**, **Hostile**, **Runtime**, and **Battle**. Each reader reads its native owner state and records model identity/version, revision or context fingerprint, and the relevant presentation context summary.
+- Updated `CORE_ENTRY.js` to **1.9.164** with registered model readers for **Gameplay**, **World**, **Hostile**, **Runtime**, and **Battle**. Each reader reads its native owner state and records model identity/version, revision or context fingerprint, and the relevant presentation context summary.
 - Hostile is read across Yōma Encounter, Yōma Manifestation, and CORE-owned stalker marker state. Hostile and Runtime persistence handlers now publish commit notifications, so UI/UX subscribes to the persistence categories rather than relying only on their underlying owner authorities. Runtime is read through its one shared file status and three segment event counts. Battle reads the composite Battle/Turn state. Gameplay and World remain their own authorities.
-- The reader registry supports future persistence models through `window.XANADU_INTERACT_UIUX_PERSISTENCE.registerModelReader(modelId, reader)`. New model readers become part of subsequent UI/UX context records.
+- The reader registry supports future persistence models through `window.XANADU_INTERACT_UIUX_PERSISTENCE.registerModelReader(modelId, reader, source)`. The optional subscribable source ensures commits from that model trigger UI/UX context capture; registered readers are included in subsequent context records.
 - UI/UX context references and summaries provide display context; they do not replace native owner records or write data back into those owners.
 
 ### Interface presentation capture and Temperance gate
