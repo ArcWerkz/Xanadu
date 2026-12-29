@@ -6888,9 +6888,9 @@ function renderCombatData() {
     const vitals = target.vitals || {};
     row("HP", (Number(vitals.hp) || 0) + " / " + (Number(vitals.maxHp) || 0));
     if (vitals.mp !== undefined || vitals.maxMp !== undefined) row("MP", (Number(vitals.mp) || 0) + " / " + (Number(vitals.maxMp) || 0));
-    const afflictions = (target.conditions || []).map(condition =>
-        condition.displayName || condition.name || String(condition.type || "").replace(/_/g, " ")
-    ).filter(Boolean);
+    const afflictions = (target.conditions || []).filter(condition =>
+        condition.isAilment === true || condition.ailment === true || String(condition.category || "").toLowerCase() === "ailment"
+    ).map(condition => condition.displayName || condition.name || String(condition.type || "").replace(/_/g, " ")).filter(Boolean);
     row("AFFLICTION", afflictions.length ? afflictions.join(", ") : "NONE");
     const conditionTypes = (target.conditions || []).map(condition => String(condition.type || "").toLowerCase());
     const status = target.metadata?.critical === true || conditionTypes.includes("critical") ? "CRITICAL" :
