@@ -1,6 +1,6 @@
 ## 2026-12-28 — Reconcile defeated enemy models and guard death processing
 
-- Yōma Battle Adapter **1.3.4** now reconciles both its active-instance registry and the Yōma Instance Authority's actual scene-instance records against Battle snapshots. Orphaned or defeated encounter models are removed by exact encounter / participant ID, without clearing surviving enemies. The adapter also rebuilds models if it starts during an already-active encounter.
+- Yōma Battle Adapter **1.3.5** now reconciles both its active-instance registry and the Yōma Instance Authority's actual scene-instance records against Battle snapshots. Orphaned or defeated encounter models are removed by exact encounter / participant ID, without clearing surviving enemies. The adapter also rebuilds models if it starts during an already-active encounter.
 - CORE_ENTRY **1.9.192** prevents round-end damage-over-time cleanup from updating an enemy after the central defeat path has removed that participant. This avoids an exception interrupting the death / reward processing sequence.
 - Retained the existing sequential **120 ms per-enemy** death / reward log gap and Turn phase-entry gate. Companion / Enemy processing and battle resolution continue to wait for the queue to drain.
 - Updated CORE, Combat, and Combat Flow dossiers. Battle Authority **1.1.5** and Turn Authority **1.3.22** are unchanged. Source-level verification only; live in-game model despawn and pacing remain to be visually tested.
