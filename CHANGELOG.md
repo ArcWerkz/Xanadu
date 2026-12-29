@@ -5057,3 +5057,5 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Added configurable brush color, UV radius, and opacity; paint-only layers; stroke validation; shader-cache invalidation; and paint-texture disposal.
 - Both temporary and Map-Map preview imports are pinned to the updated World Instance. No new renderer, external dependency, material-profile asset, or map-format version was introduced.
 - Static source checks only; live WebGL painting and XMAP round-trip remain unverified.
+
+- Follow-up hardening: paint materials explicitly enable UV attributes and scope shader cache variants by stable material target ID and layer signature. The runtime enforces a 16,384-dab total payload ceiling in addition to per-layer limits.
