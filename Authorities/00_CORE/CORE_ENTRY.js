@@ -455,6 +455,10 @@ function addWorldReferences(result = {}) {
     for (const value of [result.talkerInstanceId, result.targetId, result.target?.id, result.talkerId === "door" ? result.doorId : null]) {
         if (typeof value === "string" && value.trim()) ids.add(value);
     }
+    for (const reference of Array.isArray(result.worldReferences) ? result.worldReferences : []) {
+        const id = typeof reference === "string" ? reference : reference?.id;
+        if (typeof id === "string" && id.trim()) ids.add(id);
+    }
     const references = [...ids].map(id => WORLD_AUTHORITY.getObjectReference?.(id)).filter(Boolean)
         .map(reference => ({ id: reference.id, label: reference.label }));
     return references.length ? { ...result, worldReferences: references } : result;
