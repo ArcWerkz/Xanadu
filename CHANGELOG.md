@@ -1,3 +1,9 @@
+## 2026-12-28 — Reconnect Log Book after Runtime capture replacement
+
+- Advanced `CORE_ENTRY.js` to **1.9.167**.
+- Moved Log Book Runtime model subscription wiring into `startRuntimeBlobCapture()` so fresh-session resets reconnect the view to the newly created Runtime persistence handler, rather than leaving the Log Book subscribed to the closed handler.
+- Removed the redundant one-time startup-only connection. Updated CORE version references and browser-test expectations.
+
 ## 2026-12-28 — Validate World reference visibility
 
 - Advanced `WORLD_AUTHORITY.js` to **1.16.1**.
