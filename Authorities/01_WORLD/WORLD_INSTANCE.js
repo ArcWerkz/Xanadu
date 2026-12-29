@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.24
+   Version: 1.7.25
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -2224,7 +2224,7 @@ export function createWorldInstance(options = {}) {
         });
         const mesh = new THREE.Mesh(geometry, material);
         mesh.name = "STALKER_FOOTPRINT_DECAL_" + id;
-        mesh.rotation.set(-Math.PI / 2, -direction * Math.PI / 2, 0);
+        mesh.rotation.set(-Math.PI / 2, 0, -direction * Math.PI / 2);
         mesh.position.set(x + 0.5, 0.012, z + 0.5);
         mesh.renderOrder = 10;
         mesh.frustumCulled = false;
@@ -2242,7 +2242,7 @@ export function createWorldInstance(options = {}) {
         }
         const targetX = x + 0.5;
         const targetZ = z + 0.5;
-        record.mesh.rotation.y = -direction * Math.PI / 2;
+        record.mesh.rotation.z = -direction * Math.PI / 2;
         const fromX = record.mesh.position.x;
         const fromZ = record.mesh.position.z;
         if (Math.hypot(targetX - fromX, targetZ - fromZ) < 0.0001) {
