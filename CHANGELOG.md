@@ -5059,3 +5059,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Static source checks only; live WebGL painting and XMAP round-trip remain unverified.
 
 - Follow-up hardening: paint materials explicitly enable UV attributes and scope shader cache variants by stable material target ID and layer signature. The runtime enforces a 16,384-dab total payload ceiling in addition to per-layer limits.
+
+
+## 2026-12-29 — Reconcile Maps README with current Map-Map WebGL tools
+
+- Updated `Authorities/03_GEOMETRY/MAPS/README.md` to include the implemented WebGL Move / Rotate / Scale prop gizmo and direct UV-space material painting, including the persisted payload fields and paint validation limits.
+- Clarified the division between the isolated runtime Room View / Viewfinder snapshot and the interactive Prop Browser / Structure Editor model editors.
+- Documented staged Map-Map edits and the confirmation-gated RECOMPILE boundary, along with the existing pop-out/dock behavior.
+- Made remaining tool and verification gaps explicit: no general-purpose UV unwrap/editor or complete multi-channel material-authoring suite; Zone presentation has no gameplay activation semantics; live browser/WebGL, AO/shadow quality, UV seam/orientation, and full XMAP round-trip tests remain outstanding.
+- Documentation-only reconciliation. No runtime code, Authority version, XMAP envelope, or Map-Map payload version changed.
