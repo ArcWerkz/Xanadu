@@ -12,7 +12,7 @@ Implementation files: `INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` **0.1.0** and `IN
 
 ## Test sandbox identification — Interface Authority 1.26.119
 
-A persistent, non-interactive **TEST SANDBOX** indicator is rendered at the upper-right of the Interface Authority root, offset below the top safe area so it does not occupy the Press Turn display's upper-right region. It identifies the active published environment as **PERFORMANCE / GARBAGE-COLLECTION**. Because it is mounted outside the Main Menu section, it remains visible on both the Main Menu and gameplay screens, including menu sub-screens. Only the sandbox indicator's position changes; the Press Turn glyphs and Eye of Inspection are unchanged. It does not alter navigation, input, gameplay state, or the hidden-by-default Service Panel.
+A persistent, non-interactive **TEST SANDBOX** indicator is rendered at the upper-right of the Interface Authority root. Its exact CSS offsets are `top: max(58px, calc(env(safe-area-inset-top, 0px) + 48px))` and `right: max(12px, env(safe-area-inset-right, 0px))`, placing it below the top safe area and inside the right safe area so it does not occupy the Press Turn display's upper-right region. It identifies the active published environment as **PERFORMANCE / GARBAGE-COLLECTION**. Because it is mounted outside the Main Menu section, it remains visible on both the Main Menu and gameplay screens, including menu sub-screens. Only the sandbox indicator's position changes; the Press Turn glyphs and Eye of Inspection are unchanged. It does not alter navigation, input, gameplay state, or the hidden-by-default Service Panel.
 
 ## Eye Scan default and target-specific action button — Interface Authority 1.26.113
 
