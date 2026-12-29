@@ -4930,6 +4930,9 @@ function renderTurnMenu() {
     if (!menu || !heading || !options) return;
 
     const turn = state.activeCombatTurn;
+    if (state.pendingCombatTargeting?.mode === "command-select" && turn?.kind !== "player") {
+        endCombatTargeting();
+    }
     const commandSelection = state.pendingCombatTargeting?.mode === "command-select" &&
         turn?.kind === "player";
     if (!turn || state.menuActive || (state.talkEncounter?.active && state.talkEncounter.inventoryMode)) {
