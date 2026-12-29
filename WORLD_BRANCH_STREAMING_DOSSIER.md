@@ -303,3 +303,81 @@ The implemented selector switches the source revision for the entire runtime at 
 - No gameplay Authority version was changed for this entry-page behavior.
 
 **Implementation status:** Runtime source-sandbox selection — implemented. Cross-branch world-data streaming — not implemented.
+
+## 16. Branches as runtime sandboxes and virtual-server analogues
+
+### 16.1 What a branch represents
+
+A Git branch can be used as a separately maintained runtime sandbox or game-mode build. Selecting a branch chooses the complete source revision from which that browser runtime is loaded.
+
+- Its CORE entry module, authorities, data files, and relative module/assets are loaded from the selected branch's resolved commit.
+- The browser executes that selected revision as one coherent build.
+- Different browser tabs can select different branches and run different game modes or test environments at the same time.
+- A branch can advance independently. A newly started runtime resolves the branch's then-current commit, while an already loaded runtime continues using the commit it imported.
+- Selection is read-only source selection. It does not commit changes, merge branches, deploy code, or grant the browser client repository write access.
+
+This is the branch-backed sandbox model: separate source revisions can run independently without changing the shared baseline or another tab's selected runtime.
+
+### 16.2 Why “virtual server” is an analogy, not the current implementation
+
+A branch is not a server process. GitHub stores source revisions; the browser downloads and executes the selected revision locally.
+
+The current arrangement provides client-runtime isolation, not server isolation:
+
+| Capability | Current branch selector |
+|---|---|
+| Separate source revision per browser tab | Yes |
+| Separate game-mode/runtime code and data | Yes |
+| Independent branch development and publication | Yes |
+| Existing tab remains pinned to its loaded commit | Yes |
+| Separate browser-local runtime state | Yes, subject to the browser/runtime's storage design |
+| Shared authoritative state between players | No |
+| Multiplayer session hosting or synchronization | No |
+| Server-side simulation, validation, or authority | No |
+| Per-branch server process, VM, container, or deployment | No |
+| Authentication, permissions, or tenant isolation | No |
+
+“Virtual server” may describe the experience informally, but it must not imply that Git branches create hosted servers, networked sessions, or security boundaries.
+
+Actual server semantics require separate server-side runtime/deployment and session architecture. Branch selection could identify which revision a server or sandbox should run, but the branch itself does not provide that infrastructure.
+
+### 16.3 Isolation and interaction rules
+
+- A branch selection affects only the browser tab that performs the selection.
+- Two tabs may load different branches without changing each other's selected source revision.
+- A branch name is a moving reference. At startup it is resolved to a 40-character commit SHA; the runtime imports from that SHA so its relative modules remain on the same revision for that session.
+- Moving a branch pointer does not hot-swap code in an already-running tab.
+- Switching branches requires another entry-page load/selection and runtime initialization.
+- A branch does not inherit uncommitted or local runtime state from another branch.
+- Shared state across branches, if later required, must use an explicit shared service or data contract.
+- A branch is not an access-control boundary. Secrets must never be embedded in a branch-loaded browser runtime.
+
+### 16.4 Branch selector lifecycle and loading sequence
+
+The selector is part of the root index.html entry shell, outside CORE and the Gearbox/Service Panel. It runs before the selected runtime is imported.
+
+1. **Entry shell:** The #branch-screen section presents the #branch-name dropdown and #branch-start LOAD button.
+2. **Initial choices:** HTML provides main and Performance/garbage-collection as immediate options. The entry shell separately requests the repository branch list from GitHub's Branches API and appends additional branch names without duplicates.
+3. **User selection:** LOAD calls window.XANADU_BOOT.start(branchSelect.value). Empty or invalid branch names are rejected.
+4. **Resolve branch:** The entry shell requests the latest commit for the chosen branch through GitHub's Commits API and validates the returned 40-character SHA.
+5. **Pin and import:** It imports Authorities/00_CORE/CORE_ENTRY.js from jsDelivr using that commit SHA. The selected branch name is also passed as the xanaduRef query parameter so CORE can resolve branch-sensitive content from the same source ref. Relative module imports are rooted at the pinned commit.
+6. **Successful startup:** After module import succeeds, the selected branch name is stored in sessionStorage under xanadu.sourceBranch; the selector is hidden.
+7. **Reload in the same tab session:** The entry shell reads the remembered branch. If valid, it preselects and automatically resumes that branch with the resume option. The selector is hidden while the automatic load runs. Therefore, the current implementation does not show the dropdown again on a same-tab reload when a valid remembered branch exists.
+8. **New tab/session:** A new tab has no prior tab-scoped selection and begins with the selector visible. Clearing that tab's session storage also returns the entry shell to manual selection.
+9. **Load failure:** If branch resolution or module import fails, the stored selection is cleared, the selector is shown again, and the controls are re-enabled for retry. If the branch-list request fails, the two HTML fallback options remain available.
+
+The stored value is the branch name, not the commit SHA. A same-tab reload resolves the branch again and follows its current head; it does not guarantee the exact commit used before the reload. Each individual startup is pinned to the SHA it resolves.
+
+### 16.5 UI and ownership boundary
+
+- The selector belongs to the root entry shell in index.html.
+- It is independent of CORE's Gearbox/Service Panel, gameplay UI, map loading, and in-game navigation.
+- Loading a map or proceeding through gameplay does not call the selector or reopen it.
+- CORE receives the selected source ref for source-sensitive content lookup; it does not own the entry-page dropdown or its session-storage lifecycle.
+- No gameplay Authority version is changed by branch selection.
+
+### 16.6 Current behavior versus a possible future lifecycle
+
+The current same-tab reload behavior is automatic resume. A requirement to display the selector on every fresh page load/reload would be a behavior change to entry-shell startup logic; it is not what the current code does. This dossier records the existing implementation and does not authorize that change.
+
+**Current conclusion:** Git branches are usable as independently selectable Xanadu runtime/game-mode sandboxes. They are virtual-server-like only in the limited source/runtime-selection sense. Hosted servers, multiplayer isolation, cross-branch live switching, and cross-branch world streaming remain separate capabilities and are not provided by the dropdown.
