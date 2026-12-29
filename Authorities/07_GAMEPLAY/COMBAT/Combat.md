@@ -391,3 +391,19 @@ A Press Turn icon is spent by its participant's resolved action, not by phase or
 ## Press Turn action-start consumption — Turn Authority 1.3.17
 
 A Press Turn icon is consumed at the beginning of the participant's action, not by turn or phase progression. A validated Player action consumes one Party icon before hit, miss, dodge, or other action outcomes are resolved. A Companion consumes one Party icon when its individual action handler begins that action. An Enemy consumes one Enemy icon when its individual action handler begins that action. One action consumes one icon regardless of the number of targets affected. Turn Authority publishes the changed pool immediately after consumption, and the Interface renders the updated spent glyphs from that snapshot without waiting for phase progression. Turn progression does not independently consume an icon for an action that has already been charged. An action cannot resolve when its side has no remaining icon. Missing or defeated participants do not consume an icon because they have no action. Outcome penalties and additional consumption for miss, dodge, block, null, absorb, or reflect are not defined by this rule.
+
+
+## Actor-registered Press Turn glyphs and participant-state presentation — specification
+
+Each displayed Party or Enemy Press Turn glyph is registered to one stable Battle participant / actor ID. Glyph ownership is explicit; the display must not infer ownership from icon index, side totals, or the current participant order. Spending an icon preserves the association for that glyph until its lifecycle ends. Bonus icons must also be associated with the actor to which the additional action belongs.
+
+A participant's glyph is removed from the display when that participant is dead or removed from the active Battle participant registry. The visible glyph state is derived from the corresponding registered participant's current Battle state:
+
+- **Active actor:** faint, feathery beige outline while that participant's action is in progress.
+- **Wounded actor:** slow flashing / pulsing feathery beige outline when current HP is **50% or less of maximum HP**. This is a numeric HP threshold, not a separate condition flag.
+- **Ailment:** slowly pulsing yellow glyph in place of its ordinary Party / Enemy color.
+- **Normal:** retain the existing Party blue or Enemy red glyph color.
+
+The state treatments are presentation-only. They do not change participant eligibility, action order, Press Turn availability or consumption, HP, conditions, or combat resolution. Participant identity and icon associations remain owned by Battle / Turn state; Interface renders the latest published state. The existing unframed diamond-glyph layout and hidden-outside-combat behavior remain in force.
+
+This is a specification update. Runtime registration, state publication, rendering, persistence compatibility, and regression coverage remain to be implemented and verified.
