@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.182
+   Version: 1.9.183
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1004,7 +1004,8 @@ function processStalkerRoomStep(playerState) {
     }
     const pending = activeStalkerMarkers.find(marker => marker.armed && !marker.ambushTriggered);
     if (pending) {
-        if (pending.footsteps && !pending.ambushPending) {
+        if (pending.footsteps && pending.ambushPending) return true;
+        if (pending.footsteps) {
             pending.ambushPending = true;
             const queued = updateStalkerFootsteps(
                 pending,
@@ -1018,13 +1019,12 @@ function processStalkerRoomStep(playerState) {
                         }
                     } catch (error) {
                         console.error("[XANADU] Stalker Footsteps encounter could not begin.", error);
+                    } finally {
+                        hostileBlobRuntime?.captureNow?.("stalker-footsteps-arrival", "CORE_ENTRY");
                     }
                 }
             );
-            if (queued) {
-                hostileBlobRuntime?.captureNow?.("stalker-footsteps-arrival", "CORE_ENTRY");
-                return true;
-            }
+            if (queued) return true;
             pending.ambushPending = false;
         }
         try {
