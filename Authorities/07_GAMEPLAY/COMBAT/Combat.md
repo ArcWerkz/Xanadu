@@ -1,4 +1,4 @@
-## Battle actor registration and phase presentation — implementation
+[Stalker forms, room progression, and encounter behavior are specified in the canonical Stalker dossier](Stalker.md). The dossier separates the implemented Room Ambush and Mimic Chest forms from the specified-but-unimplemented Footsteps / Bakaneko form.\n\n## Battle actor registration and phase presentation — implementation
 
 Implemented on this branch:
 
