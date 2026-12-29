@@ -214,11 +214,11 @@ World Authority exposes `getObjectReference(id)` and `highlightObject(id)`. Refe
 
 ## Stalker footprint decal presentation
 
-World Instance owns the floor-level paired-footprint decal used by the Stalker Footsteps marker. It loads `Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg`, places the transparent texture on a horizontal plane just above the floor, and animates updates over the same 380 ms eased window as Player movement.
+World Instance owns the floor-level paired-footprint decal produced by the existing Stalker marker. It loads `Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg`, places the transparent texture on a horizontal plane just above the floor, and animates updates over the same 380 ms eased window as Player movement.
 
 World Authority exposes the narrow lifecycle API:
 - `createStalkerFootprintDecal(id, x, z, direction)`
 - `updateStalkerFootprintDecal(id, x, z, direction, onComplete)`
 - `removeStalkerFootprintDecal(id)`
 
-The decal is presentation-only and is not part of World persistence. CORE creates it behind the Player for `stalkerFootstepsMarker`, updates it only from successful in-room Player movement steps, and removes it when the Stalker manifestation begins. No decal animation advances while the Player is stationary.
+The decal is presentation-only and is not part of World persistence. CORE creates it behind the Player for the existing `stalkerSpawnMarker`, updates it only from successful in-room Player movement steps, and removes it when the Stalker manifestation begins. There is no separate footprint marker placement. No decal animation advances while the Player is stationary.
