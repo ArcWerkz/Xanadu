@@ -939,8 +939,8 @@ const DEFINITIONS = {
     effect: {
       type: "shoot_crystal_application_window",
       durationRounds: 2,
-      durationPlayerReturns: 2,
-      expiresOnPlayerReturn: 2,
+      durationPlayerReturns: 3,
+      expiresOnPlayerReturn: 3,
       stacksPerShootHit: 1,
       inactiveGenerationChance: 0.20,
       activeGenerationChance: 1,
@@ -980,15 +980,15 @@ const DEFINITIONS = {
     }
   },
 
-  prime_detonate: {
-    id: "prime_detonate",
-    name: "Prime / Detonate",
+  prime: {
+    id: "prime",
+    name: "Prime",
     classification: "discipline_ability",
     owner: { type: "discipline", classId: "soul_etcher", id: "homunculus_arts" },
     cost: { mp: 1 },
     target: "state_dependent",
     effect: {
-      type: "prime_companions_or_detonate",
+      type: "prime_companions",
       prime: {
         consumesPlayerTurn: false,
         armsAllLivingCompanions: true,
