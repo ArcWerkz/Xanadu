@@ -13,7 +13,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.26";
+const AUTHORITY_VERSION = "1.27.27";
 
 const xmapPreviewTasks = new Map();
 
@@ -4097,7 +4097,8 @@ function getCombatTargetPolicy(command) {
         actionId = "purify";
         suffix = command.slice("purification.purify.".length);
         prefix = "purification";
-    } else if (command.startsWith("dog.") || command.startsWith("hound.")) {
+    } else if (command.startsWith("dog.") || command.startsWith("hound.") ||
+        command.startsWith("soul_etcher_clone.")) {
         const separator = command.indexOf(".");
         prefix = command.slice(0, separator);
         actionType = "companion_ability";
@@ -4108,7 +4109,9 @@ function getCombatTargetPolicy(command) {
 
     if (!actionId || suffix) return null;
 
-    let targetRule = getSkillRules(actionId)?.target || null;
+    let targetRule = prefix === "soul_etcher_clone"
+        ? (actionId === "shoot" ? "single_enemy" : null)
+        : getSkillRules(actionId)?.target || null;
     if (actionId === "prime_detonate") {
         const player = state.combatParticipants.find(participant => participant.id === "player");
         targetRule = player?.metadata?.soulEtcherPrimed === true &&
@@ -4404,7 +4407,7 @@ function startCombatTargeting(command) {
     }
     if (
         state.battle?.getState?.()?.phase !== "active" ||
-        !["player", "dog", "hound"].includes(state.activeCombatTurn?.kind) ||
+        !["player", "dog", "hound", "soul_etcher_clone"].includes(state.activeCombatTurn?.kind) ||
         state.talkEncounter?.active ||
         state.menuActive) {
         return false;
@@ -4443,7 +4446,7 @@ function startCombatTargeting(command) {
 
 function startCombatCommandSelection(clientX, clientY) {
     if (state.battle?.getState?.()?.phase !== "active" ||
-        !["player", "dog", "hound"].includes(state.activeCombatTurn?.kind) ||
+        !["player", "dog", "hound", "soul_etcher_clone"].includes(state.activeCombatTurn?.kind) ||
         state.talkEncounter?.active || state.menuActive || !state.worldCanvas) return false;
 
     endCombatTargeting();
@@ -4936,7 +4939,7 @@ function renderTurnMenu() {
     if (!menu || !heading || !options) return;
 
     const turn = state.activeCombatTurn;
-    const manualActor = ["player", "dog", "hound"].includes(turn?.kind);
+    const manualActor = ["player", "dog", "hound", "soul_etcher_clone"].includes(turn?.kind);
     if (state.pendingCombatTargeting?.mode === "command-select" &&
         (!manualActor || state.pendingCombatTargeting.actorId !== turn?.actorId)) {
         endCombatTargeting();
@@ -5156,6 +5159,13 @@ function renderTurnMenu() {
                         ? "REVERT // FULL GAUGE"
                         : label;
                     addOption(optionLabel, "hound." + skillId);
+                } else if (turn.kind === "soul_etcher_clone") {
+                    const otherLivingCompanions = state.combatParticipants.filter(participant =>
+                        participant.id !== turn.actorId && participant.side === "party" &&
+                        Number(participant.vitals?.hp) > 0
+                    );
+                    addOption(label, "soul_etcher_clone." + skillId, false,
+                        skillId === "absorb" && otherLivingCompanions.length === 0);
                 } else if (turn.kind === "automatic" && skillId === "guard") {
                     addOption("GUARD", "companion.guard");
                 } else addOption(label, "", true);
@@ -5273,7 +5283,7 @@ function setCombatTurn(turn = null) {
         };
     }
     if (state.pendingCombatTargeting && (
-        !["player", "dog", "hound"].includes(state.activeCombatTurn?.kind) ||
+        !["player", "dog", "hound", "soul_etcher_clone"].includes(state.activeCombatTurn?.kind) ||
         (state.pendingCombatTargeting.actorId && state.pendingCombatTargeting.actorId !== state.activeCombatTurn?.actorId)
     )) {
         endCombatTargeting();
