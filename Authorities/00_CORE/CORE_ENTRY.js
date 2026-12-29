@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.190
+   Version: 1.9.191
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1996,9 +1996,14 @@ function awardEnemyKey(enemy) {
 }
 
 const pendingEnemyRewardTransactions = [];
+const ENEMY_DEATH_PROCESSING_GAP_MS = 120;
+let enemyDeathProcessingCount = 0;
+let enemyDeathPhaseGateToken = null;
+let enemyRewardDrainPromise = Promise.resolve();
 
-function queueEnemyDefeatRewards(enemy) {
+function queueEnemyDefeatRewards(enemy, eventMessage = null) {
     const messages = [
+        eventMessage,
         awardEnemyKey(enemy),
         awardEnemyGold(enemy),
         ...awardEnemyExperience(enemy)
@@ -2009,16 +2014,35 @@ function queueEnemyDefeatRewards(enemy) {
 function flushPendingEnemyRewards() {
     if (pendingEnemyRewardTransactions.length === 0) return 0;
     const transactions = pendingEnemyRewardTransactions.splice(0);
-    let messageCount = 0;
-    for (const transaction of transactions) {
-        for (const message of transaction.messages) {
-            GAME_STATE_AUTHORITY.addLog(message, "combat");
-            messageCount += 1;
+    const messageCount = transactions.reduce((count, transaction) => count + transaction.messages.length, 0);
+    enemyDeathProcessingCount += transactions.length;
+
+    if (enemyDeathPhaseGateToken === null && BATTLE_AUTHORITY.getState().phase === "active") {
+        enemyDeathPhaseGateToken = TURN_AUTHORITY.holdPhaseEntry();
+    }
+
+    enemyRewardDrainPromise = enemyRewardDrainPromise.then(async () => {
+        for (const transaction of transactions) {
+            await new Promise(resolve => setTimeout(resolve, ENEMY_DEATH_PROCESSING_GAP_MS));
+            try {
+                for (const message of transaction.messages) {
+                    GAME_STATE_AUTHORITY.addLog(message, "combat");
+                }
+                completeDogSubsume(transaction.enemyId);
+            } catch (error) {
+                console.error("[XANADU] Enemy death processing failed for " + transaction.enemyId + ":", error);
+            } finally {
+                enemyDeathProcessingCount = Math.max(0, enemyDeathProcessingCount - 1);
+            }
         }
-    }
-    for (const transaction of transactions) {
-        completeDogSubsume(transaction.enemyId);
-    }
+    }).finally(() => {
+        if (enemyDeathProcessingCount !== 0) return;
+        const gateToken = enemyDeathPhaseGateToken;
+        enemyDeathPhaseGateToken = null;
+        if (BATTLE_AUTHORITY.getState().phase === "active") finishBattleIfResolved();
+        if (gateToken !== null) TURN_AUTHORITY.releasePhaseEntry(gateToken);
+    });
+
     return messageCount;
 }
 
@@ -2047,11 +2071,12 @@ function recordEnemyDefeat(participantId) {
     if (!enemy || enemy.side !== "enemy" || enemy.vitals?.hp > 0) return;
     createUnstableTalismanFromEmbalm(enemy);
     recordedEnemyDefeats.add(participantId);
-    logCombat(`${enemy.name} was defeated.`);
-    queueEnemyDefeatRewards(enemy);
+    queueEnemyDefeatRewards(enemy, `${enemy.name} was defeated.`);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
+    BATTLE_AUTHORITY.removeParticipant(participantId);
+    flushPendingEnemyRewards();
 }
 
 function recordSkillDefeats(targets = []) {
@@ -2067,11 +2092,12 @@ function recordConsumedEnemy(enemy, actorName = "Dog") {
     createUnstableTalismanFromEmbalm(enemy);
     recordedEnemyDefeats.add(enemy.id);
     if (actorName !== "Player") markAccessoryCompanionKill();
-    logCombat(`${enemy.name} was consumed by ${actorName}.`);
-    queueEnemyDefeatRewards(enemy);
+    queueEnemyDefeatRewards(enemy, `${enemy.name} was consumed by ${actorName}.`);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
+    BATTLE_AUTHORITY.removeParticipant(enemy.id);
+    flushPendingEnemyRewards();
 }
 
 function getLivingParty() {
@@ -3296,6 +3322,7 @@ function resolveCharmDurabilityForBattle() {
 function finishBattleIfResolved() {
     flushPendingEnemyRewards();
     if (BATTLE_AUTHORITY.getState().phase !== "active") return false;
+    if (enemyDeathProcessingCount > 0 || pendingEnemyRewardTransactions.length > 0) return false;
     const player = BATTLE_AUTHORITY.getParticipant("player");
     if (!player || player.vitals?.hp <= 0) {
         resolveCharmDurabilityForBattle();
