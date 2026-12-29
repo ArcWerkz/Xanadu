@@ -5,7 +5,7 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.15.0
+   Version: 1.16.0
 
    Responsibilities:
    - Own World Instance lifecycle.
@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.15.0";
+const AUTHORITY_VERSION = "1.16.0";
 
 const state = {
     status: "uninitialized",
@@ -439,7 +439,7 @@ function initialize(context = {}) {
         const requiredMethods = [
             "getWorldRoot",
             "getPlayerState",
-            "beginEyeLook", "registerObservationTarget", "removeObservationTarget", "setEyeLookOffset", "releaseEyeLook", "getEyeLookState", "getEyeObservation",
+            "beginEyeLook", "registerObservationTarget", "removeObservationTarget", "setEyeLookOffset", "releaseEyeLook", "getEyeLookState", "getEyeObservation", "getObservationTarget", "highlightObservationTarget",
             "resetPlayerPosition",
             "setPlayerPosition",
             "getTransitions",
@@ -721,6 +721,8 @@ function setEyeLookOffset(yawDegrees, pitchDegrees) { if (state.movementLocked) 
 function releaseEyeLook() { return state.instance?.releaseEyeLook() || false; }
 function getEyeLookState() { return requireWorld().getEyeLookState(); }
 function getEyeObservation() { if (state.movementLocked) return Object.freeze({ available: false, message: "The Eye is unavailable during Combat." }); return requireWorld().getEyeObservation(); }
+function getObjectReference(id) { const target = requireWorld().getObservationTarget(id); return target ? Object.freeze({ id: target.id, type: target.type, label: target.label, x: target.x, z: target.z }) : null; }
+function highlightObject(id) { return requireWorld().highlightObservationTarget(id); }
 
 function unlockDoor(doorId, keyType) {
     const changed = requireWorld().unlockDoor(doorId, keyType);
@@ -1108,7 +1110,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     updateInspectableTarget,
     removeInspectableTarget,
     inspect,
-    beginEyeLook, registerObservationTarget, updateObservationTarget, removeObservationTarget, setEyeLookOffset, releaseEyeLook, getEyeLookState, getEyeObservation,
+    beginEyeLook, registerObservationTarget, updateObservationTarget, removeObservationTarget, setEyeLookOffset, releaseEyeLook, getEyeLookState, getEyeObservation, getObjectReference, highlightObject,
     unlockDoor,
     openDoor,
     setChestEmpty,
