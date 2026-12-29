@@ -1,3 +1,10 @@
+# 2026-12-28 — Add dark-grey Battle Room terrain
+
+- Dungeon Builder advanced to **1.7.6**.
+- Added `battleRoomDark` (`#404040`) as a third Battle Room terrain type alongside yellow Battle Room and red Boss Room.
+- Added BMP palette import and XMAP/mapdata validation support. Battle Player placement and Battle Floor presets accept the new type; legacy yellow edge pixels retain their Yōma compatibility behavior.
+- Dark-grey Battle Room terrain is restricted to Battle Map floors and participates in the same contiguous-room footprint/capacity rules as other Battle Room terrain. Boss Yōma remain restricted to red Boss Room terrain.
+
 ## 2026-12-28 — Remove separate Stalker Footsteps placement
 
 - Bumped DUNGEON_BUILDER to 1.7.5.
