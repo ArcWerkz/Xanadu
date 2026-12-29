@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.168
+   Version: 1.9.169
 
    Responsibilities:
    - Register all runtime authorities.
@@ -161,6 +161,7 @@ const talkerRecords = new Map();
 const mapPersistenceLedger = new Map();
 const hostileMapPersistenceLedger = new Map();
 let activeTalkerEncounter = null;
+let lastBattlePhasePresentationKey = null;
 let pendingDoorUnlock = null;
 let pendingDeceptivePrompt = null;
 const falseDoorSwitches = new Map();
@@ -6892,8 +6893,65 @@ async function resolveRoundEffects() {
     }
 }
 
+function getBattlePhasePresentationKey(phase) {
+    if (!phase || typeof phase !== "object") return null;
+    return [
+        phase.phase || "idle",
+        Number(phase.round) || 0,
+        phase.activeActorId || "",
+        Array.isArray(phase.activeActorIds) ? phase.activeActorIds.join(",") : ""
+    ].join("|");
+}
+
 function handleTurnPhaseChange(phase) {
     INTERFACE_AUTHORITY.setPressTurnState(phase);
+    const battle = BATTLE_AUTHORITY.getState();
+    if (!battle || battle.phase !== "active" || !phase || phase.phase === "idle") {
+        lastBattlePhasePresentationKey = null;
+        INTERFACE_AUTHORITY.cancelBattlePhaseTransition();
+        TURN_AUTHORITY.cancelPhaseEntry();
+        return;
+    }
+
+    const key = getBattlePhasePresentationKey(phase);
+    const previousKey = lastBattlePhasePresentationKey;
+    if (key === previousKey) return;
+    lastBattlePhasePresentationKey = key;
+
+    // Talk encounters remain a single Player offering phase and do not use
+    // combat phase transitions. The first combat phase also opens directly.
+    if (!previousKey || battle.metadata?.encounterType === "talk") {
+        handleTurnPhaseEntry(phase);
+        return;
+    }
+
+    const gateToken = TURN_AUTHORITY.holdPhaseEntry();
+    INTERFACE_AUTHORITY.presentBattlePhaseTransition(phase).then(() => {
+        const current = TURN_AUTHORITY.getState();
+        const currentKey = getBattlePhasePresentationKey(current);
+        if (!TURN_AUTHORITY.isPhaseEntryHeld(gateToken) ||
+            BATTLE_AUTHORITY.getState().phase !== "active" ||
+            currentKey !== key) {
+            TURN_AUTHORITY.cancelPhaseEntry(gateToken);
+            return;
+        }
+        handleTurnPhaseEntry(phase);
+        TURN_AUTHORITY.releasePhaseEntry(gateToken);
+    }).catch(error => {
+        console.error("[XANADU] Battle phase transition presentation failed.", error);
+        const current = TURN_AUTHORITY.getState();
+        if (TURN_AUTHORITY.isPhaseEntryHeld(gateToken) &&
+            BATTLE_AUTHORITY.getState().phase === "active" &&
+            getBattlePhasePresentationKey(current) === key) {
+            handleTurnPhaseEntry(phase);
+            TURN_AUTHORITY.releasePhaseEntry(gateToken);
+        } else {
+            TURN_AUTHORITY.cancelPhaseEntry(gateToken);
+        }
+    });
+}
+
+function handleTurnPhaseEntry(phase) {
     if (phase?.phase === "player" && phase.activeActorId === "player") {
         resolvePlayerRoundStartDurations();
         resolveDosaBalanceCapAtPlayerTurnStart();
@@ -7165,6 +7223,9 @@ function getBattlePartyParticipants() {
             name: player.name || "Dosa",
             side: "party",
             category: "player",
+            actorFamily: "player",
+            controlMode: "player",
+            ownerId: "player",
             sourceAuthority: "GAME_STATE",
 
             vitals: {
@@ -7210,6 +7271,10 @@ function getBattlePartyParticipants() {
             name: dog.name || "Dog",
             side: "party",
             category: "companion",
+            actorFamily: "companion",
+            controlMode: "player_commanded",
+            slot: 1,
+            ownerId: "dog",
             sourceAuthority: "GAME_STATE",
 
             vitals: {
@@ -7256,6 +7321,10 @@ function getBattlePartyParticipants() {
             name: "Hound",
             side: "party",
             category: "companion",
+            actorFamily: "companion",
+            controlMode: "player_commanded",
+            slot: 1,
+            ownerId: "hound",
             sourceAuthority: "GAME_STATE",
             vitals: {
                 hp: player.hound.hp,
@@ -9869,6 +9938,7 @@ console.info(
            ================================================= */
 
         INTERFACE_AUTHORITY.onCommand(async ({ command }) => {
+            if (INTERFACE_AUTHORITY.isBattleTransitionActive()) return;
             const eyeAcquire=/^eye\.acquire:(.+)$/.exec(command);
             if(eyeAcquire){const target=WORLD_AUTHORITY.getWorld()?.getObservationTarget?.(eyeAcquire[1]);if(target){const action=getEyeActionForType(target.type,target);GAME_STATE_AUTHORITY.addLog(target.message+" Action: "+action+". Hold the Eye until its acquisition ring completes, then release to commit.","interaction");}return;}
             const eyeAction=/^eye\.action:(.+):([A-Z]+)$/.exec(command);
