@@ -22,7 +22,7 @@
  */
 
 const AUTHORITY_ID = "BATTLE";
-const AUTHORITY_VERSION = "1.1.3";
+const AUTHORITY_VERSION = "1.1.4";
 
 const VALID_PHASES = new Set([
     "idle",
@@ -45,6 +45,53 @@ const VALID_SOURCES = new Set([
     "scripted",
     "other"
 ]);
+
+const VALID_ACTOR_FAMILIES = new Set([
+    "player",
+    "companion",
+    "summoned_yoma",
+    "hostile_yoma",
+    "talker",
+    "unknown"
+]);
+
+const VALID_CONTROL_MODES = new Set([
+    "player",
+    "player_commanded",
+    "automatic",
+    "ai",
+    "none"
+]);
+
+function inferActorFamily(input) {
+    const category = String(input.category || "").trim().toLowerCase();
+    if (category === "talker") return "talker";
+    if (input.id === "player" || category === "player") return "player";
+    if (input.side === "enemy") return "hostile_yoma";
+    if (input.side === "party" && (
+        category === "charm" ||
+        category === "charm_yoma" ||
+        category === "summoned_yoma" ||
+        input.metadata?.charmId ||
+        input.metadata?.summonedYoma === true ||
+        input.metadata?.charmYoma === true
+    )) return "summoned_yoma";
+    if (input.side === "party") return "companion";
+    return "unknown";
+}
+
+function inferControlMode(input, actorFamily) {
+    if (actorFamily === "player") return "player";
+    if (actorFamily === "talker") return "none";
+    if (input.side === "enemy") return "ai";
+    if (actorFamily === "companion" && (
+        input.id === "dog" ||
+        input.id === "hound" ||
+        input.metadata?.playerCommanded === true
+    )) return "player_commanded";
+    if (actorFamily === "companion" || actorFamily === "summoned_yoma") return "automatic";
+    return "none";
+}
 
 function clone(value) {
     if (value === undefined) return undefined;
@@ -97,6 +144,23 @@ function normalizeParticipant(input) {
         );
     }
 
+    const metadata = input.metadata && typeof input.metadata === "object"
+        ? clone(input.metadata)
+        : {};
+    const actorFamily = input.actorFamily ?? inferActorFamily({ ...input, metadata });
+    if (!VALID_ACTOR_FAMILIES.has(actorFamily)) {
+        throw new TypeError("Invalid Battle actor family: " + String(actorFamily));
+    }
+    const controlMode = input.controlMode ?? inferControlMode({ ...input, metadata }, actorFamily);
+    if (!VALID_CONTROL_MODES.has(controlMode)) {
+        throw new TypeError("Invalid Battle actor control mode: " + String(controlMode));
+    }
+    const rawSlot = input.slot ?? metadata.companionSlot ?? metadata.slot ?? null;
+    if (rawSlot !== null && (!Number.isInteger(rawSlot) || rawSlot < 1)) {
+        throw new TypeError("Battle actor slot must be a positive integer or null.");
+    }
+    const ownerId = isNonEmptyString(input.ownerId) ? input.ownerId.trim() : input.id.trim();
+
     const participant = {
         id: input.id.trim(),
         name: input.name.trim(),
@@ -104,6 +168,12 @@ function normalizeParticipant(input) {
         category: isNonEmptyString(input.category)
             ? input.category.trim()
             : "unknown",
+        actorFamily,
+        controlMode,
+        slot: rawSlot,
+        active: input.active !== false,
+        eligibleToAct: input.eligibleToAct !== false,
+        ownerId,
         sourceAuthority: isNonEmptyString(input.sourceAuthority)
             ? input.sourceAuthority.trim()
             : null,
@@ -116,9 +186,7 @@ function normalizeParticipant(input) {
         conditions: Array.isArray(input.conditions)
             ? clone(input.conditions)
             : [],
-        metadata: input.metadata && typeof input.metadata === "object"
-            ? clone(input.metadata)
-            : {}
+        metadata
     };
 
     return participant;
