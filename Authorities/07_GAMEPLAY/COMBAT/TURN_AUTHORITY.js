@@ -463,6 +463,7 @@ function createTurnAuthority(dependencies = {}) {
         }
 
         setPhase(TURN_PHASES.ROUND_END);
+        const roundEndGateToken = phaseEntryGateToken;
 
         if (typeof callbacks.onRoundEnd === "function") {
             try {
@@ -478,6 +479,7 @@ function createTurnAuthority(dependencies = {}) {
             }
         }
 
+        if (roundEndGateToken !== phaseEntryGateToken) return false;
         if (!isBattleActive()) {
             resetTurnState();
             return false;
