@@ -160,3 +160,10 @@ When a test is performed, record its environment, exact operation, result, and a
 The Structure Editor's existing Three.js 0.180.0 scene now includes Move / Rotate / Scale gizmo handles for the selected attached prop. Raycast handle manipulation updates the 3D model live and persists a JSON transform (offset, Euler rotation, scale) alongside—not in place of—the structure ID, snap-point ID, and singular pin. The Viewfinder applies these authored transforms to the matching runtime placement. Renderer resources remain transient and are disposed with the editor. Browser interaction and visual parity remain unverified.
 
 - Follow-up: the Viewfinder now consumes staged `mapMapData` before the last recompiled floor payload, so prop transform edits are visible in the runtime preview prior to RECOMPILE.
+
+
+### WebGL surface painting — Pass 26
+
+The Structure Editor's existing Three.js 0.180.0 model viewport now has Paint on 3D Model mode with brush color, UV radius, and opacity. Pointer rays intersect the selected 3D structure mesh; UV coordinates are appended as brush dabs to a dedicated paint-only material layer. The World Instance's existing material shader samples a runtime-generated CanvasTexture reconstructed from those XMAP-persisted UV strokes. The base Material Authority profile remains intact. Paint data is stored under the existing Map-Map material-layer payload; CanvasTexture/GPU resources are transient and disposed with the material clones.
+
+World Instance advanced from **1.7.47** to **1.7.48**. The XMAP and Map-Map payload versions are unchanged. Browser/WebGL interaction, UV seam/texture orientation, and XMAP round-trip remain unverified.
