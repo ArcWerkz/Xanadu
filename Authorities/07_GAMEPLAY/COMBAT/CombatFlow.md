@@ -1,3 +1,12 @@
+## Battle phase gate — implementation
+
+The runtime now follows the specified commit → present → release sequence. Turn Authority commits the next phase and its Press Turn state, publishes that snapshot immediately, and holds phase-entry callbacks. CORE starts the Interface transition, performs the phase-opening effects after presentation completes, and releases queued Player / Companion / Enemy / round-end callbacks. A phase signature prevents repeated transition or phase-entry work when the same phase publishes ordinary state changes such as Press Turn consumption.
+
+The transient gate is not included in persistence snapshots. Turn restore cancels pending callbacks; round progression checks its gate generation so a restore cannot resume a stale round-end continuation. Battle persistence accepts compatible immediately previous owner versions and normalizes their participant registration data. Player, Dog, and Hound are explicitly registered with family, control, owner, and slot data; other participant families are inferred by Battle Authority from the stable participant identity, side, category, and existing metadata.
+
+Talk encounters retain their single Player-offering flow and do not show combat phase transitions. Existing encounter-start/end effects remain separate. Runtime versions: Battle Authority **1.1.4**, Turn Authority **1.3.20**, CORE_ENTRY **1.9.169**, Interface Authority **1.27.10**. Source and Battle persistence regression checks passed; full browser suite and live visual verification are tracked separately.
+
+
 ## Committed phase transitions and actor execution gate — architecture direction
 
 The next phase-flow revision uses a **commit-then-present-then-release** sequence:
