@@ -61,11 +61,19 @@
 
 ### Log Book implementation reference
 
-- `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` **1.27.1** — separate Log Book glyph/window, Runtime/UI/UX/Gameplay/World tabs, three Runtime segment subtabs, model-backed records, inline gold World-object links, and Gameplay message-presentation speed.
+- `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` **1.27.5** — separate Log Book glyph/window with Runtime, UI/UX, Battle, Map, World, and Diagnostics top-level tabs. Runtime contains Talk and Inspect; Battle contains Battle, Party, and Notifications. The views read their owning model data and do not create a second event store. World object references render as gold clickable labels; Gameplay message-presentation speed remains a UI/UX presentation setting.
 - `Authorities/01_WORLD/WORLD_AUTHORITY.js` **1.16.1** / `WORLD_INSTANCE.js` **1.7.22** — stable observation-target reference lookup and presentation-only highlight API. Runtime entries receive structured `worldReferences` from CORE; Interface resolves and displays them as clickable labels.
 - `Authorities/00_CORE/CORE_ENTRY.js` **1.9.167** — injects the Runtime segments and World persistence state into Interface and refreshes those views on owner commits. UI/UX Refresh UI rereads live Gameplay, World, and Runtime state and rerenders without reload, reset, or snapshot restore.
 - Gameplay message speed changes only the cosmetic message reveal animation and is retained in the Interact UI/UX presentation snapshot.
 - GitHub Actions workflow runs **247**, **248**, and **250** passed all model Node suites, all six IndexedDB browser suites, and the new Chromium Log Book integration test. Run 248 verified Runtime-to-Log Book subscription reconnection after session reset. Run 250 verified opening, all four tabs, three Runtime subtabs, gold World links in Runtime and World views, Gameplay speed persistence, and UI/UX history rendering. Run 252 additionally verified Refresh UI rereads the latest Runtime segment while preserving Gameplay session state and the current page without reload. Full live-game visual/transition verification remains outstanding.
+
+### Diagnostics / log access (non-owning)
+
+- The **Diagnostics** Log Book tab is an interface/debug view, not a seventh persistence model and not a new persistence owner.
+- **Capture FPS** measures rendered frame rate for the live interface session; the measurement is transient and is not persisted as model state.
+- **Download Logs (.ZIP)** reads and exports the existing Gameplay Event Log, all three Runtime segments, and Interact UI/UX history. It packages copies for download and does not create another persistent log stream. World and gameplay state are not exported as mutable state snapshots.
+- **Refresh Logs** re-reads the current owning authorities and persisted Runtime/UI/UX histories, then rebuilds the interface's cached log views. It preserves persisted history and live Gameplay/World/service state; it is not a history deletion, model reset, or service restart.
+- The existing ownership boundaries remain unchanged: Gameplay Event Log is Gameplay-owned; Runtime history is one file/handler with three segments; UI/UX history is Interact UI/UX-owned. The Log Book and Diagnostics only present, export, or refresh those existing sources.
 
 ### Remaining work
 
