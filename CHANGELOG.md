@@ -1,3 +1,13 @@
+## 2026-12-29 — Reorganize Dungeon Map Designer tools and expose Falsifier state in Object Properties
+
+- Reworked the Toolbox into an icon-led, two-column dock with eight independent collapsed tool groups. Each icon exposes the tool name and purpose through hover/focus tooltip text and an accessible label; opening a group reveals its existing controls in a separate panel.
+- Preserved existing tool controls, IDs, routing, map data, and authoring behavior.
+- Moved the existing Falsifier state selector and Apply/Clear actions into Object Properties. The inspector applies the existing target-type and door-run validation and clears only the selected target's deception record.
+- Standard Select mode now clears stale Falsifier targeting before selecting a placement or transition. Chest accessory type and rarity controls remain in Chest Loot.
+- The Other Editing Processes inspector group is explanatory only; it does not represent new inspector editing operations.
+- Updated `Authorities/03_GEOMETRY/GEOMETRY.md`. No runtime Authority version or map format changed.
+- Static source checks only; browser layout and interaction testing remain outstanding.
+
 ## 2026-12-29 — Add blocked door and Falsifier segment constraints
 
 - Dungeon Builder advanced to **1.7.13**, World Instance to **1.7.46**, and CORE_ENTRY to **1.9.200**.
