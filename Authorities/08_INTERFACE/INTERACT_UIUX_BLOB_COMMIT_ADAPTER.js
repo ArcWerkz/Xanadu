@@ -67,6 +67,7 @@ export function createInteractUiuxBlobRuntime({
     let pendingCount = 0;
     let lastError = null;
     const unsubscribers = [];
+    const registeredSources = new WeakSet();
 
     function enqueue(reason = "presentation-context-change", source = "INTERFACE") {
         if (!accepting) return Promise.resolve(null);
@@ -115,7 +116,11 @@ export function createInteractUiuxBlobRuntime({
     });
     unsubscribers.push(unsubscribeInterface);
 
-    for (const source of sources) {
+    function subscribeSource(source) {
+        if (!source || typeof source.subscribe !== "function") {
+            throw new TypeError("Interact UI/UX model source must expose subscribe().");
+        }
+        if (registeredSources.has(source)) return false;
         const unsubscribe = source.subscribe((_snapshot, operation) => {
             const reason = typeof operation === "string"
                 ? operation
@@ -125,8 +130,12 @@ export function createInteractUiuxBlobRuntime({
         if (typeof unsubscribe !== "function") {
             throw new TypeError("Interact UI/UX owner subscription did not return an unsubscribe function.");
         }
+        registeredSources.add(source);
         unsubscribers.push(unsubscribe);
+        return true;
     }
+
+    for (const source of sources) subscribeSource(source);
 
     enqueue("initial-presentation-baseline", "INTERFACE");
 
@@ -205,6 +214,11 @@ export function createInteractUiuxBlobRuntime({
         receptacle,
         captureNow(reason = "explicit-presentation-checkpoint", source = "CORE_ENTRY") {
             return enqueue(reason, source);
+        },
+        registerSource(source) {
+            const registered = subscribeSource(source);
+            if (registered) enqueue("owner-model-source-registered", source.id || "OWNER_MODEL");
+            return registered;
         },
         async flush() {
             await pending;
