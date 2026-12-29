@@ -9495,7 +9495,6 @@ console.info(
         startGameplayBlobCapture();
                     startHostileBlobCapture();
                     startWorldBlobCapture();
-                    startBattleBlobCapture();
 
         const xmapArchives = runtime.getAsset("xmapArchives");
         if (xmapArchives instanceof Map && xmapArchives.size) {
