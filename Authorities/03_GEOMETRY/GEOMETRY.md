@@ -1,3 +1,9 @@
+## Dungeon Map Designer Settings panel repair
+
+- The Settings sidebar is an explicit workspace overlay controlled by its `aria-hidden` state; opening, closing, and Escape dismissal now share one state setter so visibility and the button's expanded state cannot drift apart.
+- The sidebar's native `details` sections use block layout, preserving the browser's closed-section behavior; only an opened section displays its controls. The panel has an explicit stacking level and bounded, independently scrollable height.
+- Existing Map Settings controls, IDs, and their action handlers are preserved. No Authority version or map-format version changed.
+
 ## Dungeon Map Designer — File menu and map interchange
 
 The File dropdown is positioned immediately to the left of the Toolbox controls.
