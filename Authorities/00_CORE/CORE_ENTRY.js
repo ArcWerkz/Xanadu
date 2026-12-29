@@ -8098,7 +8098,20 @@ function spawnTalkerInstance({
     talkerRecords.set(instanceId, record);
     WORLD_AUTHORITY.registerFieldObject({
         id: instanceId, kind: "talker", talkerId,
-        x: position.x, z: position.z, encounterStart: "talk"
+        x: position.x, z: position.z, encounterStart: "talk",
+        metadata: {
+            inspectTargetId,
+            inspectTargets: inspectTargets.map(target => ({
+                id: target.id, x: target.x, z: target.z,
+                ...(target.direction ? { direction: target.direction } : {})
+            })),
+            edges: (record.edges || []).map(edge => ({ ...edge })),
+            transform: {
+                position: { x: model.position.x, y: model.position.y, z: model.position.z },
+                rotation: { y: model.rotation.y },
+                scale: { x: model.scale.x, y: model.scale.y, z: model.scale.z }
+            }
+        }
     });
     const eyeTargetId="talker-eye-"+instanceId;
     WORLD_AUTHORITY.registerObservationTarget({id:eyeTargetId,type:"talker",object:model,x:position.x,z:position.z,label:getTalkerName({talkerId}),metadata:{talkerId:instanceId},describe:()=>getTalkerName({talkerId})+" is here. Hold the Eye to acquire this character."});
