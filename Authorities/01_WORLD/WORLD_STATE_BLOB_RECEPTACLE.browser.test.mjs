@@ -222,7 +222,7 @@ try {
     if (!coreSource.includes("getSessionSeed()") ||
         !coreSource.includes("createWorldBlobRuntime({") ||
         connectionCalls !== 3 ||
-        closeCalls !== 2 ||
+        closeCalls !== 3 ||
         !coreSource.includes('Version: 1.9.158') ||
         !coreSource.includes("createHostileBlobRuntime({") ||
         !coreSource.includes("createWorldBlobRuntime({") ||
@@ -230,6 +230,27 @@ try {
         (coreSource.match(/startHostileBlobCapture\(\);/g) || []).length !== 3 ||
         (coreSource.match(/Hostile capture close failed during fresh-session reset/g) || []).length !== 2) {
         throw new Error("CORE_ENTRY does not connect and rotate World blob capture at the expected session lifecycle points.");
+    }
+
+    const worldAuthorityResponse = await fetch("/Authorities/01_WORLD/WORLD_AUTHORITY.js");
+    if (!worldAuthorityResponse.ok) throw new Error("WORLD_AUTHORITY source could not be loaded.");
+    const worldAuthoritySource = await worldAuthorityResponse.text();
+    const worldInstanceResponse = await fetch("/Authorities/01_WORLD/WORLD_INSTANCE.js");
+    if (!worldInstanceResponse.ok) throw new Error("WORLD_INSTANCE source could not be loaded.");
+    const worldInstanceSource = await worldInstanceResponse.text();
+    if (!worldAuthoritySource.includes('const AUTHORITY_VERSION = "1.15.0"') ||
+        !worldAuthoritySource.includes("function validateSnapshot(snapshot)") ||
+        !worldAuthoritySource.includes("function restoreSnapshot(snapshot") ||
+        !worldAuthoritySource.includes("function registerFieldObject(record)") ||
+        !worldAuthoritySource.includes("function setWorldRuntimeRecord(key, value)") ||
+        !worldAuthoritySource.includes("function subscribe(callback)") ||
+        !worldInstanceSource.includes("extinguishedCandles") ||
+        !worldInstanceSource.includes("blockedYomaEdges") ||
+        !worldInstanceSource.includes("destroyedFalseWalls") ||
+        !coreSource.includes('kind: "talker"') ||
+        !coreSource.includes('encounterStart: "talk"') ||
+        !coreSource.includes("connectWorldRestoreProjection")) {
+        throw new Error("World owner snapshot, field-object boundary, or restore projection is incomplete.");
     }
 
     const {
