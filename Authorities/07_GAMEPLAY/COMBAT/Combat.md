@@ -418,12 +418,12 @@ This is a specification update. Runtime registration, state publication, renderi
 
 - Turn Authority **1.3.21** stores each Party / Enemy glyph as an actorId-bound record, including spent and bonus glyphs. Consumption requires the corresponding actor ID; refunds, bonus grants, persistence snapshots, validation, and restoration retain the association.
 - CORE_ENTRY **1.9.175** updates the active actor before Companion and Enemy execution. Actor changes refresh the Interface snapshot but do not trigger a new phase-transition overlay; transition identity is phase + round, not actor identity.
-- Wounded is derived from HP at or below 50% of maximum HP. Yellow ailment pulse covers all DoT and disabling conditions enumerated in the Interface dossier. Dead, inactive, ineligible, or removed participants are omitted from glyph rendering.
+- Interface Authority **1.27.14** renders the active actor's faint feathered beige outline on an independent masked layer behind the actor-registered diamond glyph. The layer remains visible through the glyph's Ailment fill animation and spent / bonus treatments. Wounded is derived from HP at or below 50% of maximum HP and receives a slow beige outline pulse; yellow ailment pulse covers all DoT and disabling conditions enumerated in the Interface dossier. Dead, inactive, ineligible, or removed participants are omitted from glyph rendering.
 - These visual states do not modify action order, availability, condition effects, or combat outcomes.
 
 
 ## Verification status
 - Runtime versions for this implementation: Battle Authority **1.1.5**, Turn Authority **1.3.21**, CORE_ENTRY **1.9.175**, Interface Authority **1.27.14**.
-- Actor-linked Turn snapshot regression coverage is included in the Battle persistence Node suite. GitHub Actions run **52451973065** passed all model Node regression suites and all six Chromium IndexedDB integration suites, including Battle. Live in-game visual verification remains outstanding.
+- Actor-linked Turn snapshot regression coverage is included in the Battle persistence Node suite; GitHub Actions run **52451973065** passed the model Node suites and Chromium IndexedDB integration suites before this visual-layer correction. The independent outline layer has been source-checked for actor binding, mask sizing, and coexistence with ailment / wounded animation. Live in-game visual verification remains outstanding.
 
 - Interface Authority **1.27.14** additionally classifies all active DoT conditions by their condition type / damage-per-turn metadata and includes the complete disabling set: Freeze, Mercenary Freeze/Stasis, Roar Stagger, Soul Etcher Stun, Hidden Potential Stun, Stun, Stagger, Concussed, Sedative, Abilities Sealed, and Subsume Latched/Active.
