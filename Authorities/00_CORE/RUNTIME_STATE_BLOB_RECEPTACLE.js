@@ -254,6 +254,10 @@ export function createRuntimeStateBlobReceptacle({
             };
             const fileRow = { sessionId, revision: nextRevision, latestBlobToken: blobToken, updatedAt: Date.now() };
             await storage.commit({ fileRow, blob, revisionRecord, operationRecord });
+            const storedBlob = await storage.getBlob(blobToken);
+            if (!storedBlob || storedBlob.payloadHash !== await hash(storedBlob.payload)) {
+                throw new Error("[XANADU] Runtime blob failed post-write read-back verification.");
+            }
             currentFile = nextFile;
             revision = nextRevision;
             return Object.freeze({
