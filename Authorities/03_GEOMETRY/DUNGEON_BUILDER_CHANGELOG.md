@@ -1,3 +1,11 @@
+## 2026-12-29 — Pass bitmap edges into deceptive-door validation
+
+- Dungeon Builder advanced from **1.7.13** to **1.7.14**.
+- Corrected the XMAP mapdata parsing path so the edge collection decoded from the floor bitmap is passed through `parseMapDataText()` into `parseMapObjectData()`.
+- Deceptive-door validation now uses the supplied `mapEdges` collection for the target edge and its contiguous run instead of referencing an undeclared `edges` variable.
+- The optional parser argument defaults to an empty array for callers that omit edge data; XMAP parsing explicitly supplies the decoded bitmap edges. Existing door-state validation rules are unchanged.
+- Source inspection only; browser startup and affected XMAP loading remain unverified.
+
 ## 2026-12-29 — Add detachable Map-Map preview windows
 
 - Renamed the Designer page and application header to **Xanadu — Map Authoring Suite**.
