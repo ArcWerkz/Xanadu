@@ -600,9 +600,9 @@ The persistence and event-record system is organized around the following owners
 8. **Runtime file/segment boundary:** all three Runtime segments are stored in one Runtime file under one handler. The handler contextually calls the relevant segment's headless operation; it does not create a separate file per segment.
 9. **Runtime event update:** when an event matches a Runtime segment, that segment's log is updated with the corresponding event entry. Nonmatching segments are not written merely because another segment received an event.
 
-## C. Existing-code mapping observed during the read-only audit
+## C. Existing-code mapping and historical audit notes
 
-The following describes the inspected branch state and is not a claim that the proposed owner modules already exist.
+The first table records the initial read-only audit. Its Runtime rows have since been reconciled to the implemented shared-file handler in Section 10.13. The earlier audit observations remain historical context where they describe pre-implementation state.
 
 | Target owner | Existing implementation locations observed | Current state / gap |
 |---|---|---|
