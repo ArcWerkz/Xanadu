@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.16";
+const AUTHORITY_VERSION = "1.27.17";
 
 const xmapPreviewTasks = new Map();
 
@@ -7018,7 +7018,8 @@ function renderCharacterSelect() {
             abilities: [
                 ["Shoot", "0 cost; standard Player Shoot. While Crystallize is active, a successful hit has a 65% chance to fire one additional Shoot at the same target and an independent 40% chance to Reverberate against all living enemies."],
                 ["Absorb", "0 MP; requires a living Companion and has a 40% chance to kill one randomly selected Companion. On success, the caster immediately recovers up to half the target's MAX HP, limited by the target's remaining HP, then regenerates 1 HP at the start of its next 2 turns and takes at most 1 damage per hit during the following Enemy turn. Failure: caster takes 2 damage."],
-                ["Point", "Costs 1 HP; requires at least 2 HP. Living Companions each deal 1 damage to the target. Against an enemy with 3 Crystal Stacks, clears Player Facets but preserves the enemy stacks, then resolves the next Companion in slot order: skips Perfect Clones, evolves a flesh clone, or kills a non-flesh Companion; if both slots hold Perfect Clones, restores 1 Player HP. With no living Companion, creates an Organelle that strikes for half post-cost Player HP and enters a slot with Bio Resilience equal to 50% of post-cost Player HP."]
+                ["Point", "Costs 1 HP; requires at least 2 HP. Living Companions each deal 1 damage to the target. Against an enemy with 3 Crystal Stacks, clears Player Facets but preserves the enemy stacks, then resolves the next Companion in slot order: skips Perfect Clones, evolves a flesh clone, or kills a non-flesh Companion; if both slots hold Perfect Clones, restores 1 Player HP. With no living Companion, creates an Organelle that strikes for half post-cost Player HP and enters a slot with Bio Resilience equal to 50% of post-cost Player HP."],
+                ["Detonate", "Conditional Action Command available on the first Player return after Primed Companions complete their next Companion turn. Requires at least one Player Crystal Facet and one living enemy; hits all living enemies for facets consumed plus eligible surviving Primed Companions, then consumes the facets."]
             ],
             disciplines: [
                 { id: "homunculus_arts", name: "Homunculus Arts", description: "A three-facet Player Crystal system. Successful Shoot hits are the only source of Player facets and also apply temporary Enemy Crystal Stacks for Stun buildup.", abilities: [
