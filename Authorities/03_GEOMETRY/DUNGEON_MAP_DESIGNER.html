@@ -1323,7 +1323,8 @@ function refreshMapMapMaterialSelection(){
   let overrides;
   try{overrides=readMapMapMaterialOverrides();}catch(error){document.getElementById("mapMapMaterialStatus").textContent=error.message;return;}
   const value=overrides.get(target.value);
-  if(value)material.value=value;
+  const targetInfo=mapMapPreviewWorldInstance?.getMaterialTargetsById?.().find(item=>item.id===target.value);
+  material.value=value||targetInfo?.materialId||material.value;
   clear.disabled=!value;
 }
 async function commitMapMapMaterialOverride(clearOverride=false){
