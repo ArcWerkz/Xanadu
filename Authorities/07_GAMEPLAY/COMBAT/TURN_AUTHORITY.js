@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.18";
+const AUTHORITY_VERSION = "1.3.19";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -179,7 +179,10 @@ function createTurnAuthority(dependencies = {}) {
     function grantCompanionBonusAction(count = 1) {
         if (state.phase !== TURN_PHASES.DOG || !isBattleActive()) return false;
         const granted = addPressTurnActions("party", count);
-        if (granted) publish();
+        if (granted) {
+            state.revision += 1;
+            notifySubscribers(getState());
+        }
         return granted;
     }
 
@@ -191,16 +194,19 @@ function createTurnAuthority(dependencies = {}) {
         return snapshot?.metadata?.encounterType === "talk";
     }
 
-    function publish() {
-        state.revision += 1;
-
-        const snapshot = getState();
-        // Persistence subscribers observe the exact phase-opening state before
-        // interface/gameplay callbacks can immediately consume or advance it.
+    function notifySubscribers(snapshot = getState()) {
         for (const subscriber of subscribers) {
             try { subscriber(snapshot, state.revision); }
             catch (error) { console.error("[XANADU] Turn subscriber error:", error); }
         }
+    }
+
+    function publish() {
+        state.revision += 1;
+        const snapshot = getState();
+        // Persistence subscribers observe the exact phase-opening state before
+        // interface/gameplay callbacks can immediately consume or advance it.
+        notifySubscribers(snapshot);
         if (typeof callbacks.onPhaseChange === "function") {
             try { callbacks.onPhaseChange(snapshot); } catch (error) { setError(error); }
         }
