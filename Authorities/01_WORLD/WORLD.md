@@ -1,13 +1,12 @@
-## False Wall demolition spatial contract — World Instance 1.7.32
+## False Wall demolition through tile-registered door aperture — World Instance 1.7.33
 
-False Wall demolition follows the shared execution path CORE tool action → World Authority → World Instance spatial solver → wall-geometry rebuild. CORE supplies only the registered target ID. World Authority forwards the operation to the active World Instance; it does not calculate geometry or require map-specific parameters.
+False Wall demolition resolves the authored wall segment through a tile registration created when the physical wall mesh is built. Each wall mesh stores its authored endpoints and midpoint tile; each invisible False Wall target segment carries the same authored registration. Demolition looks up the matching wall by tile and exact endpoint pair. It does not search all WALL meshes by proxy bounds or infer a match from map-wide geometry overlap.
 
-The spatial solver uses the target mesh's actual geometry bounds transformed into each registered wall mesh's local coordinate space. It derives the cut interval from the transformed bounds and checks overlap against the wall's original local geometry bounds. Candidate identity comes from the World material registry (WALL), not object-name text or the placement-obstacle list. The solver does not use authored map coordinates, map identity, wall-facing fields, BoxGeometry parameters, or world-axis AABB intersection as its match contract.
+Door construction and False Wall demolition share one clear-aperture profile: the same jamb allowance, header height, clear width, and clear height that define the real doorway opening. A real door record, when registered on the False Wall segment's tile edge in `doorRecords`, supplies its opening profile. When no door is physically registered there, the shared canonical single-door profile supplies the opening dimensions. The False Wall operation creates no door panel, jamb, or header.
 
-Every segment of a multi-segment target must resolve to at least one registered wall mesh before mutation begins. Resolved intervals are grouped by physical wall, then applied through the existing transactional geometry rebuild and rollback path. The opening remains 2.0 world units high from floor level and spans the wall's full thickness; the upper lintel and uncut wall geometry remain. Existing cutout restoration behavior is retained.
+The operation subtracts a floor-connected aperture from the registered wall segment's cross-section and extrudes the remaining wall through its full thickness. The upper header/lintel remains. All target segments are resolved before mutation; cuts remain grouped and transactional with rollback. Persistent restoration rebuilds from the original wall geometry.
 
-Authority boundary: World Authority 1.16.3 (source header; exported version remains 1.16.2, an existing discrepancy) → World Instance 1.7.32. CORE's DEMOLISH routing remains unchanged. Source-level checks only; live browser/gameplay geometry and collision verification remain outstanding.
-
+Authority path: CORE DEMOLISH target ID → World Authority → World Instance tile registration → shared door aperture profile → wall geometry subtraction. No map-specific routing or facing data is used. Source-level verification only; live browser/gameplay geometry and collision verification remain outstanding.
 ---
 
 ## Modular World actuation throughput — World Instance 1.7.30
