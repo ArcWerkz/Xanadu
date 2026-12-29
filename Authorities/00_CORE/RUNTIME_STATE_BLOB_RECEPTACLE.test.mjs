@@ -147,3 +147,21 @@ test("Runtime capture rejects malformed events without advancing the file", asyn
     await assert.rejects(runtime.recordTalk(null), /event must be an object/);
     assert.equal((await runtime.getStatus()).revision, 0);
 });
+
+
+test("Runtime preserves structured World object references in the owning segment", async () => {
+    const runtime = createRuntimeStateBlobReceptacle({
+        sessionId: "runtime-world-reference",
+        storage: createMemoryRuntimeBlobStorage()
+    });
+    await runtime.recordTalk({
+        eventType: "talk.encounter.started",
+        result: {
+            talkerInstanceId: "door-17",
+            worldReferences: [{ id: "door-17", label: "False Door" }]
+        }
+    });
+    const events = await runtime.getSegmentLog("Runtime_Talk");
+    assert.deepEqual(events[0].result.worldReferences, [{ id: "door-17", label: "False Door" }]);
+    assert.equal(events[0].result.talkerInstanceId, "door-17");
+});
