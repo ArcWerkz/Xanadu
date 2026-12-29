@@ -1,3 +1,11 @@
+## 2026-12-28 — Align Character Select class catalogue with Player dossiers
+
+- Advanced `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` to **1.27.7**.
+- Reconciled Character Select class and Discipline summaries against the six Player Class dossiers: corrected Hunter's Mark duration and added Shot Correction; populated the Hound companion status section; corrected Mercenary Adrenaline; corrected Gambler's Miser and 12 Chambers outcomes; corrected Soul Etcher Action Commands, crystal costs, and Body Horror lifecycle; and added Re-Genesis.
+- Added compact cost / turn-requirement labels beside skill names. Skill summaries remain limited to two visible lines, with the full description available on hover or keyboard focus.
+- Preserved parallel Discipline presentation, with Hunter's Hound represented as its companion status panel and Brawler retaining its single Stance Discipline. Existing gameplay registration, costs, effects, and routing were not changed.
+- Updated `Authorities/08_INTERFACE/INTERFACE.md`. Source-level edits were checked against the class dossiers; live browser visual verification and automated regression tests remain outstanding.
+
 ## 2026-12-28 — Refine Character Select skill previews
 
 - Advanced `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` to **1.27.6**.
