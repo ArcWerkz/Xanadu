@@ -65,7 +65,7 @@
 - `Authorities/01_WORLD/WORLD_AUTHORITY.js` **1.16.0** / `WORLD_INSTANCE.js` **1.7.22** — stable observation-target reference lookup and presentation-only highlight API. Runtime entries receive structured `worldReferences` from CORE; Interface resolves and displays them as clickable labels.
 - `Authorities/00_CORE/CORE_ENTRY.js` **1.9.166** — injects the Runtime segments and World persistence state into Interface and refreshes those views on owner commits. UI/UX Refresh UI rereads live Gameplay, World, and Runtime state and rerenders without reload, reset, or snapshot restore.
 - Gameplay message speed changes only the cosmetic message reveal animation and is retained in the Interact UI/UX presentation snapshot.
-- Verification: source changes committed; CI and live browser/gameplay verification are pending.
+- GitHub Actions workflow run **233** passed all model Node suites, all six IndexedDB browser suites, and the new Chromium Log Book integration test. The Log Book test verified opening, all four tabs, three Runtime subtabs, gold World link click delegation, Gameplay speed persistence, UI/UX history rendering, and Refresh UI. Full live-game visual/transition verification remains outstanding.
 
 ### Remaining work
 
