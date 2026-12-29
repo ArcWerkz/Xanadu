@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.49
+ * Version: 1.0.50
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -30,7 +30,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.49";
+const VERSION = "1.0.50";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -1069,7 +1069,7 @@ const DEFINITIONS = {
         killedWhilePrimed: { retaliationDamage: 1, target: "attacker", marksCompanionIneligibleForDetonate: true }
       },
       detonate: {
-        actionVerb: "point",
+        actionVerb: "detonate",
         available: "first_player_return_after_primed_companion_turn",
         target: "all_living_enemies",
         requiresPlayerCrystalFacets: 1,
