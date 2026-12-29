@@ -325,3 +325,47 @@ The dossier was created on `Performance/garbage-collection` at the repository ro
 - `MAP_MAP_DOSSIER.md`
   - Recorded the transient preview contract and separation between preview overrides and the authored XMAP payload.
 - Verification: source-level anchor and data-flow checks only. No browser/WebGL visual test or XMAP fixture round-trip was run. Ambient occlusion is still not simulated by this pass; it requires a genuine surface-attenuation implementation rather than an ambient-light multiplier.
+
+## 18. Persistence versus runtime-generated render data — clarified contract
+
+**User clarification — 2026-12-29**
+
+Map-Map persists authored settings and placements. It does not persist accelerated or renderer-generated GL data.
+
+### Persist in XMAP
+
+Persist the authored inputs needed to reconstruct the intended result, including (when their editor controls and runtime consumers are implemented):
+
+- Light color, intensity, warmth/coolness, and authored placement.
+- Candleholder emitter placement offsets.
+- Structure-specific material/texture assignments, including wall material swaps.
+- Prop placement, pin/anchor configuration, and authored snap-point positions or relationships.
+- Zone event-instance identity and its tile footprint.
+- Other authored configuration explicitly defined by the Map-Map editor.
+
+These are configuration values, not baked render resources.
+
+### Generate at runtime
+
+Do not serialize transient renderer resources, including:
+
+- Three.js objects and scene graph instances.
+- GPU buffers, vertex/index buffers, VAOs, and uploaded texture resources.
+- Compiled shader/program state and renderer caches.
+- Generated geometry or other accelerated render data that can be reconstructed from authored settings.
+
+Runtime rebuilds these resources from the XMAP settings and the available assets. The Viewfinder similarly constructs a disposable temporary runtime scene from the current editor state, including unsaved changes. It does not bake the scene or write generated render data back into XMAP.
+
+### Lighting and ambient occlusion boundary
+
+The current implementation has point-light construction for authored Light settings and Candleholder emitter offsets. **Xanadu does not yet have a shadow pipeline.** Ambient AO power is currently only an authored value; it is not evidence of working AO, shadowing, or surface attenuation. Do not simulate AO by changing general ambient-light intensity, and do not claim shadow support until a real pipeline is implemented.
+
+### Implementation consequences
+
+1. Authored configuration must survive XMAP save/load, floor cloning, undo, and export.
+2. Runtime consumers must reconstruct the corresponding scene/material/placement behavior from that configuration.
+3. The preview must use the same runtime consumers as gameplay where possible, but keep its overrides transient and isolated.
+4. GPU/GL resources remain runtime-owned and disposable; they are never Map-Map persistence payload.
+5. Material and prop/snap work must integrate with existing asset and geometry authorities rather than introduce parallel asset or renderer pipelines.
+
+**Status after this clarification:** this section defines the persistence/runtime boundary. It does not claim that wall material overrides, prop model previews, snap editing, Zone footprints, or AO/shadows are implemented.
