@@ -22,7 +22,7 @@ This register records differences between the current runtime, its declarative r
 
 ### False Wall demolition — World Instance 1.7.35
 - Replaced exact endpoint matching, which failed when the wall builder split an authored span around reserved door openings.
-- False Wall target resolution now uses tile registration, supporting-line identity, and projected segment overlap to find every intersecting physical wall mesh.
+- False Wall target resolution now uses tile registration, supporting-line identity, and projected segment overlap to find every intersecting physical wall mesh. Each physical span is indexed across its covered tile bounds, avoiding midpoint-only lookup failures.
 - The centered aperture is projected into each matched mesh's local horizontal interval and subtracted only from intersecting spans. Transactional rollback and restoration remain in place.
 - Static source verification only; browser/gameplay geometry and collision verification remain outstanding.
 
