@@ -244,7 +244,7 @@ try {
     if (!worldInstanceResponse.ok) throw new Error("WORLD_INSTANCE source could not be loaded.");
     const worldInstanceSource = await worldInstanceResponse.text();
     if (!worldAuthoritySource.includes('const AUTHORITY_VERSION = "1.16.1"') ||
-        !worldInstanceSource.includes("Version: 1.7.22") ||
+        !worldInstanceSource.includes("Version: 1.7.23") ||
         !worldAuthoritySource.includes("function validateSnapshot(snapshot)") ||
         !worldAuthoritySource.includes("function restoreSnapshot(snapshot") ||
         !worldAuthoritySource.includes("function registerFieldObject(record)") ||
