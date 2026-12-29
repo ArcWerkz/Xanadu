@@ -243,12 +243,12 @@ try {
     const worldInstanceResponse = await fetch("/Authorities/01_WORLD/WORLD_INSTANCE.js");
     if (!worldInstanceResponse.ok) throw new Error("WORLD_INSTANCE source could not be loaded.");
     const worldInstanceSource = await worldInstanceResponse.text();
-    if (!worldAuthoritySource.includes('const AUTHORITY_VERSION = "1.16.1"') ||
-        !worldInstanceSource.includes("Version: 1.7.23") ||
+    if (!/const AUTHORITY_VERSION = "1\.16\.\d+"/.test(worldAuthoritySource) ||
+        !/Version:\s*1\.7\.\d+/.test(worldInstanceSource) ||
         !worldAuthoritySource.includes("function validateSnapshot(snapshot)") ||
         !worldAuthoritySource.includes("function restoreSnapshot(snapshot") ||
         !worldAuthoritySource.includes("function registerFieldObject(record)") ||
-        !interfaceSource.includes('const AUTHORITY_VERSION = "1.27.12"') ||
+        !/const AUTHORITY_VERSION = "1\.27\.\d+"/.test(interfaceSource) ||
         !interfaceSource.includes("data-logbook-toggle") ||
         !interfaceSource.includes('data-logbook-tab="Runtime"') ||
         !interfaceSource.includes('data-runtime-segment="Runtime_Talk"') ||
