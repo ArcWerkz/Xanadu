@@ -1,3 +1,10 @@
+## 2026-12-29 — Bring Dungeon Builder map-edge fix into Map Authoring Suite
+
+- Updated `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js` on `Designer/map-suite` from **1.7.13** to **1.7.14**, incorporating the current map-edge validation fix from `Performance/garbage-collection`.
+- XMAP mapdata parsing now passes decoded bitmap edges into deceptive-door validation, which uses the supplied edge collection for target and contiguous-run checks. Existing validation rules are preserved.
+- Updated the Map-Map dossier, Geometry authority, and Dungeon Builder changelog. No dependencies or map formats changed.
+- Source inspection only; browser startup and affected XMAP loading remain unverified.
+
 ## 2026-12-29 — Add detachable Map-Map windows to Map Authoring Suite
 
 - Renamed the Designer application title and header to **Xanadu — Map Authoring Suite**.
