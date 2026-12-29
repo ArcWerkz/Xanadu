@@ -1,3 +1,11 @@
+## 2026-12-28 — Add Interact UI/UX persistence category
+
+- Added Interact UI/UX as a persistence category for the visual state of interface elements, including toggles, maps, and other interface selections/presentation state that must remain consistent across transitions.
+- Defined its role as a persistence gate for UI/UX state changes, governed by both Temperance and Permanence.
+- Clarified that Interact UI/UX preserves or re-establishes the interface representation of state but does not take ownership of underlying Gameplay, World, Hostile, Runtime, or Battle data.
+- Marked implementation and transition-level verification as outstanding; this catalog update does not claim a dedicated UI-state persistence path or enforcement implementation.
+- Documentation only. No runtime code or Authority version changed.
+
 ## 2026-12-28 — Reconcile Persistence Catalog with implemented owner models
 
 - Updated root `Persistence_Catalog.md` to reflect the implemented Gameplay, Hostile, World, Runtime, and Battle persistence models on `Performance/garbage-collection`.
