@@ -228,6 +228,28 @@ function startGameplayBlobCapture() {
 
 
 
+let logBookRuntimeUnsubscribe = null;
+let logBookWorldUnsubscribe = null;
+async function syncLogBookModels() {
+    try {
+        const runtime = runtimeBlobRuntime?.receptacle;
+        if (runtime) {
+            const logs = {};
+            for (const segment of ["Runtime_Talk","Runtime_Inspect","Runtime_Notification_Party"]) logs[segment] = await runtime.getSegmentLog(segment);
+            INTERFACE_AUTHORITY.setRuntimeLogs(logs);
+        }
+        INTERFACE_AUTHORITY.setWorldLogSnapshot(WORLD_AUTHORITY.getState());
+    } catch (error) {
+        console.error("[XANADU] Log Book model injection failed.", error);
+    }
+}
+function connectLogBookModels() {
+    if (logBookRuntimeUnsubscribe) logBookRuntimeUnsubscribe();
+    if (logBookWorldUnsubscribe) logBookWorldUnsubscribe();
+    logBookRuntimeUnsubscribe = runtimeBlobRuntime?.subscribe?.(() => { syncLogBookModels(); }) || null;
+    logBookWorldUnsubscribe = WORLD_AUTHORITY.subscribe?.(() => { INTERFACE_AUTHORITY.setWorldLogSnapshot(WORLD_AUTHORITY.getState()); }) || null;
+    syncLogBookModels();
+}
 function startRuntimeBlobCapture() {
     if (runtimeBlobRuntime) {
         runtimeBlobRuntime.close().catch(error => console.error("[XANADU] Previous Runtime capture did not close cleanly.", error));
@@ -428,21 +450,30 @@ function startInteractUiuxBlobCapture() {
     return interactUiuxBlobRuntime;
 }
 
+function addWorldReferences(result = {}) {
+    const ids = new Set();
+    for (const value of [result.talkerInstanceId, result.targetId, result.target?.id, result.talkerId === "door" ? result.doorId : null]) {
+        if (typeof value === "string" && value.trim()) ids.add(value);
+    }
+    const references = [...ids].map(id => WORLD_AUTHORITY.getObjectReference?.(id)).filter(Boolean)
+        .map(reference => ({ id: reference.id, label: reference.label }));
+    return references.length ? { ...result, worldReferences: references } : result;
+}
 function recordRuntimeTalk(eventType, result = {}, source = "CORE_ENTRY") {
     return runtimeBlobRuntime?.headless?.Runtime_Talk?.({
-        eventType, result, source
+        eventType, result: addWorldReferences(result), source
     }) || Promise.resolve(null);
 }
 
 function recordRuntimeInspect(eventType, result = {}, source = "CORE_ENTRY") {
     return runtimeBlobRuntime?.headless?.Runtime_Inspect?.({
-        eventType, result, source
+        eventType, result: addWorldReferences(result), source
     }) || Promise.resolve(null);
 }
 
 function recordRuntimeNotificationParty(eventType, result = {}, source = "CORE_ENTRY") {
     return runtimeBlobRuntime?.headless?.Runtime_Notification_Party?.({
-        eventType, result, source
+        eventType, result: addWorldReferences(result), source
     }) || Promise.resolve(null);
 }
 
@@ -9769,6 +9800,7 @@ console.info(
         startRuntimeBlobCapture();
                     startHostileBlobCapture();
                     startWorldBlobCapture();
+        connectLogBookModels();
 
         const xmapArchives = runtime.getAsset("xmapArchives");
         if (xmapArchives instanceof Map && xmapArchives.size) {
