@@ -4742,3 +4742,8 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Updated the Soul Etcher class dossier, Player and Combat dossiers, Interface dossier, and command presentation. Prime remains a 1 MP, no-turn Discipline action; the existing 20% Companion survival and 65% Perfect Clone bonding chances are preserved.
 - Updated Combat Actors to 1.4.12, Skill Pool to 1.3.20, Skill Ledger to 1.0.50, Player Class Combat Authority to 1.4.10, CORE_ENTRY to 1.9.190, and Interface Authority to 1.27.17.
 - Source-level verification only; no live browser or in-game combat test was performed.
+
+
+## 2026-12-28 — Declare Soul Etcher Detonate turn cost
+- Added the canonical `turnCost: "sacrifices_turn"` declaration to the standalone Detonate Skill Ledger entry, matching the existing ledger convention and the runtime resolver's consumed-turn behavior.
+- Updated the Soul Etcher dossier's Skill Ledger version reference. Skill Ledger advanced to **1.0.51**.
