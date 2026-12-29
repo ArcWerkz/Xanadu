@@ -61,6 +61,9 @@ test("Battle exact restore restores participants, participant log and turn regis
     assert.equal(battle.getState().participantLog.length, 1);
     assert.equal(turn.getPersistenceSnapshot().playerActionConsumed, false);
     assert.equal(turn.getPersistenceSnapshot().pressTurns.party.remaining, turnSnapshot.pressTurns.party.remaining);
+    battle.finishBattle({ outcome: "defeat", reason: "retry-baseline-regression" });
+    battle.retryBattle();
+    assert.equal(battle.getParticipant("player").vitals.hp, 10);
 });
 
 test("Battle checkpoint captures deduplicate blobs but preserve each Player-turn opening", async () => {
