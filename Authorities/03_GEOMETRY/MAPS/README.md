@@ -305,3 +305,8 @@ The currently implemented Map-Map payload includes per-placement Light settings,
 World Instance reconstructs runtime point lights and candle emitter positions from authored values. The Viewfinder uses an isolated temporary runtime instance; transient preview overrides are not written into gameplay World state or XMAP. Generated Three.js/GL resources are runtime-owned and are never part of the persisted payload.
 
 Ambient AO remains an authored value only, not a functioning AO/shadow implementation. Zone footprints, full prop/model editing, and snap-point editing remain unimplemented. The Viewfinder is a captured snapshot, not an interactive live GL viewport. Source-level verification has been performed; browser rendering and XMAP round-trip tests remain outstanding. See `MAP_MAP_DOSSIER.md` for the complete implementation history and exact pass limits.
+
+
+## Smart Trace segment adhesion
+
+Smart Trace keeps wall segments as independent authored records. Each record contributes endpoint, quarter, midpoint, and three-quarter geometric connection nodes for snapping; nodes are derived, not persisted. Orthogonal traces retain one-cell segment subdivision, while angled trace spans are stored as individual segment records. Existing XMAP `wallSegment` records remain the interchange format.
