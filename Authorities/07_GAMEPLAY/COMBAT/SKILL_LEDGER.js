@@ -109,7 +109,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
     disciplines: Object.freeze({
       homunculus_arts: Object.freeze({
         name: "Homunculus Arts",
-        abilities: Object.freeze(["crystallize", "process", "prime_detonate"])
+        abilities: Object.freeze(["crystallize", "process", "prime"])
       }),
       body_horror: Object.freeze({
         name: "Body Horror",
@@ -998,7 +998,8 @@ const DEFINITIONS = {
         killedWhilePrimed: { retaliationDamage: 1, target: "attacker", marksCompanionIneligibleForDetonate: true }
       },
       detonate: {
-        available: "next_player_turn_after_primed_companion_turn",
+        actionVerb: "point",
+        available: "first_player_return_after_primed_companion_turn",
         target: "all_living_enemies",
         requiresPlayerCrystalFacets: 1,
         damage: "playerCrystalFacetsConsumed + survivingPrimedCompanions",
