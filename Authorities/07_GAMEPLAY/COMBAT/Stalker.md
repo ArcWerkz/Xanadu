@@ -53,6 +53,7 @@ This form presents the Stalker as an impossible trail of footsteps rather than a
 - The sequence is driven by successful Player grid movement inside the marker's room.
 - On the first successful in-room movement step, the paired decal appears on the floor tile directly behind the Player, opposite the Player's cardinal facing direction.
 - Each subsequent successful Player movement step extends the Player's recorded cardinal tile path. The decal creeps along those exact grid segments toward the Player; it does not cut diagonally across the room. Its 12-step progression advances along the recorded path and reaches the Player on step 12. It uses the same 380 ms eased movement window as the Player's World movement animation.
+- The paired prints rotate to align with the cardinal path segment they are currently following.
 - The decal receives no updates while the Player is stationary. Turning in place, blocked movement, and non-movement actions do not advance it. It therefore stops between successful movement steps instead of drifting independently.
 - On the 12th successful in-room movement step, the decal completes its approach onto the Player's current tile; the Stalker manifestation begins when that final decal movement completes.
 - The progression is a visual/presentation layer over the Stalker's existing room-step encounter lifecycle; it must not create a second encounter counter or bypass CORE's existing encounter dispatch.
