@@ -13,8 +13,9 @@
 - Added cosmetic Gameplay message reveal speed, retained in the Interact UI/UX presentation snapshot; it does not alter combat or turn timing.
 - Advanced `WORLD_AUTHORITY.js` to **1.16.0** and `WORLD_INSTANCE.js` to **1.7.22**. CORE injects structured `worldReferences` into Runtime event results; Interface renders resolved World object labels as gold inline links and delegates highlighting to World. World clears the active outline when its target is unregistered.
 - Advanced `CORE_ENTRY.js` to **1.9.165** to inject Runtime segment and World model sections and subscribe to their commits.
-- Updated `Persistence_Catalog.md`, `Authorities/08_INTERFACE/INTERFACE.md`, `Authorities/01_WORLD/WORLD.md`, and `STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md`.
-- CI and live browser/gameplay interaction verification remain pending; no visual verification is claimed.
+- Updated `Persistence_Catalog.md`, `Authorities/08_INTERFACE/INTERFACE.md`, `Authorities/01_WORLD/WORLD.md`, `Authorities/00_CORE/CORE.md`, and `STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md`.
+- Added `Authorities/08_INTERFACE/INTERFACE_LOG_BOOK.browser.test.mjs` and wired it into `.github/workflows/gameplay-blob-model-tests.yml`.
+- GitHub Actions run **233** passed all model Node suites, all six IndexedDB browser suites, and the new Chromium Log Book interaction test. Full live-game visual/transition verification remains outstanding; no live-game visual clearance is claimed.
 
 ## 2026-12-28 — Add World-owned object reference and highlight bridge
 
