@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.23
+   Version: 1.7.24
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -384,6 +384,8 @@ export function createWorldInstance(options = {}) {
 
     const floorTileMeshes = new Map();
     const obeliskEffects = [];
+    const stalkerFootprintDecals = new Map();
+    let stalkerFootprintTexture = null;
     const voidMaterials = [];
     let voidSurfaceMaterial = null;
 
@@ -2179,6 +2181,123 @@ export function createWorldInstance(options = {}) {
 
     if (!previewOnly) window.addEventListener("resize", handleResize);
 
+
+    /* -----------------------------------------------------
+       STALKER FOOTPRINT FLOOR DECAL
+       ----------------------------------------------------- */
+
+    function getStalkerFootprintTexture() {
+        if (stalkerFootprintTexture) return stalkerFootprintTexture;
+        const source = new URL(
+            "Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg",
+            document.baseURI
+        );
+        stalkerFootprintTexture = new THREE.TextureLoader().load(
+            source.href,
+            undefined,
+            undefined,
+            error => console.error("[XANADU] Stalker footprint decal texture could not be loaded.", error)
+        );
+        stalkerFootprintTexture.colorSpace = THREE.SRGBColorSpace;
+        stalkerFootprintTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        return stalkerFootprintTexture;
+    }
+
+    function createStalkerFootprintDecal(id, x, z, direction = 0) {
+        if (typeof id !== "string" || !id.trim() ||
+            !Number.isFinite(x) || !Number.isFinite(z) ||
+            !Number.isInteger(direction) || direction < 0 || direction > 3) {
+            return false;
+        }
+        removeStalkerFootprintDecal(id);
+        const geometry = new THREE.PlaneGeometry(0.84, 0.84);
+        const material = new THREE.MeshBasicMaterial({
+            map: getStalkerFootprintTexture(),
+            transparent: true,
+            alphaTest: 0.025,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            toneMapped: false,
+            polygonOffset: true,
+            polygonOffsetFactor: -1,
+            polygonOffsetUnits: -1
+        });
+        const mesh = new THREE.Mesh(geometry, material);
+        mesh.name = "STALKER_FOOTPRINT_DECAL_" + id;
+        mesh.rotation.set(-Math.PI / 2, -direction * Math.PI / 2, 0);
+        mesh.position.set(x + 0.5, 0.012, z + 0.5);
+        mesh.renderOrder = 10;
+        mesh.frustumCulled = false;
+        world.add(mesh);
+        stalkerFootprintDecals.set(id, { mesh, geometry, material, animation: null });
+        return true;
+    }
+
+    function updateStalkerFootprintDecal(id, x, z, direction = 0, onComplete = null) {
+        const record = stalkerFootprintDecals.get(id);
+        if (!record || !Number.isFinite(x) || !Number.isFinite(z) ||
+            !Number.isInteger(direction) || direction < 0 || direction > 3 ||
+            (onComplete !== null && typeof onComplete !== "function")) {
+            return false;
+        }
+        const targetX = x + 0.5;
+        const targetZ = z + 0.5;
+        record.mesh.rotation.y = -direction * Math.PI / 2;
+        const fromX = record.mesh.position.x;
+        const fromZ = record.mesh.position.z;
+        if (Math.hypot(targetX - fromX, targetZ - fromZ) < 0.0001) {
+            record.mesh.position.set(targetX, 0.012, targetZ);
+            if (onComplete) onComplete();
+            return true;
+        }
+        record.animation = {
+            fromX,
+            fromZ,
+            toX: targetX,
+            toZ: targetZ,
+            startedAt: null,
+            duration: MOVEMENT_ANIMATION_DURATION_MS,
+            onComplete
+        };
+        return true;
+    }
+
+    function removeStalkerFootprintDecal(id) {
+        const record = stalkerFootprintDecals.get(id);
+        if (!record) return false;
+        world.remove(record.mesh);
+        record.geometry.dispose();
+        record.material.dispose();
+        stalkerFootprintDecals.delete(id);
+        return true;
+    }
+
+    function updateStalkerFootprintAnimations(timestamp) {
+        for (const [id, record] of stalkerFootprintDecals) {
+            const animation = record.animation;
+            if (!animation) continue;
+            if (animation.startedAt === null) animation.startedAt = timestamp;
+            const progress = Math.min(1, Math.max(0,
+                (timestamp - animation.startedAt) / animation.duration
+            ));
+            const eased = progress * progress * (3 - 2 * progress);
+            record.mesh.position.x = animation.fromX +
+                (animation.toX - animation.fromX) * eased;
+            record.mesh.position.z = animation.fromZ +
+                (animation.toZ - animation.fromZ) * eased;
+            if (progress >= 1) {
+                record.mesh.position.set(animation.toX, 0.012, animation.toZ);
+                record.animation = null;
+                if (typeof animation.onComplete === "function") {
+                    try { animation.onComplete(); }
+                    catch (error) {
+                        console.error("[XANADU] Stalker footprint completion callback failed.", id, error);
+                    }
+                }
+            }
+        }
+    }
+
     /* -----------------------------------------------------
        RENDER LOOP
        ----------------------------------------------------- */
@@ -2190,7 +2309,10 @@ export function createWorldInstance(options = {}) {
         if (!running || previewOnly) return;
 
         const frameTime = Number.isFinite(timestamp) ? timestamp : performance.now();
-        updateMovementAnimation(frameTime); updateTurnAnimation(frameTime); updateEyeReturn(frameTime);
+        updateMovementAnimation(frameTime);
+        updateStalkerFootprintAnimations(frameTime);
+        updateTurnAnimation(frameTime);
+        updateEyeReturn(frameTime);
         worldActuation?.update();
         for (const effect of obeliskEffects) {
             const pulse = 0.5 + 0.5 * Math.sin(frameTime * 0.0017 + effect.phase);
@@ -2391,6 +2513,10 @@ export function createWorldInstance(options = {}) {
             return Object.freeze({ ...player });
         },
 
+        createStalkerFootprintDecal,
+        updateStalkerFootprintDecal,
+        removeStalkerFootprintDecal,
+
         resetPlayerPosition,
         setPlayerPosition,
         beginEyeLook,
@@ -2567,6 +2693,12 @@ export function createWorldInstance(options = {}) {
                 window.removeEventListener("blur", handleWindowBlur);
                 window.removeEventListener("resize", handleResize);
             }
+
+            for (const id of [...stalkerFootprintDecals.keys()]) {
+                removeStalkerFootprintDecal(id);
+            }
+            stalkerFootprintTexture?.dispose();
+            stalkerFootprintTexture = null;
 
             scene.traverse(object => {
                 if (object.geometry) object.geometry.dispose();
