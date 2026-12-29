@@ -1,4 +1,4 @@
-## Modular World actuation throughput — World Instance 1.7.28
+## Modular World actuation throughput — World Instance 1.7.30
 
 World Instance retains ownership of player position, orientation, collision, traversal, movement animation, and successful-step processing. Input is routed through the World-local `WORLD_ACTUATION.js` support module; this is not a new Authority and does not move player or world-state ownership.
 
@@ -35,7 +35,7 @@ False Candle **EXTINGUISH** activates its associated False Door switch. Associat
 
 Booby-Trapped Chests remain special instance chests and distinct from Mimic Chests and ordinary loot chests. Their DISARM outcomes are resolved by CORE. Booby-Trapped Doors and Magically Sealed Doors retain their own observation identities and state, separate from normal keyed doors. World Instance exposes the target lookup and world-state operations needed by CORE without merging these object types.
 
-World Authority: **1.14.2**. World Instance: **1.7.29**. Runtime chest scale and shared depletion lifecycle, room-local hint visibility, observation action metadata, and 2.0-unit geometric False Wall cutouts are implemented in WORLD_INSTANCE.js. Destroyed-wall cutouts remain part of the wall mesh and are restored from the original geometry when the matching persistent state is removed. Source-level checks only; no live browser or in-game test has been performed. Source-level checks only; no live browser or in-game test has been performed.
+World Authority: **1.14.2**. World Instance: **1.7.30**. Runtime chest scale and shared depletion lifecycle, room-local hint visibility, observation action metadata, and 2.0-unit geometric False Wall cutouts are implemented in WORLD_INSTANCE.js. False Wall observation targets are built from the authored profile/Smart Trace segments with matching orientation and dimensions; demolition cuts each corresponding physical wall segment in its own local axis, preserving full wall thickness and the upper lintel. Destroyed-wall cutouts remain part of the wall mesh and are restored from the original geometry when the matching persistent state is removed. Source-level checks only; no live browser or in-game test has been performed. Source-level checks only; no live browser or in-game test has been performed.
 
 ## Deceptive object registration and Eye target data — World Instance 1.7.14
 
@@ -206,7 +206,7 @@ World Authority exposes `getObjectReference(id)` and `highlightObject(id)`. Refe
 
 CORE attaches structured `worldReferences` to relevant Runtime event results before persistence. Interface renders only the referenced object-name span as a gold clickable link within the surrounding sentence and delegates clicks to World Authority `highlightObject(id)`. This applies to registered World-handled objects and interaction points, including doors and false objects. No prose parsing or manual Mark Object command exists. The link/highlight is presentation-only and does not change object behavior, interaction rules, or persistence.
 
-Current World Instance version: **1.7.28**. World Authority source header: **1.16.3**; exported `AUTHORITY_VERSION`: **1.16.2**. The source header/export mismatch is retained as an explicit version discrepancy; neither value is silently normalized in this dossier.
+Current World Instance version: **1.7.30**. World Authority source header: **1.16.3**; exported `AUTHORITY_VERSION`: **1.16.2**. The source header/export mismatch is retained as an explicit version discrepancy; neither value is silently normalized in this dossier.
 
 
 ## Off-screen walkable tile resolver API — World Instance 1.7.28
@@ -226,3 +226,10 @@ World Authority exposes the narrow lifecycle and tile-selection API:
 - `findNearestWalkableTileOutsideView(x, z)`
 
 CORE selects the nearest walkable, unoccupied floor tile where the complete 1 × 1 tile bounds are outside the active camera frustum when the existing `stalkerSpawnMarker` first activates. It no longer assumes the tile directly behind the Player is usable. The decal then advances along the recorded route on successful in-room Player movement and is removed when the Stalker manifestation begins. There is no separate footprint marker placement. The decal is presentation-only and is not part of World persistence.
+
+
+## False Wall target geometry and demolition — World Instance 1.7.30
+
+False Wall targets no longer use a fixed horizontal proxy for `w:` wall profiles or an axis-only proxy for `ws:` Smart Trace segments. Each target is assembled from the same authored segment endpoints and orientation used to construct the physical wall. DEMOLISH resolves each segment independently and projects its exact width onto the corresponding wall mesh's local X axis; it rejects nearby wall meshes that do not align with the target segment. The existing 2.0-world-unit opening, full wall-thickness cut, upper lintel, and original-geometry restoration behavior are retained.
+
+The Falsifier action mapping remains in CORE: False Wall → DEMOLISH, False Door → ANALYZE/LOCKPICK or linked False Candle switch resolution, False Candle → EXTINGUISH, Booby-Trapped Chest → DISARM, Booby-Trapped Door → LOCKPICK, and Magically Sealed Door → DISPEL. No action semantics or probabilities were changed in this pass. Source-level verification only; live in-game Eye targeting, demolition, and deceptive-object interaction tests remain outstanding.
