@@ -1,5 +1,5 @@
 # Focused regression checks for owner-scoped persistence models.
-name: Gameplay, Hostile, World, Battle, and Runtime Blob Model Tests
+name: Gameplay, Hostile, World, Battle, Runtime, and Interact UI/UX Blob Model Tests
 
 on:
   push:
@@ -13,6 +13,10 @@ on:
       - "Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.test.mjs"
       - "Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.browser.test.mjs"
       - "Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js"
+      - "Authorities/08_INTERFACE/INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js"
+      - "Authorities/08_INTERFACE/INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js"
+      - "Authorities/08_INTERFACE/INTERACT_UIUX_STATE_BLOB_RECEPTACLE.test.mjs"
+      - "Authorities/08_INTERFACE/INTERACT_UIUX_STATE_BLOB_RECEPTACLE.browser.test.mjs"
       - "Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js"
       - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.js"
       - "Authorities/07_GAMEPLAY/GAMEPLAY_BLOB_COMMIT_ADAPTER.js"
@@ -72,6 +76,8 @@ jobs:
           node --experimental-default-type=module --check Authorities/00_CORE/RUNTIME_BLOB_COMMIT_ADAPTER.js
           node --experimental-default-type=module --check Authorities/00_CORE/CORE_ENTRY.js
           node --experimental-default-type=module --check Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js
+          node --experimental-default-type=module --check Authorities/08_INTERFACE/INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js
+          node --experimental-default-type=module --check Authorities/08_INTERFACE/INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js
 
       - name: Run Gameplay blob model tests
         run: node --experimental-default-type=module --test Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.test.mjs
@@ -87,6 +93,9 @@ jobs:
 
       - name: Run Runtime blob model tests
         run: node --experimental-default-type=module --test Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.test.mjs
+
+      - name: Run Interact UI/UX blob model tests
+        run: node --experimental-default-type=module --test Authorities/08_INTERFACE/INTERACT_UIUX_STATE_BLOB_RECEPTACLE.test.mjs
 
       - name: Set up browser test dependencies
         run: |
@@ -107,3 +116,6 @@ jobs:
 
       - name: Run real-browser Runtime IndexedDB integration test
         run: node --experimental-default-type=module Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.browser.test.mjs
+
+      - name: Run real-browser Interact UI/UX IndexedDB integration test
+        run: node --experimental-default-type=module Authorities/08_INTERFACE/INTERACT_UIUX_STATE_BLOB_RECEPTACLE.browser.test.mjs
