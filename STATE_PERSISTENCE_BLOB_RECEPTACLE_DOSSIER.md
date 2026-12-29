@@ -1214,3 +1214,10 @@ World-handled objects and interaction points referenced in runtime-displayed tex
 - The interface must preserve sentence composition: only the object-reference span receives the gold clickable treatment, not the entire log entry.
 
 This is a specification correction for the planned Log Book / runtime log presentation. It does not claim that the Log Book, inline links, or world highlighting have been implemented or verified.
+
+
+## 10.18 World object reference bridge — 2026-12-28
+
+World Authority **1.16.0** exposes `getObjectReference(id)` and `highlightObject(id)`. World Instance resolves IDs through its observation-target registry and draws a gold outline around the referenced live object. This is presentation-only and does not mutate World state or persistence. The API covers currently registered observation targets, including doors/false doors and loot chests.
+
+This is a World-side implementation prerequisite only. Runtime segments do not yet have a standardized structured `worldReferences` event field, and Interface has not yet implemented inline gold links or the Log Book. No end-to-end Log Book behavior is claimed.
