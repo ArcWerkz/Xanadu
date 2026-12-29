@@ -4,7 +4,7 @@ CORE_ENTRY connects the Runtime persistence model through the single Runtime han
 
 CORE routes Talk encounter lifecycle, player-turn, command, and offering events to Runtime_Talk; world/talker/combat Inspect results to Runtime_Inspect; and Dog Feed/Infuse plus Gameplay-observed inventory deltas to Runtime_Notification_Party. Gameplay remains the authoritative global inventory record. Runtime capture starts after Gameplay initialization and is reconnected after both explicit fresh-session reset paths. Capture errors are isolated from gameplay. The Runtime file uses immutable SHA-256 content-addressed blobs, session-scoped revision/event records, parent linkage, and IndexedDB. Explicit inspection and exact-restore access is exposed through `window.XANADU_RUNTIME_PERSISTENCE`; exact restore writes a new `restore-exact` revision that points the session to the selected immutable file snapshot. Automatic reload restoration and a visible Logs applet are not enabled.
 
-Runtime source: `RUNTIME_STATE_BLOB_RECEPTACLE.js` 0.1.0; handler: `RUNTIME_BLOB_COMMIT_ADAPTER.js`; CORE_ENTRY: **1.9.160**. Node and Chromium IndexedDB regression coverage is registered in the shared persistence workflow.
+Runtime source: `RUNTIME_STATE_BLOB_RECEPTACLE.js` 0.1.0; handler: `RUNTIME_BLOB_COMMIT_ADAPTER.js`; CORE_ENTRY: **1.9.160**. Node and Chromium IndexedDB regression coverage is registered in the shared persistence workflow and passed in GitHub Actions run **162**.
 
 ## Eye Scan action contexts and deceptive-object resolution — CORE_ENTRY 1.9.147
 
