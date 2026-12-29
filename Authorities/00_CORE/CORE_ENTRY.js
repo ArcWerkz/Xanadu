@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.166
+   Version: 1.9.167
 
    Responsibilities:
    - Register all runtime authorities.
@@ -284,6 +284,7 @@ function startRuntimeBlobCapture() {
             flush: () => runtimeBlobRuntime?.flush?.()
         });
     }
+    connectLogBookModels();
     console.info("[XANADU] Runtime segmented blob capture connected.", {
         sessionId,
         segments: ["Runtime_Talk", "Runtime_Inspect", "Runtime_Notification_Party"]
@@ -9805,7 +9806,6 @@ console.info(
         startRuntimeBlobCapture();
                     startHostileBlobCapture();
                     startWorldBlobCapture();
-        connectLogBookModels();
 
         const xmapArchives = runtime.getAsset("xmapArchives");
         if (xmapArchives instanceof Map && xmapArchives.size) {
