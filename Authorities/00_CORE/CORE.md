@@ -1,3 +1,17 @@
+## Battle actor coordination and committed phase presentation gate — architecture direction
+
+CORE remains the coordinator between Battle, Turn, actor-specific authorities, and Interface; it does not absorb their state ownership.
+
+- CORE coordinates a common Battle registration path for Player, special commanded Companions, automatic Companion-turn actors, summoned Charm Yōma, and hostile Yōma. It must preserve each actor's existing authoritative state owner and behavior path.
+- Battle owns active encounter membership and participant records. Turn Authority owns phase/round progression, active actor order, action availability, and Press Turn pools. Interface presents the resulting state and transition effects; it does not calculate combat turns or Press Turn math.
+- A committed phase change is followed by a transient presentation gate. CORE starts the transition only after Turn Authority commits the destination phase and its Press Turn state. CORE withholds phase-opening callbacks, actor handlers, and input until presentation completion, then releases the committed phase exactly once.
+- CORE must prevent callbacks or asynchronous presentation completion from releasing a stale or superseded phase. Encounter termination, retry, reset, and restore must cancel or settle any pending gate so no actor can execute after battle end and no input remains blocked.
+- The gate is presentation-only and is not serialized into Battle or Turn persistence. Existing owner snapshots remain authoritative. Restore must not replay owner phase callbacks or spend/advance actions; the CORE presentation gate must be safely re-established or cleared against the restored committed phase.
+- The current sequential Companion turn behavior remains: eligible Companion actors execute in their registered order, one action at a time. The registration work must not collapse the sequence into one shared Companion action.
+
+This section records the agreed architecture direction. Exact registration fields, callback deferral points, cancellation tokens, and restore-time gate behavior must be derived from the current implementation before code changes.
+
+
 000bd622c69444888f447805fa4c4bc1902aa86c## Interact UI/UX cross-model persistence coordination — CORE_ENTRY 1.9.164
 
 CORE connects the separate Interact UI/UX persistence model through `INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js`. It registers readers for Gameplay, World, Hostile, Runtime, and Battle. Each reader reads its native model and returns the relevant owner version/revision or context fingerprint and presentation summary; UI/UX stores those references/summaries with its own Interface presentation snapshot rather than duplicating owner payloads.
