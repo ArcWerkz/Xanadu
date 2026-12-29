@@ -6560,9 +6560,10 @@ function renderLogBook() {
         entries.push({kind:"uiux",text:"Message presentation speed: " + state.messageSpeed.toFixed(1) + "×"});
     }
     if (!entries.length) content.appendChild(element("div","xan-logbook-empty","No records in this section."));
-    for (const entry of entries) {
+    for (const [entryIndex, entry] of entries.entries()) {
         const row = element("div","xan-logbook-entry");
         row.style.animationDuration = (350 / state.messageSpeed) + "ms";
+        row.style.animationDelay = (entryIndex * 70 / state.messageSpeed) + "ms";
         if (entry.timestamp) {
             const time = element("time","",new Date(entry.timestamp).toLocaleString());
             row.appendChild(time);
@@ -6574,7 +6575,8 @@ function renderLogBook() {
         content.appendChild(row);
     }
     if (state.logBookTab === "Gameplay") {
-        const label = element("label","","MESSAGE SPEED " + state.messageSpeed.toFixed(1) + "× ");
+        const label = element("label");
+        label.appendChild(element("span","","MESSAGE SPEED " + state.messageSpeed.toFixed(1) + "× "));
         const slider = element("input");
         slider.type = "range"; slider.min = "0.5"; slider.max = "2"; slider.step = "0.1"; slider.value = String(state.messageSpeed);
         slider.dataset.messageSpeed = "true"; slider.setAttribute("aria-label","Message presentation speed");
@@ -6622,11 +6624,10 @@ function renderLog() {
         : [];
 
     for (const entry of entries) {
-        container.appendChild(element(
-            "div",
-            `xan-log-entry ${entry.type || "system"}`,
-            entry.text
-        ));
+        const row = element("div", `xan-log-entry ${entry.type || "system"}`, entry.text);
+        row.style.animationDuration = (350 / state.messageSpeed) + "ms";
+        row.style.animationDelay = (entries.indexOf(entry) * 70 / state.messageSpeed) + "ms";
+        container.appendChild(row);
     }
 
     container.scrollTop = container.scrollHeight;
@@ -7637,7 +7638,7 @@ function handleFusionDrop(event) {
 function handleInput(event) {
     const target = event.target;
 
-    if (target instanceof HTMLInputElement && target.matches("[data-message-speed]")) { state.messageSpeed = Math.max(0.5, Math.min(2, Number(target.value) || 1)); renderLogBook(); return; }
+    if (target instanceof HTMLInputElement && target.matches("[data-message-speed]")) { state.messageSpeed = Math.max(0.5, Math.min(2, Number(target.value) || 1)); const label=target.parentElement?.querySelector("span"); if(label) label.textContent="MESSAGE SPEED "+state.messageSpeed.toFixed(1)+"× "; for(const row of state.root.querySelectorAll(".xan-logbook-entry")) row.style.animationDuration=(350/state.messageSpeed)+"ms"; return; }
     if (target instanceof HTMLInputElement && target.matches("[data-minimap-opacity]")) {
         state.minimapOpacity = Math.max(0.25, Math.min(1, Number(target.value) / 100));
         const panel = state.root?.querySelector('[data-role="minimap-window"]');
