@@ -1,3 +1,9 @@
+## 2026-12-28 — Reposition test sandbox environment indicator
+
+- Moved the persistent TEST SANDBOX indicator down from the top edge to a safe upper-right offset (`top: max(58px, safe-area inset + 48px)`) so it no longer occupies the Press Turn display's upper-right region.
+- The change is limited to the sandbox indicator's CSS position. Press Turn glyphs, Eye of Inspection, and all gameplay/UI behavior remain unchanged.
+- Interface Authority advanced to **1.26.119**; updated the Interface dossier. No live browser visual verification was performed.
+
 ## 2026-12-28 — Implement Interact UI/UX cross-model persistence
 
 - Added `INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` **0.1.0** and `INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js` as a separate session-scoped immutable persistence model for Interface presentation/context records.
