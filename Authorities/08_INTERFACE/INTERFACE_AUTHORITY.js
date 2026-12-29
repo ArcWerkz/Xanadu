@@ -4214,8 +4214,8 @@ function renderTurnMenu() {
                 );
                 const soulEtcherUnavailable = classId === "soul_etcher" && (
                     (skillId === "absorb" && livingCompanions.length === 0) ||
-                    (skillId === "point" && (pointPrimed
-                        ? !pointReady || (Array.isArray(brawlerParticipant?.metadata?.soulEtcherCrystalShards) && brawlerParticipant.metadata.soulEtcherCrystalShards.length < 1) || !state.combatParticipants.some(participant => participant.side === "enemy" && Number(participant.vitals?.hp) > 0)
+                    (skillId === "point" && (brawlerParticipant?.metadata?.soulEtcherPrimed === true
+                        ? brawlerParticipant?.metadata?.soulEtcherDetonateReady !== true || (Array.isArray(brawlerParticipant?.metadata?.soulEtcherCrystalShards) ? brawlerParticipant.metadata.soulEtcherCrystalShards.length : 0) < 1 || !state.combatParticipants.some(participant => participant.side === "enemy" && Number(participant.vitals?.hp) > 0)
                         : Number(brawlerParticipant?.vitals?.hp ?? state.data.player?.hp) <= 2))
                 );
                 const dosaChargeCount = skillId === "lantern"
