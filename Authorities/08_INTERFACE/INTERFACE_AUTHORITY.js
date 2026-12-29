@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.9";
+const AUTHORITY_VERSION = "1.27.10";
 
 const xmapPreviewTasks = new Map();
 
@@ -67,6 +67,10 @@ const state = {
     battle: null,
     unsubscribeBattle: null,
     pressTurnSnapshot: null,
+    battleTransitionActive: false,
+    battleTransitionTimer: null,
+    battleTransitionResolve: null,
+    battleTransitionSequence: 0,
     combatParticipants: [],
     soulEtcherAbsorbResult: null,
     soulEtcherHeartFlash: null,
@@ -4323,6 +4327,66 @@ function renderTurnMenu() {
     menu.style.top = top + "px";
 }
 
+function cancelBattlePhaseTransition() {
+    state.battleTransitionSequence += 1;
+    if (state.battleTransitionTimer !== null) clearTimeout(state.battleTransitionTimer);
+    state.battleTransitionTimer = null;
+    const pendingResolve = state.battleTransitionResolve;
+    state.battleTransitionResolve = null;
+    state.battleTransitionActive = false;
+    const overlay = state.root?.querySelector("[data-battle-phase-transition]");
+    if (overlay) overlay.remove();
+    if (pendingResolve) pendingResolve(false);
+    return true;
+}
+
+function isBattleTransitionActive() {
+    return state.battleTransitionActive;
+}
+
+function presentBattlePhaseTransition(snapshot = {}) {
+    cancelBattlePhaseTransition();
+    if (!state.root) return Promise.resolve(false);
+
+    const sequence = state.battleTransitionSequence;
+    const labels = {
+        player: "PLAYER PHASE",
+        dog: "COMPANION PHASE",
+        enemy: "ENEMY PHASE",
+        round_end: "ROUND END"
+    };
+    const label = labels[snapshot.phase] || "BATTLE";
+    const overlay = element("div", "xan-battle-phase-transition");
+    overlay.dataset.battlePhaseTransition = "true";
+    overlay.setAttribute("role", "status");
+    overlay.setAttribute("aria-live", "assertive");
+    overlay.setAttribute("aria-label", label + ", round " + String(snapshot.round || 1));
+    overlay.style.cssText = "position:absolute;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:rgba(4,3,3,.78);backdrop-filter:blur(2px);pointer-events:auto;opacity:1;";
+    const heading = element("div", "xan-battle-phase-transition-title", label);
+    heading.style.cssText = "color:#ead8b2;font:500 clamp(20px,4vw,34px)/1.2 Georgia,serif;letter-spacing:.24em;text-align:center;text-shadow:0 2px 18px rgba(0,0,0,.9);";
+    const divider = element("div", "xan-battle-phase-transition-rule");
+    divider.style.cssText = "width:min(220px,48vw);height:1px;background:linear-gradient(90deg,transparent,rgba(194,154,84,.9),transparent);";
+    const detail = element("div", "xan-battle-phase-transition-round", "ROUND " + String(snapshot.round || 1));
+    detail.style.cssText = "color:rgba(218,199,166,.72);font:10px monospace;letter-spacing:.28em;";
+    overlay.append(heading, divider, detail);
+    state.root.appendChild(overlay);
+    state.battleTransitionActive = true;
+
+    const reducedMotion = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+    const duration = reducedMotion ? 0 : 360;
+    return new Promise(resolve => {
+        state.battleTransitionResolve = resolve;
+        state.battleTransitionTimer = setTimeout(() => {
+            if (sequence !== state.battleTransitionSequence) return;
+            state.battleTransitionTimer = null;
+            state.battleTransitionResolve = null;
+            state.battleTransitionActive = false;
+            if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+            resolve(true);
+        }, duration);
+    });
+}
+
 function setPressTurnState(snapshot = null) {
     state.pressTurnSnapshot = snapshot && typeof snapshot === "object" ? snapshot : null;
     renderPressTurns();
@@ -8414,6 +8478,7 @@ function getStatus() {
         gameplayConnected: Boolean(state.gameplay),
         battleConnected: Boolean(state.battle),
         activeCombatActorId: state.activeCombatTurn?.actorId || null,
+        battleTransitionActive: state.battleTransitionActive,
         error: state.error ? state.error.message : null
     });
 }
@@ -8423,6 +8488,7 @@ function getStatus() {
    ========================================================= */
 
 function shutdown() {
+    cancelBattlePhaseTransition();
     if (state.diagnosticsFrameHandle !== null) cancelAnimationFrame(state.diagnosticsFrameHandle);
     state.diagnosticsFrameHandle = null;
     state.diagnosticsCapture = false;
@@ -8546,6 +8612,9 @@ export const INTERFACE_AUTHORITY = Object.freeze({
     closeDoorKeyInventory,
     setCombatTurn,
     setPressTurnState,
+    presentBattlePhaseTransition,
+    cancelBattlePhaseTransition,
+    isBattleTransitionActive,
 
     mountWorldCanvas,
     onCommand
@@ -8575,6 +8644,9 @@ export {
     setTalkEncounter,
     setCombatTurn,
     setPressTurnState,
+    presentBattlePhaseTransition,
+    cancelBattlePhaseTransition,
+    isBattleTransitionActive,
 
     mountWorldCanvas,
     onCommand
