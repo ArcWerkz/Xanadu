@@ -450,6 +450,6 @@ This section records the required architecture and behavior; runtime changes and
 
 
 ## Current runtime versions
-Battle Authority **1.1.5** · Turn Authority **1.3.21** · CORE_ENTRY **1.9.174** · Interface Authority **1.27.11**.
+Battle Authority **1.1.5** · Turn Authority **1.3.21** · CORE_ENTRY **1.9.175** · Interface Authority **1.27.11**.
 
 The Battle/Turn Node suite now includes actor-linked glyph consumption, bonus-action ownership, active actor updates, validation, and restoration coverage. Full CI verification is pending.
