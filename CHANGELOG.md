@@ -1,3 +1,10 @@
+## 2026-12-28 — Clarify single-file Runtime persistence architecture
+
+- Corrected the Persistence Model dossier: Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party are three separately addressable segments within one Runtime persistence file, not three separate files or persistence models.
+- Defined one Runtime handler that contextually invokes the matching segment's headless call. A matching event updates that segment's log entry; unrelated segments are not written for that event.
+- Each segment uses the same immutable blob, event-reference, integrity, and restoration pattern as the other persistence streams.
+- This is an architecture clarification only. Runtime persistence implementation remains outstanding; no Runtime source files or gameplay Authorities were changed in this documentation pass.
+
 ## 2026-12-28 — Reconcile branch sandbox and persistence dossier status
 
 - Corrected `WORLD_BRANCH_STREAMING_DOSSIER.md` to match the implemented selector lifecycle: the selector appears on every fresh page load/reload, the selected runtime remains pinned to its resolved commit for that runtime's lifetime, and the in-memory `branchSelected` flag hides the selector after successful startup.
