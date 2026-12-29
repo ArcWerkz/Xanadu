@@ -1233,11 +1233,11 @@ Runtime event results carry structured `worldReferences` when their data refers 
 
 Gameplay message speed changes only cosmetic message reveal pacing and is retained in the Interact UI/UX presentation snapshot. It does not affect combat or turn timing.
 
-Authority versions: Interface **1.27.1**, World **1.16.1**, World Instance **1.7.22**, CORE_ENTRY **1.9.166**. GitHub Actions run **233** passed all model Node suites, all six IndexedDB browser suites, and the Chromium Log Book integration test. The Log Book test verified the tabs/subtabs, World link click delegation, message-speed persistence, UI/UX event history, and Refresh UI. Full live-game visual/transition verification remains outstanding.
+Authority versions: Interface **1.27.1**, World **1.16.1**, World Instance **1.7.22**, CORE_ENTRY **1.9.167**. GitHub Actions run **233** passed all model Node suites, all six IndexedDB browser suites, and the Chromium Log Book integration test. The Log Book test verified the tabs/subtabs, World link click delegation, message-speed persistence, UI/UX event history, and Refresh UI. Full live-game visual/transition verification remains outstanding.
 
 
 ## 10.20 UI/UX event history for Log Book — 2026-12-28
 
 `INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` is now **0.2.0** and exposes ordered session event history through `getEvents(limit)`. The IndexedDB and memory storage adapters return the latest bounded event sequence for the canonical session. CORE exposes that history through `window.XANADU_INTERACT_UIUX_PERSISTENCE.getEvents(limit)`, and the Log Book UI/UX tab renders it. This extends read access only; the UI/UX persistence model remains the sole owner of its event records.
 
-Current versions: Interface **1.27.1**, CORE_ENTRY **1.9.166**. Existing 0.1.0 blobs retain their schema and remain readable; no persistence schema migration is introduced.
+Current versions: Interface **1.27.1**, CORE_ENTRY **1.9.167**. Existing 0.1.0 blobs retain their schema and remain readable; no persistence schema migration is introduced.
