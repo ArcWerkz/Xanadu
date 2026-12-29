@@ -7,7 +7,7 @@ import { webcrypto } from "node:crypto";
 globalThis.crypto ||= webcrypto;
 
 import { createBattleStateBlobReceptacle, createMemoryBattleBlobStorage } from "./BATTLE_STATE_BLOB_RECEPTACLE.js";
-import { createBattleBlobRuntime } from "./BATTLE_BLOB_COMMIT_ADAPTER.js";
+import { createBattleBlobRuntime, createBattlePersistenceAuthority } from "./BATTLE_BLOB_COMMIT_ADAPTER.js";
 import { createBattleAuthority } from "./COMBAT/BATTLE_AUTHORITY.js";
 import { createTurnAuthority } from "./COMBAT/TURN_AUTHORITY.js";
 
@@ -118,4 +118,110 @@ test("Battle receptacle rejects incompatible owner versions before applying stat
         restoreSnapshot() { throw new Error("must not apply"); }
     };
     await assert.rejects(() => receptacle.restoreExact({ blobToken: capture.blobToken, authority }), /owner version mismatch/);
+});
+
+
+test("Battle registration normalizes actor family, control, slot and owner identity", () => {
+    const { battle } = createOwners();
+    battle.addParticipant({
+        id: "dog", name: "Dog", side: "party", category: "companion",
+        sourceAuthority: "GAME_STATE", vitals: { hp: 5 },
+        metadata: { companionSlot: 1 }
+    });
+    battle.addParticipant({
+        id: "charm-yoma-1", name: "Charm Yōma", side: "party", category: "companion",
+        sourceAuthority: "charm-yoma-authority", vitals: { hp: 5 },
+        metadata: { charmId: "test-charm", companionSlot: 2 }
+    });
+    battle.addParticipant({
+        id: "talker-1", name: "Talker", side: "enemy", category: "talker",
+        sourceAuthority: "TALK", vitals: {}, metadata: { encounterType: "talk" }
+    });
+
+    const player = battle.getParticipant("player");
+    const dog = battle.getParticipant("dog");
+    const charm = battle.getParticipant("charm-yoma-1");
+    const enemy = battle.getParticipant("enemy-1");
+    const talker = battle.getParticipant("talker-1");
+
+    assert.equal(player.actorFamily, "player");
+    assert.equal(player.controlMode, "player");
+    assert.equal(player.ownerId, "player");
+    assert.equal(dog.actorFamily, "companion");
+    assert.equal(dog.controlMode, "player_commanded");
+    assert.equal(dog.slot, 1);
+    assert.equal(charm.actorFamily, "summoned_yoma");
+    assert.equal(charm.controlMode, "automatic");
+    assert.equal(charm.slot, 2);
+    assert.equal(enemy.actorFamily, "hostile_yoma");
+    assert.equal(enemy.controlMode, "ai");
+    assert.equal(talker.actorFamily, "talker");
+    assert.equal(talker.controlMode, "none");
+    assert.equal(talker.active, true);
+    assert.equal(talker.eligibleToAct, true);
+});
+
+test("Turn phase-entry gate defers actor callbacks without persisting presentation state", async () => {
+    const battle = createBattleAuthority();
+    battle.initialize({});
+    battle.start();
+    battle.beginBattle({
+        encounterId: "phase-gate-test",
+        source: "scripted",
+        participants: [
+            { id: "player", name: "Player", side: "party", vitals: { hp: 10 } },
+            { id: "dog", name: "Dog", side: "party", category: "companion", vitals: { hp: 5 } },
+            { id: "enemy-1", name: "Enemy", side: "enemy", vitals: { hp: 5 } }
+        ]
+    });
+    let dogTurnStarted = 0;
+    const turn = createTurnAuthority({
+        battleAuthority: battle,
+        onDogTurn: () => { dogTurnStarted += 1; }
+    });
+    turn.initialize({});
+    turn.start();
+
+    const openingSnapshot = turn.getPersistenceSnapshot();
+    const token = turn.holdPhaseEntry();
+    assert.equal(turn.isPhaseEntryHeld(token), true);
+    assert.equal(turn.consumePressTurnAction("party", "player"), true);
+    assert.equal(await turn.completeAction("player"), true);
+    assert.equal(turn.getState().phase, "dog");
+    assert.equal(dogTurnStarted, 0);
+    assert.equal(Object.hasOwn(turn.getPersistenceSnapshot(), "phaseEntryHeld"), false);
+
+    assert.equal(turn.releasePhaseEntry(token), true);
+    await Promise.resolve();
+    assert.equal(dogTurnStarted, 1);
+
+    const secondToken = turn.holdPhaseEntry();
+    await turn.completeAction("dog");
+    assert.equal(turn.getState().phase, "enemy");
+    turn.restoreSnapshot(openingSnapshot);
+    assert.equal(turn.isPhaseEntryHeld(secondToken), false);
+    assert.equal(turn.releasePhaseEntry(secondToken), false);
+});
+
+test("Battle persistence migrates the immediately previous compatible owner versions", () => {
+    const { battle, turn } = createOwners();
+    const composite = createBattlePersistenceAuthority({ battleAuthority: battle, turnAuthority: turn });
+    const current = composite.getState();
+    const legacy = {
+        ...current,
+        ownerVersions: { battle: "1.1.3", turn: "1.3.19" },
+        battle: {
+            ...current.battle,
+            participants: current.battle.participants.map(({ actorFamily, controlMode, slot, active, eligibleToAct, ownerId, ...participant }) => participant),
+            initialEncounter: {
+                ...current.battle.initialEncounter,
+                participants: current.battle.initialEncounter.participants.map(({ actorFamily, controlMode, slot, active, eligibleToAct, ownerId, ...participant }) => participant)
+            }
+        }
+    };
+    const staged = composite.validateSnapshot(legacy);
+    assert.equal(staged.battle.participants.find(item => item.id === "player").actorFamily, "player");
+    assert.equal(staged.ownerVersions.battle, battle.version);
+    assert.equal(staged.ownerVersions.turn, turn.version);
+    composite.close();
 });
