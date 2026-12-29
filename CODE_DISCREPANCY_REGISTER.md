@@ -107,3 +107,12 @@ This is a source/dossier audit, not a live in-game visual or playtest certificat
 - **Emitter handle:** The main canvas crosshair adjusts selected enabled Light or Candleholder emitter X/Z offsets in Select mode. It does not move or rotate the source placement; one undo snapshot is recorded at drag start.
 - **Known limits:** Ambient AO remains stored-only; no shadow/surface-attenuation pipeline is present. Zone footprint runtime behavior, full prop/model editing, and snap-point editing remain unavailable. Browser interaction, WebGL appearance, texture loading, and XMAP round-trip behavior have not been verified.
 - **Status:** Documentation now matches the source-level implementation boundary recorded in `MAP_MAP_DOSSIER.md`. This is not a live-render or end-to-end persistence certification.
+
+
+## Player Action Command targeting — Interface Authority 1.27.22
+
+- **Runtime:** The Player Action Command menu is decoupled from the Player party card. During the active Player turn it remains hidden until an eligible enemy model is clicked; the selected target is shown with the existing reticle and Combat Data attribution, and the command menu appears beside the click.
+- **Action ownership:** The menu still reads the active Player class's existing combat-action and class-ability registries. It does not own the acting participant or duplicate action definitions.
+- **Execution:** Single-enemy actions pass the selected participant ID through the existing command route; multi-enemy actions retain their declared target set. Target validation, action execution, costs, effects, and Press Turn behavior remain in existing authorities.
+- **Scope:** Interface-only interaction change. Companion and non-Player turn menus retain their prior behavior.
+- **Verification:** Source-level inspection only. Browser click/raycast behavior, menu placement, and live combat execution remain unverified.
