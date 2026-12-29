@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.179
+   Version: 1.9.180
 
    Responsibilities:
    - Register all runtime authorities.
@@ -6480,7 +6480,7 @@ async function runEnemyTurn(payload) {
         flushPendingEnemyRewards();
         if (finishBattleIfResolved()) return;
         } catch (error) {
-            logCombat(current?.name + " could not complete its Enemy action: " + error.message);
+            logCombat(enemy.name + " could not complete its Enemy action: " + error.message);
         } finally {
             try {
                 advanceSplitOffUtilityTurn(enemy.id);
