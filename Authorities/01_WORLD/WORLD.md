@@ -246,4 +246,33 @@ The Falsifier action mapping remains in CORE: False Wall → DEMOLISH, False Doo
 
 The former cutout transaction grouped target-segment cuts and rebuilt wall geometry with rollback. This implementation is no longer active. World Instance 1.7.36 instead removes complete registered physical wall sections and restores the removed meshes through the existing persistent-state path.
 
-Current World Instance: **1.7.36**. Source-level verification only; live Eye targeting, demolition, collision, and restoration tests remain outstanding.
+Current World Instance at the time of the False Wall implementation note: **1.7.36**. The later Map-Map implementation advanced World Instance to **1.7.43**; the False Wall behavior described above remains the relevant historical behavior. Source-level verification only; live Eye targeting, demolition, collision, and restoration tests remain outstanding.
+
+
+## Map-Map runtime configuration — World Instance 1.7.43
+
+World Instance consumes authored Map-Map configuration from the optional version-1 `mapMap` payload carried by the XMAP map asset. Authored configuration is reconstructed into runtime scene resources; Three.js objects, GPU buffers, uploaded textures, shader state, and renderer caches are not persisted in XMAP.
+
+### Lighting and preview updates
+
+- Enabled per-placement Map-Map Light settings create runtime point lights using validated authored color, intensity, warmth/coolness tint, and X/Z offsets.
+- Candleholder X/Y/Z offsets reposition the existing candle emitter; they do not move the candle mesh or change candle persistence/deception state.
+- The isolated Map-Map Viewfinder can receive transient preview configuration separately from the base map asset. Preview overrides do not mutate gameplay World Authority state or the authored map asset.
+- `updateMapMapData(payload)` updates tracked Map-Map point lights and Candleholder emitter positions in an existing preview instance. Disabled lights are removed, newly enabled lights are created, and setting changes update existing emitters without rebuilding room geometry.
+- Preview shutdown disposes tracked Map-Map light resources.
+
+### Material assignments
+
+World Instance registers floor tiles, authored wall meshes, and pillars as stable material targets keyed by authored mesh name. Duplicate or unnamed target IDs are rejected. Version-1 `<material-overrides>` XML assigns a material profile to a target ID through the existing Material Authority and Material Resources pipeline. Clearing an override restores the target's metadata material fallback. Malformed XML and duplicate target assignments are rejected; stale target IDs and unknown material profiles are warned and skipped.
+
+The XML is authored configuration stored in `mapMap.data.materialOverridesXml` inside the existing version-1 Map-Map payload in `dungeon.json`. It is not a separate ZIP entry or renderer-resource cache.
+
+### Authoring handle
+
+The Map Designer exposes a draggable crosshair on the main map canvas for a selected placement with an enabled Map-Map light; centered Candle placements expose the Candleholder emitter handle. In Select mode, dragging changes only emitter X/Z offsets, not the source object's placement or rotation. One undo snapshot is recorded at drag start. The handle is on the main canvas, not inside the screenshot-only Viewfinder; close the Map-Map modal to expose the canvas.
+
+### Current limits and verification
+
+Ambient AO power remains authored data only; no surface-attenuation or shadow pipeline is implemented. Zone footprints, full prop/model editing, snap-point editing, and other unconnected Map-Map panes remain outside the implemented behavior described here. Source-level checks have been performed for the implementation paths. Browser pointer interaction, WebGL appearance, texture-load behavior, and XMAP round-trip tests have not been run.
+
+Current World Instance version: **1.7.43**. World Authority source header/export version discrepancy remains separately documented above and has not been normalized by this Map-Map work.
