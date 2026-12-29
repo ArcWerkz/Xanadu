@@ -1201,3 +1201,16 @@ This section defines the architecture and ownership boundary implemented in Sect
 - The purpose of the move is to keep the TEST SANDBOX label out of the upper-right Press Turn display area and prevent it from obstructing the Press Turn icons or Eye of Inspection. Neither gameplay UI system was modified.
 - This is fixed layout, not a user-selectable presentation preference. It is not added to the Interact UI/UX persistence allowlist and does not create a new persistence record or owner.
 - Verification boundary: source and documentation inspection only. No live browser or in-game visual verification is claimed.
+
+## 10.17 World object references in runtime logs — 2026-12-28
+
+World-handled objects and interaction points referenced in runtime-displayed text are rendered as **gold clickable links** within the surrounding sentence. The remaining sentence text retains its normal log styling.
+
+- The link identifies the specific World-owned object or interaction point referenced by that text. Examples include false objects and doors.
+- Clicking the gold object name highlights that referenced object in the world.
+- The link/highlight is a presentation interaction only. It does not change the object's state, behavior, interaction rules, or persistence ownership.
+- There is no separate manual **Mark Object** command or marking workflow. Object highlighting is initiated directly from the inline World-object reference in the displayed log text.
+- World remains the authority for the referenced field object and its state. Runtime log segments remain the owners of their respective interaction/result records; rendering a World reference does not transfer ownership of the object into Runtime or UI/UX.
+- The interface must preserve sentence composition: only the object-reference span receives the gold clickable treatment, not the entire log entry.
+
+This is a specification correction for the planned Log Book / runtime log presentation. It does not claim that the Log Book, inline links, or world highlighting have been implemented or verified.
