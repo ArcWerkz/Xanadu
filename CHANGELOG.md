@@ -2,11 +2,11 @@
 
 - Added `INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` **0.1.0** and `INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js` as a separate session-scoped immutable persistence model for Interface presentation/context records.
 - Updated Interface Authority to **1.26.118** with a validated presentation snapshot, restore API, and persistence subscriptions. The allowlist retains active panel/tab, discipline disclosure, Event Log minimized state, menu/map selection, Help topic, minimap opacity, Inventory category/sort, and Merchant category; transient searches, hover/drag, prompts, targeting, fusion selections, and open Service Panel state are excluded.
-- Updated CORE_ENTRY to **1.9.162** with readers for Gameplay, World, Hostile, Runtime, and Battle. The registry supports future model readers. UI/UX records model versions/revisions/context summaries and does not duplicate or own underlying model data.
+- Updated CORE_ENTRY to **1.9.163** with readers for Gameplay, World, Hostile, Runtime, and Battle. The registry supports future model readers. UI/UX records model versions/revisions/context summaries and does not duplicate or own underlying model data.
 - UI events and owner-model commits trigger capture. Runtime and Hostile persistence handlers publish commit notifications; explicit Runtime exact restore and Hostile restore reconnect the UI/UX subscriptions to the active handlers. Exact restore requires matching owner context; reconciled transition restore reapplies presentation against current context and records the new context. Automatic browser-reload restore remains disabled.
 - Added Node regression coverage and a Chromium IndexedDB integration test; extended the shared persistence workflow to syntax-check and run both.
 - Updated the Persistence Catalog, persistence dossier (Section 10.15), Interface documentation, and CORE documentation. No gameplay behavior or underlying owner model was changed.
-- Verification: GitHub Actions run **180** passed all source syntax checks, all five persistence-model Node suites, and all five Chromium IndexedDB integration tests, including Interact UI/UX exact restore. Live visual/gameplay transition verification remains outstanding.
+- Verification: GitHub Actions run **192** passed all source syntax checks, all five persistence-model Node suites, and all five Chromium IndexedDB integration tests, including Interact UI/UX exact restore. Live visual/gameplay transition verification remains outstanding.
 
 ## 2026-12-28 — Define Interact UI/UX cross-model presentation persistence
 
