@@ -279,7 +279,7 @@ Black terrain cells are decoded as void cells and rendered below floor elevation
 
 ## Designer Toolbox layout
 
-The Toolbox presents Terrain, Backdrop Paint, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions as separate stacked, bordered sections. Each section has an independent disclosure header and can be expanded or collapsed without changing the state or contents of other sections. Sections start expanded. Tool-specific guidance is provided through contextual tooltips on the relevant controls and tools rather than persistent explanatory paragraphs in the Toolbox.
+The Toolbox presents Terrain, Backdrop Paint, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions as separate stacked, bordered sections. Each section has an independent disclosure header and can be expanded or collapsed without changing the state or contents of other sections. Sections start collapsed. Tool-specific guidance is provided through contextual tooltips on the relevant controls and tools rather than persistent explanatory paragraphs in the Toolbox.
 
 
 ## Runtime floor, wall, and void behavior
