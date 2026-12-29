@@ -177,3 +177,6 @@ The left Toolbox groups Terrain, Walls, Edge Markings, Room Markers, Selection, 
 
 The existing `stalkerSpawnMarker` is the sole room-ambush placement. CORE attaches the stale-blood-red paired footprint trail to that marker's existing room-step lifecycle; the trail appears behind the Player on the first successful in-room movement step, creeps along the recorded cardinal route as the Player moves, and stops while the Player is stationary. The 12th successful in-room step completes the approach and dispatches the existing Stalker manifestation. No separate footprint marker type or Designer tool exists.
 
+## Map Designer runtime room-view module loading
+
+The runtime Room View loads `WORLD_INSTANCE.js` from the active `Performance/garbage-collection` branch using the explicit `refs/heads/` raw-GitHub path form. This disambiguates the slash-containing branch name from the file path. The change is limited to module URL resolution; room construction and World Instance behavior are unchanged.
