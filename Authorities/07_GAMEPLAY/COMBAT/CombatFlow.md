@@ -4,7 +4,7 @@ The runtime now follows the specified commit → present → release sequence. T
 
 The transient gate is not included in persistence snapshots. Turn restore cancels pending callbacks; round progression checks its gate generation so a restore cannot resume a stale round-end continuation. Battle persistence accepts compatible immediately previous owner versions and normalizes their participant registration data. Player, Dog, and Hound are explicitly registered with family, control, owner, and slot data; other participant families are inferred by Battle Authority from the stable participant identity, side, category, and existing metadata. Registration order is assigned once at initial encounter setup or participant addition and remains immutable for the life of that participant.
 
-Talk encounters retain their single Player-offering flow and do not show combat phase transitions. Existing encounter-start/end effects remain separate. Runtime versions: Battle Authority **1.1.5**, Turn Authority **1.3.20**, CORE_ENTRY **1.9.170**, Interface Authority **1.27.10**. Source and Battle persistence regression checks passed; full browser suite and live visual verification are tracked separately.
+Talk encounters retain their single Player-offering flow and do not show combat phase transitions. Existing encounter-start/end effects remain separate. Runtime versions: Battle Authority **1.1.5**, Turn Authority **1.3.20**, CORE_ENTRY **1.9.170**, Interface Authority **1.27.10**. Source syntax, Node regression, and the full browser IndexedDB integration suite passed. Live in-game visual verification remains outstanding.
 
 
 ## Committed phase transitions and actor execution gate — architecture direction
