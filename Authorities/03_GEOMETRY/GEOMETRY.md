@@ -256,3 +256,8 @@ Verification: static source checks confirm eight independent tool groups, collap
 
 ## Dungeon Map Designer — Map Settings panel containment fix
 The Map Settings sidebar is a direct child of the workspace, not the map-scroll viewport. It overlays the workspace below the options bar and sizes against the viewport width, so narrow mobile grid columns cannot collapse the settings panel to the width of the map canvas. The map canvas remains inside the scroll/pan viewport. The existing Settings toggle, close control, settings sections, and control IDs are preserved. This is a Designer layout correction; no runtime Authority version or map-format version changed.
+
+
+## Dungeon Map Designer dossier
+
+The official Designer implementation record, current behavior, compatibility boundaries, implementation history, and verification ledger are maintained in [`DUNGEON_MAP_DESIGNER_DOSSIER.md`](DUNGEON_MAP_DESIGNER_DOSSIER.md). Update it after every Designer implementation pass.
