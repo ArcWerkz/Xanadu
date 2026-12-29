@@ -1,3 +1,10 @@
+## 2026-12-28 — Expose UI/UX event history to Log Book
+
+- Advanced `INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` to **0.2.0** with bounded ordered `getEvents(limit)` access for the current session, implemented by IndexedDB and memory adapters.
+- Exposed the history through `window.XANADU_INTERACT_UIUX_PERSISTENCE.getEvents(limit)`; the Log Book UI/UX tab now displays the retained event sequence rather than only the latest event.
+- Advanced Interface Authority to **1.27.1** and CORE_ENTRY to **1.9.166**. Updated browser source-contract expectations and persistence documentation.
+- No persistence payload schema migration or owner-boundary change.
+
 ## 2026-12-28 — Implement model-backed Log Book presentation
 
 - Advanced `INTERFACE_AUTHORITY.js` to **1.27.0** with a separate scroll glyph/window and Runtime, UI/UX, Gameplay, and World tabs. Runtime has Talk, Inspect, and Notification/Party subtabs.
