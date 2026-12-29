@@ -8,6 +8,18 @@ The Eye's existing pointer-held free-look and movement lock remain unchanged. A 
 The Eye retains its existing pointer-held free-look and movement lock. While the held Eye remains aimed at an eligible registered target, a separate tick-ring progressively fills. Releasing after completion commits the target and returns the Eye to its resting position; the Interface then exposes the target-specific action button. Pressing that button invokes the interaction. This is not a movement input and does not create a successful world step. The Eye glyph and existing keyboard mappings are unchanged.
 
 
+## World-local Forward throughput gate — implemented
+
+There is no standalone Movement Input Authority. Forward input is gated by World Instance through the World-local `WORLD_ACTUATION.js` support module (**0.1.0**); World retains ownership of player position, facing, collision, traversal, animation, and successful-step processing.
+
+- Holding W / Arrow Up drives a continuous one-tile impulse stream.
+- While a movement animation is active, exactly one additional Forward step may be buffered (buffer +1). Further input does not build a multi-step queue.
+- When the current animation completes, the buffered step is dispatched through the existing World movement method and validated against the then-current World state.
+- Releasing Forward or losing window focus clears the pending step. A blocked step stops further attempts until Forward is released and pressed again.
+- A / Left and D / Right remain independent discrete quarter-turn commands. S / Down remains its own discrete 180-degree Pop command and does not use the Forward buffer.
+
+The gate controls input acceptance, throughput, and the single pending-step buffer only. It does not validate walkability, move the Player, bypass locks, or own post-step effects. World remains the movement authority; successful steps continue through existing World Authority and CORE processing. Eye look, battle locks, World replacement, and shutdown cancel or reject pending Forward input as appropriate.
+
 # MOVEMENT INPUT STATUS DOSSIER
 
 ## Current implementation
