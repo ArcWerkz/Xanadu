@@ -223,7 +223,7 @@ try {
         !coreSource.includes("createWorldBlobRuntime({") ||
         connectionCalls !== 3 ||
         closeCalls !== 3 ||
-        !coreSource.includes('Version: 1.9.165') ||
+        !coreSource.includes('Version: 1.9.166') ||
         !coreSource.includes("createHostileBlobRuntime({") ||
         !coreSource.includes("createWorldBlobRuntime({") ||
         (coreSource.match(/startWorldBlobCapture\(\);/g) || []).length !== 3 ||
@@ -248,7 +248,7 @@ try {
         !worldAuthoritySource.includes("function validateSnapshot(snapshot)") ||
         !worldAuthoritySource.includes("function restoreSnapshot(snapshot") ||
         !worldAuthoritySource.includes("function registerFieldObject(record)") ||
-        !interfaceSource.includes('const AUTHORITY_VERSION = "1.27.0"') ||
+        !interfaceSource.includes('const AUTHORITY_VERSION = "1.27.1"') ||
         !interfaceSource.includes("data-logbook-toggle") ||
         !interfaceSource.includes("data-logbook-tab=\\"Runtime\\"") ||
         !interfaceSource.includes("data-runtime-segment=\\"Runtime_Talk\\"") ||
