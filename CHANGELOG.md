@@ -1,3 +1,13 @@
+## 2026-12-28 — Specify actor-registered Press Turn glyph state
+
+- Defined an explicit participant / actor ID association for every Party and Enemy Press Turn glyph, including spent and bonus icons; glyph ownership must not be inferred from display order or aggregate pool counts.
+- Defined active-actor presentation as a faint feathery beige outline.
+- Defined Wounded as HP at or below 50% of maximum HP, shown with a slow flashing feathery beige outline; no separate Wounded condition flag is needed.
+- Defined Ailment presentation as a slow yellow pulse replacing the normal Party / Enemy glyph color.
+- Defined dead or removed participants as having no displayed glyph.
+- Kept the treatment presentation-only and preserved existing Press Turn action ownership, phase gating, action-start consumption, and hidden-outside-combat display behavior.
+- Documentation / architecture specification only. Runtime code, persistence handling, and regression tests are not yet updated; no Authority versions changed.
+
 ## 2026-12-28 — Standardize Battle actor registration and gate phase presentation
 
 - Battle Authority advanced to **1.1.5**. Participants now also receive a unique immutable registrationOrder, preserving stable ordering across dynamic additions and restoration. Registered participants now carry a normalized actor family, control mode, optional slot, active / eligible flags, stable owner ID, and the existing source-authority reference. Player, player-commanded Dog / Hound, automatic Companions, summoned Charm Yōma, hostile Yōma, and Talkers are classified without moving actor stats or behavior ownership.
