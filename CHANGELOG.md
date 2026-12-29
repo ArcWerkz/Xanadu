@@ -1,3 +1,9 @@
+## 2026-12-28 — Validate World reference visibility
+
+- Advanced `WORLD_AUTHORITY.js` to **1.16.1**.
+- World reference lookup now excludes hidden targets from clickable runtime references. World Instance exposes target visibility; Interface renders unavailable references as ordinary text rather than offering a highlight action that cannot succeed.
+- Updated World browser-test version expectations and the World, CORE, persistence catalog, and persistence dossier references.
+
 ## 2026-12-28 — Expose UI/UX event history to Log Book
 
 - Advanced `INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` to **0.2.0** with bounded ordered `getEvents(limit)` access for the current session, implemented by IndexedDB and memory adapters.
