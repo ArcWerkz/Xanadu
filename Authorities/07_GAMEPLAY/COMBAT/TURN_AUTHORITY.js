@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.21";
+const AUTHORITY_VERSION = "1.3.22";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -426,7 +426,9 @@ function createTurnAuthority(dependencies = {}) {
                 participant: clone(activeCompanion),
                 participantId: activeCompanion.id,
                 participants: clone(companions),
-                complete: () => completeAction(activeCompanion.id)
+                // The active companion changes as the ordered slots resolve.
+                // Resolve against the current actor, not the first companion captured at phase entry.
+                complete: () => completeAction(state.activeActorId)
             },
             "Companion turn"
         );
