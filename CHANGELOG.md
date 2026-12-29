@@ -1,3 +1,12 @@
+## 2026-12-28 — Reconcile Persistence Catalog with implemented owner models
+
+- Updated root `Persistence_Catalog.md` to reflect the implemented Gameplay, Hostile, World, Runtime, and Battle persistence models on `Performance/garbage-collection`.
+- Corrected Runtime ownership to one session-scoped persistence file and one handler with three contextual segments: `Runtime_Talk`, `Runtime_Inspect`, and `Runtime_Notification_Party`; matching events append only to the corresponding segment.
+- Recorded Battle's distinct player-turn-opening checkpoint occurrences and the shared immutable-blob deduplication behavior.
+- Replaced stale implementation tracking with verified implementation status, Runtime Authority/file versions, integration/test coverage, and GitHub Actions run 162.
+- Clarified that Logs applet access, retention/garbage collection, and measured performance benchmarks remain outstanding; retention policy remains undecided and no automatic pruning/deletion is authorized.
+- The detailed architecture and implementation dossier remains `STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md`. No gameplay Authority or runtime code changed.
+
 ## 2026-12-28 — Implement single-file segmented Runtime persistence
 
 - Added `Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.js` **0.1.0**: one session-scoped Runtime file containing the three segments `Runtime_Talk`, `Runtime_Inspect`, and `Runtime_Notification_Party`.
