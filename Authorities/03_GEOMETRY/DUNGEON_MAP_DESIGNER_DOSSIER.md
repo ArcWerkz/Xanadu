@@ -167,3 +167,12 @@ The Structure Editor's existing Three.js 0.180.0 scene now includes Move / Rotat
 The Structure Editor's existing Three.js 0.180.0 model viewport now has Paint on 3D Model mode with brush color, UV radius, and opacity. Pointer rays intersect the selected 3D structure mesh; UV coordinates are appended as brush dabs to a dedicated paint-only material layer. The World Instance's existing material shader samples a runtime-generated CanvasTexture reconstructed from those XMAP-persisted UV strokes. The base Material Authority profile remains intact. Paint data is stored under the existing Map-Map material-layer payload; CanvasTexture/GPU resources are transient and disposed with the material clones.
 
 World Instance advanced from **1.7.47** to **1.7.48**. The XMAP and Map-Map payload versions are unchanged. Browser/WebGL interaction, UV seam/texture orientation, and XMAP round-trip remain unverified.
+
+
+### 2026-12-29 — Reserve transition footprints during authoring
+
+- Added floor-aware 1×1 tile footprint checks for authored transitions. New UP/DN stair pairs require a clear footprint on both adjacent floors; Area Portal endpoints cannot overlap existing objects or transitions.
+- New room-marker and object placements are rejected on transition tiles. Moving an object onto a transition footprint is rejected. Moving a stair pair checks both floors, and moving an Area Portal Pair checks both proposed endpoints.
+- Existing imported records are preserved; no map-format field or migration was added. World Instance independently derives runtime footprint colliders and keeps those tiles passable to the Player.
+- The Designer's Map-Map Trap / Trigger Zones remain a separate per-event-instance tile-footprint feature; their gameplay event effects are not implemented by this pass.
+- Static source checks only. Live pointer interaction, legacy-overlap handling, actor placement, and stair/portal traversal remain unverified in a browser.
