@@ -1,5 +1,5 @@
 ## 2026-12-29 — False Wall split-span resolution (World Instance 1.7.35)
-- Replaced exact endpoint matching with tile-registered supporting-line and projected-overlap resolution, allowing unsplit False Wall targets to resolve physical wall meshes split around reserved door openings.
+- Replaced exact endpoint matching with tile-registered supporting-line and projected-overlap resolution, allowing unsplit False Wall targets to resolve physical wall meshes split around reserved door openings. Physical spans are indexed in every tile covered by their bounds, not only at their midpoint.
 - Projected the centered aperture into each intersecting registered wall span's local horizontal interval; unrelated wall spans remain untouched.
 - Preserved transactional rollback and persistent restoration. Gameplay verification remains pending.
 
