@@ -369,3 +369,13 @@ The current implementation has point-light construction for authored Light setti
 5. Material and prop/snap work must integrate with existing asset and geometry authorities rather than introduce parallel asset or renderer pipelines.
 
 **Status after this clarification:** this section defines the persistence/runtime boundary. It does not claim that wall material overrides, prop model previews, snap editing, Zone footprints, or AO/shadows are implemented.
+
+## 19. Implementation pass 9 — Viewfinder rebuild coalescing
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - Map-Map Viewfinder rebuild requests are now coalesced behind a 220 ms debounce. Rapid consecutive authoring changes no longer each construct and render a disposable World Instance.
+  - A newer request invalidates the prior render token and shuts down any currently active temporary preview instance before the next rebuild is scheduled.
+  - Closing the Map-Map applet cancels the pending debounce and invalidates in-flight work, in addition to the existing renderer/object-URL cleanup.
+  - Authored Map-Map state still updates immediately; only the expensive snapshot refresh is delayed/coalesced.
+- Verification: source-level checks confirmed the debounce, call-site routing, cancellation, and cleanup anchors after the commit. No browser/WebGL timing benchmark or visual regression test was available in this pass.
+- This is a preview responsiveness improvement only. It does not implement per-ID XML material overrides, material dropdown application, prop/snap editing, Zone behavior, or AO.
