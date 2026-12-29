@@ -1,3 +1,18 @@
+## Dungeon Map Designer — File menu and map interchange
+
+The File dropdown is positioned immediately to the left of the Toolbox controls.
+
+- **Open Map** accepts one XMAP archive, or one BMP with an optional matching `.mapdata` or `.objects.json` sidecar. BMP sidecar data is restored into the working floor, including placements, walls, deceptive states, transitions, and backdrop paint where those records are present.
+- **Export Map · XMAP** retains the existing whole-dungeon archive export.
+- **Export Map · BMP** exports the active floor as a raw BMP plus its matching `.mapdata` sidecar. The sidecar preserves editor data that the bitmap channels cannot encode.
+- **Share Map** builds an XMAP file and invokes the operating-system file share sheet when Web Share file support is available. Otherwise, it downloads the XMAP; availability of email or Bluetooth depends on the device and installed share targets.
+- **Git-commit** writes the current whole-dungeon XMAP as one file into `Authorities/03_GEOMETRY/MAPS/` on `Performance/garbage-collection`. It requests a GitHub fine-grained token at action time, confirms the destination, and does not save the token in browser storage or map data. The token requires Contents: Read and write access to `ArcWerkz/Xanadu`. Existing map files are updated by supplying their current blob SHA.
+- **Import BMP** deliberately loads only the raw BMP terrain and edge channels as a new working base; it does not load sidecars.
+
+The Git action commits one XMAP file per operation. It does not upload a loose BMP/sidecar pair or commit multiple files atomically. Browser network access and GitHub authorization are required.
+
+Verification: static source checks confirmed all six menu actions are wired, file inputs are routed to the correct loaders, BMP mapdata restores backdrop/deception records, and the Git destination is fixed to the requested Maps directory and branch. The Designer's first inline script also fails the same generic Function-constructor syntax check on the pre-change branch baseline, so that check is not a valid regression signal; the second script passes. Live browser file-picker, share-sheet, and authenticated GitHub commit testing remains outstanding.
+
 ## Dungeon Map Designer toolbox layout
 
 The left toolbox is an icon-led, two-column dock. Each tool group is an independent collapsed panel with a distinct icon; the group name and purpose are exposed through the shared hover/focus tooltip and accessible label. Opening an icon reveals that group's existing controls in a separate, width-preserving panel beside the dock. The tool palettes and their controls remain inside their original group containers; the layout change does not alter tool IDs, mode routing, map data, or authoring behavior. Panels are closed by default so the canvas retains workspace width.
