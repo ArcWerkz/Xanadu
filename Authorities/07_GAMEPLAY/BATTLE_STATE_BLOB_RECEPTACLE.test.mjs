@@ -147,6 +147,11 @@ test("Battle registration normalizes actor family, control, slot and owner ident
     assert.equal(player.actorFamily, "player");
     assert.equal(player.controlMode, "player");
     assert.equal(player.ownerId, "player");
+    assert.equal(player.registrationOrder, 0);
+    assert.equal(battle.getParticipant("enemy-1").registrationOrder, 1);
+    assert.equal(dog.registrationOrder, 2);
+    assert.equal(charm.registrationOrder, 3);
+    assert.equal(talker.registrationOrder, 4);
     assert.equal(dog.actorFamily, "companion");
     assert.equal(dog.controlMode, "player_commanded");
     assert.equal(dog.slot, 1);
@@ -159,6 +164,12 @@ test("Battle registration normalizes actor family, control, slot and owner ident
     assert.equal(talker.controlMode, "none");
     assert.equal(talker.active, true);
     assert.equal(talker.eligibleToAct, true);
+    battle.updateParticipant("dog", { registrationOrder: 99 });
+    assert.equal(battle.getParticipant("dog").registrationOrder, 2);
+    assert.throws(() => battle.addParticipant({
+        id: "duplicate-order", name: "Duplicate Order", side: "party",
+        registrationOrder: 2, vitals: { hp: 1 }
+    }), /registration order is already assigned/i);
 });
 
 test("Turn phase-entry gate defers actor callbacks without persisting presentation state", async () => {
