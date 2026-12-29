@@ -67,6 +67,14 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
 #mapMapPropPane{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(72px,.55fr)}#mapMapPropPane h2{grid-column:1/-1;grid-row:1}#mapMapObjectList{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:3px;overflow:auto;min-height:0;flex:1}#mapMapPropPreviewWrap{grid-column:2;grid-row:2;display:flex;flex-direction:column;min-width:0;min-height:0;gap:5px}#mapMapPropPreview{flex:1;min-height:0;cursor:copy}#mapMapPropPreview img{width:100%;height:100%;object-fit:contain}#mapMapUnspecifiedToggles{display:flex;justify-content:flex-start;gap:14px;padding:3px 6px}#mapMapUnspecifiedToggles input{accent-color:#8798a6}#mapMapZoneEditor{grid-column:1/-1;grid-row:3;display:grid;gap:5px;min-height:0;max-height:100%;overflow:auto;border-top:1px solid #414951;padding-top:7px}#mapMapZoneEditor{display:grid;gap:5px;min-height:0;max-height:34%;overflow:auto;border-top:1px solid #414951;padding-top:7px}#mapMapZoneGrid{display:grid;grid-template-columns:repeat(var(--zone-cols,8),14px);gap:2px;width:max-content;max-width:none}#mapMapZoneGrid button{min-width:0;aspect-ratio:1;border:1px solid #46515a;background:#151a1f;padding:0}#mapMapZoneGrid button.active{background:#63a9c7;border-color:#c8e7f3}#mapMapZoneStatus{font-size:9px;color:#aeb7c0;line-height:1.35}.mapMapObjectItem{width:100%;padding:6px 7px;text-align:left;background:#292e34;border:1px solid #3e454d;color:#dce1e6;font-size:10px;cursor:grab}.mapMapObjectItem.active{border-color:#c4cdd6;background:#39424b}.mapMapStructureTools{display:flex;flex-direction:column;gap:4px;position:absolute;left:7px;top:40px;z-index:2}.mapMapSpine{writing-mode:vertical-rl;transform:rotate(180deg);padding:10px 5px;background:#15191d;color:#aeb7c0;border:1px solid #454d55;font-size:9px;letter-spacing:.1em;cursor:pointer}.mapMapSpine.active{background:#39424b;color:#fff;border-color:#aeb7c0}#mapMapStructurePane{position:relative;padding-left:36px}.mapMapStructureBody{display:grid;grid-template-columns:minmax(90px,.55fr) minmax(0,1.45fr);gap:7px;min-height:0;flex:1}.mapMapStructureWork{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;overflow:auto}#mapMapStructureList{display:flex;flex-direction:column;gap:3px;overflow:auto;border-right:1px solid #414951;padding-right:5px}#mapMapStructureActions{display:grid;grid-template-columns:1fr 1fr;gap:4px}#mapMapStructureActions .action{font-size:8px;padding:5px 3px}#mapMapSnapEditor{min-height:100px;position:relative;display:block;padding:5px;overflow:hidden}#mapMapSnapEditor .snap-point{position:absolute;width:9px;height:9px;border-radius:50%;border:1px solid #d9f0ff;background:#63a9c7;transform:translate(-50%,-50%);cursor:grab;z-index:2}#mapMapMaterialEditor[hidden],#mapMapTextureInfo[hidden]{display:none!important}#mapMapMaterialEditor,#mapMapTextureInfo{display:grid;gap:5px;min-height:0;overflow:auto;color:#dce1e6;font-size:9px}#mapMapTextureInfo{padding:8px;background:#111519;border:1px solid #343b43;line-height:1.5}.mapMap3DViewport{position:relative;display:block;overflow:hidden;padding:0;min-height:120px;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 42%,#27313a 0%,#111519 72%)}.mapMap3DViewport:active{cursor:grabbing}.mapMap3DViewport canvas{display:block;width:100%;height:100%;outline:none}.mapMap3DViewport .editor-hint{position:absolute;left:7px;bottom:5px;z-index:2;pointer-events:none;color:#aeb7c0;font-size:8px;text-shadow:0 1px 3px #000}
 #mapMapConfigForm{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-content:start;overflow:auto;color:#dce1e6;font-size:10px}#mapMapConfigForm fieldset{min-width:0;border:1px solid #424951;padding:7px;display:grid;gap:6px}#mapMapConfigForm legend{color:#c4ccd4;font-weight:700}#mapMapConfigForm label{display:grid;gap:3px;color:#aeb7c0}#mapMapConfigForm input,#mapMapConfigForm select{width:100%;min-width:0;background:#111519;border:1px solid #4a535d;color:#e7edf2;padding:5px}#mapMapConfigForm input[type=checkbox]{width:auto;justify-self:start}#mapMapConfigForm input[type=color]{height:28px;padding:2px}#mapMapConfigForm .wide{grid-column:1/-1}#mapMapConfigHint{grid-column:1/-1;color:#929ba5;line-height:1.4}#mapMapFooter{height:26px;flex:none;padding:6px 10px;color:#929ba5;background:#202429;border-top:1px solid #343940;font-size:9px}#mapMapFooter{display:flex;align-items:center;justify-content:space-between;gap:10px}#mapMapRecompile{height:22px;padding:0 12px;font-size:9px}
 @media(max-width:760px){#mapMapDialog{padding:0}#mapMapPanel{width:100vw;height:100vh}#mapMapWorkspace{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(4,minmax(150px,1fr));overflow:auto}#mapMapRoomPane,#mapMapPropPane,#mapMapStructurePane,#mapMapConfigPane{grid-column:1;grid-row:auto}}
+
+#gitCommitDialog{display:none;position:fixed;inset:0;z-index:21000;align-items:center;justify-content:center;padding:18px;background:#05070bdc}
+#gitCommitPanel{width:min(520px,100%);padding:16px;background:#20252b;border:1px solid #697581;box-shadow:0 16px 48px #000c;display:flex;flex-direction:column;gap:12px}
+#gitCommitPanel h2{color:#e4e9ee;font-size:11px}
+#gitCommitPanel p{margin:0;color:#aeb7c0;font-size:11px;line-height:1.5}
+#gitCommitPanel select{width:100%;height:34px;background:#111519;border:1px solid #4a535d;color:#e7edf2;padding:5px}
+#gitCommitDestination{display:block;overflow-wrap:anywhere;padding:8px;background:#111519;border:1px solid #343b43;color:#dce1e6;font:10px ui-monospace,monospace}
+#gitCommitActions{display:flex;justify-content:flex-end;gap:7px}
 </style>
 </head>
 <body>
@@ -1317,7 +1325,62 @@ function downloadText(name,text,type){downloadBlob(name,new Blob([text],{type}))
 async function buildXmapBlob(){syncActiveFloor();const naming=getDungeonNaming(document.getElementById("dungeonName").value),id=floorLayers.length===1?naming.firstName:naming.id,archive=await encodeLocalXmap(id,floorLayers,naming);return {id,blob:new Blob([archive],{type:"application/zip"})};}
 async function exportCurrentBmp(){syncActiveFloor();const floor=floorLayers[activeFloorIndex],id=fileStem(floor.mapBaseName||mapBaseName||"dungeon-map");downloadBlob(id+".bmp",encodeFloorBmp(floor));downloadText(id+".mapdata",floorMapData(floor),"text/plain;charset=utf-8");document.getElementById("status").textContent="Exported "+id+".bmp and "+id+".mapdata.";}
 async function shareCurrentMap(){const {id,blob}=await buildXmapBlob(),file=new File([blob],id+".xmap",{type:"application/zip"});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({title:"Xanadu map · "+id,text:"Xanadu Dungeon Map Designer map",files:[file]});document.getElementById("status").textContent="Map shared.";}else{downloadBlob(id+".xmap",blob);document.getElementById("status").textContent="System sharing is unavailable; downloaded "+id+".xmap instead.";}}
-async function commitCurrentMap(){const {id,blob}=await buildXmapBlob(),path="Authorities/03_GEOMETRY/MAPS/"+id+".xmap",token=window.prompt("GitHub fine-grained token with Contents: Read and write for ArcWerkz/Xanadu. It is used only for this request and is not saved.");if(!token)return;if(!window.confirm("Commit "+id+".xmap to ArcWerkz/Xanadu/"+path+" on Performance/garbage-collection?"))return;const bytes=new Uint8Array(await blob.arrayBuffer());let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));const apiUrl="https://api.github.com/repos/ArcWerkz/Xanadu/contents/"+path.split("/").map(encodeURIComponent).join("/"),headers={"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"Content-Type":"application/json","X-GitHub-Api-Version":"2022-11-28"};const existing=await fetch(apiUrl+"?ref=Performance%2Fgarbage-collection",{headers});let existingSha=null;if(existing.ok){const record=await existing.json();existingSha=record.sha||null;}else if(existing.status!==404){throw new Error("Could not check destination: HTTP "+existing.status);}const payload={message:(existingSha?"Update map ":"Add map ")+id,content:btoa(binary),branch:"Performance/garbage-collection"};if(existingSha)payload.sha=existingSha;const response=await fetch(apiUrl,{method:"PUT",headers,body:JSON.stringify(payload)});if(!response.ok){let detail="GitHub returned HTTP "+response.status;try{const data=await response.json();if(data.message)detail+=": "+data.message;}catch{}throw new Error(detail);}const result=await response.json();document.getElementById("status").textContent="Committed "+path+" to Performance/garbage-collection.";if(result.content?.html_url)window.open(result.content.html_url,"_blank","noopener");}
+async function commitCurrentMap(){
+  const {id,blob}=await buildXmapBlob();
+  const path="Authorities/03_GEOMETRY/MAPS/"+id+".xmap";
+  const token=window.prompt("GitHub fine-grained token with Contents: Read and write for ArcWerkz/Xanadu. It is used only for this request and is not saved.");
+  if(!token)return;
+  const headers={"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"Content-Type":"application/json","X-GitHub-Api-Version":"2022-11-28"};
+  const status=document.getElementById("status");
+  status.textContent="Loading repository branches…";
+  const branchResponse=await fetch("https://api.github.com/repos/ArcWerkz/Xanadu/branches?per_page=100",{headers});
+  if(!branchResponse.ok)throw new Error("Could not load Git branches: HTTP "+branchResponse.status);
+  const branches=await branchResponse.json();
+  if(!Array.isArray(branches)||!branches.length)throw new Error("GitHub returned no selectable branches.");
+  const select=document.getElementById("gitCommitBranch");
+  select.replaceChildren();
+  for(const item of branches){
+    if(!item?.name)continue;
+    const option=document.createElement("option");
+    option.value=item.name;option.textContent=item.name;
+    select.appendChild(option);
+  }
+  if([...select.options].some(option=>option.value==="Designer/map-suite"))select.value="Designer/map-suite";
+  else if([...select.options].some(option=>option.value==="Performance/garbage-collection"))select.value="Performance/garbage-collection";
+  document.getElementById("gitCommitDestination").textContent="Authorities/03_GEOMETRY/MAPS/"+id+".xmap";
+  document.getElementById("gitCommitDialog").style.display="flex";
+  document.getElementById("gitCommitDialog").setAttribute("aria-hidden","false");
+  const confirmed=await new Promise(resolve=>{
+    const dialog=document.getElementById("gitCommitDialog");
+    const finish=value=>{dialog.style.display="none";dialog.setAttribute("aria-hidden","true");document.getElementById("gitCommitConfirm").removeEventListener("click",yes);document.getElementById("gitCommitCancel").removeEventListener("click",no);resolve(value);};
+    const yes=()=>finish(true),no=()=>finish(false);
+    document.getElementById("gitCommitConfirm").addEventListener("click",yes);
+    document.getElementById("gitCommitCancel").addEventListener("click",no);
+  });
+  if(!confirmed){status.textContent="Git commit cancelled; the map and repository were not changed.";return;}
+  const targetBranch=select.value;
+  if(!branches.some(item=>item.name===targetBranch))throw new Error("The selected branch is not in the fetched repository branch list.");
+  status.textContent="Preparing "+id+".xmap for "+targetBranch+"…";
+  const bytes=new Uint8Array(await blob.arrayBuffer());
+  let binary="";
+  for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
+  const apiUrl="https://api.github.com/repos/ArcWerkz/Xanadu/contents/"+path.split("/").map(encodeURIComponent).join("/");
+  const existing=await fetch(apiUrl+"?ref="+encodeURIComponent(targetBranch),{headers});
+  let existingSha=null;
+  if(existing.ok){const record=await existing.json();existingSha=record.sha||null;}
+  else if(existing.status!==404)throw new Error("Could not check destination on "+targetBranch+": HTTP "+existing.status);
+  const payload={message:(existingSha?"Update map ":"Add map ")+id,content:btoa(binary),branch:targetBranch};
+  if(existingSha)payload.sha=existingSha;
+  const response=await fetch(apiUrl,{method:"PUT",headers,body:JSON.stringify(payload)});
+  if(!response.ok){
+    let detail="GitHub returned HTTP "+response.status;
+    try{const data=await response.json();if(data.message)detail+=": "+data.message;}catch{}
+    throw new Error(detail);
+  }
+  const result=await response.json();
+  status.textContent="Committed "+path+" to "+targetBranch+".";
+  if(result.content?.html_url)window.open(result.content.html_url,"_blank","noopener");
+}
 function encodeFloorBmp(floor){
   const w=floor.width,h=floor.height,bw=2*w+1,bh=2*h+1,stride=Math.floor((bw*3+3)/4)*4,pixelBytes=stride*bh,buffer=new ArrayBuffer(54+pixelBytes),view=new DataView(buffer),bytes=new Uint8Array(buffer);
   view.setUint8(0,0x42);view.setUint8(1,0x4D);view.setUint32(2,54+pixelBytes,true);view.setUint32(10,54,true);view.setUint32(14,40,true);view.setInt32(18,bw,true);view.setInt32(22,bh,true);view.setUint16(26,1,true);view.setUint16(28,24,true);view.setUint32(30,0,true);view.setUint32(34,pixelBytes,true);view.setInt32(38,2835,true);view.setInt32(42,2835,true);
@@ -1353,6 +1416,16 @@ render();
 requestAnimationFrame(fitView);
 document.getElementById("undo").disabled=true;
 </script>
+
+<div id="gitCommitDialog" role="dialog" aria-modal="true" aria-labelledby="gitCommitTitle" aria-hidden="true">
+  <div id="gitCommitPanel">
+    <h2 id="gitCommitTitle">COMMIT XMAP TO GITHUB</h2>
+    <p>Select the destination branch. The map will be created or updated at this exact path on that branch; no other repository files are changed.</p>
+    <label>Destination branch<select id="gitCommitBranch"></select></label>
+    <div><p>Destination path</p><code id="gitCommitDestination"></code></div>
+    <div id="gitCommitActions"><button class="action" id="gitCommitCancel" type="button">NO · CANCEL</button><button class="action primary" id="gitCommitConfirm" type="button">YES · COMMIT</button></div>
+  </div>
+</div>
 <div id="previewDialog" style="display:none;position:fixed;inset:0;z-index:20000;background:#000d;align-items:center;justify-content:center;padding:20px"><div style="background:#20252b;border:1px solid #65717d;padding:12px;max-width:min(100%,1000px);max-height:100%;display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><strong>PREVIEW FLOOR · TEMPORARY RENDER</strong><button class="action" id="closePreview">CLOSE</button></div><div id="previewStatus" style="color:#aeb5bd">Rendering…</div><img id="previewImage" alt="Temporary map preview" style="display:none;max-width:100%;max-height:75vh;object-fit:contain;background:#08090b"></div></div>
 
 <div id="mapMapDialog" role="dialog" aria-modal="true" aria-labelledby="mapMapTitle" aria-hidden="true">
