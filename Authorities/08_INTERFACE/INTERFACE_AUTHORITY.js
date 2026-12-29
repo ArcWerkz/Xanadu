@@ -4390,8 +4390,10 @@ function startCombatTargeting(command) {
     const commandSelection = state.pendingCombatTargeting?.mode === "command-select"
         ? state.pendingCombatTargeting
         : null;
-    if (commandSelection && policy.side === "enemy" &&
-        (policy.mode === "multiple" || commandSelection.selectedId)) {
+    const commandTargetEligible = commandSelection && policy.side === "enemy" &&
+        (policy.mode === "multiple" ||
+            getCombatTargetParticipants(policy).some(participant => participant.id === commandSelection.selectedId));
+    if (commandTargetEligible) {
         commandSelection.command = command;
         commandSelection.policy = policy;
         return commitCombatTargeting(
