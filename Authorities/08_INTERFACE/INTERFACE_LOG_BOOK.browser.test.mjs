@@ -127,6 +127,11 @@ try {
         if (!root.querySelector("[data-diagnostics-live-fps]")) throw new Error("FPS capture did not add its live readout beside Log Book.");
         root.querySelector("[data-diagnostics-capture]").click();
         if (root.querySelector("[data-diagnostics-live-fps]")) throw new Error("FPS capture did not stop cleanly.");
+        const sessionStepsBeforeDiagnosticsRefresh = gameplay.getState().session.steps;
+        root.querySelector("[data-diagnostics-refresh]").click();
+        await new Promise(resolve => setTimeout(resolve, 20));
+        if (gameplay.getState().session.steps !== sessionStepsBeforeDiagnosticsRefresh) throw new Error("Refresh Logs changed Gameplay session state.");
+        if (!root.querySelector("[data-logbook-tab='Diagnostics']").classList.contains("active")) throw new Error("Refresh Logs did not return to Diagnostics.");
         root.querySelector("[data-logbook-tab='UI/UX']").click();
         await new Promise(resolve => setTimeout(resolve, 20));
         if (!root.querySelector('[data-role="logbook-content"]').textContent.includes("panel-changed")) throw new Error("UI/UX persistence event history was not rendered.");
