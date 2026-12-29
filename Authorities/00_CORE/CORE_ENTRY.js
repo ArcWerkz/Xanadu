@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.178
+   Version: 1.9.179
 
    Responsibilities:
    - Register all runtime authorities.
@@ -5843,6 +5843,16 @@ async function continueCompanionTurn() {
         const complete = turn.payload.complete;
         companionTurnState = null;
         if (BATTLE_AUTHORITY.getState().phase === "active") await complete();
+    } catch (error) {
+        logCombat("Companion phase recovered from an execution error: " + error.message);
+        companionTurnState = null;
+        if (BATTLE_AUTHORITY.getState().phase === "active" && TURN_AUTHORITY.isDogTurn()) {
+            try {
+                await turn.payload.complete();
+            } catch (completionError) {
+                console.error("[XANADU] Companion phase recovery could not advance Turn Authority.", completionError);
+            }
+        }
     } finally {
         flushPendingEnemyRewards();
         if (companionTurnState === turn) turn.processing = false;
@@ -5996,7 +6006,11 @@ async function resolveActiveCompanionAction() {
     }
     if (!TURN_AUTHORITY.consumePressTurnAction("party", companion.id)) return false;
     turn.awaitingCompanion = false;
-    await resolveCompanionSlot(companion);
+    try {
+        await resolveCompanionSlot(companion);
+    } catch (error) {
+        logCombat(companion.name + " could not complete its automatic action: " + error.message);
+    }
     flushPendingEnemyRewards();
     if (finishBattleIfResolved()) {
         companionTurnState = null;
@@ -6465,15 +6479,30 @@ async function runEnemyTurn(payload) {
 
         flushPendingEnemyRewards();
         if (finishBattleIfResolved()) return;
+        } catch (error) {
+            logCombat(current?.name + " could not complete its Enemy action: " + error.message);
         } finally {
-            advanceSplitOffUtilityTurn(enemy.id);
+            try {
+                advanceSplitOffUtilityTurn(enemy.id);
+            } catch (error) {
+                logCombat("Enemy utility-turn cleanup failed for " + enemy.id + ": " + error.message);
+            }
         }
     }
     flushPendingEnemyRewards();
-    if (BATTLE_AUTHORITY.getState().phase === "active") await payload.complete();
+    if (BATTLE_AUTHORITY.getState().phase === "active" && TURN_AUTHORITY.getState().phase === "enemy") {
+        await payload.complete();
+    }
 
     } finally {
         flushPendingEnemyRewards();
+        if (BATTLE_AUTHORITY.getState().phase === "active" && TURN_AUTHORITY.getState().phase === "enemy") {
+            try {
+                await payload.complete();
+            } catch (error) {
+                console.error("[XANADU] Enemy phase recovery could not advance Turn Authority.", error);
+            }
+        }
     }
 }
 
