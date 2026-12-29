@@ -102,7 +102,7 @@ Hound is a large werebeast, technically a Yōma, but is directly controlled by H
 Hound takes a player-commanded Companion turn:
 - Wolf form: Guard, Roar, and Swipe.
 - Human form: Guard and Eat; Revert becomes available at 50% HP.
-- Eat is human-form only. At 65% success, it deals 1 damage to a living enemy and leeches up to 3 HP and 1 MP without consuming the target.
+- Eat is human-form only. At 75% success, it deals 1 damage to a living enemy and leeches up to 3 HP and 1 MP without consuming the target.
 - Bodyguard, Assault, and Poach belong to Hunter's **Hunt** discipline, not Hound's skill set. They spend Hunter MP: Bodyguard costs 2 MP; Assault and Poach cost 1 MP each.
 - Bodyguard redirects the next blow intended for Hunter to Hound. Assault deals 2 damage, or 3 while Mark is active. Poach has independent 40% Hide and 20% Spellbook rolls; either success instantly kills the target except Bosses and Stalkers. Failure forfeits Hunter's next Player turn.
 
@@ -133,7 +133,7 @@ The current Skill Ledger assigns Dissonance to `companion_yoma`. This dossier's 
 
 ## Source discrepancies — Cursed Pot and Dissonance
 
-The current design specifies a **100 Gold** payment per Cursed Pot combat-turn resolution (for its existing two-resolution lifecycle). `CORE_ENTRY.js` still deducts **1,000 Gold** per resolution. Runtime has not yet been reconciled with this dossier. Dissonance scope is described in the Yōma dossier as friendly Yōma Companions broadly and is supported by CORE's Companion-turn check; the Skill Ledger labels its target `companion_yoma`. Confirm the exact intended category boundary if the runtime predicate is changed.
+The current gameplay specification is **100 Gold** per Cursed Pot combat-turn resolution (maximum two resolutions). The current runtime profile still charges **1,000 Gold** per resolution in `CHARM_YOMA_PROFILE.js`; this is a confirmed implementation defect, tracked in the root code discrepancy register. Dissonance scope is described in the Yōma dossier as friendly Yōma Companions broadly and is supported by CORE's Companion-turn check; the Skill Ledger labels its target `companion_yoma`. Confirm the exact intended category boundary if the runtime predicate is changed.
 
 
 ## Charm Yōma Press Turn action boundary
