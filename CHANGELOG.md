@@ -4917,3 +4917,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Documented World Instance 1.7.40 in-place preview updates, 1.7.41 stable material target IDs, 1.7.43 XML material overrides, and the Designer's draggable Light/Candleholder emitter handle.
 - Clarified the authored-XMAP versus runtime-generated GL resource boundary, the screenshot-only Viewfinder limitation, and outstanding AO/shadow, Zone, prop, snap-point, browser/WebGL, and XMAP round-trip work.
 - Documentation-only reconciliation; no runtime code or Authority version changed in this entry.
+
+
+## 2026-12-29 — Decouple Player Action Command UI from party member targeting
+
+- Interface Authority advanced to **1.27.22**.
+- Player Action Command menu is now hidden until the Player clicks an eligible enemy model during the active Player turn. The existing command menu is revealed beside the click and remains a detached contextual UI element rather than being positioned beside the Player party card.
+- The menu continues to use the active Player class's existing combat-action and class-ability registries, including existing availability and disabled-state rules.
+- Clicking an action reuses the existing target validator and command dispatch. Single-enemy actions receive the selected enemy participant ID; multi-enemy actions retain their existing full target set. Clicking another eligible enemy changes the selected target and repositions the menu. Escape closes without spending the action.
+- Companion/non-Player turn menu positioning and all Combat, Skill, Battle, and Turn execution authorities remain unchanged.
+- Source-level verification only; browser pointer interaction, menu placement, and live combat execution have not been tested.
