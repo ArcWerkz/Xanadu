@@ -272,11 +272,13 @@ try {
         testMapSidecar.width,
         testMapSidecar.height
     );
-    if (testMapObjects.placements.filter(item => item.type === "stalkerFootstepsMarker").length !== 1 ||
+    if (testMapObjects.placements.filter(item => item.type === "stalkerSpawnMarker").length !== 1 ||
+        testMapObjects.placements.some(item => item.type === "stalkerFootstepsMarker") ||
         !coreSource.includes("function updateStalkerFootsteps(") ||
         !coreSource.includes("footstepsPath") ||
-        !coreSource.includes("stalkerFootstepsMarker")) {
-        throw new Error("Stalker Footsteps marker registration or test-map placement is incomplete.");
+        !coreSource.includes('footsteps: placement.type === "stalkerSpawnMarker"') ||
+        coreSource.includes("stalkerFootstepsMarker")) {
+        throw new Error("The existing Stalker marker is not wired to the footprint trail.");
     }
 
     if (!/const AUTHORITY_VERSION = "1\.16\.\d+"/.test(worldAuthoritySource) ||
