@@ -1190,4 +1190,4 @@ This section defines the architecture and ownership boundary implemented in Sect
 - Added Node regression tests for immutable blob deduplication, distinct event identity, cross-model reads on UI and owner commits, exact restore with matching context, context-mismatch rejection, and reconciled transition restoration.
 - Added a Chromium IndexedDB integration test for durable read-back, integrity, distinct event records, content deduplication, and exact restoration.
 - Extended `.github/workflows/gameplay-blob-model-tests.yml` to syntax-check the UI/UX modules and run Node and browser integration tests alongside Gameplay, Hostile, World, Battle, and Runtime.
-- Runtime code has been connected, but the workflow result and live visual/gameplay transition behavior must be verified before marking the entire UI/UX transition contract complete.
+- GitHub Actions run **180** passed all source syntax checks, all five persistence-model Node suites, and all five Chromium IndexedDB integration tests, including Interact UI/UX exact restore. Live visual/gameplay transition behavior and the full transition contract remain to be verified.
