@@ -6,7 +6,7 @@
 - UI events and owner-model commits trigger capture. Runtime and Hostile persistence handlers publish commit notifications; explicit Runtime exact restore and Hostile restore reconnect the UI/UX subscriptions to the active handlers. Exact restore requires matching owner context; reconciled transition restore reapplies presentation against current context and records the new context. Automatic browser-reload restore remains disabled.
 - Added Node regression coverage and a Chromium IndexedDB integration test; extended the shared persistence workflow to syntax-check and run both.
 - Updated the Persistence Catalog, persistence dossier (Section 10.15), Interface documentation, and CORE documentation. No gameplay behavior or underlying owner model was changed.
-- Verification: GitHub Actions run **192** passed all source syntax checks, all five persistence-model Node suites, and all five Chromium IndexedDB integration tests, including Interact UI/UX exact restore. Live visual/gameplay transition verification remains outstanding.
+- Verification: GitHub Actions run **192** passed all source syntax checks, all six persistence-model Node suites, and all six Chromium IndexedDB integration tests, including Interact UI/UX exact restore. Live visual/gameplay transition verification remains outstanding.
 
 ## 2026-12-28 — Define Interact UI/UX cross-model presentation persistence
 
