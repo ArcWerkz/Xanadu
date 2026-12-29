@@ -294,3 +294,14 @@ Locked and unlocked door edges establish doorway openings on exact grid edges. R
 ### Runtime test fixture
 
 - `test-002` carries the existing `stalkerSpawnMarker` and exercises its automatic footprint trail. No separate footprint placement is authored.
+
+
+## Map-Map payload in XMAP
+
+Map-Map authored configuration is stored per floor in the existing `dungeon.json` payload as an optional version-1 `mapMap` envelope. Older XMAP files without this field remain valid. The Designer carries Map-Map state through floor cloning, active-floor synchronization, undo, import, and export. Unknown top-level JSON properties, unknown per-floor properties, and supported uncompressed non-`dungeon.json` ZIP entries are retained by the existing extension-preservation path; compressed unknown ZIP entries and ZIP64 are not claimed supported.
+
+The currently implemented Map-Map payload includes per-placement Light settings, Ambient AO authoring values, Candleholder emitter offsets, and version-1 XML material assignments under `data.materialOverridesXml`. Material assignments target stable runtime IDs for floor tiles, authored wall meshes, and pillars. Light and Candleholder emitter X/Z offsets can also be adjusted by dragging the selected emitter's crosshair handle on the main Designer canvas in Select mode. The handle moves the emitter only, not the placed object.
+
+World Instance reconstructs runtime point lights and candle emitter positions from authored values. The Viewfinder uses an isolated temporary runtime instance; transient preview overrides are not written into gameplay World state or XMAP. Generated Three.js/GL resources are runtime-owned and are never part of the persisted payload.
+
+Ambient AO remains an authored value only, not a functioning AO/shadow implementation. Zone footprints, full prop/model editing, and snap-point editing remain unimplemented. The Viewfinder is a captured snapshot, not an interactive live GL viewport. Source-level verification has been performed; browser rendering and XMAP round-trip tests remain outstanding. See `MAP_MAP_DOSSIER.md` for the complete implementation history and exact pass limits.
