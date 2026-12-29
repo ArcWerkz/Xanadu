@@ -258,6 +258,7 @@ function startRuntimeBlobCapture() {
     const sessionId = getSessionSeed();
     if (!sessionId) {
         console.error("[XANADU] Runtime persistence was not started because the canonical session seed is missing.");
+        connectLogBookModels();
         return null;
     }
     runtimeBlobRuntime = createRuntimeBlobRuntime({
@@ -267,6 +268,7 @@ function startRuntimeBlobCapture() {
     });
     if (!runtimeBlobRuntime.enabled) {
         console.warn("[XANADU] Runtime persistence is disabled for this session.", runtimeBlobRuntime.error);
+        connectLogBookModels();
         return runtimeBlobRuntime;
     }
     if (typeof window !== "undefined") {
