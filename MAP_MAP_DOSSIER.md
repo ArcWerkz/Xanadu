@@ -298,3 +298,15 @@ The dossier was created on `Performance/garbage-collection` at the repository ro
 - The Candleholder moves the emitter only; it does not move the candle mesh or alter candle persistence/deception state.
 - Verification: source-level checks only. No browser interaction, rendered-scene test, or XMAP fixture round-trip was run.
 - Ambient occlusion, Zone footprint editing/runtime behavior, prop model preview, Material/Texture, structure editing, snap points, and full Viewfinder remain outstanding.
+
+
+## 16. Implementation pass 7 — runtime Viewfinder snapshot
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - Replaced the Map-Map room-view placeholder with a runtime scene snapshot surface.
+  - Builds an isolated World Instance from the active floor's current editor state and passes its Map-Map payload through `mapData.mapMap`.
+  - Positions the Viewfinder camera on the nearest unoccupied walkable tile to the selected placement.
+  - Re-renders after opening the applet and after a Map-Map authoring change, so the current Light/Candleholder settings can be inspected in the same runtime renderer.
+  - Shuts down the temporary World Instance and revokes the prior image URL to avoid retaining preview renderer resources.
+  - Preview remains a captured image, not a continuously interactive viewport; full live GL interaction remains outstanding.
+- Verification: source-level checks only. Browser rendering and visual correctness have not been tested.
