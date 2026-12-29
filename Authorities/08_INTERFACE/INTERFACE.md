@@ -384,3 +384,17 @@ This section records the approved Log Book behavior and is not an implementation
 ## World object reference bridge status — 2026-12-28
 
 World Authority **1.16.0** now exposes stable-ID reference lookup and presentation-only object highlighting. Interface can consume these through `getObjectReference(id)` and `highlightObject(id)` once the Log Book renderer is wired. Structured Runtime reference fields and inline link rendering remain outstanding; this World-side API does not claim the Log Book is implemented.
+
+
+## Log Book — Interface Authority 1.27.0
+
+The Log Book is a separate presentation window opened by its own scroll glyph beside the Service Panel gear. It is independent of the Service Panel and contains Runtime, UI/UX, Gameplay, and World tabs. Runtime has separate Talk, Inspect, and Notification/Party subtabs. The window reads owner-provided sections; it does not create a duplicate event store or take ownership of their records.
+
+- Runtime entries are injected from the three segments of the single Runtime persistence file. CORE adds structured `worldReferences` IDs to Runtime event results when an event refers to a World observation target. Interface resolves the IDs through World and renders the corresponding object label as a gold inline link; surrounding event text remains ordinary log text. Clicking the link delegates to World Authority's `highlightObject(id)`.
+- UI/UX displays the current UI/UX persistence status and latest UI/UX persistence event. Its **Refresh UI** action rereads current live Gameplay, World, and Runtime authority state and rebuilds the presentation without reloading the page, resetting the session/run, or restoring an older snapshot.
+- Gameplay displays the canonical Gameplay Event Log and includes a message-speed control. This affects only cosmetic message reveal pacing, not combat, turn timing, or gameplay state. The speed value is retained in the Interact UI/UX presentation snapshot.
+- World displays the World persistence model's current field-object and runtime-record sections.
+
+The scroll glyph/window is independent of the Service Panel. The Service Panel remains hidden by default and the header remains hidden by default. Log Book open state is transient and is not retained as a persistent UI setting.
+
+Source-level implementation is recorded; live browser visual and interaction verification is pending.
