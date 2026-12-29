@@ -50,6 +50,9 @@ import { createBattleBlobRuntime }
 import { createRuntimeBlobRuntime }
     from "./RUNTIME_BLOB_COMMIT_ADAPTER.js";
 
+import { createInteractUiuxBlobRuntime }
+    from "../08_INTERFACE/INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js";
+
 import { PLAYER_CLASS_ABILITIES }
     from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
 
@@ -9772,7 +9775,8 @@ console.info(
            ================================================= */
 
         connectBattleSystems(runtime);
-        startBattleBlobCapture();\n        startInteractUiuxBlobCapture();
+        startBattleBlobCapture();
+        startInteractUiuxBlobCapture();
         WORLD_AUTHORITY.setStepHandler(handlePlayerStep);
         WORLD_AUTHORITY.setEncounterStepModifier(() => {
             if (spectreProtectionStepsRemaining <= 0) return 1;
@@ -9886,7 +9890,8 @@ console.info(
                     hunterPoachSkipNextPlayerTurn=false; hunterShotCorrection=null; mercenarySedativeSkipNextPlayerTurn=false; gamblerCylinderState=null; companionTurnState=null; spectreProtectionStepsRemaining=0; activeTalkerEncounter=null;
                     startHostileBlobCapture();
                     startWorldBlobCapture();
-                    startBattleBlobCapture();\n        startInteractUiuxBlobCapture();
+                    startBattleBlobCapture();
+        startInteractUiuxBlobCapture();
                     GAME_STATE_AUTHORITY.addLog("Run reset. The instance has returned to its beginning.","system");
                     console.info("[XANADU] Run reset to the current instance starting position.");
                 } catch(error){GAME_STATE_AUTHORITY.addLog("Run reset failed: "+error.message,"system");console.error("[XANADU] Run reset failed.",error);}
@@ -9948,7 +9953,8 @@ console.info(
                     activeTalkerEncounter = null;
                     startHostileBlobCapture();
                     startWorldBlobCapture();
-                    startBattleBlobCapture();\n        startInteractUiuxBlobCapture();
+                    startBattleBlobCapture();
+        startInteractUiuxBlobCapture();
                     console.info("[XANADU] Fresh gameplay session prepared at the map's authored starting position.", {
                         player: GAME_STATE_AUTHORITY.getPlayerState(),
                         world: WORLD_AUTHORITY.getPlayerState()
