@@ -4815,3 +4815,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 ## 2026-12-28 — Declare Soul Etcher Detonate turn cost
 - Added the canonical `turnCost: "sacrifices_turn"` declaration to the standalone Detonate Skill Ledger entry, matching the existing ledger convention and the runtime resolver's consumed-turn behavior.
 - Updated the Soul Etcher dossier's Skill Ledger version reference. Skill Ledger advanced to **1.0.51**.
+
+
+## 2026-12-29 — Introduce Utility Box tabs
+
+- Replaced the standalone Event Log panel with a Utility Box container in the existing position beneath the Map UI.
+- Added Event Log and Combat Data as sibling Utility Box tabs. Event Log retains its general information feed; the Log Book remains separate and unchanged.
+- Added the Combat Data presentation for the selected living enemy: name, HP, MP when applicable, explicitly classified ailments, and explicit Normal / Weakened / Critical status indicators.
+- Added Interface Authority setCombatDataTarget(participantId) and made the full active Battle participant snapshot available to the Interface. The targeting-selection owner is not yet wired to this setter, so Combat Data remains at No enemy selected until that integration is made.
+- Preserved Utility Box drag, resize, minimize, restore, and existing Event Log persistence behavior. Interface Authority advanced to **1.27.19**.
+- Source-level inspection only; live browser layout, interaction, and targeting integration were not tested.
