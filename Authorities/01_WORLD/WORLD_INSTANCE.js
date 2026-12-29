@@ -2980,13 +2980,14 @@ export function createWorldInstance(options = {}) {
             material.onBeforeCompile = shader => {
                 originalCompile.call(material, shader);
                 const uniforms = {};
+                let declarations = "";
                 let code = "";
                 layers.forEach((layer, index) => {
                     const colorName = "xanaduLayerColor" + index;
                     const opacityName = "xanaduLayerOpacity" + index;
                     uniforms[colorName] = { value: new THREE.Color(layer.color) };
                     uniforms[opacityName] = { value: layer.opacity };
-                    code += "\\nuniform vec3 " + colorName + ";\\nuniform float " + opacityName + ";\\n";
+                    declarations += "uniform vec3 " + colorName + ";\\nuniform float " + opacityName + ";\\n";
                     if (layer.blendMode === "multiply") {
                         code += "diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * " + colorName + ", " + opacityName + ");\\n";
                     } else if (layer.blendMode === "screen") {
@@ -2997,6 +2998,7 @@ export function createWorldInstance(options = {}) {
                         code += "diffuseColor.rgb = mix(diffuseColor.rgb, " + colorName + ", " + opacityName + ");\\n";
                     }
                 });
+                shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\\n" + declarations);
                 shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\\n" + code);
                 Object.assign(shader.uniforms, uniforms);
             };
