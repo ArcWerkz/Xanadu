@@ -147,3 +147,5 @@ When a test is performed, record its environment, exact operation, result, and a
 - Added a separate `xanadu-map-authoring-cache` IndexedDB store. Cache Working XMAP adds an immutable revision only after explicit YES confirmation; Restore Latest Cached XMAP stages and validates the latest revision and requires a second explicit confirmation before replacing the working document.
 - Existing cached revisions are never overwritten or deleted by the Designer UI. The existing Map Snapshot Cache write routine is not used because it prunes prior records.
 - Static source checks only; browser IndexedDB, file picker, import confirmation, and restore behavior remain unverified.
+
+- Follow-up source correction: each confirmation now uses an action-specific YES label (replace, add cache revision, or restore), and opening the temporary Preview Floor again restores its original dialog title after cached-preview inspection.
