@@ -379,3 +379,16 @@ The current implementation has point-light construction for authored Light setti
   - Authored Map-Map state still updates immediately; only the expensive snapshot refresh is delayed/coalesced.
 - Verification: source-level checks confirmed the debounce, call-site routing, cancellation, and cleanup anchors after the commit. No browser/WebGL timing benchmark or visual regression test was available in this pass.
 - This is a preview responsiveness improvement only. It does not implement per-ID XML material overrides, material dropdown application, prop/snap editing, Zone behavior, or AO.
+
+## 20. Implementation pass 10 — Reuse the Map-Map preview runtime
+
+- `Authorities/01_WORLD/WORLD_INSTANCE.js` 1.7.39 → 1.7.40
+  - Added `updateMapMapData(payload)` to validate and apply Map-Map changes to an existing preview instance.
+  - Non-object point lights are now tracked by placement key and updated in place (color, intensity, and position); disabled lights are removed and newly enabled lights are created without rebuilding room geometry.
+  - Candleholder emitter offsets are applied to existing candle lights in place.
+  - Preview shutdown removes tracked Map-Map lights.
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - The Map-Map Viewfinder retains its temporary World Instance while the same placement and floor remain selected. Setting changes update the existing runtime and capture a fresh snapshot rather than reconstructing the room.
+  - Changing floor/placement or closing the applet still disposes the temporary runtime. Failed preview renders clear the cached identity so the next request rebuilds cleanly.
+- Verification: re-fetched source confirms the new runtime method, tracked light lifecycle, candle offset update, preview reuse path, and cleanup. No browser/WebGL visual test or performance benchmark was run. Reuse currently covers Map-Map light and Candleholder setting changes; structural floor edits still require a new preview instance.
+- Material XML overrides, material dropdown application, and other unconnected Map-Map panes remain outstanding.
