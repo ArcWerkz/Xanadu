@@ -242,7 +242,9 @@ function startRuntimeBlobCapture() {
             getStatus: () => runtimeBlobRuntime?.getStatus?.() || { enabled: false },
             getFile: () => runtimeBlobRuntime?.receptacle?.getCurrentFile?.(),
             getSegmentLog: segment => runtimeBlobRuntime?.receptacle?.getSegmentLog?.(segment),
+            readBlob: token => runtimeBlobRuntime?.receptacle?.readBlob?.(token),
             readLatestRevisionRecord: () => runtimeBlobRuntime?.receptacle?.readLatestRevisionRecord?.(),
+            restoreExact: token => runtimeBlobRuntime?.receptacle?.restoreExact?.(token),
             flush: () => runtimeBlobRuntime?.flush?.()
         });
     }
