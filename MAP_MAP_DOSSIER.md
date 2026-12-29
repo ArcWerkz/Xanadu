@@ -310,3 +310,18 @@ The dossier was created on `Performance/garbage-collection` at the repository ro
   - Shuts down the temporary World Instance and revokes the prior image URL to avoid retaining preview renderer resources.
   - Preview remains a captured image, not a continuously interactive viewport; full live GL interaction remains outstanding.
 - Verification: source-level checks only. Browser rendering and visual correctness have not been tested.
+
+
+## 17. Implementation pass 8 — transient Map-Map preview simulation
+
+- `Authorities/01_WORLD/WORLD_INSTANCE.js`
+  - Advanced World Instance version from `1.7.38` to `1.7.39`.
+  - Added the optional `previewMapMap` construction input for isolated preview instances only. Passing this input to a gameplay World Instance is rejected.
+  - The transient preview payload takes precedence over the map asset payload for that preview instance. Existing gameplay loading continues to read the authored XMAP `mapMap` payload.
+  - Preview values are consumed by the same runtime light/emitter construction path; they are not copied into World Authority state, baked into geometry, or written to the map asset by World Instance.
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - The Map-Map Viewfinder now passes the current editor Map-Map state as `previewMapMap`, separately from the base map geometry asset.
+  - The temporary World Instance is rebuilt from the current editor state after each Map-Map edit and shut down after snapshot capture. This includes unsaved in-memory changes and keeps preview simulation separate from runtime asset state.
+- `MAP_MAP_DOSSIER.md`
+  - Recorded the transient preview contract and separation between preview overrides and the authored XMAP payload.
+- Verification: source-level anchor and data-flow checks only. No browser/WebGL visual test or XMAP fixture round-trip was run. Ambient occlusion is still not simulated by this pass; it requires a genuine surface-attenuation implementation rather than an ambient-light multiplier.
