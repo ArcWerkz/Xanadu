@@ -1188,7 +1188,9 @@ async function decodeManifestFloor(entry,bmpFile,sidecarFile){
 function applyOpenedMap(nextFloors,id,profile={wallHeight:3},extras={}){if(!Array.isArray(nextFloors)||!nextFloors.length)throw new Error("The selected map contains no floors.");snapshot();floorLayers=nextFloors;xmapPayloadUnknown=extras.xmapPayloadUnknown||{};xmapArchiveEntries=extras.xmapArchiveEntries||[];architecturalProfile={wallHeight:profile.wallHeight??nextFloors[0]?.wallHeight??3};for(const floor of floorLayers)floor.wallHeight=floor.wallHeight??architecturalProfile.wallHeight;activeFloorIndex=0;mapBaseName=id;dungeonBaseName=id;document.getElementById("dungeonName").value=id;document.getElementById("floorCount").value=floorLayers.length;loadFloor(0,true);mapBaseName=id;dungeonBaseName=id;}
 function fileStem(name){return String(name||"").replace(/\.[^.]+$/,"");}
 function findMatchingSidecar(files,name){const stem=fileStem(name).toLowerCase();return files.find(file=>file.name.toLowerCase()===stem+".mapdata")||files.find(file=>file.name.toLowerCase()===stem+".objects.json")||null;}
-async function confirmMapImport(title,details){
+async function confirmMapImport(title,details,yesLabel="YES · CONFIRM",noLabel="NO · CANCEL"){
+  document.getElementById("mapImportConfirmYes").textContent=yesLabel;
+  document.getElementById("mapImportConfirmNo").textContent=noLabel;
   const dialog=document.getElementById("mapImportConfirmDialog");
   document.getElementById("mapImportConfirmTitle").textContent=title;
   document.getElementById("mapImportConfirmDetails").textContent=details;
@@ -1213,7 +1215,7 @@ async function openSelectedMap(){
     if(archive){
       const manifest=await decodeLocalXmap(archive);
       const details="YES will replace the current working document with "+manifest.id+".xmap ("+manifest.floors.length+" floor(s)), including its imported map records and preserved XMAP extension entries. NO leaves the current document, undo history, and cache untouched. This import does not write to GitHub or modify the source file.";
-      if(!await confirmMapImport("IMPORT XMAP · REPLACE WORKING DOCUMENT",details)){
+      if(!await confirmMapImport("IMPORT XMAP · REPLACE WORKING DOCUMENT",details,"YES · REPLACE WORKING MAP","NO · KEEP CURRENT MAP")){
         document.getElementById("status").textContent="Import cancelled; current map document unchanged.";
         return;
       }
@@ -1225,7 +1227,7 @@ async function openSelectedMap(){
     if(bitmaps.length!==1)throw new Error("Open Map accepts one BMP at a time. Select one BMP and optionally its matching sidecar.");
     const bmp=bitmaps[0],sidecar=findMatchingSidecar(files,bmp.name),id=fileStem(bmp.name),floor=await decodeManifestFloor({mapId:id},bmp,sidecar);
     const details="YES will replace the current working document with "+bmp.name+(sidecar?" and its matching "+sidecar.name:"")+" as a one-floor map. "+(sidecar?"Supported sidecar records will be imported.":"Only BMP terrain and edge channels will be imported.")+" NO leaves the current document and undo history untouched. This import does not write to GitHub or modify the source file.";
-    if(!await confirmMapImport("IMPORT BMP · REPLACE WORKING DOCUMENT",details)){
+    if(!await confirmMapImport("IMPORT BMP · REPLACE WORKING DOCUMENT",details,"YES · REPLACE WORKING MAP","NO · KEEP CURRENT MAP")){
       document.getElementById("status").textContent="Import cancelled; current map document unchanged.";
       return;
     }
@@ -1408,7 +1410,7 @@ async function cacheCurrentXmapRevision(){
   try{
     const {id,blob}=await buildXmapBlob();
     const details="YES will add a new immutable copy of "+id+".xmap to this browser's Map Authoring Suite cache. Existing cached revisions are retained; this action does not replace the working map, delete cache entries, write to GitHub, or modify repository files. NO makes no change.";
-    if(!await confirmMapImport("CACHE WORKING XMAP · ADD REVISION",details)){
+    if(!await confirmMapImport("CACHE WORKING XMAP · ADD REVISION",details,"YES · ADD CACHE REVISION","NO · CANCEL")){
       document.getElementById("status").textContent="Cache write cancelled; no cache records changed.";return;
     }
     const db=await openDesignerDocumentCache(),generatedAt=Date.now();
@@ -1440,7 +1442,7 @@ async function restoreLatestCachedXmap(){
     const manifest=await decodeLocalXmap(new File([record.blob],id+".xmap",{type:"application/zip"}));
     const date=new Date(record.generatedAt||0).toLocaleString();
     const details="YES will replace the current working document with cached revision "+id+".xmap from "+date+" ("+manifest.floors.length+" floor(s)). The cached revision remains stored and unchanged. NO leaves the current document and undo history untouched.";
-    if(!await confirmMapImport("RESTORE CACHED XMAP · REPLACE WORKING DOCUMENT",details)){
+    if(!await confirmMapImport("RESTORE CACHED XMAP · REPLACE WORKING DOCUMENT",details,"YES · RESTORE WORKING MAP","NO · KEEP CURRENT MAP")){
       document.getElementById("status").textContent="Cache restore cancelled; current map document unchanged.";return;
     }
     applyOpenedMap(manifest.floors,manifest.id,manifest.architecturalProfile,manifest);
@@ -1563,7 +1565,7 @@ document.getElementById("importBitmap").addEventListener("change",async event=>{
   try{
     const id=fileStem(bmp.name),floor=await decodeManifestFloor({mapId:id},bmp,null);
     const details="YES will replace the current working document with raw BMP terrain and edge channels from "+bmp.name+". Matching sidecars are deliberately not loaded by this action. NO leaves the current document and undo history untouched. This import does not write to GitHub or modify the source file.";
-    if(!await confirmMapImport("IMPORT RAW BMP · REPLACE WORKING DOCUMENT",details)){
+    if(!await confirmMapImport("IMPORT RAW BMP · REPLACE WORKING DOCUMENT",details,"YES · REPLACE WORKING MAP","NO · KEEP CURRENT MAP")){
       document.getElementById("status").textContent="BMP import cancelled; current map document unchanged.";
       return;
     }
