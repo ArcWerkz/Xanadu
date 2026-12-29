@@ -106,6 +106,12 @@ The standalone Dungeon Map Designer owns the editor interaction for authored fac
 
 The eligibility rule is semantic rather than tied to a visual category: if a future map object introduces a real directional facing or directional entry side, it should use the same editor handle rather than adding another facing dropdown.
 
+## Destructible False Wall geometry — World Instance 1.7.29
+
+False Wall DEMOLISH is a geometric cutout operation, not deletion of the full authored wall run. World Instance cuts an opening from floor level to **2.0 world units high**, across the target's horizontal footprint and through the wall's full thickness. The Map Designer human scale reference is 1.6 units; the resulting opening therefore clears that model while retaining the wall above it as an upper lintel. Adjacent wall geometry remains intact.
+
+The cutout is represented in the wall mesh itself. Multiple destroyed False Wall targets on one wall are combined as separate horizontal cutout intervals. Persistent-state restoration removes only the matching cutout and rebuilds the remaining wall geometry from its original mesh.
+
 ## Architecture construction
 
 `ARCHITECTURE.js` builds connected recessed-void surfaces. The active World Instance owns floor rendering, exposed floor side faces, authored wall rendering, and doorway frames. Door-edge intervals are shared with collinear authored wall runs so openings remain aligned. It does not generate perimeter walls from exposed floor boundaries.
