@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.197
+   Version: 1.9.198
 
    Responsibilities:
    - Register all runtime authorities.
@@ -6110,7 +6110,7 @@ async function executeActiveCompanionGuard() {
     return true;
 }
 
-async function executeHoundTurnAction(skillId) {
+async function executeHoundTurnAction(skillId, targetId = null) {
     const turn = companionTurnState;
     if (!TURN_AUTHORITY.isDogTurn() || !turn || turn.processing || !turn.awaitingCompanion ||
         turn.companions[turn.index]?.id !== "hound") {
@@ -6150,11 +6150,16 @@ async function executeHoundTurnAction(skillId) {
         await continueCompanionTurn();
         return true;
     }
-    const targetId = getLivingEnemies()[0]?.id || null;
+    const selectedTargetId = targetId || getLivingEnemies()[0]?.id || null;
+    const targetRule = getSkillRules(skillId)?.target;
+    if (targetRule && !["self", "all_enemies", "all_living_enemies", "enemy_party"].includes(targetRule) && !selectedTargetId) {
+        logCombat("Hound's " + skillId.toUpperCase() + " requires a selected target.");
+        return false;
+    }
     if (!TURN_AUTHORITY.consumePressTurnAction("party", "hound")) return false;
     turn.awaitingCompanion = false;
     try {
-        await executeHoundDisciplineSkill({ actionId: skillId, targets: targetId ? [targetId] : [] });
+        await executeHoundDisciplineSkill({ actionId: skillId, targets: selectedTargetId ? [selectedTargetId] : [] });
     } catch (error) {
         logCombat("Hound could not use " + skillId.toUpperCase() + ": " + error.message);
     }
@@ -6242,7 +6247,7 @@ async function executeDogAction(skillId, options = {}) {
         await continueCompanionTurn();
         return false;
     }
-    const targetId = getLivingEnemies()[0]?.id;
+    const targetId = options.targetId || getLivingEnemies()[0]?.id;
     const targetBefore = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
     const dogFormBefore = GAME_STATE_AUTHORITY.getDogState().form;
     try {
@@ -11177,22 +11182,22 @@ console.info(
                 await executeActiveCompanionGuard();
                 return;
             }
-            const houndActionMatch = /^hound\.(guard|eat|roar|swipe|revert)$/.exec(command);
+            const houndActionMatch = /^hound\.(guard|eat|roar|swipe|revert)(?::([^:]+))?$/.exec(command);
             if (houndActionMatch) {
-                await executeHoundTurnAction(houndActionMatch[1]);
+                await executeHoundTurnAction(houndActionMatch[1], houndActionMatch[2] || null);
                 return;
             }
             if (command === "companion.end_turn") {
                 await resolveActiveCompanionAction();
                 return;
             }
-            if (/^dog\.(gnash|swipe|devour|subsume|embody)$/.test(command)) {
+            if (/^dog\.(gnash|swipe|devour|subsume|embody)(?::[^:]+)?$/.test(command)) {
                 if (GAME_STATE_AUTHORITY.getPlayerState().class !== "dosa") {
                     logCombat("Dog skills are exclusive to the Dosa.");
                     return;
                 }
-                const skillId = command.slice("dog.".length);
-                await executeDogAction(skillId);
+                const [skillId, targetId] = command.slice("dog.".length).split(":");
+                await executeDogAction(skillId, { targetId: targetId || null });
                 return;
             }
             if (!feedUnstableTalismanMatch && !infuseMatch) return;
