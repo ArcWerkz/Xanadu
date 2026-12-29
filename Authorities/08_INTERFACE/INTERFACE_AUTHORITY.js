@@ -8123,7 +8123,8 @@ function validatePersistenceState(input) {
     const merchant = input.merchant || {};
     const eventLog = input.eventLog || { minimized: false };
     const validNullableId = value => value == null || (typeof value === "string" && value.length <= 256);
-    if ((input.brawlerStatusTab != null && typeof input.brawlerStatusTab !== "string") ||
+    if ((input.messageSpeed != null && (!Number.isFinite(input.messageSpeed) || input.messageSpeed < 0.5 || input.messageSpeed > 2)) ||
+        (input.brawlerStatusTab != null && typeof input.brawlerStatusTab !== "string") ||
         typeof input.disciplineSidebarExpanded !== "boolean" ||
         typeof eventLog.minimized !== "boolean" ||
         typeof menu.active !== "boolean" ||
@@ -8139,6 +8140,7 @@ function validatePersistenceState(input) {
     }
     return {
         schemaVersion: 1,
+        messageSpeed: Number.isFinite(input.messageSpeed) ? input.messageSpeed : 1,
         activePanel,
         brawlerStatusTab: input.brawlerStatusTab || null,
         disciplineSidebarExpanded: input.disciplineSidebarExpanded,
