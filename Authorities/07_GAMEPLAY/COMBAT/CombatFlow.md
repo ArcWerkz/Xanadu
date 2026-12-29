@@ -435,3 +435,8 @@ Actor-state presentation rules:
 These are visual states only and cannot grant, remove, or consume actions, change eligibility, or affect combat outcomes. Existing phase gating, action-start consumption, registration ordering, and hidden-outside-combat behavior remain intact.
 
 This section records the required architecture and behavior; runtime changes and tests are not yet complete.
+
+
+### Press Turn ailment classification
+- Yellow glyph pulse applies to damage-over-time conditions (Burn, generic damage-over-time, Lantern Burn, Grenade Burn, and Phosphorous Burn) and disabling conditions (Freeze, Mercenary Freeze/Stasis, Roar Stagger, Soul Etcher Stun, Stagger, Concussed, Sedative, Abilities Sealed, and Subsume Latched).
+- The classification affects glyph presentation only; it does not add, remove, or modify the underlying condition.
