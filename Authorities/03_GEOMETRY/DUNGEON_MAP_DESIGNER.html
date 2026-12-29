@@ -838,6 +838,7 @@ function renderMapMapZoneEditor(key){
   const status=document.createElement("div");status.id="mapMapZoneStatus";status.textContent=record.eventType.toUpperCase()+" · "+record.tiles.length+" tiles · click walkable tiles to add or remove footprint cells.";root.append(status);
 }
 
+let mapMapPreviewRenderQueue=Promise.resolve();function mapMapRunPreviewRender(task){const run=mapMapPreviewRenderQueue.then(task,task);mapMapPreviewRenderQueue=run.catch(()=>{});return run;}
 let mapMapThreePromise=import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"),mapMapThreeModule=null;
 let mapMapPropEditor=null,mapMapStructureEditor=null,mapMapSelectedPropKey=null,mapMapSelectedStructureRecord=null,mapMapPropModel=null,mapMapStructureModel=null,mapMapSnapMode=false,mapMapSnapDragId=null;
 function mapMapSetFooter(message){const el=document.getElementById("mapMapFooter");if(el)el.textContent=message;}
