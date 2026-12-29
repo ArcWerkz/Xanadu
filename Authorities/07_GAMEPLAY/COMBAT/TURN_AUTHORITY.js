@@ -195,12 +195,14 @@ function createTurnAuthority(dependencies = {}) {
         state.revision += 1;
 
         const snapshot = getState();
-        if (typeof callbacks.onPhaseChange === "function") {
-            try { callbacks.onPhaseChange(snapshot); } catch (error) { setError(error); }
-        }
+        // Persistence subscribers observe the exact phase-opening state before
+        // interface/gameplay callbacks can immediately consume or advance it.
         for (const subscriber of subscribers) {
             try { subscriber(snapshot, state.revision); }
             catch (error) { console.error("[XANADU] Turn subscriber error:", error); }
+        }
+        if (typeof callbacks.onPhaseChange === "function") {
+            try { callbacks.onPhaseChange(snapshot); } catch (error) { setError(error); }
         }
     }
 
