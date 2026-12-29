@@ -52,6 +52,14 @@ Mercenary combat actions include Shoot, shared Guard, conditional elemental shot
 
 # Combat Flow
 
+## Enemy defeat, model despawn, and paced death processing — implementation
+
+- CORE_ENTRY **1.9.191** records the defeated enemy's Unstable Talisman outcome, kill count, and reward transaction, then removes the enemy participant from Battle Authority. Enemy consumption through the same enemy-defeat route also removes the hostile participant.
+- Yōma Battle Adapter **1.3.1** listens for Battle participant updates and removals. If a hostile participant reaches 0 HP or is removed, its matching generated battle model is removed from the World root immediately; surviving enemy models remain registered.
+- Defeat/reward log transactions are processed sequentially with a **120 ms gap per enemy**. The existing Turn Authority phase-entry gate is held while this queue is active. Companion and Enemy actor processing waits for pending death transactions before advancing to the next actor, and battle victory/defeat resolution waits for the queue to drain.
+- Resource rewards and kill counters are applied when the defeat is recorded; the paced queue presents the defeat/reward messages and resolves Dog Subsume completion in enemy order. No Battle or Turn persistence schema change is made. Battle Authority **1.1.5** and Turn Authority **1.3.22** are unchanged.
+
+
 ### Dog Discipline and recovery flow
 
 Brace is selected from Dog's Combat Action list during Dog's commanded turn; it is not a Discipline action. It costs 0 MP, has a 2-turn cooldown, and lasts 1 turn. Each positive damage instance Dog takes while active has a 40% chance to trigger a free Swipe if he survives. If that reactive Swipe deals damage, it has a 75% chance to trigger Great Hunt and a separate 75% chance to find a Mirror charge under Light dominance or a Lantern charge under Dark dominance at the next Player-turn start. Neutral balance gives no reward. The former Light healing and Dark Freeze effects are removed. Brace does not redirect aggro, reduce damage, or prevent fatal damage; fatal damage enters Hibernate at 0 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Dog turn; reaching 50% MAX HP revives him and triggers an immediate free Swipe. If battle ends first, he recovers 1 HP per successful world movement step until he reaches 50% MAX HP and revives without an automatic action.
