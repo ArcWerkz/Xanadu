@@ -3,7 +3,7 @@
 **Status:** Partially implemented — runtime source-sandbox selection is implemented; cross-world data streaming remains proposed.  
 **Authority:** The implemented entry-page behavior is documented as current runtime behavior. The separate world-data streaming design remains exploratory and does not authorize its implementation.  
 **Scope:** Distinguishes selecting an entire Xanadu runtime from a Git branch from the future capability of streaming independent world-area data during gameplay.  
-**Current capability:** The browser entry page lets the user select a repository branch, resolves it to an immutable commit SHA, and loads the complete runtime entry module from that revision. The loaded runtime remains pinned to that commit for its lifetime; every fresh page load or reload presents the selector again.
+**Current capability:** The browser entry page lets the user select a repository branch, resolves it to an immutable commit SHA, and loads the complete runtime entry module from that revision. The loaded runtime remains pinned to that commit for its lifetime; a successful selection is retained in sessionStorage for the current browser tab and automatically resumed on reload.
 
 **Future proposal:** Treat each major-area branch as a content sandbox and stream declarative world data from it when a transition marker requests it, while keeping shared executable authorities on a stable runtime branch.
 
@@ -278,14 +278,14 @@ The repository now has a working entry-page mechanism for selecting which comple
 
 ### Entry and selection behavior
 
-- The root `index.html` entry shell on this branch presents a branch selector before runtime initialization.
+- The published root `index.html` entry shell on `main` presents a branch selector before runtime initialization.
 - The branch list is populated from the GitHub Branches API, with `main` and `Performance/garbage-collection` available as initial options.
 - The selected branch is resolved through the GitHub Commits API to its current 40-character commit SHA.
 - The runtime entry module is imported from jsDelivr using that immutable commit SHA. All relative ES module imports therefore resolve within the same repository revision.
 - The original branch name is passed to CORE through the `xanaduRef` query parameter so branch-sensitive repository content discovery can use the selected source ref.
-- The branch choice is not stored in browser storage. Every fresh page load and reload begins with the selector visible and requires an explicit branch selection.
-- After the selected entry module imports successfully, the entry shell sets the in-memory `window.XANADU_BOOT.state.branchSelected` flag and hides the selector for that runtime. The flag is recreated as false on reload.
-- If branch resolution or module loading fails, the selector remains or becomes visible and the controls are restored for retry.
+- After the selected entry module imports successfully, the entry shell stores the branch name in `sessionStorage` under `xanadu.sourceBranch`, sets the in-memory `window.XANADU_BOOT.state.branchSelected` flag, and hides the selector.
+- On reload in the same tab, the entry shell reads the stored branch and automatically resumes it without displaying the selector. A new tab/session begins with the selector visible.
+- If session storage is unavailable, the selector remains usable without automatic resume. If branch resolution or module loading fails, the stored selection is cleared, the selector is shown, and the controls are restored for retry.
 
 ### Isolation boundary
 
@@ -299,7 +299,7 @@ The implemented selector switches the source revision for the entire runtime at 
 
 ### Verified implementation location
 
-- `index.html` on `Performance/garbage-collection`: branch selection, branch-to-commit resolution, immutable jsDelivr module import, in-memory selector dismissal, reload-visible selection, and recoverable failure behavior.
+- `index.html` on `main`: branch selection, branch-to-commit resolution, immutable jsDelivr module import, sessionStorage retention and same-tab automatic resume, and recoverable failure behavior.
 - `CHANGELOG.md` on `Performance/garbage-collection`: implementation and lifecycle history.
 - No gameplay Authority version was changed for this entry-page behavior.
 
@@ -362,12 +362,12 @@ The selector is part of the root index.html entry shell, outside CORE and the Ge
 3. **User selection:** LOAD calls window.XANADU_BOOT.start(branchSelect.value). Empty or invalid branch names are rejected.
 4. **Resolve branch:** The entry shell requests the latest commit for the chosen branch through GitHub's Commits API and validates the returned 40-character SHA.
 5. **Pin and import:** It imports Authorities/00_CORE/CORE_ENTRY.js from jsDelivr using that commit SHA. The selected branch name is also passed as the xanaduRef query parameter so CORE can resolve branch-sensitive content from the same source ref. Relative module imports are rooted at the pinned commit.
-6. **Successful startup:** The entry shell marks its in-memory `window.XANADU_BOOT.state.branchSelected` flag true and hides the selector after the selected entry module imports successfully. No branch choice or selector-dismissal state is written to browser storage.
+6. **Successful startup:** After the selected entry module imports successfully, the entry shell stores the branch name in `sessionStorage` under `xanadu.sourceBranch`, marks its in-memory `window.XANADU_BOOT.state.branchSelected` flag true, and hides the selector. If session storage is blocked, startup still succeeds but automatic resume is unavailable.
 
-7. **Reload:** The browser creates a new entry-shell runtime state with `branchSelected: false`. The selector therefore appears on every fresh page load and reload; no branch choice or selector-dismissal flag is restored from browser storage.
-8. **Load failure:** The in-memory selection flag remains false, the selector is shown, and the controls are re-enabled for retry. If the branch-list request fails, the two HTML fallback options remain available.
+7. **Same-tab reload:** The entry shell reads `xanadu.sourceBranch`, validates the branch name, and automatically calls the normal startup path with the resume option. The selector is hidden while the saved branch resolves and imports. A new browser tab has a separate session and starts with the selector visible.
+8. **Load failure:** The in-memory selection flag remains false, any stored selection is cleared, the selector is shown, and the controls are re-enabled for retry. If the branch-list request fails, the two HTML fallback options remain available.
 
-The selected branch is pinned to the commit SHA resolved for that startup. The branch choice is not retained across reloads; the player chooses again.
+The selected branch is pinned to the commit SHA resolved for that startup. The branch choice is retained only for the current browser tab session; it is not a durable account preference.
 
 ### 16.5 UI and ownership boundary
 
