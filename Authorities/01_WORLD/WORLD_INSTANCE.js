@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.35
+   Version: 1.7.36
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -352,7 +352,6 @@ export function createWorldInstance(options = {}) {
     );
     const destroyedFalseWalls = new Set();
     const falseWallRemovedObstacles = new Map();
-    const falseWallCutoutsByObstacle = new Map();
     const blockedYomaEdges = new Set(
         (mapData?.edges || [])
             .filter(edge => edge.type === "yoma")
@@ -721,18 +720,6 @@ export function createWorldInstance(options = {}) {
         });
     }
 
-    function getTileDoorOpeningProfile(authoredSegment) {
-        if (!authoredSegment) return doorOpeningProfile;
-        const { tileX, tileZ } = authoredSegment;
-        for (const direction of ["north", "east", "south", "west"]) {
-            const door = doorRecords.get(tileKey(tileX, tileZ) + "," + direction);
-            if (door?.openingProfile) return door.openingProfile;
-        }
-        // A False Wall has no physical door record of its own. Reuse the
-        // same canonical clear-aperture profile used by door construction.
-        return doorOpeningProfile;
-    }
-
     function addWallSpan(x1, z1, x2, z2, label) {
         const dx = x2 - x1;
         const dz = z2 - z1;
@@ -776,32 +763,6 @@ export function createWorldInstance(options = {}) {
         placementObstacles.push(wall);
     }
 
-    function rebuildFalseWallCutoutGeometry(wall, intervals) {
-        const original = wall.userData?.xanaduOriginalWallGeometry;
-        if (!original) return false;
-        if (!original.boundingBox) original.computeBoundingBox();
-        const bounds = original.boundingBox;
-        const width = bounds.max.x - bounds.min.x, height = bounds.max.y - bounds.min.y, depth = bounds.max.z - bounds.min.z;
-        const low = -width/2, high = width/2, floorY = -height/2;
-        const openingTop = Math.min(height/2, floorY + doorOpeningProfile.clearHeight);
-        const sorted = intervals.map(v=>[Math.max(low,Math.min(v[0],v[1])),Math.min(high,Math.max(v[0],v[1]))]).filter(v=>v[1]-v[0]>0.0001).sort((a,b)=>a[0]-b[0]);
-        const merged=[]; for(const v of sorted){const p=merged[merged.length-1];if(p&&v[0]<=p[1]+0.0001)p[1]=Math.max(p[1],v[1]);else merged.push(v.slice());}
-        if(!merged.length)return false;
-        const shape=new THREE.Shape();shape.moveTo(low,floorY);
-        for(const v of merged){shape.lineTo(v[0],floorY);shape.lineTo(v[0],openingTop);shape.lineTo(v[1],openingTop);shape.lineTo(v[1],floorY);}
-        shape.lineTo(high,floorY);shape.lineTo(high,height/2);shape.lineTo(low,height/2);shape.closePath();
-        const geometry=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:1,steps:1});geometry.translate(0,0,-depth/2);applyWorldUnitUVs(geometry,wall.position);
-        const previous=wall.geometry;wall.geometry=geometry;if(previous!==original)previous.dispose?.();return true;
-    }
-
-    function addFalseWallCutout(wall,interval,id) {
-        if(!wall?.geometry||!Array.isArray(interval)||interval.length!==2)return false;
-        if(!wall.userData.xanaduOriginalWallGeometry)wall.userData.xanaduOriginalWallGeometry=wall.geometry.clone();
-        const cuts=falseWallCutoutsByObstacle.get(wall)||new Map(),existing=cuts.get(id);
-        cuts.set(id,existing?[Math.min(existing[0],interval[0]),Math.max(existing[1],interval[1])]:interval.slice());
-        falseWallCutoutsByObstacle.set(wall,cuts);
-        return rebuildFalseWallCutoutGeometry(wall,[...cuts.values()]);
-    }
     function addAuthoredWallSegment(x1, z1, x2, z2, label) {
         const dx = x2 - x1;
         const dz = z2 - z1;
@@ -2704,20 +2665,6 @@ export function createWorldInstance(options = {}) {
             if (!placementObstacles.includes(obstacle)) placementObstacles.push(obstacle);
         }
         falseWallRemovedObstacles.delete(id);
-        for (const [obstacle, cuts] of [...falseWallCutoutsByObstacle.entries()]) {
-            cuts.delete(id);
-            if (cuts.size) rebuildFalseWallCutoutGeometry(obstacle,[...cuts.values()]);
-            else {
-                const original = obstacle.userData?.xanaduOriginalWallGeometry;
-                if (original) {
-                    const previous = obstacle.geometry;
-                    obstacle.geometry = original;
-                    delete obstacle.userData.xanaduOriginalWallGeometry;
-                    if (previous !== original) previous.dispose?.();
-                }
-                falseWallCutoutsByObstacle.delete(obstacle);
-            }
-        }
         const segments = resolveFalseWallSegments(id);
         if (!segments.length) return false;
         if (id.startsWith("false_wall_segment_")) {
@@ -2793,86 +2740,29 @@ export function createWorldInstance(options = {}) {
             const object = observationTargetById.get(id);
             const record = object && observationTargets.get(object);
             if (!record || record.type !== "false_wall" || destroyedFalseWalls.has(id)) return false;
-            scene.updateMatrixWorld(true);
             const targetSegments = object.isMesh ? [object] : object.children.filter(child => child.isMesh);
             if (!targetSegments.length) return false;
-            const plannedCuts = [];
+
+            // DEMOLISH removes each complete registered physical wall span
+            // touched by the False Wall target. No aperture or replacement
+            // geometry is generated.
+            const matchedObstacles = new Set();
             for (const targetSegment of targetSegments) {
-                // Tile registration resolves the False Wall to its authored
-                // physical segment. The reusable door aperture supplies only
-                // the opening dimensions; no door panel or frame is spawned.
-                const authoredSegment = targetSegment.userData.xanaduAuthoredSegment;
-                const tileDoorProfile = getTileDoorOpeningProfile(authoredSegment);
-                const targetLength = Math.hypot(authoredSegment.x2 - authoredSegment.x1, authoredSegment.z2 - authoredSegment.z1);
-                const apertureWidth = Math.min(tileDoorProfile.clearWidth, targetLength);
-                if (apertureWidth <= 0.0001) return false;
                 const wallMatches = findRegisteredFalseWallObstacles(targetSegment);
-                if (!wallMatches.length) return false;
-                for (const match of wallMatches) {
-                    const intervalStart = -apertureWidth / 2 - match.wallCenterOffset;
-                    const intervalEnd = apertureWidth / 2 - match.wallCenterOffset;
-                    const clippedStart = Math.max(intervalStart, match.overlapStart - match.wallCenterOffset);
-                    const clippedEnd = Math.min(intervalEnd, match.overlapEnd - match.wallCenterOffset);
-                    if (clippedEnd - clippedStart <= 0.0001) continue;
-                    plannedCuts.push({ obstacle: match.mesh, interval: [clippedStart, clippedEnd] });
-                }
+                const activeMatches = wallMatches
+                    .map(match => match.mesh)
+                    .filter(mesh => mesh?.parent === world);
+                if (!activeMatches.length) return false;
+                for (const obstacle of activeMatches) matchedObstacles.add(obstacle);
             }
-            // Apply one combined cut per physical wall mesh. Snapshot every
-            // touched mesh and cut registry first so a geometry-build failure
-            // cannot leave a partially demolished multi-segment False Wall.
-            const cutsByObstacle = new Map();
-            for (const cut of plannedCuts) {
-                const intervals = cutsByObstacle.get(cut.obstacle) || [];
-                intervals.push(cut.interval);
-                cutsByObstacle.set(cut.obstacle, intervals);
+            if (!matchedObstacles.size) return false;
+
+            for (const obstacle of matchedObstacles) {
+                world.remove(obstacle);
+                const obstacleIndex = placementObstacles.indexOf(obstacle);
+                if (obstacleIndex >= 0) placementObstacles.splice(obstacleIndex, 1);
             }
-            const snapshots = new Map();
-            for (const obstacle of cutsByObstacle.keys()) {
-                snapshots.set(obstacle, {
-                    geometry: obstacle.geometry.clone(),
-                    originalGeometry: obstacle.userData.xanaduOriginalWallGeometry,
-                    hadOriginalGeometry: Object.prototype.hasOwnProperty.call(
-                        obstacle.userData,
-                        "xanaduOriginalWallGeometry"
-                    ),
-                    cuts: falseWallCutoutsByObstacle.has(obstacle)
-                        ? new Map(falseWallCutoutsByObstacle.get(obstacle))
-                        : null
-                });
-            }
-            try {
-                for (const [obstacle, intervals] of cutsByObstacle) {
-                    const interval = [
-                        Math.min(...intervals.map(value => value[0])),
-                        Math.max(...intervals.map(value => value[1]))
-                    ];
-                    if (!addFalseWallCutout(obstacle, interval, id)) {
-                        throw new Error("False Wall cutout geometry could not be rebuilt.");
-                    }
-                }
-            } catch (error) {
-                for (const [obstacle, snapshot] of snapshots) {
-                    if (obstacle.geometry !== snapshot.geometry) {
-                        obstacle.geometry?.dispose?.();
-                        obstacle.geometry = snapshot.geometry;
-                    }
-                    if (snapshot.hadOriginalGeometry) {
-                        obstacle.userData.xanaduOriginalWallGeometry = snapshot.originalGeometry;
-                    } else {
-                        delete obstacle.userData.xanaduOriginalWallGeometry;
-                    }
-                    if (snapshot.cuts) {
-                        falseWallCutoutsByObstacle.set(obstacle, snapshot.cuts);
-                    } else {
-                        falseWallCutoutsByObstacle.delete(obstacle);
-                    }
-                }
-                console.error("[XANADU] False Wall demolition was rolled back.", error);
-                return false;
-            }
-            for (const snapshot of snapshots.values()) {
-                snapshot.geometry.dispose?.();
-            }
+            falseWallRemovedObstacles.set(id, [...matchedObstacles]);
             destroyedFalseWalls.add(id);
             world.remove(object);
             removeObservationTarget(id);
