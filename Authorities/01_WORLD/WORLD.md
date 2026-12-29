@@ -224,4 +224,4 @@ World Authority exposes the narrow lifecycle and tile-selection API:
 - `removeStalkerFootprintDecal(id)`
 - `findNearestWalkableTileOutsideView(x, z)`
 
-CORE selects the nearest walkable, unoccupied floor tile outside the active camera frustum when the existing `stalkerSpawnMarker` first activates. It no longer assumes the tile directly behind the Player is usable. The decal then advances along the recorded route on successful in-room Player movement and is removed when the Stalker manifestation begins. There is no separate footprint marker placement. The decal is presentation-only and is not part of World persistence.
+CORE selects the nearest walkable, unoccupied floor tile where the complete 1 × 1 tile bounds are outside the active camera frustum when the existing `stalkerSpawnMarker` first activates. It no longer assumes the tile directly behind the Player is usable. The decal then advances along the recorded route on successful in-room Player movement and is removed when the Stalker manifestation begins. There is no separate footprint marker placement. The decal is presentation-only and is not part of World persistence.
