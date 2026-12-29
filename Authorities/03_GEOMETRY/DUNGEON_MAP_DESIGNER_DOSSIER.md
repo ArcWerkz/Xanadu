@@ -19,7 +19,7 @@ The Dungeon Map Designer is the authoring interface for Xanadu dungeon maps and 
 
 ## 2. Workspace and layout
 
-The Designer is a desktop-first, responsive workspace:
+The Designer is a desktop-first, responsive workspace presented as the **Xanadu Map Authoring Suite**:
 - Top application bar: editing and document actions, including undo, erase, object erase, Player Position rotation/removal, clear, and export actions.
 - Left Toolbox: Terrain, Backdrop Paint, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions (eight independently collapsible groups). Tool groups are independently collapsible; tool panels start closed to preserve map width.
 - Central map viewport: checkerboard work surface and pixelated canvas, clipped to its viewport. Zoom and pan do not change map coordinates or authoring semantics.
@@ -53,7 +53,7 @@ The File dropdown is positioned immediately left of Toolbox controls and provide
 | Export Map · XMAP | Exports the complete multi-floor dungeon as one ZIP-based XMAP archive. |
 | Export Map · BMP | Exports the active floor BMP plus matching `.mapdata` sidecar. |
 | Share Map | Creates an XMAP and uses the operating-system share sheet when Web Share file support exists; otherwise downloads the XMAP. Destinations such as email/Bluetooth depend on device share targets. |
-| Git-commit | Uploads the current whole-dungeon XMAP as one file into `Authorities/03_GEOMETRY/MAPS/<id>.xmap` on a branch selected from the live GitHub branch list. The current suite branch is preselected when available; the target path remains fixed to the Maps directory. Requires a fine-grained GitHub token with Contents: Read and write for `ArcWerkz/Xanadu`; token is requested at action time and is not stored in browser storage or map data. Existing files are updated using their current blob SHA. |
+| Git-commit | Uploads the current whole-dungeon XMAP as one file into `Authorities/03_GEOMETRY/MAPS/<id>.xmap` on a branch selected from the live GitHub branch list. The current suite branch is preselected when available; the target path remains fixed to the Maps directory. The Map-Map applet's four panes can each be popped out as movable, resizable in-application windows and docked back into the workspace. Requires a fine-grained GitHub token with Contents: Read and write for `ArcWerkz/Xanadu`; token is requested at action time and is not stored in browser storage or map data. Existing files are updated using their current blob SHA. |
 | Import BMP | Imports raw BMP terrain and edge channels as a working base; deliberately ignores sidecars. |
 
 Git-commit is one XMAP file per operation. It does not upload a loose BMP/sidecar pair or multiple files atomically. Network access and GitHub authorization are required.
@@ -127,3 +127,10 @@ When a test is performed, record its environment, exact operation, result, and a
 - Added an explicit YES / NO confirmation dialog that displays the selected branch and exact `Authorities/03_GEOMETRY/MAPS/<id>.xmap` destination before writing.
 - The token is used only for the request and is not saved. Existing-file SHA lookup and create/update behavior remain intact. Cancelling does not write repository data.
 - Source inspection confirms branch enumeration, selected-branch validation, selected-branch destination lookup, and the same selected branch in the Contents API payload. Authenticated network execution and upload remain unverified.
+
+
+### 2026-12-29 — Map Authoring Suite detachable preview windows
+- Renamed the document and application header to **Xanadu — Map Authoring Suite**.
+- Added POPOUT / DOCK controls to the Map-Map Room View, Prop Browser, Structure Editor, and Object Lighting / Ambient panes.
+- Detached panes remain the original DOM nodes, retaining their controls and active preview/editor instances. They can be dragged by their title bars, resized, and docked back. Closing Map-Map restores all panes to the grid.
+- This is an in-app window system, not separate OS/browser windows. Source inspection only; browser drag, resize, and WebGL interaction remain unverified.
