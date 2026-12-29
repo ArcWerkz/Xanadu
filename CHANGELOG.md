@@ -4895,3 +4895,9 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Existing False Wall target geometry, 2.0-unit opening, full wall thickness, upper lintel, and persistence restoration are unchanged.
 - False-object Eye target registration and CORE action routes were audited; the six deceptive object types retain their existing distinct actions and outcomes. No unrelated false-object behavior was changed.
 - Source-level verification only; no live browser or in-game test was performed.
+
+## 2026-12-29 — Repair Map Designer runtime Room View module loading
+
+- Updated the Dungeon Map Designer's runtime Room View dynamic import of `WORLD_INSTANCE.js` to use the explicit `refs/heads/` raw-GitHub URL for `Performance/garbage-collection`, removing ambiguity from the slash-containing branch name.
+- Updated the Geometry dossier and Dungeon Builder changelog. No World Instance implementation, geometry, or map data changed.
+- Repository and dependency URLs were checked; browser Room View rendering still requires runtime verification.
