@@ -295,7 +295,11 @@ export function createRuntimeStateBlobReceptacle({
         },
         async readBlob(token) {
             const blob = await storage.getBlob(token);
-            if (!blob || blob.payloadHash !== await hash(blob.payload)) throw new Error("[XANADU] Runtime blob is missing or failed integrity verification.");
+            if (!blob || blob.blobToken !== token ||
+                blob.blobToken !== "runtime://sha256/" + blob.payloadHash ||
+                blob.payloadHash !== await hash(blob.payload)) {
+                throw new Error("[XANADU] Runtime blob is missing or failed integrity verification.");
+            }
             return validateFile(blob.payload, sessionId);
         },
         async readLatestRevisionRecord() {
