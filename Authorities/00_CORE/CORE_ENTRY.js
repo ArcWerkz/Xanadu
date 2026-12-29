@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.185
+   Version: 1.9.186
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1017,23 +1017,29 @@ function processStalkerRoomStep(playerState) {
         if (pending.footsteps && pending.ambushPending) return true;
         if (pending.footsteps) {
             pending.ambushPending = true;
-            const queued = updateStalkerFootsteps(
-                pending,
-                playerState,
-                pending.stepsInsideRoom + 1,
-                () => {
-                    pending.ambushPending = false;
-                    try {
-                        if (!beginStalkerEncounter(pending, playerState, "room-ambush")) {
-                            console.warn("[XANADU] Stalker Footsteps reached the Player but the manifestation did not begin.");
+            const arrivalStepCount = ++pending.stepsInsideRoom;
+            let queued = false;
+            try {
+                queued = updateStalkerFootsteps(
+                    pending,
+                    playerState,
+                    arrivalStepCount,
+                    () => {
+                        pending.ambushPending = false;
+                        try {
+                            if (!beginStalkerEncounter(pending, playerState, "room-ambush")) {
+                                console.warn("[XANADU] Stalker Footsteps reached the Player but the manifestation did not begin.");
+                            }
+                        } catch (error) {
+                            console.error("[XANADU] Stalker Footsteps encounter could not begin.", error);
+                        } finally {
+                            hostileBlobRuntime?.captureNow?.("stalker-footsteps-arrival", "CORE_ENTRY");
                         }
-                    } catch (error) {
-                        console.error("[XANADU] Stalker Footsteps encounter could not begin.", error);
-                    } finally {
-                        hostileBlobRuntime?.captureNow?.("stalker-footsteps-arrival", "CORE_ENTRY");
                     }
-                }
-            );
+                );
+            } catch (error) {
+                console.error("[XANADU] Stalker Footsteps final approach failed.", error);
+            }
             if (queued) return true;
             pending.ambushPending = false;
         }
