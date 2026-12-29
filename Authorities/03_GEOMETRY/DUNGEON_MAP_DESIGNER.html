@@ -331,7 +331,7 @@ function makeObjectPalette(){
   }
 }
 makeObjectPalette();
-function makeBackdropPalette(){const root=document.getElementById("backdropPalette");for(const [id,label,color] of [["village","Village","#9b7653"],["mountains","Mountains","#78818d"],["forest","Forest","#426b4a"],["ruins","Ruins","#8c8172"],["clutter","Junk / Clutter","#b18a52"],["erase","Erase Backdrop","#30343a"]]){const button=document.createElement("button");button.className="tool";button.type="button";button.dataset.tip="Paint "+label+" presentational scenery anchors.";button.innerHTML='<span class="swatch" style="background:'+color+'"></span><span>'+label+'</span>';activateTool(button,id,"backdrop");button.addEventListener("click",()=>{if(id!=="erase")document.getElementById("backdropPreset").value=id;});root.appendChild(button);}}
+function makeBackdropPalette(){const root=document.getElementById("backdropPalette");for(const [id,label,color] of [["village","Village","#9b7653"],["mountains","Mountains","#78818d"],["forest","Forest","#426b4a"],["ruins","Ruins","#8c8172"],["clutter","Junk / Clutter","#b18a52"],["erase","Erase Backdrop","#30343a"]]){const button=document.createElement("button");button.className="tool";button.type="button";button.dataset.toolId=id;button.dataset.tip="Paint "+label+" presentational scenery anchors.";button.innerHTML='<span class="swatch" style="background:'+color+'"></span><span>'+label+'</span>';activateTool(button,id,"backdrop");button.addEventListener("click",()=>{if(id!=="erase")document.getElementById("backdropPreset").value=id;});root.appendChild(button);}}
 document.getElementById("backdropPreset").addEventListener("change",event=>{const button=document.querySelector('#backdropPalette [data-tool-id="'+event.target.value+'"]');button?.click();});
 makeBackdropPalette();
 function makeTransitionPalette(){const root=document.getElementById("transitionPalette");for(const [id,color,label] of TRANSITION_TOOLS){const b=document.createElement("button");b.className="tool";b.type="button";b.dataset.tip=TOOL_TIPS[id]||label;b.innerHTML='<span class="swatch" style="background:'+color+'"></span><span>'+label+'</span>';activateTool(b,id,"transition");root.appendChild(b);}}
@@ -1384,7 +1384,7 @@ async function renderMapMapViewfinder(placementKey){
     syncActiveFloor();
     const floor=floorLayers[activeFloorIndex];
     if(!floor)throw new Error("No active floor is available.");
-    if(!mapMapWorldModulePromise)mapMapWorldModulePromise=import("https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@29653864c08e024cd82367f88e7fa3fd031460a5/Authorities/01_WORLD/WORLD_INSTANCE.js");
+    if(!mapMapWorldModulePromise)mapMapWorldModulePromise=import("https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@b6571097c7ed3a704658f37b45bb2278671a0f2b/Authorities/01_WORLD/WORLD_INSTANCE.js");
     const [{createWorldInstance}]=await Promise.all([mapMapWorldModulePromise]);
     if(token!==mapMapPreviewToken)return;
     const tiles=[];
