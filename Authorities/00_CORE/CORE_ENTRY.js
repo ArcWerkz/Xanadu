@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.175
+   Version: 1.9.176
 
    Responsibilities:
    - Register all runtime authorities.
@@ -3407,7 +3407,7 @@ async function executeHoundDisciplineSkill(action) {
         if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) {
             throw new Error("Eat requires a living enemy target.");
         }
-        const success = Math.random() < 0.65;
+        const success = Math.random() < HIGH_CHANCE;
         if (success) {
             const damage = applyCombatDamage(target.id, 1, "hound");
             const hpRestored = Math.min(3, hound.maxHp - hound.hp);
@@ -3902,7 +3902,7 @@ async function executePlayerClassAbility(action) {
         const damage = applyCombatDamage(targetId, fire ? 2 : 1, "player", false, false, "might");
         const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
         const effects = [{ type: "damage", targetId, amount: damage.damage, element: fire ? "fire" : "ice" }];
-        if (latestTarget && latestTarget.vitals?.hp > 0 && fire && Math.random() < 0.65) {
+        if (latestTarget && latestTarget.vitals?.hp > 0 && fire && Math.random() < HIGH_CHANCE) {
             BATTLE_AUTHORITY.updateParticipant(targetId, {
                 conditions: [...(latestTarget.conditions || []).filter(condition => condition.type !== "burn"), { type: "burn", sourceId: "player", damagePerTurn: 1, remainingTurns: 2, damageType: "fire" }]
             });
