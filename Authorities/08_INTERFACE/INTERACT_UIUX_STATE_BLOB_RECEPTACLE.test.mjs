@@ -191,3 +191,21 @@ test("future persistence models can register both a reader and a commit source",
     await runtime.close();
     assert.equal(listeners.size, 0);
 });
+
+
+test("UI/UX event history is returned in session order with a bounded tail", async () => {
+    const storage = createMemoryInteractUiuxBlobStorage();
+    const receptacle = createInteractUiuxStateBlobReceptacle({
+        sessionId: "uiux-event-history",
+        storage,
+        idFactory: (() => { let id = 0; return () => "uiux-event-" + (++id); })(),
+        clock: (() => { let time = 100; return () => ++time; })()
+    });
+    for (let index = 0; index < 4; index += 1) {
+        await receptacle.captureCommitted({ schemaVersion: 1, index }, { reason: "test-" + index, source: ["test"] });
+    }
+    const events = await receptacle.getEvents(2);
+    assert.equal(events.length, 2);
+    assert.deepEqual(events.map(event => event.reason), ["test-2", "test-3"]);
+    assert.deepEqual(events.map(event => event.sequence), [3, 4]);
+});
