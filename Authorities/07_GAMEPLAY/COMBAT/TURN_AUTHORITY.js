@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.20";
+const AUTHORITY_VERSION = "1.3.21";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -27,8 +27,8 @@ function createTurnAuthority(dependencies = {}) {
         playerBonusActions: 0,
         playerActionConsumed: false,
         pressTurns: {
-            party: { total: 0, remaining: 0, spent: 0, bonus: 0 },
-            enemy: { total: 0, remaining: 0, spent: 0, bonus: 0 }
+            party: { total: 0, remaining: 0, spent: 0, bonus: 0, glyphs: [] },
+            enemy: { total: 0, remaining: 0, spent: 0, bonus: 0, glyphs: [] }
         },
 
         advancing: false,
@@ -114,52 +114,75 @@ function createTurnAuthority(dependencies = {}) {
         ).length;
     }
 
-    function resetPressTurnPool(side, count = 0) {
+    function getLivingActorIds(side) {
+        return getParticipants().filter(participant => participant.side === side && isAlive(participant))
+            .map(participant => participant.id);
+    }
+
+    function resetPressTurnPool(side, count = 0, actorIds = null) {
         const total = Math.max(0, Math.floor(Number(count) || 0));
-        state.pressTurns[side] = { total, remaining: total, spent: 0, bonus: 0 };
+        const ids = Array.isArray(actorIds) ? actorIds : getLivingActorIds(side).slice(0, total);
+        const glyphs = ids.slice(0, total).map(actorId => ({ actorId, spent: false, bonus: false }));
+        state.pressTurns[side] = { total: glyphs.length, remaining: glyphs.length, spent: 0, bonus: 0, glyphs };
     }
 
     function clearPressTurnPools() {
-        resetPressTurnPool("party", 0);
-        resetPressTurnPool("enemy", 0);
+        resetPressTurnPool("party", 0, []);
+        resetPressTurnPool("enemy", 0, []);
     }
 
-    function reconcilePartyPressTurns(companionCount) {
+    function reconcilePartyPressTurns(companionIds) {
         const pool = state.pressTurns.party;
-        const remaining = Math.max(0, Math.floor(Number(companionCount) || 0));
-        pool.total = pool.spent + remaining;
-        pool.remaining = remaining;
+        const spentGlyphs = pool.glyphs.filter(glyph => glyph.spent);
+        const remainingIds = Array.isArray(companionIds) ? companionIds : [];
+        const remainingGlyphs = remainingIds.map(actorId => {
+            const existing = pool.glyphs.find(glyph => glyph.actorId === actorId && !glyph.spent);
+            return existing || { actorId, spent: false, bonus: false };
+        });
+        const bonusGlyphs = pool.glyphs.filter(glyph => glyph.bonus && !glyph.spent &&
+            !remainingIds.includes(glyph.actorId));
+        pool.glyphs = [...spentGlyphs, ...remainingGlyphs, ...bonusGlyphs];
+        pool.spent = spentGlyphs.length;
+        pool.remaining = pool.glyphs.length - pool.spent;
+        pool.total = pool.glyphs.length;
+        pool.bonus = pool.glyphs.filter(glyph => glyph.bonus).length;
     }
 
-    function addPressTurnActions(side, count = 1) {
+    function addPressTurnActions(side, count = 1, actorId = null) {
         const pool = state.pressTurns[side];
         const amount = Math.max(0, Math.floor(Number(count) || 0));
-        if (!pool || amount < 1) return false;
+        if (!pool || amount < 1 || typeof actorId !== "string" || !actorId.trim()) return false;
+        for (let index = 0; index < amount; index += 1) {
+            pool.glyphs.push({ actorId, spent: false, bonus: true });
+        }
         pool.total += amount;
         pool.remaining += amount;
         pool.bonus += amount;
         return true;
     }
 
-    function consumePressTurnActionInternal(side) {
+    function consumePressTurnActionInternal(side, actorId) {
         const pool = state.pressTurns[side];
-        if (!pool || pool.remaining < 1) return false;
+        if (!pool || pool.remaining < 1 || typeof actorId !== "string") return false;
+        const glyph = pool.glyphs.find(item => item.actorId === actorId && !item.spent);
+        if (!glyph) return false;
+        glyph.spent = true;
         pool.remaining -= 1;
         pool.spent += 1;
         return true;
     }
 
     function consumePressTurnAction(side, actorId = null) {
-        if (!isBattleActive()) return false;
+        if (!isBattleActive() || typeof actorId !== "string" || !actorId.trim()) return false;
         if (side === "party") {
             if (state.phase === TURN_PHASES.PLAYER) {
                 if (actorId !== "player" || state.playerActionConsumed) return false;
             } else if (state.phase === TURN_PHASES.DOG) {
-                if (actorId && !state.activeActorIds.includes(actorId)) return false;
+                if (!state.activeActorIds.includes(actorId)) return false;
             } else return false;
         }
-        if (side === "enemy" && state.phase !== TURN_PHASES.ENEMY) return false;
-        const consumed = consumePressTurnActionInternal(side);
+        if (side === "enemy" && (state.phase !== TURN_PHASES.ENEMY || !state.activeActorIds.includes(actorId))) return false;
+        const consumed = consumePressTurnActionInternal(side, actorId);
         if (consumed) {
             if (side === "party" && state.phase === TURN_PHASES.PLAYER && actorId === "player") {
                 state.playerActionConsumed = true;
@@ -173,6 +196,9 @@ function createTurnAuthority(dependencies = {}) {
         if (side !== "party" || state.phase !== TURN_PHASES.PLAYER ||
             actorId !== "player" || !state.playerActionConsumed || !isBattleActive()) return false;
         const pool = state.pressTurns.party;
+        const glyph = pool.glyphs.find(item => item.actorId === actorId && item.spent);
+        if (!glyph) return false;
+        glyph.spent = false;
         pool.remaining += 1;
         pool.spent = Math.max(0, pool.spent - 1);
         state.playerActionConsumed = false;
@@ -180,13 +206,19 @@ function createTurnAuthority(dependencies = {}) {
         return true;
     }
 
-    function grantCompanionBonusAction(count = 1) {
+    function setActiveActor(actorId) {
+        if (!isBattleActive() || typeof actorId !== "string" || !actorId.trim()) return false;
+        if (!state.activeActorIds.includes(actorId)) return false;
+        if (state.activeActorId === actorId) return true;
+        state.activeActorId = actorId;
+        publish();
+        return true;
+    }
+
+    function grantCompanionBonusAction(count = 1, actorId = state.activeActorId) {
         if (state.phase !== TURN_PHASES.DOG || !isBattleActive()) return false;
-        const granted = addPressTurnActions("party", count);
-        if (granted) {
-            state.revision += 1;
-            notifySubscribers(getState());
-        }
+        const granted = addPressTurnActions("party", count, actorId);
+        if (granted) publish();
         return granted;
     }
 
@@ -370,7 +402,7 @@ function createTurnAuthority(dependencies = {}) {
             return beginPlayerPhase();
         }
 
-        reconcilePartyPressTurns(companions.length);
+        reconcilePartyPressTurns(companions.map(participant => participant.id));
 
         if (companions.length === 0) {
             return beginEnemyPhase();
@@ -765,8 +797,8 @@ function createTurnAuthority(dependencies = {}) {
             playerBonusActions: state.playerBonusActions,
             playerActionConsumed: state.playerActionConsumed,
             pressTurns: Object.freeze({
-                party: Object.freeze({ ...state.pressTurns.party }),
-                enemy: Object.freeze({ ...state.pressTurns.enemy })
+                party: Object.freeze({ ...state.pressTurns.party, glyphs: Object.freeze(state.pressTurns.party.glyphs.map(glyph => Object.freeze({ ...glyph }))) }),
+                enemy: Object.freeze({ ...state.pressTurns.enemy, glyphs: Object.freeze(state.pressTurns.enemy.glyphs.map(glyph => Object.freeze({ ...glyph }))) })
             }),
             advancing: state.advancing,
             error: state.error,
@@ -780,7 +812,7 @@ function createTurnAuthority(dependencies = {}) {
             phase: state.phase, round: state.round, activeActorId: state.activeActorId,
             activeActorIds: [...state.activeActorIds], actionRequired: state.actionRequired,
             playerBonusActions: state.playerBonusActions, playerActionConsumed: state.playerActionConsumed,
-            pressTurns: { party: { ...state.pressTurns.party }, enemy: { ...state.pressTurns.enemy } }
+            pressTurns: { party: { ...state.pressTurns.party, glyphs: state.pressTurns.party.glyphs.map(glyph => ({ ...glyph })) }, enemy: { ...state.pressTurns.enemy, glyphs: state.pressTurns.enemy.glyphs.map(glyph => ({ ...glyph })) } }
         };
     }
 
@@ -801,7 +833,23 @@ function createTurnAuthority(dependencies = {}) {
                 throw new TypeError("Invalid " + side + " Press Turn pool.");
             }
             if (pool.remaining + pool.spent !== pool.total) throw new TypeError("Inconsistent " + side + " Press Turn pool.");
-            pools[side] = { total: pool.total, remaining: pool.remaining, spent: pool.spent, bonus: pool.bonus };
+            const legacyIds = getLivingActorIds(side);
+            const glyphs = Array.isArray(pool.glyphs) ? pool.glyphs.map(glyph => {
+                if (!glyph || typeof glyph.actorId !== "string" || !glyph.actorId.trim() ||
+                    typeof glyph.spent !== "boolean" || typeof glyph.bonus !== "boolean") {
+                    throw new TypeError("Invalid " + side + " Press Turn actor registration.");
+                }
+                return { actorId: glyph.actorId, spent: glyph.spent, bonus: glyph.bonus };
+            }) : legacyIds.slice(0, pool.total).map((actorId, index) => ({
+                actorId, spent: index < pool.spent, bonus: index >= pool.total - pool.bonus
+            }));
+            if (glyphs.length !== pool.total ||
+                glyphs.filter(glyph => glyph.spent).length !== pool.spent ||
+                glyphs.filter(glyph => !glyph.spent).length !== pool.remaining ||
+                glyphs.filter(glyph => glyph.bonus).length !== pool.bonus) {
+                throw new TypeError("Inconsistent " + side + " Press Turn actor registrations.");
+            }
+            pools[side] = { total: pool.total, remaining: pool.remaining, spent: pool.spent, bonus: pool.bonus, glyphs };
         }
         return {
             phase: input.phase, round: input.round, activeActorId: input.activeActorId,
@@ -818,7 +866,7 @@ function createTurnAuthority(dependencies = {}) {
             phase: value.phase, round: value.round, activeActorId: value.activeActorId,
             activeActorIds: [...value.activeActorIds], actionRequired: value.actionRequired,
             playerBonusActions: value.playerBonusActions, playerActionConsumed: value.playerActionConsumed,
-            pressTurns: { party: { ...value.pressTurns.party }, enemy: { ...value.pressTurns.enemy } },
+            pressTurns: { party: { ...value.pressTurns.party, glyphs: value.pressTurns.party.glyphs.map(glyph => ({ ...glyph })) }, enemy: { ...value.pressTurns.enemy, glyphs: value.pressTurns.enemy.glyphs.map(glyph => ({ ...glyph })) } },
             advancing: false, error: null
         });
         state.revision += 1;
@@ -859,7 +907,7 @@ function createTurnAuthority(dependencies = {}) {
         const amount = Math.max(0, Math.floor(Number(count) || 0));
         if (state.phase !== TURN_PHASES.PLAYER || !isBattleActive() || amount < 1) return false;
         state.playerBonusActions += amount;
-        addPressTurnActions("party", amount);
+        addPressTurnActions("party", amount, "player");
         publish();
         return true;
     }
@@ -953,6 +1001,7 @@ function createTurnAuthority(dependencies = {}) {
         getCurrentPhase,
         getActiveActor,
         getActiveParticipants,
+        setActiveActor,
 
         isPlayerTurn,
         grantPlayerBonusAction,
