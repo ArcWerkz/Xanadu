@@ -554,9 +554,21 @@ function snapWallTrace(event){
   const px=Math.max(0,Math.min(canvas.width,(event.clientX-rect.left)*sx));
   const py=Math.max(0,Math.min(canvas.height,(event.clientY-rect.top)*sy));
   const gx=Math.max(0,Math.min(width,px/CELL)),gz=Math.max(0,Math.min(height,py/CELL));
-  // Trace anchors always land on grid intersections. commitWallTrace subdivides
-  // each orthogonal run into full, one-cell-edge wall segments.
-  return {x:Math.round(gx),z:Math.round(gz),axis:"point"};
+  let best={x:Math.round(gx),z:Math.round(gz),axis:"point"},bestDistance=0.18;
+  // Every independent segment contributes endpoint, quarter, midpoint and
+  // three-quarter connection nodes. Resolve against the actual segment, not
+  // its bounding box, so angled continuations adhere to authored geometry.
+  for(const wall of walls.values()){
+    if(wall?.kind!=="segment")continue;
+    const x1=wall.x1+.5,z1=wall.z1+.5,x2=wall.x2+.5,z2=wall.z2+.5;
+    const dx=x2-x1,dz=z2-z1,lengthSquared=dx*dx+dz*dz;
+    if(lengthSquared<0.000001)continue;
+    for(const fraction of [0,0.25,0.5,0.75,1]){
+      const x=x1+dx*fraction,z=z1+dz*fraction,distance=Math.hypot(gx-x,gz-z);
+      if(distance<bestDistance){bestDistance=distance;best={x,z,axis:"point"};}
+    }
+  }
+  return best;
 }
 function appendWallTracePoint(next){
   const points=wallSegmentPreview?.points;if(!points?.length)return;
@@ -605,8 +617,18 @@ function commitWallTrace(){
   for(let i=1;i<points.length;i++){
     const a=points[i-1],b=points[i],dx=b.x-a.x,dz=b.z-a.z;
     if(Math.abs(dx)<0.0001&&Math.abs(dz)<0.0001)continue;
-    if(Math.abs(dx)>0.0001&&Math.abs(dz)>0.0001)continue;
-    const horizontal=Math.abs(dz)<0.0001,axis=horizontal?"h":"v";
+    const horizontal=Math.abs(dz)<0.0001,vertical=Math.abs(dx)<0.0001;
+    if(!horizontal&&!vertical){
+      // Angled joins remain independent XMAP wall records. Their endpoints
+      // use the same half-cell offset as orthogonal authored segments.
+      const segment={kind:"segment",x1:a.x-.5,z1:a.z-.5,x2:b.x-.5,z2:b.z-.5};
+      const duplicate=[...walls.values(),...segments].some(w=>w?.kind==="segment"&&
+        ((Math.hypot(w.x1-segment.x1,w.z1-segment.z1)<0.0001&&Math.hypot(w.x2-segment.x2,w.z2-segment.z2)<0.0001)||
+         (Math.hypot(w.x1-segment.x2,w.z1-segment.z2)<0.0001&&Math.hypot(w.x2-segment.x1,w.z2-segment.z1)<0.0001)));
+      if(!duplicate)segments.push(segment);
+      continue;
+    }
+    const axis=horizontal?"h":"v";
     const line=horizontal?a.z:a.x,start=horizontal?a.x:a.z,end=horizontal?b.x:b.z;
     const direction=end>=start?1:-1,low=Math.min(start,end),high=Math.max(start,end);
     for(let index=Math.floor(low);index<high-0.0001;index++){
