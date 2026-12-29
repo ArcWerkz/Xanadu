@@ -2089,6 +2089,15 @@ function recordSkillDefeats(targets = []) {
 
 function recordConsumedEnemy(enemy, actorName = "Dog") {
     if (!enemy || recordedEnemyDefeats.has(enemy.id)) return;
+    if (enemy.side !== "enemy") {
+        recordedEnemyDefeats.add(enemy.id);
+        if (actorName !== "Player") markAccessoryCompanionKill();
+        logCombat(`${enemy.name} was consumed by ${actorName}.`);
+        const player = GAME_STATE_AUTHORITY.getPlayerState();
+        GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
+        GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
+        return;
+    }
     createUnstableTalismanFromEmbalm(enemy);
     recordedEnemyDefeats.add(enemy.id);
     if (actorName !== "Player") markAccessoryCompanionKill();
@@ -2096,7 +2105,7 @@ function recordConsumedEnemy(enemy, actorName = "Dog") {
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
-    if (enemy.side === "enemy") BATTLE_AUTHORITY.removeParticipant(enemy.id);
+    BATTLE_AUTHORITY.removeParticipant(enemy.id);
     flushPendingEnemyRewards();
 }
 
