@@ -5,7 +5,7 @@
  * Persistence category only. Interact UI/UX is not a gameplay Authority.
  * Live ownership remains with the existing source authorities.
  */
-const RECEPTACLE_VERSION = "0.1.0";
+const RECEPTACLE_VERSION = "0.2.0";
 const BLOB_TYPE = "XANADU_INTERACT_UIUX_STATE_BLOB";
 const DATABASE_NAME = "xanadu-interact-uiux-state";
 const DATABASE_VERSION = 1;
@@ -96,6 +96,7 @@ export function createMemoryInteractUiuxBlobStorage() {
         async getBlob(token) { return clone(blobs.get(token) || null); },
         async getLatest(sessionId) { return clone(events.get(latestKeys.get(sessionId)) || null); },
         async getEvent(eventId) { for (const record of events.values()) if (record.eventId === eventId) return clone(record); return null; },
+        async getEvents(sessionId, limit = 100) { return [...events.values()].filter(record => record.sessionId === sessionId).sort((a,b) => a.sequence - b.sequence).slice(-Math.max(1,limit)).map(clone); },
         async commit({ blob, event }) {
             if (events.has(event.eventId)) throw new Error("Duplicate Interact UI/UX event identity.");
             const sequence = (counters.get(event.sessionId) || 0) + 1;
@@ -142,6 +143,11 @@ export function createIndexedDbInteractUiuxBlobStorage({ databaseName = DATABASE
             const db = await open(), tx = db.transaction("events", "readonly");
             const all = await request(tx.objectStore("events").getAll());
             return all.find(record => record.eventId === eventId) || null;
+        },
+        async getEvents(sessionId, limit = 100) {
+            const db = await open(), tx = db.transaction("events", "readonly");
+            const all = await request(tx.objectStore("events").getAll());
+            return all.filter(record => record.sessionId === sessionId).sort((a,b) => a.sequence - b.sequence).slice(-Math.max(1,limit));
         },
         async commit({ blob, event }) {
             const db = await open(), tx = db.transaction(["blobs", "events", "meta"], "readwrite");
@@ -236,6 +242,7 @@ export function createInteractUiuxStateBlobReceptacle({ storage = createIndexedD
         restoreExact,
         async getLatestEvent() { return storage.getLatest(sessionId); },
         async getEvent(eventId) { return storage.getEvent(eventId); },
+        async getEvents(limit = 100) { return storage.getEvents(sessionId, limit); },
         async flush() { await queue; }
     });
 }
