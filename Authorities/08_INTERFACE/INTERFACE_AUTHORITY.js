@@ -7952,7 +7952,7 @@ function validatePersistenceState(input) {
     const minimap = input.minimap || {};
     const inventory = input.inventory || {};
     const merchant = input.merchant || {};
-    const eventLog = input.eventLog || {};
+    const eventLog = input.eventLog || { minimized: false };
     const validNullableId = value => value == null || (typeof value === "string" && value.length <= 256);
     if ((input.brawlerStatusTab != null && typeof input.brawlerStatusTab !== "string") ||
         typeof input.disciplineSidebarExpanded !== "boolean" ||
