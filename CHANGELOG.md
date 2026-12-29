@@ -4536,3 +4536,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Documented Diagnostics as a non-owning debug/presentation surface, not a new persistence model.
 - Recorded the existing data sources for ZIP export and the non-destructive Refresh Logs cache-reinitialization behavior.
 - Clarified that Gameplay, Runtime, and Interact UI/UX remain the owning persistence sources; Runtime remains one file/handler with three segments.
+
+
+## 2026-12-28 — Soul Etcher Prime / Point Detonate routing
+
+- Prime is now a standalone Homunculus Arts skill (1 MP, no Player turn cost); the separate Prime / Detonate skill entry and button state have been removed.
+- Point becomes the Detonate verb on the first Player return after Primed Companions complete their next Companion turn. Detonate is routed through Point's Action Command and retains the existing detonation resolution.
+- Re-Genesis remains eligible on that same first Player return when the existing low-HP and living-flesh-clone conditions are met.
+- Crystallize's cast turn does not count; the active window expires on the third subsequent return to Player control.
+- Updated the Soul Etcher dossier, Skill Pool, Skill Ledger, Player Class Combat Authority, Interface Authority, and Interface dossier.
