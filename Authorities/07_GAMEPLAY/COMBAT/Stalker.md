@@ -120,6 +120,10 @@ CORE's Hostile snapshot copies the complete marker record, including the Footste
 
 The footprint presentation is not a new Stalker combat executor, Yōma category, or persistence authority. It is attached to the existing Stalker map marker and encounter path.
 
+## 7.1 Dedicated Stalker Battle Map room type
+
+The dedicated Stalker Battle Map room type is implemented as `stalkerRoom` with dark-grey `#404040` terrain. It is distinct from standard `battleRoom` and Boss `bossRoom` terrain. The Designer exposes it in Battle Floor room-type selection and Free Draw; Dungeon Builder parses and validates it; CORE_ENTRY **1.9.196** enforces Stalker-category arrival eligibility. Legacy `battleRoomDark` mapdata is normalized to `stalkerRoom`.
+
 ## 8. Verification status
 
 - Existing Room Ambush and Mimic Chest marker behavior is present in CORE source.
@@ -129,4 +133,4 @@ The footprint presentation is not a new Stalker combat executor, Yōma category,
 - The decal advances only on successful Player grid steps, animates over the Player's 380 ms movement window, and stops when movement stops.
 - On step 12, the decal reaches the Player's current tile and its completion callback starts the Stalker manifestation.
 - Inspector Eye acquisition and the Bakaneko grooming reveal remain unimplemented.
-- Source and workflow verification are recorded in the changelog; no claim of manual visual playtesting is made.
+- Dungeon Builder version **1.7.7**, CORE_ENTRY version **1.9.196**, and World Instance version **1.7.28** are the current source versions checked for this dossier pass. Source and workflow verification are recorded in the changelog; no claim of manual visual playtesting is made.
