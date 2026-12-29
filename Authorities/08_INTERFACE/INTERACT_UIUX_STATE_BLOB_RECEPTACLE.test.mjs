@@ -133,3 +133,31 @@ test("Interact UI/UX rejects malformed payloads and corrupted blobs", async () =
     corrupt = true;
     await assert.rejects(receptacle.readBlob(saved.blobToken), /integrity/);
 });
+
+test("Interact UI/UX transition restore rebinds presentation to current model context", async () => {
+    const ui = fakeInterface();
+    let modelContext = { Gameplay: { playerClass: "dosa", revision: 1 }, World: { mapId: "map-a" } };
+    const runtime = createInteractUiuxBlobRuntime({
+        sessionId: "uiux-transition-session",
+        interfaceAuthority: ui,
+        storage: createMemoryInteractUiuxBlobStorage(),
+        readModels: async () => structuredClone(modelContext)
+    });
+    await runtime.flush();
+    ui.change({ schemaVersion: 1, activePanel: "DOG" });
+    await runtime.flush();
+    const sourceEvent = await runtime.receptacle.getLatestEvent();
+    modelContext = { Gameplay: { playerClass: "dosa", revision: 2 }, World: { mapId: "map-b" } };
+    ui.change({ schemaVersion: 1, activePanel: "ABILITIES" });
+    await runtime.flush();
+    const result = await runtime.restorePresentation(sourceEvent.blobToken);
+    assert.equal(result.restored, true);
+    assert.equal(result.modelContextReconciled, true);
+    assert.equal(ui.getPersistenceState().activePanel, "DOG");
+    await runtime.flush();
+    const latest = await runtime.receptacle.getLatestEvent();
+    const restoredRecord = await runtime.receptacle.readBlob(latest.blobToken);
+    assert.deepEqual(restoredRecord.payload.modelContext, modelContext);
+    assert.equal(restoredRecord.payload.presentation.activePanel, "DOG");
+    await runtime.close();
+});
