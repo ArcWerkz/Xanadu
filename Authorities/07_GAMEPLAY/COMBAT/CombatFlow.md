@@ -54,8 +54,8 @@ Mercenary combat actions include Shoot, shared Guard, conditional elemental shot
 
 ## Enemy defeat, model despawn, and paced death processing — implementation
 
-- CORE_ENTRY **1.9.191** records the defeated enemy's Unstable Talisman outcome, kill count, and reward transaction, then removes the enemy participant from Battle Authority. Enemy consumption through the same enemy-defeat route also removes the hostile participant.
-- Yōma Battle Adapter **1.3.2** listens for Battle participant updates and removals. If a hostile participant reaches 0 HP or is removed, its matching generated battle model is removed from the World root immediately; surviving enemy models remain registered.
+- CORE_ENTRY **1.9.192** records the defeated enemy's Unstable Talisman outcome, kill count, and reward transaction, then removes the enemy participant from Battle Authority. Enemy consumption through the same enemy-defeat route also removes the hostile participant. Round-end damage-over-time cleanup skips the removed participant rather than throwing during the same death transaction.
+- Yōma Battle Adapter **1.3.3** reconciles both its registry and actual Yōma Instance Authority scene records against each Battle snapshot. A missing or defeated hostile participant causes only its matching encounter-scoped model to be removed from the World root; surviving enemy models remain registered. The adapter also reconciles an encounter that is already active when it starts.
 - Defeat/reward log transactions are processed sequentially with a **120 ms gap per enemy**. The existing Turn Authority phase-entry gate is held while this queue is active. Companion and Enemy actor processing waits for pending death transactions before advancing to the next actor, and battle victory/defeat resolution waits for the queue to drain.
 - Resource rewards and kill counters are applied when the defeat is recorded; the paced queue presents the defeat/reward messages and resolves Dog Subsume completion in enemy order. No Battle or Turn persistence schema change is made. Battle Authority **1.1.5** and Turn Authority **1.3.22** are unchanged.
 
