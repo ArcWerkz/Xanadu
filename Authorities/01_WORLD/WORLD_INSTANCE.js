@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.28
+   Version: 1.7.29
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -352,6 +352,7 @@ export function createWorldInstance(options = {}) {
     );
     const destroyedFalseWalls = new Set();
     const falseWallRemovedObstacles = new Map();
+    const falseWallCutoutsByObstacle = new Map();
     const blockedYomaEdges = new Set(
         (mapData?.edges || [])
             .filter(edge => edge.type === "yoma")
@@ -685,6 +686,35 @@ export function createWorldInstance(options = {}) {
         placementObstacles.push(wall);
     }
 
+    function rebuildFalseWallCutoutGeometry(wall, intervals) {
+        const original = wall.userData?.xanaduOriginalWallGeometry;
+        if (!original) return false;
+        if (!original.boundingBox) original.computeBoundingBox();
+        const bounds = original.boundingBox;
+        const width = bounds.max.x - bounds.min.x, height = bounds.max.y - bounds.min.y, depth = bounds.max.z - bounds.min.z;
+        const low = -width/2, high = width/2, floorY = -height/2, openingTop = Math.min(height/2,floorY+2);
+        const sorted = intervals.map(v=>[Math.max(low,Math.min(v[0],v[1])),Math.min(high,Math.max(v[0],v[1]))]).filter(v=>v[1]-v[0]>0.0001).sort((a,b)=>a[0]-b[0]);
+        const merged=[]; for(const v of sorted){const p=merged[merged.length-1];if(p&&v[0]<=p[1]+0.0001)p[1]=Math.max(p[1],v[1]);else merged.push(v.slice());}
+        if(!merged.length)return false;
+        const shape=new THREE.Shape();shape.moveTo(low,floorY);
+        for(const v of merged){shape.lineTo(v[0],floorY);shape.lineTo(v[0],openingTop);shape.lineTo(v[1],openingTop);shape.lineTo(v[1],floorY);}
+        shape.lineTo(high,floorY);shape.lineTo(high,height/2);shape.lineTo(low,height/2);shape.closePath();
+        const geometry=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:1,steps:1});geometry.translate(0,0,-depth/2);applyWorldUnitUVs(geometry,wall.position);
+        const previous=wall.geometry;wall.geometry=geometry;if(previous!==original)previous.dispose?.();return true;
+    }
+
+    function addFalseWallCutout(wall,targetBounds,id) {
+        if(!wall?.geometry||targetBounds.isEmpty())return false;
+        wall.updateWorldMatrix(true,false);
+        const center=targetBounds.getCenter(new THREE.Vector3()),local=wall.worldToLocal(center.clone()),size=targetBounds.getSize(new THREE.Vector3());
+        const half=Math.abs(Math.cos(wall.rotation.y))*size.x/2+Math.abs(Math.sin(wall.rotation.y))*size.z/2;
+        if(!wall.geometry.boundingBox)wall.geometry.computeBoundingBox();
+        const halfWall=(wall.geometry.boundingBox.max.x-wall.geometry.boundingBox.min.x)/2;
+        const interval=[Math.max(-halfWall,local.x-half),Math.min(halfWall,local.x+half)];if(interval[1]-interval[0]<=0.0001)return false;
+        if(!wall.userData.xanaduOriginalWallGeometry)wall.userData.xanaduOriginalWallGeometry=wall.geometry.clone();
+        const cuts=falseWallCutoutsByObstacle.get(wall)||new Map();cuts.set(id,interval);falseWallCutoutsByObstacle.set(wall,cuts);
+        return rebuildFalseWallCutoutGeometry(wall,[...cuts.values()]);
+    }
     function addAuthoredWallSegment(x1, z1, x2, z2, label) {
         const dx = x2 - x1;
         const dz = z2 - z1;
