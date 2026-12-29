@@ -59,12 +59,13 @@ Mystic Arts contains two disciplines. Each discipline is the organizational home
 ### Purification
 
 #### Purify
-- **Cost:** 2 MP and 1 Mirror charge.
+- **Cost:** All current MP and all 5 Light charges. Requires Light balance 5; does not spend or alter Mirror charges.
+- **Cooldown:** 3 complete Player turns after casting.
 - **Target:** One living enemy.
-- **Effect:** Low Chance (20%) to instantly kill the target.
-- **Failure:** Consumes one additional Mirror charge.
-- **Balance:** Gains 2 Light and subtracts 2 Dark.
-- **In-game target command:** purification.purify.<participantId>.
+- **Execution chain:** Medium Chance (40%) to instantly kill the selected target. Independently, Low Chance (20%) to damage all living enemy Yōma and Dog for 50% of each target's MAX HP. Either effect can resolve independently or both can resolve on the same cast.
+- **On kill:** If either Purify effect kills at least one Yōma, High Chance (75%) creates a Bakaneko Coin byproduct.
+- **Bakaneko Coin:** An implied automatic effect, not an inventory item or manual action. It lasts for the single Enemy round immediately following Purify. If incoming Enemy damage would reduce Player HP below 20% MAX HP, Medium Chance (40%) determines whether the Coin transforms that misfortune into survival. On success, Player cannot be defeated during that Enemy round; at its end, if HP is below 20% MAX HP, restore HP to exactly 20%. The Coin dissolves after use or unused when control returns to Player. Its presentation is an old macaroon cookie with a prestigious cat motif, expressing transformation and the translative nature of fortune into misfortune and back.
+- **In-game target command:** `purification.purify.<participantId>`.
 
 #### Osmose
 - **Cost:** 1 HP and 1 MP.
