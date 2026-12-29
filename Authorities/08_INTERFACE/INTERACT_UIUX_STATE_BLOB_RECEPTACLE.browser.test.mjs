@@ -58,6 +58,7 @@ try {
                 Battle: { persistenceVersion: "0.1.0", phase: "idle", turnRound: 0 }
             }
         };
+        const stable = value => Array.isArray(value) ? "[" + value.map(stable).join(",") + "]" : value && typeof value === "object" ? "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + stable(value[key])).join(",") + "}" : JSON.stringify(value);
         const store = createStore();
         const first = await store.captureCommitted(payload, { reason: "presentation-baseline", source: ["INTERFACE"] });
         const second = await store.captureCommitted(payload, { reason: "same-presentation", source: ["INTERFACE"], forceEvent: true });
@@ -68,7 +69,7 @@ try {
         const reopened = createStore();
         const recovered = await reopened.readBlob(first.blobToken);
         const latest = await reopened.getLatestEvent();
-        if (JSON.stringify(recovered.payload) !== JSON.stringify(payload) ||
+        if (stable(recovered.payload) !== stable(payload) ||
             latest.sequence !== 2 || latest.parentBlobToken !== first.blobToken) {
             throw new Error("Interact UI/UX model context or presentation did not survive IndexedDB reinitialization.");
         }
@@ -78,7 +79,7 @@ try {
             apply: async value => { live = structuredClone(value); return true; },
             read: async () => structuredClone(live)
         });
-        if (!restored.restored || JSON.stringify(live) !== JSON.stringify(payload)) {
+        if (!restored.restored || stable(live) !== stable(payload)) {
             throw new Error("Interact UI/UX exact restoration did not reproduce the source presentation record.");
         }
         const db = await new Promise((resolve, reject) => {
