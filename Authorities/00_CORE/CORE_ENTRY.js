@@ -6239,6 +6239,15 @@ async function executeDogAction(skillId, options = {}) {
     }
     if (turn.dogActionProcessing) return false;
     turn.dogActionProcessing = true;
+    const skillTargetRule = getSkillRules(skillId)?.target;
+    const singleTargetRules = ["single_enemy", "single_living_enemy", "living_enemy", "enemy",
+        "single_eligible_enemy", "single_unit_class_yoma", "single_marked_enemy",
+        "single_fully_crystallized_enemy", "hunter_indicated_enemy"];
+    if (singleTargetRules.includes(skillTargetRule) && !options.targetId && options.automatic !== true) {
+        turn.dogActionProcessing = false;
+        logCombat("Dog's " + skillId.toUpperCase() + " requires an explicitly selected target.");
+        return false;
+    }
     if (!TURN_AUTHORITY.consumePressTurnAction("party", "dog")) {
         turn.dogActionProcessing = false;
         logCombat("Dog has no available Party Press Turn icon.");
@@ -6253,15 +6262,6 @@ async function executeDogAction(skillId, options = {}) {
         turn.awaitingDog = false;
         turn.index += 1;
         await continueCompanionTurn();
-        return false;
-    }
-    const skillTargetRule = getSkillRules(skillId)?.target;
-    const singleTargetRules = ["single_enemy", "single_living_enemy", "living_enemy", "enemy",
-        "single_eligible_enemy", "single_unit_class_yoma", "single_marked_enemy",
-        "single_fully_crystallized_enemy", "hunter_indicated_enemy"];
-    if (singleTargetRules.includes(skillTargetRule) && !options.targetId && options.automatic !== true) {
-        turn.dogActionProcessing = false;
-        logCombat("Dog's " + skillId.toUpperCase() + " requires an explicitly selected target.");
         return false;
     }
     const targetId = options.targetId || getLivingEnemies()[0]?.id;
