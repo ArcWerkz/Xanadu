@@ -4,6 +4,7 @@
 **Authority:** The implemented entry-page behavior is documented as current runtime behavior. The separate world-data streaming design remains exploratory and does not authorize its implementation.  
 **Scope:** Distinguishes selecting an entire Xanadu runtime from a Git branch from the future capability of streaming independent world-area data during gameplay.  
 **Current capability:** The browser entry page lets the user select a repository branch, resolves it to an immutable commit SHA, and loads the complete runtime entry module from that revision. The loaded runtime remains pinned to that commit for its lifetime; every fresh page load or reload presents the selector again.
+
 **Future proposal:** Treat each major-area branch as a content sandbox and stream declarative world data from it when a transition marker requests it, while keeping shared executable authorities on a stable runtime branch.
 
 ## 1. Intent
@@ -363,8 +364,8 @@ The selector is part of the root index.html entry shell, outside CORE and the Ge
 5. **Pin and import:** It imports Authorities/00_CORE/CORE_ENTRY.js from jsDelivr using that commit SHA. The selected branch name is also passed as the xanaduRef query parameter so CORE can resolve branch-sensitive content from the same source ref. Relative module imports are rooted at the pinned commit.
 6. **Successful startup:** The entry shell marks its in-memory `window.XANADU_BOOT.state.branchSelected` flag true and hides the selector after the selected entry module imports successfully. No branch choice or selector-dismissal state is written to browser storage.
 
-8. **Reload:** The browser creates a new entry-shell runtime state with `branchSelected: false`. The selector therefore appears on every fresh page load and reload; no branch choice or selector-dismissal flag is restored from browser storage.
-9. **Load failure:** The in-memory selection flag remains false, the selector is shown, and the controls are re-enabled for retry. If the branch-list request fails, the two HTML fallback options remain available.
+7. **Reload:** The browser creates a new entry-shell runtime state with `branchSelected: false`. The selector therefore appears on every fresh page load and reload; no branch choice or selector-dismissal flag is restored from browser storage.
+8. **Load failure:** The in-memory selection flag remains false, the selector is shown, and the controls are re-enabled for retry. If the branch-list request fails, the two HTML fallback options remain available.
 
 The selected branch is pinned to the commit SHA resolved for that startup. The branch choice is not retained across reloads; the player chooses again.
 
