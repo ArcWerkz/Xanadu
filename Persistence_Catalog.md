@@ -40,7 +40,7 @@
 | World | Implemented and connected | World owner/receptacle/adapter capture field-object and World Instance state; exact restore validates through World Authority and verifies read-back. |
 | Runtime | Implemented and connected | One shared Runtime file and handler; three contextual segments; matching-event append and segment isolation; explicit exact restore. |
 | Battle | Implemented and connected | Composite Battle/Turn capture and owner-mediated exact restore; distinct Player-turn-opening checkpoint occurrences. |
-| Interact UI/UX | Requirement specified; implementation status not yet verified | Must read all persistence models and record UI-element visual status and relevant context according to native model ownership; must gate capture/restoration through Temperance and Permanence. No cross-model reader, UI record store, or enforcement implementation is claimed. |
+| Interact UI/UX | Implemented first pass; transition verification partial | CORE reads Gameplay, World, Hostile, Runtime, and Battle; Interface records an allowlisted presentation/context snapshot with owner-model context references. UI and owner commits trigger capture. Exact restore requires matching owner context; transition restore reconciles against current context. Automatic reload restore remains disabled. |
 
 ### Runtime implementation reference
 
@@ -50,11 +50,20 @@
 - Runtime Node regression tests and Chromium IndexedDB integration test cover the shared-file shape, segment isolation, contextual routing, inventory-delta capture, malformed-event rejection, and explicit exact restore.
 - GitHub Actions workflow run **162** passed Runtime source syntax, five Runtime Node tests, Runtime IndexedDB integration (including exact restore), and the Gameplay, Hostile, World, and Battle suites.
 
+### Interact UI/UX implementation reference
+
+- `Authorities/08_INTERFACE/INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` **0.1.0** — immutable, content-addressed Interact UI/UX blobs, SHA-256 integrity, IndexedDB storage, distinct event references, and exact restore support.
+- `Authorities/08_INTERFACE/INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js` — captures Interface presentation state with context read from every registered persistence-model reader; stores UI state and owner-context references, not duplicate owner payloads.
+- `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` **1.26.117** — exposes validated presentation snapshot/restore and persistence subscriptions. Its retained allowlist covers active panel/tab, discipline disclosure, menu/map selection, help topic, minimap opacity, inventory category/sort, and merchant category. Transient searches, hover/drag, prompts, and open Service Panel state are excluded; the Service Panel remains hidden by default.
+- `Authorities/00_CORE/CORE_ENTRY.js` **1.9.161** — reads Gameplay, World, Hostile, Runtime, and Battle context and exposes `window.XANADU_INTERACT_UIUX_PERSISTENCE`; additional model readers can be registered for future models.
+- UI presentation changes and owner-model commits trigger captures. Explicit exact restore requires the saved owner context to match; transition restore can rebind the saved presentation to current context and writes a new record. Automatic reload restoration is not enabled.
+- Node regression tests and Chromium IndexedDB integration tests are registered in the shared persistence workflow. The latest run is pending verification.
+
 ### Remaining work
 
 - **Logs applet/access interface:** The persistence Logs applet described in the dossier is not implemented. The existing event-log UI is not a substitute for token browsing, payload inspection, or validated recall.
 - **Retention and garbage collection:** No automatic retention pruning or blob deletion is implemented. The retention policy remains undecided; do not delete historical records or blobs until the policy and reference-safety rules are explicitly approved.
-- **Interact UI/UX persistence implementation and verification:** The cross-model read contract, UI presentation/context record responsibility, and Temperance/Permanence gate are specified. The cross-model read path, UI record store, owner-reference consistency, transition capture/restore coverage, and enforcement still require implementation audit and verification.
+- **Interact UI/UX follow-through:** The first-pass cross-model reader, UI record store, owner-context checks, and explicit transition rebind are implemented. Full interface-element inventory, additional transition-specific restore hooks, visual/browser verification, and formal Temperance/Permanence policy definitions remain outstanding.
 - **Measured performance verification:** Allocation, garbage-collection, and frame-time benchmarks remain outstanding. No performance improvement is claimed without measurements.
 
 ## Specification and scope
