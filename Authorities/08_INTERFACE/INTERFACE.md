@@ -6,6 +6,7 @@
 - Discipline headers use distinct restrained palette colors by Discipline type while retaining the game's dark, parchment, and muted-metal visual language.
 - Soul Etcher's Absorb summary includes its immediate caster recovery from the target's remaining HP, followed by its two-turn regeneration and one-Enemy-turn Guard effect. Point's full-Crystal interaction is described under the Point class action rather than as a separate Discipline skill. Body Horror Heart is once per Player turn and creates an Organelle when no Companion is present.
 - Soul Etcher combat presentation routes Prime through its own Discipline skill; Point changes to Detonate on the first Player return after the Primed Companion phase. Re-Genesis shares that availability return when its HP and living-flesh-clone conditions are met. Crystallize expires on the third subsequent Player return; the casting turn does not count.
+- Canonical class skill registration is aligned with Skill Pool **1.3.19** and the current class hierarchy / declarative rules in Skill Ledger **1.0.45**.
 - Source-level verification completed. Live browser visual verification and automated regression tests remain outstanding.
 
 8a8b7e5529cbfa0c579a9a## Battle Log Book subcategories — Interface Authority 1.27.4
