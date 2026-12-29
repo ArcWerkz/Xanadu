@@ -214,3 +214,36 @@ test("Hostile write failure does not publish an event reference", async () => {
     await assert.rejects(receptacle.captureCommitted({ encounter: { step: 2 } }), /simulated durable write failure/);
     assert.equal(await receptacle.getLatestEvent(), null);
 });
+
+test("Hostile adapter publishes every retained category commit to cross-model readers", async () => {
+    let value = { movementSteps: 0 };
+    const listeners = new Set();
+    const source = {
+        id: "YOMA_ENCOUNTER",
+        getState: () => structuredClone(value),
+        subscribe(callback) { listeners.add(callback); return () => listeners.delete(callback); },
+        commit(next, event) {
+            value = structuredClone(next);
+            for (const callback of listeners) callback(structuredClone(value), event);
+        }
+    };
+    const runtime = createHostileBlobRuntime({
+        sessionId: "hostile-uiux-notification-session",
+        sources: [source],
+        storage: createMemoryHostileBlobStorage(),
+        getPayload: snapshots => ({ encounter: snapshots.YOMA_ENCOUNTER })
+    });
+    const notifications = [];
+    const unsubscribe = runtime.subscribe((payload, operation) => notifications.push({ payload, operation }));
+    await runtime.flush();
+    source.commit({ movementSteps: 3 }, "movement-step");
+    await runtime.flush();
+    assert.equal(runtime.id, "HOSTILE");
+    assert.equal(notifications.length, 2);
+    assert.equal(notifications[0].operation.method, "initial-baseline");
+    assert.equal(notifications[1].operation.method, "movement-step");
+    assert.equal(notifications[1].payload.encounter.movementSteps, 3);
+    unsubscribe();
+    await runtime.close();
+    assert.equal(listeners.size, 0);
+});
