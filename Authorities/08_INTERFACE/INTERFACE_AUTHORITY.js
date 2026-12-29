@@ -6604,12 +6604,14 @@ async function refreshFromAuthorities() {
     if (state.gameplay?.getState) state.data = state.gameplay.getState();
     const world = state.world || window.XANADU_RUNTIME?.getAuthority?.("world");
     if (world?.getState) state.worldLogSnapshot = world.getState();
+    if (state.battle?.getState) state.pressTurnSnapshot = state.battle.getState();
     const runtime = window.XANADU_RUNTIME_PERSISTENCE;
     if (runtime?.getSegmentLog) {
         const pairs = await Promise.all(["Runtime_Talk","Runtime_Inspect","Runtime_Notification_Party"].map(async key => [key,await runtime.getSegmentLog(key)]));
         for (const [key, value] of pairs) state.runtimeLogs[key] = value;
     }
     state.minimapLastPosition = null;
+    if (state.menuActive) renderMenuScreen(state.menuScreen);
     render();
     renderLogBook();
     return Object.freeze({ refreshed:true, sessionPreserved:true, runPreserved:true });
