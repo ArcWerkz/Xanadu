@@ -1,3 +1,13 @@
+## 10.23 World off-screen tile resolver API exposure — 2026-12-29
+
+The Stalker footprint startup path requires World Authority to call `findNearestWalkableTileOutsideView(x, z)`. The implementation already existed in World Instance, but the method was omitted from the frozen instance API, so World Authority's required-method validation failed during initialization. World Instance **1.7.28** now exposes the existing method. No resolver algorithm, candidate ordering, collision behavior, or persistence schema was changed. World Authority source header is **1.16.3** while its exported `AUTHORITY_VERSION` constant is **1.16.2**; this discrepancy is recorded rather than silently reconciled. CORE_ENTRY is **1.9.196**.
+
+## 10.24 Battle Log Book Party / Notifications categorization — 2026-12-29
+
+The required Battle presentation has two subtabs: **Party** (all Player and Companion actions/reactions) and **Notifications** (everything else). Both are presentation filters over the single `Runtime_Notification_Party` persistence segment; storage ownership and segment structure remain unchanged.
+
+Current Interface Authority source **1.27.18** still includes a third **Battle** subtab in addition to Party and Notifications. This is a documented runtime discrepancy, not an implemented two-subtab correction. The DIAG top-level tab is present and exposes FPS capture, ZIP log export, and log refresh. World object references are carried as structured Runtime `worldReferences`, rendered as gold inline links, and delegated to World Authority highlighting; this presentation path is implemented.
+
 ## 10.22 Battle actor registration and transient phase gate implementation — 2026-12-28
 
 Implemented the agreed Battle / Turn / Interface boundary without adding a persistence owner or changing the Battle blob schema.
