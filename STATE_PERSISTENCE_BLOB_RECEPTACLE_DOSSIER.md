@@ -1171,8 +1171,8 @@ This section defines the architecture and ownership boundary implemented in Sect
 
 ### Interface presentation capture and Temperance gate
 
-- Updated Interface Authority to **1.26.117** with `getPersistenceState()`, `validatePersistenceState()`, `restorePersistenceState()`, and `subscribePersistence()`.
-- The retained presentation allowlist includes active panel, Brawler status tab, discipline-sidebar disclosure, menu screen and map selection, Help category/topic, minimap opacity, Inventory category/sort, and Merchant category.
+- Updated Interface Authority to **1.26.118** with `getPersistenceState()`, `validatePersistenceState()`, `restorePersistenceState()`, and `subscribePersistence()`.
+- The retained presentation allowlist includes active panel, Brawler status tab, discipline-sidebar disclosure, Event Log minimized state, menu screen and map selection, Help category/topic, minimap opacity, Inventory category/sort, and Merchant category.
 - Transient search text, hover/drag state, pending prompts, temporary targeting/interaction state, fusion selections, and the open Service Panel state are excluded. The Service Panel remains hidden by default; restoring UI/UX state does not reopen it.
 - Interface click/input/change events and explicit panel selection notify the persistence adapter. Commits from Gameplay, World, Hostile source authorities, and Battle also trigger a context capture. Runtime events trigger a follow-up context capture through CORE's Runtime event routing.
 - This is the first Temperance gate: only the explicit presentation allowlist is retained. It does not authorize broad DOM snapshots or promote transient interaction mechanics into durable presentation records.
