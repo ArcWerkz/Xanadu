@@ -6521,7 +6521,7 @@ function appendRuntimeText(container, text, references) {
 function formatRuntimeEvent(event) {
     const result = event?.result || {};
     const parts = [String(event?.eventType || "Interaction").replace(/[._]/g, " ")];
-    const details = Object.entries(result).filter(([key,value]) => key !== "worldReferences" && value !== null && typeof value !== "object")
+    const details = Object.entries(result).filter(([key,value]) => !["worldReferences","talkerInstanceId","targetId","doorId"].includes(key) && value !== null && typeof value !== "object")
         .map(([key,value]) => key.replace(/[A-Z]/g," $&").replace(/_/g," ") + ": " + value);
     if (details.length) parts.push(details.join(" · "));
     const references = Array.isArray(result.worldReferences) ? result.worldReferences : [];
