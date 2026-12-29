@@ -1717,6 +1717,7 @@ function scheduleMapMapViewfinder(placementKey){
   mapMapPreviewTimer=setTimeout(()=>{mapMapPreviewTimer=null;renderMapMapViewfinder(placementKey);},220);
 }
 function closeMapMapViewfinder(){
+  mapMapPaintMode=false;mapMapPaintLayerId=null;const paintButton=document.getElementById("mapMapPaintToggle");if(paintButton){paintButton.textContent="PAINT ON 3D MODEL";paintButton.setAttribute("aria-pressed","false");}
   mapMapPreviewToken++;
   if(mapMapPreviewTimer!==null){clearTimeout(mapMapPreviewTimer);mapMapPreviewTimer=null;}
   mapMapPreviewWorldInstance?.shutdown();mapMapPreviewWorldInstance=null;
