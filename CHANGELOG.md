@@ -1,3 +1,12 @@
+## 2026-12-28 — Add World-owned object reference and highlight bridge
+
+- Advanced `Authorities/01_WORLD/WORLD_AUTHORITY.js` to **1.16.0**.
+- Exposed `getObjectReference(id)` for stable-ID lookup and `highlightObject(id)` for presentation-only highlighting through the World Authority.
+- Added World Instance lookup/highlight support backed by its observation-target registry. A gold outline identifies the referenced live object; requesting another highlight replaces the previous one.
+- No object state, interaction behavior, or persistence data is changed by highlighting.
+- Updated `Authorities/01_WORLD/WORLD.md`, `Authorities/08_INTERFACE/INTERFACE.md`, and `STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md`.
+- This completes only the World-side bridge. Structured Runtime object-reference fields, inline Log Book links, Log Book tabs, and Refresh UI remain unimplemented.
+
 ## 2026-12-28 — Reposition test sandbox environment indicator
 
 - Moved the persistent TEST SANDBOX indicator down from the top edge to a safe upper-right offset (`top: max(58px, safe-area inset + 48px)`) so it no longer occupies the Press Turn display's upper-right region.
