@@ -5,6 +5,7 @@
 - World Authority advanced to **1.16.4** and exposes immutable derived records through `getTransitionFootprints()`. No serialized map field, XMAP version, Dungeon Builder version, or transition-routing behavior changed.
 - Updated World, Geometry, and Maps README contracts. Static source inspection only; live browser actor-placement and stair/portal traversal tests remain outstanding.
 - Reconciled the World dossier's current Authority versions and Map-Map Zone / UV scope; the Maps README now distinguishes Trap / Trigger event Zones from transition footprints.
+- The Designer now prevents new object/room-marker placements on transition tiles, validates paired stair footprints across both floors, rejects overlapping Area Portal endpoints, and guards transition/object moves against footprint overlap. Legacy imported records remain preserved.
 
 ## 2026-12-29 — Add confirmed import and append-only XMAP cache
 
