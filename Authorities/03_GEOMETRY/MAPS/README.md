@@ -11,7 +11,7 @@ The Designer's two inline scripts pass syntax parsing. Pointer behavior has sour
 
 The Dungeon Map Designer provides a one-tile black open-square Falsifier Tool and a dropdown for False Wall, False Door, False Candle, Booby Trapped Chest, Booby Trapped Door, and Magically Sealed Door. The tool applies the chosen state to a compatible existing object/edge/wall profile. The authored base object remains in the map data; the additional state is stored independently.
 
-XMAP mapdata stores each state as deception=target|state; JSON object sidecars may provide a deceptions array of {target,state} records. Dungeon Builder validates and carries the states into each floor's decoded map data. Runtime World and CORE resolve the state. DUNGEON_BUILDER version: **1.7.10**.
+XMAP mapdata stores each state as deception=target|state; JSON object sidecars may provide a deceptions array of {target,state} records. Dungeon Builder validates and carries the states into each floor's decoded map data. Runtime World and CORE resolve the state. DUNGEON_BUILDER version: **1.7.12**.
 
 
 ## Historical Falsifier design contract — superseded by implementation above
