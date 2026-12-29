@@ -1,3 +1,8 @@
+## Battle actor registration and transition gate — 2026-12-28
+
+The active Battle / Turn persistence model remains the existing composite category. Battle Authority **1.1.4** normalizes participant identity, family, control mode, slot, active / eligible status, and owner reference. Turn Authority **1.3.20** owns the committed phase / round / actor order / action state / Press Turn pools. CORE_ENTRY **1.9.169** coordinates phase presentation and callback release; Interface Authority **1.27.10** presents a transient transition. Presentation gate state is excluded from persisted payloads. The adapter remains **0.1.0**, supports compatible immediately prior owner versions, and resets checkpoint phase tracking after restore. No Battle blob schema migration is required.
+
+
 ## Battle / Turn presentation boundary update — 2026-12-28
 
 Battle and Turn remain separate state owners coordinated by the existing composite adapter. Battle owns encounter participants and battle-local participant state; Turn owns phase/round, active actor identities/order, action consumption, and Press Turn pools. CORE coordinates registration and phase dispatch. Interface presents committed state.
