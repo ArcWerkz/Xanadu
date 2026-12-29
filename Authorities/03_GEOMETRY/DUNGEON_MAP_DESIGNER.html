@@ -734,7 +734,7 @@ function applyAt(event){
     stairStrokeLast={x:p.x,z:p.y};render();return;
   }
   if(mode==="select")return;
-  if(mode==="backdropEdit"){const key=p.x+","+p.y,item=backdrops.get(key);if(!item){document.getElementById("status").textContent="No backdrop paint at "+key+".";return;}selectedBackdropKey=key;document.getElementById("backdropPreset").value=item.preset;document.getElementById("backdropHeight").value=item.height;document.getElementById("backdropDepth").value=item.depth;document.getElementById("status").textContent="Editing backdrop at "+key+".";render();return;
+  if(mode==="backdropEdit"){if(event.type!=="pointerdown")return;const key=p.x+","+p.y,item=backdrops.get(key);if(!item){document.getElementById("status").textContent="No backdrop paint at "+key+".";return;}selectedBackdropKey=key;document.getElementById("backdropPreset").value=item.preset;document.getElementById("backdropHeight").value=item.height;document.getElementById("backdropDepth").value=item.depth;document.getElementById("status").textContent="Editing backdrop at "+key+".";render();return;
   }else if(mode==="backdrop"){const key=p.x+","+p.y;if(active==="erase")backdrops.delete(key);else{const heightValue=Number(document.getElementById("backdropHeight").value),depthValue=Number(document.getElementById("backdropDepth").value);if(!Number.isFinite(heightValue)||heightValue< -20||heightValue>50||!Number.isFinite(depthValue)||depthValue< -50||depthValue>50){document.getElementById("status").textContent="Backdrop height/depth is outside its allowed range.";return;}backdrops.set(key,{x:p.x,z:p.y,preset:active,height:heightValue,depth:depthValue});}render();return;
   }else if(mode==="terrain"){
     const i=keyCell(p.x,p.y);
