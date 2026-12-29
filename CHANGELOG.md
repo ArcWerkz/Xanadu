@@ -5,7 +5,7 @@
 - CORE_ENTRY advanced to **1.9.170**. Press Turn snapshots still publish immediately; routed commands also consult Turn's transient gate so input remains blocked even if the Interface overlay is unavailable. Genuine phase changes now run a transition before phase-opening effects and actor callbacks; ordinary state publications no longer rerun phase-entry effects. Routed command input is blocked during the transition.
 - Interface Authority advanced to **1.27.10**. Added a 360 ms phase label presentation for Player, Companion, Enemy, and Round End, with no timed hold under reduced-motion preference. The overlay is transient and does not alter Press Turn glyphs or combat state.
 - Battle persistence adapter remains **0.1.0** with no blob schema change. It accepts compatible prior Battle / Turn owner versions **1.1.4 / 1.1.3 and 1.3.19**, normalizes their participant records during validation, and resets phase / round checkpoint tracking after restoration.
-- Extended Battle persistence regression tests for actor registration, callback gating, restore cancellation, and compatible legacy owner-version normalization. Updated stale CORE, Interface, and World Instance version assertions in the Gameplay / World browser tests.
+- Extended Battle persistence regression tests for actor registration, callback gating, restore cancellation, and compatible legacy owner-version normalization. Updated stale CORE, Interface, and World Instance version assertions in the Gameplay / World browser tests, and aligned the Log Book browser test with its six current tabs.
 
 
 ## 2026-12-28 — Reconcile Player class gameplay data and Character Select
