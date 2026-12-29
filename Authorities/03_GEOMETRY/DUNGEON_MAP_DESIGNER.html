@@ -95,7 +95,7 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
 <header id="appHeader">
   <div class="brand"><span class="brandMark" aria-hidden="true"></span><h1>XANADU / MAP AUTHORING SUITE</h1></div>
   <div class="topActions">
-    <details class="fileMenu" id="fileMenu"><summary aria-label="File menu">FILE</summary><div class="fileMenuItems" role="menu"><button type="button" id="fileOpen" role="menuitem">Open map…</button><button type="button" id="fileExportXmap" role="menuitem">Export map · XMAP</button><button type="button" id="fileExportBmp" role="menuitem">Export map · BMP</button><button type="button" id="fileShare" role="menuitem">Share map…</button><button type="button" id="fileInspectCache" role="menuitem">Inspect cached preview…</button><button type="button" id="fileGitCommit" role="menuitem">Git-commit…</button><div class="fileMenuDivider"></div><button type="button" id="fileImportBmp" role="menuitem">Import BMP…</button><div class="fileMenuHint">Git destination: Authorities/03_GEOMETRY/MAPS/</div></div></details>
+    <details class="fileMenu" id="fileMenu"><summary aria-label="File menu">FILE</summary><div class="fileMenuItems" role="menu"><button type="button" id="fileOpen" role="menuitem">Open map…</button><button type="button" id="fileExportXmap" role="menuitem">Export map · XMAP</button><button type="button" id="fileExportBmp" role="menuitem">Export map · BMP</button><button type="button" id="fileShare" role="menuitem">Share map…</button><button type="button" id="fileInspectCache" role="menuitem">Inspect cached preview…</button><button type="button" id="fileCacheWorkingXmap" role="menuitem">Cache working XMAP revision…</button><button type="button" id="fileRestoreCachedXmap" role="menuitem">Restore latest cached XMAP…</button><button type="button" id="fileGitCommit" role="menuitem">Git-commit…</button><div class="fileMenuDivider"></div><button type="button" id="fileImportBmp" role="menuitem">Import BMP…</button><div class="fileMenuHint">Git destination: Authorities/03_GEOMETRY/MAPS/</div></div></details>
     <div class="actionGroup"><button class="action" id="toggleTools" data-tip="Show or hide the left Toolbox. The map viewport resizes to use the available space.">TOOLS</button><button class="action" id="toggleProperties" data-tip="Show or hide the right Properties dock. The map viewport resizes to use the available space.">PROPERTIES</button></div>
     <div class="actionGroup"><button class="action" id="undo" data-tip="Undo the most recent map edit, placement, transition change, or document operation.">UNDO</button><button class="action" id="erase" data-tip="Erase terrain or edge markings from the map.">ERASER</button><button class="action" id="eraseObject" data-tip="Remove object or room-marker placements from the selected tile.">ERASE OBJECT</button></div>
     <div class="actionGroup"><button class="action" id="renderPreview" data-tip="Render the current Preview Floor temporarily for editing.">PREVIEW</button><button class="action" id="rotatePreviewPlayer" data-tip="Rotate Preview Player clockwise. Shortcut: Shift+R.">ROTATE PREVIEW</button><button class="action" id="erasePreviewPlayer" data-tip="Clear the Preview Player marker.">CLEAR PREVIEW</button><button class="action" id="rotateStart" data-tip="Rotate the authored Player Position clockwise. Shortcut: R.">ROTATE START</button><button class="action" id="eraseStart" data-tip="Remove the exploration Player Position from this floor.">CLEAR START</button><button class="action" id="eraseBattlePlayer" data-tip="Remove the Battle Player arrival marker from this Battle Map.">CLEAR BATTLE PLAYER</button><button class="action" id="clear" data-tip="Clear all terrain, edge markings, placements, Player Position, and transitions from this dungeon.">CLEAR MAP</button></div>
@@ -1384,6 +1384,69 @@ function downloadText(name,text,type){downloadBlob(name,new Blob([text],{type}))
 async function buildXmapBlob(){syncActiveFloor();const naming=getDungeonNaming(document.getElementById("dungeonName").value),id=floorLayers.length===1?naming.firstName:naming.id,archive=await encodeLocalXmap(id,floorLayers,naming);return {id,blob:new Blob([archive],{type:"application/zip"})};}
 async function exportCurrentBmp(){syncActiveFloor();const floor=floorLayers[activeFloorIndex],id=fileStem(floor.mapBaseName||mapBaseName||"dungeon-map");downloadBlob(id+".bmp",encodeFloorBmp(floor));downloadText(id+".mapdata",floorMapData(floor),"text/plain;charset=utf-8");document.getElementById("status").textContent="Exported "+id+".bmp and "+id+".mapdata.";}
 async function shareCurrentMap(){const {id,blob}=await buildXmapBlob(),file=new File([blob],id+".xmap",{type:"application/zip"});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({title:"Xanadu map · "+id,text:"Xanadu Dungeon Map Designer map",files:[file]});document.getElementById("status").textContent="Map shared.";}else{downloadBlob(id+".xmap",blob);document.getElementById("status").textContent="System sharing is unavailable; downloaded "+id+".xmap instead.";}}
+let designerDocumentCachePromise=null;
+async function openDesignerDocumentCache(){
+  if(designerDocumentCachePromise)return designerDocumentCachePromise;
+  designerDocumentCachePromise=new Promise((resolve,reject)=>{
+    if(!globalThis.indexedDB){reject(new Error("IndexedDB is unavailable in this browser."));return;}
+    const request=indexedDB.open("xanadu-map-authoring-cache",1);
+    request.onupgradeneeded=()=>{
+      const db=request.result;
+      if(!db.objectStoreNames.contains("documents")){
+        const store=db.createObjectStore("documents",{keyPath:"key"});
+        store.createIndex("mapId","mapId",{unique:false});
+      }
+    };
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error("The Map Authoring Suite cache could not be opened."));
+    request.onblocked=()=>reject(new Error("The Map Authoring Suite cache upgrade is blocked by another tab."));
+  }).catch(error=>{designerDocumentCachePromise=null;throw error;});
+  return designerDocumentCachePromise;
+}
+async function cacheCurrentXmapRevision(){
+  document.getElementById("fileMenu").open=false;
+  try{
+    const {id,blob}=await buildXmapBlob();
+    const details="YES will add a new immutable copy of "+id+".xmap to this browser's Map Authoring Suite cache. Existing cached revisions are retained; this action does not replace the working map, delete cache entries, write to GitHub, or modify repository files. NO makes no change.";
+    if(!await confirmMapImport("CACHE WORKING XMAP · ADD REVISION",details)){
+      document.getElementById("status").textContent="Cache write cancelled; no cache records changed.";return;
+    }
+    const db=await openDesignerDocumentCache(),generatedAt=Date.now();
+    const key=id+":"+generatedAt+":"+Math.floor(performance.now()*1000);
+    await new Promise((resolve,reject)=>{
+      const transaction=db.transaction("documents","readwrite");
+      transaction.objectStore("documents").add({key,mapId:id,generatedAt,blob});
+      transaction.oncomplete=resolve;
+      transaction.onerror=()=>reject(transaction.error||new Error("The cached XMAP revision could not be stored."));
+      transaction.onabort=()=>reject(transaction.error||new Error("The cached XMAP revision write was aborted."));
+    });
+    document.getElementById("status").textContent="Added immutable cached XMAP revision for "+id+".";
+  }catch(error){document.getElementById("status").textContent="XMAP cache write failed: "+(error?.message||String(error));}
+}
+async function restoreLatestCachedXmap(){
+  document.getElementById("fileMenu").open=false;
+  const id=fileStem(document.getElementById("dungeonName").value||dungeonBaseName||mapBaseName||"");
+  if(!id){document.getElementById("status").textContent="Enter a map ID before restoring its cached XMAP.";return;}
+  try{
+    const db=await openDesignerDocumentCache();
+    const records=await new Promise((resolve,reject)=>{
+      const request=db.transaction("documents","readonly").objectStore("documents").index("mapId").getAll(id);
+      request.onsuccess=()=>resolve(request.result||[]);
+      request.onerror=()=>reject(request.error||new Error("Cached XMAP revisions could not be read."));
+    });
+    records.sort((a,b)=>(b.generatedAt||0)-(a.generatedAt||0));
+    const record=records[0];
+    if(!record?.blob){document.getElementById("status").textContent="No cached working XMAP revision exists for "+id+".";return;}
+    const manifest=await decodeLocalXmap(new File([record.blob],id+".xmap",{type:"application/zip"}));
+    const date=new Date(record.generatedAt||0).toLocaleString();
+    const details="YES will replace the current working document with cached revision "+id+".xmap from "+date+" ("+manifest.floors.length+" floor(s)). The cached revision remains stored and unchanged. NO leaves the current document and undo history untouched.";
+    if(!await confirmMapImport("RESTORE CACHED XMAP · REPLACE WORKING DOCUMENT",details)){
+      document.getElementById("status").textContent="Cache restore cancelled; current map document unchanged.";return;
+    }
+    applyOpenedMap(manifest.floors,manifest.id,manifest.architecturalProfile,manifest);
+    document.getElementById("status").textContent="Restored cached XMAP revision for "+id+" · "+manifest.floors.length+" floor(s).";
+  }catch(error){document.getElementById("status").textContent="Cached XMAP restore failed: "+(error?.message||String(error));}
+}
 async function inspectCachedPreview(){
   document.getElementById("fileMenu").open=false;
   const id=fileStem(document.getElementById("dungeonName").value||dungeonBaseName||mapBaseName||"");
@@ -1491,6 +1554,8 @@ document.getElementById("fileExportXmap").addEventListener("click",()=>{document
 document.getElementById("fileExportBmp").addEventListener("click",async()=>{document.getElementById("fileMenu").open=false;try{await exportCurrentBmp();}catch(error){alert("Could not export BMP: "+error.message);}});
 document.getElementById("fileShare").addEventListener("click",async()=>{document.getElementById("fileMenu").open=false;try{await shareCurrentMap();}catch(error){if(error.name!=="AbortError")alert("Could not share map: "+error.message);}});
 document.getElementById("fileInspectCache").addEventListener("click",inspectCachedPreview);
+document.getElementById("fileCacheWorkingXmap").addEventListener("click",cacheCurrentXmapRevision);
+document.getElementById("fileRestoreCachedXmap").addEventListener("click",restoreLatestCachedXmap);
 document.getElementById("fileGitCommit").addEventListener("click",async()=>{document.getElementById("fileMenu").open=false;try{await commitCurrentMap();}catch(error){alert("Git commit failed: "+error.message);}});
 document.getElementById("fileImportBmp").addEventListener("click",()=>{document.getElementById("fileMenu").open=false;document.getElementById("importBitmap").click();});
 document.getElementById("importBitmap").addEventListener("change",async event=>{
