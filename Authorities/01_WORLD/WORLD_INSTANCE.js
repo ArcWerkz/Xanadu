@@ -369,6 +369,38 @@ export function createWorldInstance(options = {}) {
     }
 
     const materials = createMaterials();
+    // Presentational scenery is isolated from all gameplay/collision registries.
+    const backdropGroup = new THREE.Group();
+    backdropGroup.name = "XANADU_PRESENTATIONAL_BACKDROP";
+    world.add(backdropGroup);
+    const backdropDefinitions = {
+        village: { geometry: new THREE.BoxGeometry(0.72, 1.05, 0.62), color: 0x806348, y: 0.52 },
+        mountains: { geometry: new THREE.ConeGeometry(0.78, 2.1, 5), color: 0x65717c, y: 1.05 },
+        forest: { geometry: new THREE.ConeGeometry(0.38, 1.8, 6), color: 0x315b3d, y: 0.9 },
+        ruins: { geometry: new THREE.BoxGeometry(0.65, 1.35, 0.48), color: 0x77736b, y: 0.67 },
+        clutter: { geometry: new THREE.DodecahedronGeometry(0.42, 0), color: 0x927b5d, y: 0.3 }
+    };
+    const backdropBuckets = new Map();
+    for (const item of mapData?.backdrops || []) {
+        if (!item || !Number.isInteger(item.x) || !Number.isInteger(item.z) || !backdropDefinitions[item.preset] || !Number.isFinite(item.height) || !Number.isFinite(item.depth)) throw new TypeError("[XANADU] World Instance received invalid presentational backdrop data.");
+        if (!backdropBuckets.has(item.preset)) backdropBuckets.set(item.preset, []);
+        backdropBuckets.get(item.preset).push(item);
+    }
+    for (const [preset, items] of backdropBuckets) {
+        const definition = backdropDefinitions[preset];
+        const material = new THREE.MeshStandardMaterial({ color: definition.color, roughness: 0.96 });
+        const instances = new THREE.InstancedMesh(definition.geometry, material, items.length);
+        instances.name = "XANADU_BACKDROP_" + preset.toUpperCase();
+        instances.castShadow = false; instances.receiveShadow = false;
+        const matrix = new THREE.Matrix4(), position = new THREE.Vector3(), scale = new THREE.Vector3(), quaternion = new THREE.Quaternion();
+        items.forEach((item, index) => {
+            const variation = (((item.x * 73856093) ^ (item.z * 19349663)) >>> 0) % 17 / 100;
+            position.set(item.x + 0.5, item.height + definition.y + variation, item.z + 0.5 + item.depth);
+            scale.set(1 + variation, 1 + variation, 1 + variation);
+            matrix.compose(position, quaternion, scale); instances.setMatrixAt(index, matrix);
+        });
+        instances.instanceMatrix.needsUpdate = true; backdropGroup.add(instances);
+    }
     const authoredMarkerMaterials = [];
 
     /* -----------------------------------------------------
