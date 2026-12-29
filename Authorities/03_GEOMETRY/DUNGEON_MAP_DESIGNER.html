@@ -686,8 +686,8 @@ function applySelectedFalsifier(){
     const edge=edges.get(selection.key);
     valid=["falseDoor","boobyTrappedDoor","magicallySealedDoor","blockedDoor"].includes(state)&&(edge==="locked"||edge==="unlocked");
     if(valid){
-      const [x,z,side]=selection.key.split(","),horizontal=side==="N"||side==="S",line=horizontal?z:x,index=Number(horizontal?x:z);
-      const runEdges=[...edges.entries()].filter(([key,value])=>{const [ex,ez,es]=key.split(",");return value===edge&&(horizontal?((es==="N"||es==="S")&&ez===line):((es==="E"||es==="W")&&ex===line));}).map(([key])=>{const [ex,ez]=key.split(",");return Number(horizontal?ex:ez);}).sort((a,b)=>a-b);
+      const [x,z,side]=selection.key.split(","),horizontal=side==="N"||side==="S",line=horizontal?(side==="N"?Number(z):Number(z)+1):(side==="W"?Number(x):Number(x)+1),index=Number(horizontal?x:z);
+      const runEdges=[...edges.entries()].filter(([key,value])=>{const [ex,ez,es]=key.split(","),h=es==="N"||es==="S",fixed=h?(es==="N"?Number(ez):Number(ez)+1):(es==="W"?Number(ex):Number(ex)+1);return value===edge&&h===horizontal&&fixed===line;}).map(([key])=>{const [ex,ez]=key.split(",");return Number(horizontal?ex:ez);}).sort((a,b)=>a-b);
       let left=index,right=index;while(runEdges.includes(left-1))left--;while(runEdges.includes(right+1))right++;const width=right-left+1;
       if(state==="blockedDoor")valid=edge==="locked"&&[1,3].includes(width);
       else if(state==="magicallySealedDoor")valid=edge==="unlocked"&&[1,3].includes(width);
