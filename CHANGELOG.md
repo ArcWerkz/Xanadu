@@ -1,3 +1,14 @@
+## 2026-12-28 — Implement Battle persistence and Player-turn checkpoints
+
+- Added the Battle state blob receptacle and composite Battle/Turn capture adapter on `Performance/garbage-collection`.
+- Battle Authority: **1.1.2**; Turn Authority: **1.3.18**; CORE_ENTRY: **1.9.159**.
+- Battle captures participant/session state, Participant Log, participant slot metadata, and Turn Authority's phase, round, active actors, action-consumption state, and Press Turn pools.
+- Every Player-turn opening is retained as a distinct `player-turn-checkpoint` occurrence. Identical payloads may reuse the same immutable blob while retaining separate checkpoint history entries.
+- Exact restoration validates and applies through Battle and Turn owner APIs, then verifies the composite read-back. Automatic reload restoration remains disabled.
+- Gambler cylinder spin sequence is now retained in Player participant metadata. Combat narrative is also appended to Battle's Participant Log while preserving the existing Gameplay log feed for UI compatibility.
+- Added Battle Node and Chromium IndexedDB integration tests and extended the persistence workflow to run them with the existing Gameplay, Hostile, and World suites.
+- Updated `STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md`. Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party remain outstanding.
+ 
 ## 2026-12-28 — Show branch selector on every page load
 
 - Removed automatic branch resume and tab-scoped sessionStorage retention from the root entry shell.
