@@ -8,16 +8,18 @@
 
 The File dropdown is positioned immediately to the left of the Toolbox controls.
 
-- **Open Map** accepts one XMAP archive, or one BMP with an optional matching `.mapdata` or `.objects.json` sidecar. BMP sidecar data is restored into the working floor, including placements, walls, deceptive states, transitions, and backdrop paint where those records are present.
+- **Open Map** decodes one XMAP archive, or one BMP with an optional matching `.mapdata` or `.objects.json` sidecar, into a staged candidate. A YES / NO confirmation describes the replacement before the active working document changes. BMP sidecar data is restored into the working floor, including placements, walls, deceptive states, transitions, and backdrop paint where those records are present.
 - **Export Map · XMAP** retains the existing whole-dungeon archive export.
 - **Export Map · BMP** exports the active floor as a raw BMP plus its matching `.mapdata` sidecar. The sidecar preserves editor data that the bitmap channels cannot encode.
 - **Share Map** builds an XMAP file and invokes the operating-system file share sheet when Web Share file support is available. Otherwise, it downloads the XMAP; availability of email or Bluetooth depends on the device and installed share targets.
-- **Git-commit** writes the current whole-dungeon XMAP as one file into `Authorities/03_GEOMETRY/MAPS/` on `Performance/garbage-collection`. It requests a GitHub fine-grained token at action time, confirms the destination, and does not save the token in browser storage or map data. The token requires Contents: Read and write access to `ArcWerkz/Xanadu`. Existing map files are updated by supplying their current blob SHA.
-- **Import BMP** deliberately loads only the raw BMP terrain and edge channels as a new working base; it does not load sidecars.
+- **Git-commit** writes the current whole-dungeon XMAP as one file into `Authorities/03_GEOMETRY/MAPS/` on a branch selected from the live GitHub branch list. `Designer/map-suite` is preselected when available. It requests a GitHub fine-grained token at action time and shows an explicit YES / NO confirmation with the selected branch and exact path. The token is used only for the request and is not saved in browser storage or map data. The token requires Contents: Read and write access to `ArcWerkz/Xanadu`. Existing map files are updated by supplying their current blob SHA.
+- **Import BMP** stages only raw BMP terrain and edge channels, then requires YES / NO confirmation before replacing the working document; it deliberately does not load sidecars.
+- **Inspect cached preview** reads the existing Map Snapshot Cache through its read-only lookup API.
+- **Cache working XMAP** appends an immutable XMAP revision to the Designer's separate IndexedDB cache after YES confirmation. **Restore cached XMAP** validates the latest cached revision and requires a separate YES confirmation before replacing the working document. Existing revisions are not overwritten or deleted.
 
 The Git action commits one XMAP file per operation. It does not upload a loose BMP/sidecar pair or commit multiple files atomically. Browser network access and GitHub authorization are required.
 
-Verification: static source checks confirmed all six menu actions are wired, file inputs are routed to the correct loaders, BMP mapdata restores backdrop/deception records, and the Git destination is fixed to the requested Maps directory and branch. The Designer's first inline script also fails the same generic Function-constructor syntax check on the pre-change branch baseline, so that check is not a valid regression signal; the second script passes. Live browser file-picker, share-sheet, and authenticated GitHub commit testing remains outstanding.
+Verification: source checks confirm file routing, staged import confirmation, append-only cache writes, read-only snapshot-cache access, branch enumeration, selected-branch destination lookup, and selected-branch upload payload. The Git token is not persisted. Authenticated GitHub upload, browser file-picker/share-sheet interaction, and browser IndexedDB interaction remain unverified.
 
 ## Dungeon Map Designer toolbox layout
 
