@@ -78,12 +78,16 @@ export function createBattlePersistenceAuthority({ battleAuthority, turnAuthorit
             return () => subscribers.delete(callback);
         },
         validateSnapshot(input) {
+            const supportedBattleVersions = new Set([battleAuthority.version, "1.1.3"]);
+            const supportedTurnVersions = new Set([turnAuthority.version, "1.3.19"]);
             if (!input || typeof input !== "object" ||
-                input.ownerVersions?.battle !== battleAuthority.version ||
-                input.ownerVersions?.turn !== turnAuthority.version) {
-                throw new Error("[XANADU] Battle snapshot owner versions do not match the active runtime.");
+                !supportedBattleVersions.has(input.ownerVersions?.battle) ||
+                !supportedTurnVersions.has(input.ownerVersions?.turn)) {
+                throw new Error("[XANADU] Battle snapshot owner versions do not match the active runtime or a supported compatible version.");
             }
             return {
+                // Battle validation normalizes legacy participant records into
+                // the current actor-registration contract before restoration.
                 battle: battleAuthority.validateSnapshot(input.battle),
                 turn: turnAuthority.validateSnapshot(input.turn),
                 ownerVersions: { battle: battleAuthority.version, turn: turnAuthority.version }
@@ -95,6 +99,8 @@ export function createBattlePersistenceAuthority({ battleAuthority, turnAuthorit
             try {
                 battleAuthority.restoreSnapshot(staged.battle, { ...options, silent: true });
                 turnAuthority.restoreSnapshot(staged.turn, options);
+                previousTurnPhase = staged.turn.phase;
+                previousPlayerRound = staged.turn.round;
             } finally {
                 restoring = false;
             }
