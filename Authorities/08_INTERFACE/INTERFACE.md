@@ -1,3 +1,9 @@
+## Battle Log Book subcategories — Interface Authority 1.27.4
+
+The Battle section has three subtabs: **Battle**, **Party**, and **Notifications**. Battle displays Gameplay Event Log entries classified as combat. Party displays Runtime_Notification_Party records whose event types identify player or companion actions/reactions (`party.*`, `player.*`, or `companion.*`). Notifications displays all remaining records from that same Runtime segment. Runtime persistence remains one file with its existing three segments; the interface split is presentation-only. The Runtime section retains Talk and Inspect as its own subtabs.
+
+Interface Authority: **1.27.4**. Browser integration coverage added for Battle/Party/Notifications separation.
+
 ## Interact UI/UX cross-model persistence — Interface Authority 1.26.118
 
 Interact UI/UX is responsible for the visual status and relevant contextual presentation state of interface elements. It reads all registered persistence-model context and determines what the interface should display according to each element's native model owner(s). The Interface Authority records its own presentation state and does not own or duplicate the Gameplay, World, Hostile, Runtime, or Battle data it displays.
