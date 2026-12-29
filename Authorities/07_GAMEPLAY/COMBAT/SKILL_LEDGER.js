@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.45
+ * Version: 1.0.46
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -449,7 +449,7 @@ const DEFINITIONS = {
     target: "single_eligible_enemy",
     effect: {
       type: "subdue_and_convert_to_tarot",
-      successChanceByBulletArtsCount: { "0-1": 0.20, "2": 0.40, "3-4": 0.65 },
+      successChanceByBulletArtsCount: { "0-1": 0.20, "2": 0.40, "3-4": 0.75 },
       excludedCombatCategories: ["boss", "stalker"],
       failure: { forfeitNextPlayerTurn: true },
       blueRifle: { removeFailureTurnPenalty: true, consumeOneBulletWhenAvailableOnEveryAttempt: true }
@@ -485,7 +485,7 @@ const DEFINITIONS = {
       type: "elemental_shot",
       element: "fire",
       damage: 2,
-      burn: { chance: 0.65, damagePerTurn: 1, durationTurns: 2, durationUnit: "yoma_rounds" }
+      burn: { chance: 0.75, damagePerTurn: 1, durationTurns: 2, durationUnit: "yoma_rounds" }
     }
   },
 
@@ -675,7 +675,7 @@ const DEFINITIONS = {
       type: "damage_and_leech",
       damage: 1,
       successTier: "high",
-      successChance: 0.65,
+      successChance: 0.75,
       restore: { hp: 3, mp: 1 },
       targetRemainsAlive: true
     }
@@ -1413,9 +1413,9 @@ const DEFINITIONS = {
         afterTakingDamage: { chance: "medium", chanceValue: 0.40, action: "swipe", requiresDogAlive: true },
         onSwipeHit: {
           greatHuntTriggerChance: "high",
-          greatHuntTriggerChanceValue: 0.65,
+          greatHuntTriggerChanceValue: 0.75,
           rewardChance: "high",
-          rewardChanceValue: 0.65,
+          rewardChanceValue: 0.75,
           lightDominantReward: "mirror_charge",
           darkDominantReward: "lantern_charge",
           rewardTiming: "start_of_next_player_turn"
