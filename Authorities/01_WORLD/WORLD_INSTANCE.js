@@ -3293,7 +3293,7 @@ export function createWorldInstance(options = {}) {
                 const obstacleIndex = placementObstacles.indexOf(door.mesh);
                 if (obstacleIndex >= 0) placementObstacles.splice(obstacleIndex, 1);
             }
-            for (const id of damagedDoors) { const door=doorById.get(id); if(door&&!door.opened){door.damaged=true;door.mesh.material=materials.wall;} }
+            for (const id of damagedDoors) { const door=doorById.get(id); if(door&&door.deceptionState!=="blockedDoor"&&!door.opened){door.damaged=true;door.mesh.material=materials.wall;} }
             for (const id of openedChests) {
                 const chest = chestById.get(id);
                 if (!chest) continue;
