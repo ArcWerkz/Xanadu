@@ -390,6 +390,8 @@ export function createBattleAuthority() {
         }
         const idle = input.phase === "idle";
         if (!idle && !isNonEmptyString(input.encounterId)) throw new TypeError("Battle persistence snapshot requires an encounter ID.");
+        const source = input.source ?? "other";
+        if (!idle && !VALID_SOURCES.has(source)) throw new TypeError("Invalid Battle source in persistence snapshot.");
         const participants = Array.isArray(input.participants) ? input.participants.map(normalizeParticipant) : [];
         const ids = new Set();
         for (const participant of participants) {
@@ -405,14 +407,14 @@ export function createBattleAuthority() {
         if (result && !["victory", "defeat", "escaped"].includes(result.outcome)) throw new TypeError("Invalid Battle result.");
         return {
             phase: input.phase, encounterId: idle ? null : input.encounterId.trim(),
-            source: idle ? null : (input.source ?? "other"),
+            source: idle ? null : source,
             metadata: input.metadata && typeof input.metadata === "object" ? clone(input.metadata) : {},
             participants, result, participantLog: clone(input.participantLog),
             startedAt: input.startedAt ?? null, endedAt: input.endedAt ?? null
         };
     }
 
-    function restoreSnapshot(input) {
+    function restoreSnapshot(input, options = {}) {
         requireStarted();
         const validated = validateSnapshot(input);
         const previousRevision = state.revision;
@@ -425,7 +427,8 @@ export function createBattleAuthority() {
             encounterId: validated.encounterId, source: validated.source || "other",
             metadata: clone(validated.metadata), participants: clone(validated.participants)
         };
-        commit("battle-restored");
+        if (options.silent === true) state.revision += 1;
+        else commit("battle-restored");
         return getPersistenceSnapshot();
     }
 
