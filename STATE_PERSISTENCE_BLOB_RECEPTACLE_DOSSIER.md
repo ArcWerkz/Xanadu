@@ -1,3 +1,16 @@
+## 10.22 Battle actor registration and transient phase gate implementation — 2026-12-28
+
+Implemented the agreed Battle / Turn / Interface boundary without adding a persistence owner or changing the Battle blob schema.
+
+- Battle Authority is **1.1.4**. Every participant is normalized with actor family (player, companion, summoned_yoma, hostile_yoma, talker, or unknown), control mode (player, player_commanded, automatic, ai, or none), optional one-based slot, active / eligible flags, stable owner ID, and the existing source-authority reference. Existing vitals, skills, conditions, and metadata remain on their current owner paths. Legacy participant records are normalized by the same validation path.
+- Turn Authority is **1.3.20**. A transient callback gate can hold, release, or cancel phase-entry callbacks. It is not part of getPersistenceSnapshot(). Reset, shutdown, and restore cancel the gate and pending callbacks. Round-end progression checks the gate generation before advancing so a stale continuation cannot overwrite a restored Turn snapshot.
+- CORE_ENTRY is **1.9.169**. It separates immediate Turn snapshot / Press Turn publication from phase-entry effects, keys presentation to actual phase / round / active-actor changes, gates command input, and releases the queued phase callbacks after the Interface transition. Sequential Companion action handling is unchanged.
+- Interface Authority is **1.27.10**. It presents transient phase labels with a 360 ms default hold and no timed hold under reduced-motion preference. This state is not persisted.
+- BATTLE_BLOB_COMMIT_ADAPTER.js retains persistence version **0.1.0** and the existing payload shape. It accepts the immediately preceding compatible Battle / Turn owner versions (**1.1.3 / 1.3.19**) and validates / normalizes their participant records into the current model. After restore it resets its previous-phase / previous-round checkpoint detector, avoiding a false Player-turn-opening checkpoint on the next Turn publication.
+
+The existing composite payload still contains only Battle and Turn owner snapshots. The Turn snapshot continues to store committed phase, round, active actor identities/order, action consumption, and Party / Enemy Press Turn pools; no presentation gate, timer, or overlay is stored. Existing exact-restore behavior remains owner-mediated. Talk encounters bypass combat phase presentation. Battle persistence Node regression tests and the workflow's source syntax checks passed; browser integration and live in-game visual verification remain outstanding at the time of this entry.
+
+
 ## 10.21 Battle actor registration and transient phase presentation boundary — 2026-12-28
 
 The next Battle architecture pass preserves the existing composite Battle + Turn persistence model while clarifying actor registration and phase-transition presentation.
