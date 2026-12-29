@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.158
+   Version: 1.9.159
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1171,6 +1171,9 @@ function resetEncounterRuntimeState() {
 }
 
 function logCombat(message) {
+    if (BATTLE_AUTHORITY.getState().phase === "active") {
+        BATTLE_AUTHORITY.addParticipantLog(message, "combat");
+    }
     GAME_STATE_AUTHORITY.addLog(message, "combat");
 }
 
