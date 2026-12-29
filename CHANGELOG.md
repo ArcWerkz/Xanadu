@@ -4480,3 +4480,5 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - World-handled objects and interaction points (including false objects and doors) appear as gold clickable text within the sentence; surrounding text keeps its normal styling.
 - Clicking the object name highlights the specific referenced object in the world. Highlighting is presentation-only and does not change object behavior, state, or persistence ownership.
 - Reconciled the persistence architecture dossier and Interface dossier. Specification only; no runtime code or Authority version changed, and implementation is not claimed.
+
+- Interface Authority 1.27.2: replaced the Log Book button's Event Log-like glyph with a distinct open-book line graphic; control behavior and placement are unchanged.
