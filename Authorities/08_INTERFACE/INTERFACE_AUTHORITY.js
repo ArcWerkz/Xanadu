@@ -7909,6 +7909,8 @@ function getPersistenceState() {
     return {
         schemaVersion: 1,
         activePanel: state.activePanel,
+        brawlerStatusTab: state.brawlerStatusTab || null,
+        disciplineSidebarExpanded: Boolean(state.disciplineSidebarExpanded),
         menu: {
             active: Boolean(state.menuActive),
             screen: state.menuScreen,
@@ -7947,7 +7949,9 @@ function validatePersistenceState(input) {
     const inventory = input.inventory || {};
     const merchant = input.merchant || {};
     const validNullableId = value => value == null || (typeof value === "string" && value.length <= 256);
-    if (typeof menu.active !== "boolean" ||
+    if ((input.brawlerStatusTab != null && typeof input.brawlerStatusTab !== "string") ||
+        typeof input.disciplineSidebarExpanded !== "boolean" ||
+        typeof menu.active !== "boolean" ||
         typeof menu.screen !== "string" || !menu.screen.trim() || menu.screen.length > 64 ||
         !validNullableId(menu.mapId) || !validNullableId(menu.selectedMapId) || !validNullableId(menu.confirmedMapId)) {
         throw new TypeError("[XANADU] Interact UI/UX menu context is invalid.");
@@ -7961,6 +7965,8 @@ function validatePersistenceState(input) {
     return {
         schemaVersion: 1,
         activePanel,
+        brawlerStatusTab: input.brawlerStatusTab || null,
+        disciplineSidebarExpanded: input.disciplineSidebarExpanded,
         menu: {
             active: menu.active,
             screen: menu.screen,
@@ -8002,6 +8008,8 @@ function subscribePersistence(callback) {
 function restorePersistenceState(input) {
     const snapshot = validatePersistenceState(input);
     state.activePanel = snapshot.activePanel;
+    state.brawlerStatusTab = snapshot.brawlerStatusTab;
+    state.disciplineSidebarExpanded = snapshot.disciplineSidebarExpanded;
     state.menuActive = snapshot.menu.active;
     state.menuScreen = snapshot.menu.screen;
     state.menuMapId = snapshot.menu.mapId;
