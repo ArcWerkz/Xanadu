@@ -1,3 +1,9 @@
+## 2026-12-28 — Create Stalker footprint decal artwork
+
+- Added `Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg`: a transparent, floor-oriented paired bare-footprint decal in dark, worn stale-blood crimson.
+- Updated the Stalker dossier with the decal asset, initial placement outside the Player's facing direction, slow movement-follow behavior, and the requirement to stop while the Player is stationary.
+- Updated the Asset status dossier and discrepancy register. This pass creates artwork only; runtime placement, movement synchronization, Eye inspection, and Bakaneko reveal remain unimplemented. No Authority versions changed.
+
 ## 2026-12-28 — Establish canonical Stalker forms and appearance dossier
 
 - Added `Authorities/07_GAMEPLAY/COMBAT/Stalker.md` as the canonical Stalker dossier, separating the implemented Room Ambush and Mimic Chest marker forms from the specified Footsteps / Bakaneko form.
