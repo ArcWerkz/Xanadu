@@ -3007,7 +3007,7 @@ export function createWorldInstance(options = {}) {
             const material = base.clone();
             const originalCompile = material.onBeforeCompile;
             const originalKey = material.customProgramCacheKey;
-            const signature = layers.map(layer => layer.id + ":" + layer.blendMode + ":" + Boolean(layer.paintStrokes?.length)).join("|");
+            const signature = layers.map(layer => layer.id + ":" + layer.blendMode + ":" + layer.color + ":" + layer.opacity + ":" + (layer.paintStrokes?.length || 0)).join("|");
             const paintTextures = [];
             material.userData.xanaduPaintTextures = paintTextures;
             material.onBeforeCompile = shader => {
