@@ -151,3 +151,5 @@ When a test is performed, record its environment, exact operation, result, and a
 - Follow-up source correction: each confirmation now uses an action-specific YES label (replace, add cache revision, or restore), and opening the temporary Preview Floor again restores its original dialog title after cached-preview inspection.
 
 - Documentation reconciliation: the older Geometry file-menu summary now matches the branch-selectable Git commit and staged import/cache workflows; the Maps README now correctly records that Toolbox groups start collapsed.
+
+- Updated the root Map-Map dossier's working-branch metadata to `Designer/map-suite` and recorded the integrated suite additions; historical source-branch references remain as historical implementation records.
