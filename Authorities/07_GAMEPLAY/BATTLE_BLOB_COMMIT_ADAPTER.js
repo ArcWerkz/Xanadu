@@ -53,13 +53,18 @@ export function createBattlePersistenceAuthority({ battleAuthority, turnAuthorit
         }
     }
 
+    let previousTurnPhase = turnAuthority.getPersistenceSnapshot().phase;
+    let previousPlayerRound = turnAuthority.getPersistenceSnapshot().round;
     const unsubscribeBattle = battleAuthority.subscribe((_snapshot, eventType) => {
         emit("battle:" + String(eventType || "commit"));
     });
     const unsubscribeTurn = turnAuthority.subscribe(snapshot => {
-        emit(snapshot?.phase === "player" && snapshot?.activeActorId === "player"
-            ? "turn-state/player"
-            : "turn-state");
+        const playerTurnOpened = snapshot?.phase === "player" &&
+            snapshot?.activeActorId === "player" &&
+            (previousTurnPhase !== "player" || previousPlayerRound !== snapshot.round);
+        previousTurnPhase = snapshot?.phase || "idle";
+        previousPlayerRound = Number(snapshot?.round) || 0;
+        emit(playerTurnOpened ? "player-turn-checkpoint" : "turn-state");
     });
 
     return Object.freeze({
