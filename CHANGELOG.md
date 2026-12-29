@@ -1,3 +1,10 @@
+## 2026-12-28 — Update Dosa and Soul Etcher Character Select descriptions
+
+- Updated the in-game Dosa catalogue to match the current Mirror Light/Dark change, Purify cost / cooldown / independent rolls / Bakaneko Coin effect, and Osmose balance-dependent effects.
+- Updated Soul Etcher's class-action summaries for Shoot follow-ups, Absorb caster effects, Point's full-Crystal interaction and Organelle Bio Resilience, and Detonate's availability and outcome rolls.
+- Reconciled Homunculus Arts and Body Horror summaries with current Crystallize / Process / Prime / Re-Genesis, Split Off, clone growth, and Heart behavior.
+- Interface Authority advanced to **1.27.18**. Updated the Interface dossier. Source-level verification only; live in-game visual verification was not performed.
+
 ## 2026-12-28 — Attach Stalker footprints to the existing Stalker marker
 
 - Removed the separate `stalkerFootstepsMarker` placement type from XMAP authoring, validation, and CORE registration. The existing `stalkerSpawnMarker` now produces the footprint decal automatically.
