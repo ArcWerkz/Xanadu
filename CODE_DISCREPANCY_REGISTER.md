@@ -83,7 +83,7 @@ The following dossier/catalogue contracts are not currently implemented end-to-e
 
 ### 9. World Authority source header and exported version disagree
 - **Runtime source:** `WORLD_AUTHORITY.js` file header reports **1.16.3**, while its exported `AUTHORITY_VERSION` constant is **1.16.2**.
-- **Runtime Instance:** `WORLD_INSTANCE.js` is **1.7.30** and exposes the required `findNearestWalkableTileOutsideView` method. False Wall authored-segment target geometry and demolition were corrected in 1.7.30.
+- **Runtime Instance:** `WORLD_INSTANCE.js` is **1.7.36** and exposes the required `findNearestWalkableTileOutsideView` method. False Wall target resolution uses tile-registered physical wall spans; DEMOLISH removes complete intersecting physical wall sections and restores those meshes through the existing persistent-state path.
 - **Status:** Documentation records both World Authority values; the source version mismatch remains unresolved and has not been silently normalized.
 
 ## Audited runtime behavior that is not a discrepancy
