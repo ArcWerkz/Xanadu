@@ -1,3 +1,16 @@
+## Battle phase transition presentation — architecture direction
+
+The Interface presents a transient transition between committed Battle phases. Turn Authority remains the source of truth for phase, active actors, round, action availability, and Party / Enemy Press Turn pools.
+
+- The destination phase and Press Turn state are committed before the transition is presented.
+- The transition presentation is a temporary input / actor-execution gate coordinated by CORE. Interface reports completion; it does not advance phases, dispatch actors, consume or grant Press Turn icons, or decide combat outcomes.
+- The existing Press Turn display remains the SMT Nocturne-like top-edge diamond-glyph presentation, without an enclosing rectangle, and remains hidden outside active combat. Its glyph state is rendered from the latest Turn Authority snapshot. Spent glyphs update immediately when an actor action begins; they do not wait for the next phase transition.
+- Transition presentation state is ephemeral and is not included in Interface or Battle / Turn persistence. Existing encounter-start effects (including ambush and boss-entry effects) and encounter-end presentations remain distinct and must not be replaced by routine phase transitions.
+- Reduced-motion/accessibility handling and exact transition visuals/durations are to be defined and verified during implementation. No visual treatment or duration is specified by this architecture note.
+
+This is a presentation boundary, not a new combat-state owner.
+
+
 ## Character Select class and Discipline presentation — Interface Authority 1.27.9
 
 - Character Select class catalogue summaries are reconciled against the six Player Class dossiers and current runtime behavior for class actions, discipline abilities, Companion panels, costs, requirements, chances, durations, and conditional states.
