@@ -429,3 +429,20 @@ The current implementation has point-light construction for authored Light setti
 - Re-fetched the updated World Instance and Designer from the authorized branch and verified the XML parser, registry validation, Material Authority integration, metadata fallback, startup consumer, preview synchronization, target dropdown, apply/clear handlers, and XMAP persistence field.
 - The Map-Map XML is embedded in the existing `dungeon.json` Map-Map payload, not a separate ZIP entry. Existing XMAP unknown-entry preservation remains unchanged.
 - Source-level checks only. No browser/WebGL interaction, texture-load, XMAP round-trip, or gameplay visual test has been run. The editor currently assigns one runtime target per Apply action; bulk multi-selection is not part of this pass.
+
+
+## 23. Implementation pass 13 — draggable Map-Map light-source handle
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - Added a visible crosshair light handle for the selected placement when its Map-Map non-object light is enabled. Candle placements also expose their Candleholder emitter handle.
+  - The handle is drawn at the effective X/Z emitter position: placement center plus the corresponding Light or Candleholder offsets.
+  - In Select mode, dragging the handle changes only the selected emitter's X/Z offsets. It does not move or rotate the source object.
+  - Pointer capture keeps the drag associated with its initiating pointer. A single undo snapshot is taken at drag start; active-floor Map-Map data is updated during the drag, and the Viewfinder refresh is debounced while the applet is open.
+  - The existing numeric offset fields remain available and are synchronized after the drag completes.
+  - Enabling/disabling a light now redraws the map handle immediately. Hidden Map-Map Viewfinder updates are skipped when the applet is closed.
+
+### Verification and limits
+
+- Re-fetched the Designer source after implementation and verified the handle drawing, hit-testing, pointer drag path, Light versus Candleholder offset selection, XMAP floor persistence, and debounced Viewfinder update path.
+- The handle is manipulated on the main map canvas in Select mode; close the Map-Map modal to expose that canvas. It is not a 3D gizmo inside the screenshot-only Viewfinder.
+- Source-level verification only. No browser pointer interaction or rendered-light positioning test has been run.
