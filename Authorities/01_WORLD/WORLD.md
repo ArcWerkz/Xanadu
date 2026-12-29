@@ -214,11 +214,14 @@ World Authority exposes `getObjectReference(id)` and `highlightObject(id)`. Refe
 
 ## Stalker footprint decal presentation
 
-World Instance owns the floor-level paired-footprint decal produced by the existing Stalker marker. It loads `Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg`, places the transparent texture on a horizontal plane just above the floor, and animates updates over the same 380 ms eased window as Player movement.
+World Instance owns the floor-level paired-footprint decal produced by the existing Stalker marker. It loads `Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg` onto a horizontal **1 × 1 world-unit plane**, matching one floor tile. The transparent artwork is scaled to approximate the foot dimensions of a bipedal person about **5 ft 11 in (1.80 m)** tall; the transparent plane remains tile-sized for alignment and resolution.
 
-World Authority exposes the narrow lifecycle API:
+Each decal has an invisible **1 × 0.02 × 1 world-unit resolver volume** attached to it. World Instance derives the tile snap from the resolver's world-space bounds, centers the decal on that tile, and moves the resolver with the decal during its eased 380 ms animation. Resolver geometry and material are disposed with the decal.
+
+World Authority exposes the narrow lifecycle and tile-selection API:
 - `createStalkerFootprintDecal(id, x, z, direction)`
 - `updateStalkerFootprintDecal(id, x, z, direction, onComplete)`
 - `removeStalkerFootprintDecal(id)`
+- `findNearestWalkableTileOutsideView(x, z)`
 
-The decal is presentation-only and is not part of World persistence. CORE creates it behind the Player for the existing `stalkerSpawnMarker`, updates it only from successful in-room Player movement steps, and removes it when the Stalker manifestation begins. There is no separate footprint marker placement. No decal animation advances while the Player is stationary.
+CORE selects the nearest walkable, unoccupied floor tile outside the active camera frustum when the existing `stalkerSpawnMarker` first activates. It no longer assumes the tile directly behind the Player is usable. The decal then advances along the recorded route on successful in-room Player movement and is removed when the Stalker manifestation begins. There is no separate footprint marker placement. The decal is presentation-only and is not part of World persistence.
