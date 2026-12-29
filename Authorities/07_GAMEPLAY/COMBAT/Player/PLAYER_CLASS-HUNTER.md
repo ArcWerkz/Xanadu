@@ -63,7 +63,7 @@ The Hound is a large werebeast and technically a Yōma. It is a Hunter-controlle
 Hound is the Hunter's Companion. Its standard Companion slot displays its name and HP/MP vitals. The Hound Status tab displays only its active form silhouette and current HP/MP vitals; it does not list Hound's skills. Form-dependent abilities appear only in Hound's commanded combat menu. These values are synchronized with persistent Player state. Although Hound is technically a Yōma, it does not learn new Yōma skills like Dog. Hound has its own skill dynamic tied to its human-style leveling and STAT progression.
 
 #### Eat
-- **Success chance:** High (65%).
+- **Success chance:** High (75%).
 - **Target:** One living enemy.
 - **Effect:** On success, deals 1 damage to the enemy and leeches up to 3 HP and 1 MP to Hound. The enemy is not consumed and remains eligible for normal combat loot.
 
@@ -79,7 +79,7 @@ Hound does not learn additional Yōma skills. Its skill dynamic is distinct from
 - **Shoot** — Connected as a base-class ability.
 - **Mark** — Connected; marks one living enemy for 2 turns, has a 2-turn cooldown, and grants +1 damage to Charm Yōma and Companions attacking that target.
 - **Shot Correction** — Connected; appears only while Mark is active and Hound is available. Queues a shot against the marked target for the start of Hound's next turn; the shot receives Mark's +1 Companion bonus and adds +1 damage beyond Shoot's base damage and MIGHT.
-- **Eat** — Connected; human-form Hound only. Has a 65% success chance against any living enemy. On success it deals 1 damage and leeches up to 3 Hound HP and 1 Hound MP; the target is not consumed.
+- **Eat** — Connected; human-form Hound only. Has a 75% success chance against any living enemy. On success it deals 1 damage and leeches up to 3 Hound HP and 1 Hound MP; the target is not consumed.
 - **Hound forms** — Connected; reaching 0 HP changes Hound to human form. Human form exposes only Guard and Eat; Revert appears on Hound's turn at 50% HP. Reverting at full HP grants +2 damage and +1 HP regeneration for 2 Hound turns.
 - **Bodyguard** — Hunter Hunt discipline action; costs 2 MP and intercepts the next blow intended for Hunter, transferring the damage to Hound.
 - **Assault** — Hunter Hunt discipline action; costs 1 MP and deals 2 damage to the selected enemy, or 3 damage while Mark is active on that target.
