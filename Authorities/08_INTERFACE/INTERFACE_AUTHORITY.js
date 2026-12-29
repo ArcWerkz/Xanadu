@@ -13,7 +13,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.23";
+const AUTHORITY_VERSION = "1.27.24";
 
 const xmapPreviewTasks = new Map();
 
@@ -6139,7 +6139,7 @@ function renderSoulEtcherHomunculusArts(section) {
 }
 
 function renderDisciplineGroup(panel, disciplineId) {
-    const currentClass = String(state.data.player?.class || "dosa").toLowerCase();
+    const currentClass = String(state.data.player?.class || "").toLowerCase();
     const skillIds = PLAYER_DISCIPLINE_ABILITIES[currentClass]?.[disciplineId] || [];
     const legacyCommands = {
         embalm: "occult.embalm",
@@ -6542,7 +6542,7 @@ function renderDisciplineGroup(panel, disciplineId) {
     panel.appendChild(section);
 }
 function renderAbilities(panel) {
-    const currentClass = String(state.data.player?.class || "dosa").toLowerCase();
+    const currentClass = String(state.data.player?.class || "").toLowerCase();
     if (currentClass === "dosa") {
         renderDosaMysticArts(panel);
         return;
@@ -7867,7 +7867,7 @@ function renderCharacterSelect() {
         }
     ];
 
-    const currentClassId = String(state.data?.player?.class || "dosa")
+    const currentClassId = String(state.data?.player?.class || "")
         .trim().toLowerCase().replace(/[ōö]/g, "o").replace(/[\s-]+/g, "_");
     const selectedClass = classes.find(playerClass => playerClass.id === currentClassId) || classes[0];
 
