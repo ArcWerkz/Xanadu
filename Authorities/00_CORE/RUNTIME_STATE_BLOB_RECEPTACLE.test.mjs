@@ -83,6 +83,9 @@ test("Runtime headless calls route contextually and inventory commits update Not
         storage: createMemoryRuntimeBlobStorage()
     });
 
+    const uiuxNotifications = [];
+    const unsubscribeUiux = runtime.subscribe((event, operation) => uiuxNotifications.push({ event, operation }));
+
     await runtime.headless.Runtime_Talk({
         eventType: "talk.command",
         result: { command: "talk.refuse" }
@@ -104,6 +107,11 @@ test("Runtime headless calls route contextually and inventory commits update Not
     assert.equal(file.segments.Runtime_Notification_Party[0].result.operation, "consumeInventoryItem");
     assert.equal(file.segments.Runtime_Notification_Party[0].result.inventoryDelta.changedItems[0].beforeQuantity, 2);
     assert.equal(file.segments.Runtime_Notification_Party[0].result.inventoryDelta.changedItems[0].afterQuantity, 1);
+    assert.equal(uiuxNotifications.length, 3);
+    assert.deepEqual(uiuxNotifications.map(item => item.operation.segment), [
+        "Runtime_Talk", "Runtime_Inspect", "Runtime_Notification_Party"
+    ]);
+    unsubscribeUiux();
 
     await runtime.close();
     assert.equal(subscribers.size, 0);
