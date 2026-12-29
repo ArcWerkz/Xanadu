@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.163
+   Version: 1.9.164
 
    Responsibilities:
    - Register all runtime authorities.
@@ -154,6 +154,7 @@ let battleBlobRuntime = null;
 let runtimeBlobRuntime = null;
 let interactUiuxBlobRuntime = null;
 const interactUiuxModelReaders = new Map();
+const interactUiuxModelSources = new Map();
 let worldRestoreUnsubscribe = null;
 let talkerMapData = null;
 const talkerRecords = new Map();
@@ -268,11 +269,18 @@ function startRuntimeBlobCapture() {
     return runtimeBlobRuntime;
 }
 
-function registerInteractUiuxModelReader(modelId, reader) {
+function registerInteractUiuxModelReader(modelId, reader, source = null) {
     if (typeof modelId !== "string" || !modelId.trim() || typeof reader !== "function") {
         throw new TypeError("[XANADU] Interact UI/UX model reader registration is invalid.");
     }
+    if (source !== null && (!source || typeof source.subscribe !== "function")) {
+        throw new TypeError("[XANADU] Interact UI/UX model source must expose subscribe().");
+    }
     interactUiuxModelReaders.set(modelId, reader);
+    if (source) {
+        interactUiuxModelSources.set(modelId, source);
+        interactUiuxBlobRuntime?.registerSource?.(source);
+    }
     interactUiuxBlobRuntime?.captureNow?.("model-reader-registered", modelId)
         .catch(error => console.error("[XANADU] Interact UI/UX model registration capture failed.", error));
 }
@@ -381,13 +389,14 @@ function startInteractUiuxBlobCapture() {
         return null;
     }
     configureInteractUiuxModelReaders();
-    const sources = [
+    const sources = Array.from(new Set([
         GAME_STATE_AUTHORITY,
         WORLD_AUTHORITY,
         hostileBlobRuntime,
         runtimeBlobRuntime,
-        battleBlobRuntime?.authority
-    ].filter(source => source && typeof source.subscribe === "function");
+        battleBlobRuntime?.authority,
+        ...interactUiuxModelSources.values()
+    ])).filter(source => source && typeof source.subscribe === "function");
     interactUiuxBlobRuntime = createInteractUiuxBlobRuntime({
         sessionId,
         interfaceAuthority: INTERFACE_AUTHORITY,
