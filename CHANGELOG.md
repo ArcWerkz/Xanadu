@@ -1,3 +1,13 @@
+## 2026-12-28 — Implement Stalker Footsteps floor decal
+
+- Added the `stalkerFootstepsMarker` map placement variant and included it in CORE's existing room-conditioned Stalker registry.
+- World Instance now loads the paired deep stale-blood-red SVG footprint texture and renders it as a transparent floor-level decal.
+- World Authority exposes create/update/remove lifecycle methods for the decal; the decal remains presentation-only and is not persisted as World state.
+- CORE starts the decal on the floor tile behind the Player, updates its target only on successful in-room grid movement, and uses the Player's current grid position for its 12-step approach.
+- The decal eases over the same 380 ms movement window as the Player and receives no updates while stationary. On the 12th step it reaches the Player's tile; the manifestation begins after the final decal movement completes.
+- Added the marker symbol to the XMAP map-selection preview and updated Stalker, World, Geometry, and Rendering dossiers.
+- Inspector Eye acquisition and the Bakaneko grooming reveal remain unimplemented. No unrelated movement or turn architecture was changed.
+
 ## 2026-12-28 — Create Stalker footprint decal artwork
 
 - Added `Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg`: a transparent, floor-oriented paired bare-footprint decal in dark, worn stale-blood crimson.
