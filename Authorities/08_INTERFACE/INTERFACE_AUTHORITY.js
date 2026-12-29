@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.118";
+const AUTHORITY_VERSION = "1.26.119";
 
 const xmapPreviewTasks = new Map();
 
@@ -2561,7 +2561,7 @@ function createStyles() {
         /* TEST SANDBOX IDENTIFIER — persistent across menu and gameplay */
         .xan-sandbox-indicator {
             position: absolute;
-            top: max(10px, env(safe-area-inset-top, 0px));
+            top: max(58px, calc(env(safe-area-inset-top, 0px) + 48px));
             right: max(12px, env(safe-area-inset-right, 0px));
             z-index: 10000;
             padding: 6px 9px;
