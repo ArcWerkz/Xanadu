@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.45
+   Version: 1.7.46
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -1364,10 +1364,10 @@ export function createWorldInstance(options = {}) {
                     opened: false, damaged: false, deceptionState
                 };
                 doorById.set(door.id, door);
-                const observationType = ({falseDoor:"false_door",boobyTrappedDoor:"booby_trapped_door",magicallySealedDoor:"magically_sealed_door"})[deceptionState] || "locked_door";
-                const observationLabel = ({falseDoor:"False Door",boobyTrappedDoor:"Booby Trapped Door",magicallySealedDoor:"Magically Sealed Door"})[deceptionState] || (door.unlocked ? "Unlocked door" : "Locked door");
-                registerObservationTarget({ id: door.id, type: observationType, object: mesh, x: Math.floor(mesh.position.x), z: Math.floor(mesh.position.z), label: observationLabel, metadata:{doorId:door.id,deceptionState,doorClass,keyType:door.keyType,unlocked:door.unlocked}, describe: () => door.opened ? "The doorway stands open." : door.damaged ? "The door has been damaged and is now blocked." : deceptionState==="falseDoor" ? "A deceptive doorway conceals its true nature." : deceptionState==="boobyTrappedDoor" ? "The door is trapped. It may open cleanly or become blocked when picked." : deceptionState==="magicallySealedDoor" ? "A magical seal resists the doorway." : door.unlocked ? "An unlocked door stands closed." : "A locked door blocks the way. Its surface is worn and unwelcoming." });
-                if(["falseDoor","boobyTrappedDoor","magicallySealedDoor"].includes(deceptionState)) addHintOutline(mesh, Math.floor(mesh.position.x), Math.floor(mesh.position.z));
+                const observationType = ({falseDoor:"false_door",boobyTrappedDoor:"booby_trapped_door",magicallySealedDoor:"magically_sealed_door",blockedDoor:"blocked_door"})[deceptionState] || "locked_door";
+                const observationLabel = ({falseDoor:"False Door",boobyTrappedDoor:"Booby Trapped Door",magicallySealedDoor:"Magically Sealed Door",blockedDoor:"Blocked Door"})[deceptionState] || (door.unlocked ? "Unlocked door" : "Locked door");
+                registerObservationTarget({ id: door.id, type: observationType, object: mesh, x: Math.floor(mesh.position.x), z: Math.floor(mesh.position.z), label: observationLabel, metadata:{doorId:door.id,deceptionState,doorClass,keyType:door.keyType,unlocked:door.unlocked}, describe: () => door.opened ? "The doorway stands open." : door.damaged ? "The door has been damaged and is now blocked." : deceptionState==="falseDoor" ? "A deceptive doorway conceals its true nature." : deceptionState==="boobyTrappedDoor" ? "The door is trapped. It may open cleanly or become blocked when picked." : deceptionState==="magicallySealedDoor" ? "A magical seal resists the doorway." : deceptionState==="blockedDoor" ? "The door won’t budge." : door.unlocked ? "An unlocked door stands closed." : "A locked door blocks the way. Its surface is worn and unwelcoming." });
+                if(["falseDoor","boobyTrappedDoor","magicallySealedDoor","blockedDoor"].includes(deceptionState)) addHintOutline(mesh, Math.floor(mesh.position.x), Math.floor(mesh.position.z));
 
                 const direction = group.direction;
                 const opposite = { north: "south", east: "west", south: "north", west: "east" }[direction];
@@ -3218,8 +3218,8 @@ export function createWorldInstance(options = {}) {
         inspectTarget(id) { const target=inspectableTargets.get(id);if(!target)return Object.freeze({success:false,reason:"That object cannot be inspected."});return Object.freeze({success:true,target:Object.freeze({id:target.id,type:target.type,x:target.x,z:target.z}),result:target.inspect()}); },
         extinguishCandle(id) { const candle=candleById.get(id); if(!candle||candle.extinguished)return false;candle.extinguished=true;candle.flame.visible=false;candle.light.intensity=0;return true; },
         destroyChest(id) { const chest=chestById.get(id);if(!chest||chest.destroyed)return false;depleteChest(chest);chest.destroyed=true;chest.chest.visible=false;chest.glow.intensity=0;const obstacleIndex=placementObstacles.indexOf(chest.chest);if(obstacleIndex>=0)placementObstacles.splice(obstacleIndex,1);occupiedTiles.delete(tileKey(chest.x,chest.z));removeObservationTarget("loot_chest_"+id);removeInspectableTarget("loot_chest_"+id);const recordIndex=chestPositions.findIndex(record=>record.chestId===id);if(recordIndex>=0)chestPositions.splice(recordIndex,1);return true; },
-        setDoorDamaged(id) { const door=doorById.get(id);if(!door||door.opened||door.damaged)return false;door.damaged=true;door.mesh.material=materials.wall;return true; },
-        dispelDoor(id) { const door=doorById.get(id);if(!door||door.opened)return false;door.unlocked=true;return this.openDoor(id); },
+        setDoorDamaged(id) { const door=doorById.get(id);if(!door||door.deceptionState==="blockedDoor"||door.opened||door.damaged)return false;door.damaged=true;door.mesh.material=materials.wall;return true; },
+        dispelDoor(id) { const door=doorById.get(id);if(!door||door.deceptionState==="blockedDoor"||door.opened)return false;door.unlocked=true;return this.openDoor(id); },
         demolishDoor(id) { const door=doorById.get(id);if(!door||door.opened)return false;door.unlocked=true;return this.openDoor(id); },
         spawnNormalChest(x,z,id) { if(!Number.isInteger(x)||!Number.isInteger(z)||typeof id!=="string"||!id.trim())return false;try{addChest(x,z,id);const chest=chestById.get(id);if(chest)chest.dynamic=true;return true;}catch{return false;} },
 
@@ -3237,14 +3237,14 @@ export function createWorldInstance(options = {}) {
         unlockDoor(doorId, keyType) {
             if (typeof doorId !== "string" || typeof keyType !== "string") return false;
             const door = doorById.get(doorId);
-            if (!door || door.unlocked || door.opened || door.keyType !== keyType) return false;
+            if (!door || door.deceptionState==="blockedDoor" || door.unlocked || door.opened || door.keyType !== keyType) return false;
             door.unlocked = true;
             return true;
         },
         openDoor(doorId) {
             if (typeof doorId !== "string") return false;
             const door = doorById.get(doorId);
-            if (!door || !door.unlocked || door.opened || door.damaged) return false;
+            if (!door || door.deceptionState==="blockedDoor" || !door.unlocked || door.opened || door.damaged) return false;
             door.opened = true;
             door.mesh.visible = false;
             if(door.outline)door.outline.visible=false;
@@ -3281,11 +3281,11 @@ export function createWorldInstance(options = {}) {
             for(const entry of Array.isArray(persistentState.spawnedChests)?persistentState.spawnedChests:[]){if(!entry||typeof entry.id!=="string"||!Number.isInteger(entry.x)||!Number.isInteger(entry.z)||chestById.has(entry.id))continue;try{addChest(entry.x,entry.z,entry.id,entry.lootSettings||{});const spawned=chestById.get(entry.id);if(spawned)spawned.dynamic=true;}catch{}}
             for (const id of unlockedDoors) {
                 const door = doorById.get(id);
-                if (door) door.unlocked = true;
+                if (door && door.deceptionState!=="blockedDoor") door.unlocked = true;
             }
             for (const id of openedDoors) {
                 const door = doorById.get(id);
-                if (!door) continue;
+                if (!door || door.deceptionState==="blockedDoor") continue;
                 door.unlocked = true;
                 door.opened = true;
                 door.mesh.visible = false;
