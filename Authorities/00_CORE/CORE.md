@@ -1,10 +1,12 @@
-## Interact UI/UX cross-model persistence coordination — requirement; implementation not yet verified
+## Interact UI/UX cross-model persistence coordination — CORE_ENTRY 1.9.161
 
-CORE must coordinate read access from Interact UI/UX to all persistence models, including future models, so the Interface Authority can compose UI status and relevant contextual presentation according to each element's native owner model(s). A displayed element may combine multiple model sources (for example, map presentation may combine World, Hostile, Gameplay, and other relevant state).
+CORE connects the separate Interact UI/UX persistence model through `INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js`. It registers readers for Gameplay, World, Hostile, Runtime, and Battle. Each reader reads its native model and returns the relevant owner version/revision or context fingerprint and presentation summary; UI/UX stores those references/summaries with its own Interface presentation snapshot rather than duplicating owner payloads.
 
-Interact UI/UX records the visual/context presentation state and the owner/model references or revision context needed to re-establish a coherent display. It does not own or overwrite the underlying Gameplay, World, Hostile, Runtime, Battle, or future model data. Each native model remains authoritative for its own state.
+The reader registry supports additional persistence models through `window.XANADU_INTERACT_UIUX_PERSISTENCE.registerModelReader(modelId, reader)`. Interface presentation changes and owner-model commits trigger capture. Runtime Talk, Inspect, and Party events trigger context refreshes after their Runtime event writes.
 
-CORE coordinates access and transition handoffs; it is not a UI state owner. UI/UX capture, retention, transition continuity, and restoration must pass both Temperance and Permanence. The exact retention durations, transition classes, reset boundaries, and enforcement mechanics remain unspecified and require separate implementation audit. This contract is not evidence that cross-model read access or UI persistence is already implemented. No CORE_ENTRY runtime version is changed by this documentation entry.
+CORE exposes `window.XANADU_INTERACT_UIUX_PERSISTENCE` for status, latest event, blob reads, exact restore, reconciled transition restore, explicit capture, flush, and future reader registration. Exact restore requires matching owner context. Reconciled transition restore rebinds the saved presentation to current context and records the new context. Automatic reload restoration is not enabled.
+
+The Interface Authority remains the owner of visual presentation; CORE only coordinates reads, capture, and transitions. Gameplay, World, Hostile, Runtime, and Battle remain authoritative for their respective data. CORE_ENTRY is **1.9.161**; UI/UX receptacle and handler are **0.1.0**.
 
 ## Single-file Runtime persistence integration — CORE_ENTRY 1.9.160
 
