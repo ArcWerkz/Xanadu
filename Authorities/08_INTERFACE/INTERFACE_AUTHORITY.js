@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.2";
+const AUTHORITY_VERSION = "1.27.3";
 
 const xmapPreviewTasks = new Map();
 
@@ -3253,7 +3253,8 @@ function createInterface(mount) {
             <nav class="xan-logbook-tabs" aria-label="Log categories">
                 <button type="button" data-logbook-tab="Runtime" class="active">RUNTIME</button>
                 <button type="button" data-logbook-tab="UI/UX">UI / UX</button>
-                <button type="button" data-logbook-tab="Gameplay">GAMEPLAY</button>
+                <button type="button" data-logbook-tab="Battle">BATTLE</button>
+                <button type="button" data-logbook-tab="Map">MAP</button>
                 <button type="button" data-logbook-tab="World">WORLD</button>
             </nav>
             <nav class="xan-logbook-subtabs" data-role="logbook-subtabs" aria-label="Runtime sections">
@@ -6549,8 +6550,10 @@ function renderLogBook() {
     const entries = [];
     if (state.logBookTab === "Runtime") {
         entries.push(...(state.runtimeLogs[state.runtimeSegment] || []).map(event => ({ kind:"runtime", event, timestamp:event.timestamp, text:formatRuntimeEvent(event), refs:event.result?.worldReferences || [] })));
-    } else if (state.logBookTab === "Gameplay") {
-        entries.push(...(Array.isArray(state.data?.log) ? state.data.log : []).map(entry => ({kind:"gameplay",timestamp:entry.timestamp,text:entry.text || "",type:entry.type})));
+    } else if (state.logBookTab === "Battle") {
+        entries.push(...(Array.isArray(state.data?.log) ? state.data.log : []).filter(entry => String(entry.type || "").toLowerCase() === "combat").map(entry => ({kind:"battle",timestamp:entry.time || entry.timestamp,text:entry.text || "",type:entry.type})));
+    } else if (state.logBookTab === "Map") {
+        entries.push(...(Array.isArray(state.data?.log) ? state.data.log : []).filter(entry => String(entry.type || "").toLowerCase() !== "combat").map(entry => ({kind:"map",timestamp:entry.time || entry.timestamp,text:entry.text || "",type:entry.type})));
     } else if (state.logBookTab === "World") {
         const world = state.worldLogSnapshot || {};
         for (const record of world.runtimeRecords || []) entries.push({kind:"world",text:record.key + ": " + JSON.stringify(record.value),timestamp:record.value?.timestamp});
@@ -6577,7 +6580,7 @@ function renderLogBook() {
         row.appendChild(body);
         content.appendChild(row);
     }
-    if (state.logBookTab === "Gameplay") {
+    if (state.logBookTab === "Battle" || state.logBookTab === "Map") {
         const label = element("label");
         label.appendChild(element("span","","MESSAGE SPEED " + state.messageSpeed.toFixed(1) + "× "));
         const slider = element("input");
