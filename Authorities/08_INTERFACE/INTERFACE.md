@@ -1,8 +1,8 @@
-## Interact UI/UX cross-model persistence — Interface Authority 1.26.117
+## Interact UI/UX cross-model persistence — Interface Authority 1.26.118
 
 Interact UI/UX is responsible for the visual status and relevant contextual presentation state of interface elements. It reads all registered persistence-model context and determines what the interface should display according to each element's native model owner(s). The Interface Authority records its own presentation state and does not own or duplicate the Gameplay, World, Hostile, Runtime, or Battle data it displays.
 
-The Interface Authority now exposes `getPersistenceState()`, `validatePersistenceState()`, `restorePersistenceState()`, and `subscribePersistence()`. The retained allowlist includes active panel, Brawler status tab, discipline-sidebar disclosure, menu/map selection, Help category/topic, minimap opacity, Inventory category/sort, and Merchant category. Transient search text, hover/drag state, pending prompts, targeting/interaction mechanics, fusion selections, and open Service Panel state are excluded. The Service Panel remains hidden by default and is not reopened by restoration.
+The Interface Authority now exposes `getPersistenceState()`, `validatePersistenceState()`, `restorePersistenceState()`, and `subscribePersistence()`. The retained allowlist includes active panel, Brawler status tab, discipline-sidebar disclosure, Event Log minimized state, menu/map selection, Help category/topic, minimap opacity, Inventory category/sort, and Merchant category. Transient search text, hover/drag state, pending prompts, targeting/interaction mechanics, fusion selections, and open Service Panel state are excluded. The Service Panel remains hidden by default and is not reopened by restoration.
 
 UI click/input/change events and explicit panel changes notify the persistence adapter. Owner-model commits trigger context refresh. Restored map selections are reconciled against the current map catalogue. If the saved Player class differs from the current Gameplay class, a class-specific Discipline panel falls back to Abilities.
 
