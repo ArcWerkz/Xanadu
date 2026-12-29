@@ -8755,6 +8755,7 @@ export {
     getPanel,
     setTalkEncounter,
     setCombatTurn,
+    setCombatDataTarget,
     setPressTurnState,
     presentBattlePhaseTransition,
     cancelBattlePhaseTransition,
