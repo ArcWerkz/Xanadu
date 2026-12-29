@@ -487,3 +487,12 @@ Battle Authority **1.1.5** · Turn Authority **1.3.21** · CORE_ENTRY **1.9.175*
 The Battle/Turn Node suite now includes actor-linked glyph consumption, bonus-action ownership, active actor updates, validation, and restoration coverage. GitHub Actions run **52451973065** passed all model Node regression suites and all six Chromium IndexedDB integration suites, including Battle. Live in-game visual verification remains outstanding.
 
 - Interface Authority **1.27.14** treats active DoT metadata and the full disabling-condition set as yellow-pulse ailments; zero-duration conditions do not pulse.
+
+
+## Manually commanded Companion targeting — implementation
+
+Interface Authority **1.27.26** applies the shared targeting interaction to Player, Dog, and Hunter Hound turns. Automatic Companion actors remain excluded. Combat Commands use target-first selection: clicking an eligible enemy opens the active Companion's contextual command list. Companion Discipline skills are classified from Skill Ledger metadata and remain available before target selection; selecting a target-requiring Discipline opens the same shared targeting layer. Untargeted Discipline skills execute directly.
+
+Dog and Hound target IDs are carried through their existing command routes into CORE execution. Hound's target-requiring Eat receives the selected enemy rather than silently choosing the first living enemy; Dog's selected target is passed to Skill Execution. Existing all-enemy and untargeted skill behavior is retained. Pending targeting is bound to the active manually commanded actor and is cancelled when that actor changes; automatic Companion turns cannot enter either manual selection flow.
+
+CORE_ENTRY **1.9.198** implements explicit Dog/Hound target forwarding. Skill Ledger **1.0.51** remains the classification and target-rule source. Source-level syntax and live pointer/combat interaction verification remain required.
