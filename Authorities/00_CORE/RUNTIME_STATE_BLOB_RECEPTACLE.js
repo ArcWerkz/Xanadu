@@ -18,7 +18,7 @@ const SEGMENTS = Object.freeze([
 ]);
 
 function clone(value) {
-    if (value === null || typeof value === "string" || typeof value === "boolean") return value;
+    if (value === undefined || value === null || typeof value === "string" || typeof value === "boolean") return value;
     if (typeof value === "number") {
         if (!Number.isFinite(value)) throw new TypeError("[XANADU] Runtime data contains a non-finite number.");
         return value;
@@ -33,6 +33,7 @@ function clone(value) {
 }
 
 function canonicalize(value) {
+    if (value === undefined) return '"undefined"';
     if (value === null || typeof value !== "object") return JSON.stringify(value);
     if (Array.isArray(value)) return "[" + value.map(canonicalize).join(",") + "]";
     return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + canonicalize(value[key])).join(",") + "}";
