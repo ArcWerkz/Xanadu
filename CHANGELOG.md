@@ -1,3 +1,10 @@
+## 2026-12-28 — Rebuild Dosa Purify and its Bakaneko Coin byproduct
+
+- Replaced the obsolete Purify MP/Mirror-charge/Low-Chance rules with the current execution chain: all MP + all 5 Light charges, a 3-Player-turn cooldown, Medium Chance (40%) instant kill, and an independent Low Chance (20%) 50%-MAX-HP backlash against living enemy Yōma and Dog.
+- A Purify kill now rolls High Chance (75%) for an implied Bakaneko Coin byproduct. It is not an inventory item or manual action. Its single upcoming Enemy-round window rolls Medium Chance (40%) when incoming damage would take Player below 20% MAX HP; a successful reversal prevents defeat through that round and restores HP to exactly 20% MAX HP at round end if lower. Unused Coin dissolves when control returns to Player.
+- Implemented the Purify cooldown, automatic Coin lifecycle, enemy-round survival handling, and Yōma/Dog backlash in CORE. Updated the Skill Ledger, canonical Dosa dossier, Dosa path dossier, and Player dossier. Coin symbolism is documented as transformation and the reciprocal movement of fortune and misfortune.
+- Source-level implementation and consistency checks; live in-game combat verification remains outstanding.
+
 ## 2026-12-28 — Preserve active Press Turn outlines across status animations
 
 - Interface Authority **1.27.14** now renders active and wounded beige outlines as a separate, masked layer behind each actor-registered diamond glyph. The active participant receives a faint feathered beige outline; Wounded retains its slow beige pulse at 50% HP or less.
