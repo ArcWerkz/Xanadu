@@ -1378,6 +1378,7 @@ async function renderMapMapViewfinder(placementKey){
       await mapMapPreviewWorldInstance.waitForMapMapMaterials();
     }
     populateMapMapMaterialTargets();mapMapBindPropPreview();
+    if(mapMapSelectedStructureId){const structure=mapMapStructureRecords().find(item=>item.id===mapMapSelectedStructureId);if(structure)await mapMapRenderStructurePreview(structure);}
     const blob=await mapMapRunPreviewRender(()=>{mapMapApplyPropConfigurations(mapMapPreviewWorldInstance,floor.mapMap||mapMapData||null);return mapMapPreviewWorldInstance.renderSnapshot();});
     if(token!==mapMapPreviewToken)return;
     const nextUrl=URL.createObjectURL(blob);
