@@ -345,6 +345,13 @@ export function createWorldInstance(options = {}) {
     const worldTileByKey = new Map(
         worldTiles.map(tile => [tileKey(tile.x, tile.z), tile])
     );
+    const transitionFootprintTileKeys = new Set();
+    for (const transition of mapData?.transitions || []) {
+        transitionFootprintTileKeys.add(tileKey(transition.x, transition.z));
+        if (transition.kind === "area") {
+            transitionFootprintTileKeys.add(tileKey(transition.x2, transition.z2));
+        }
+    }
     const mapEdgeSet = new Set(
         (mapData?.edges || []).map(edge =>
             tileKey(edge.x, edge.z) + "," + edge.direction
@@ -1788,6 +1795,7 @@ export function createWorldInstance(options = {}) {
         transitionFootprints.push(footprint);
 
         const key = tileKey(x, z);
+        transitionFootprintTileKeys.add(key);
         if (!transitionFootprintColliders.has(key)) {
             const collider = new THREE.Mesh(
                 transitionFootprintGeometry,
@@ -3442,13 +3450,16 @@ export function createWorldInstance(options = {}) {
         setDoorDamaged(id) { const door=doorById.get(id);if(!door||door.deceptionState==="blockedDoor"||door.opened||door.damaged)return false;door.damaged=true;door.mesh.material=materials.wall;return true; },
         dispelDoor(id) { const door=doorById.get(id);if(!door||door.deceptionState==="blockedDoor"||door.opened)return false;door.unlocked=true;return this.openDoor(id); },
         demolishDoor(id) { const door=doorById.get(id);if(!door||door.deceptionState==="blockedDoor"||door.opened)return false;door.unlocked=true;return this.openDoor(id); },
-        spawnNormalChest(x,z,id) { if(!Number.isInteger(x)||!Number.isInteger(z)||typeof id!=="string"||!id.trim())return false;try{addChest(x,z,id);const chest=chestById.get(id);if(chest)chest.dynamic=true;return true;}catch{return false;} },
+        spawnNormalChest(x,z,id) { if(!Number.isInteger(x)||!Number.isInteger(z)||typeof id!=="string"||!id.trim()||transitionFootprintTileKeys.has(tileKey(x,z)))return false;try{addChest(x,z,id);const chest=chestById.get(id);if(chest)chest.dynamic=true;return true;}catch{return false;} },
 
         registerInspectableTarget,
         updateInspectableTarget,
         createMimicChest(x, z, id) {
             if (!Number.isInteger(x) || !Number.isInteger(z) || typeof id !== "string" || !id.trim()) {
                 throw new TypeError("[XANADU] Mimic chest requires integer tile coordinates and an ID.");
+            }
+            if (transitionFootprintTileKeys.has(tileKey(x, z))) {
+                throw new Error("[XANADU] Mimic Chest cannot occupy a reserved transition footprint.");
             }
             return addMimicChest(x, z, id);
         },
