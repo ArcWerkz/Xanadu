@@ -703,3 +703,5 @@ The current implementation has point-light construction for authored Light setti
 - Browser/WebGL pointer painting, shader rendering, UV seam behavior, texture orientation, and XMAP round-trip have not been exercised.
 
 **Pass 26 outcome:** the existing WebGL structure editor can author material paint strokes directly against 3D surface UVs, and the existing runtime material-layer system reconstructs those strokes without replacing the base material or adding a parallel renderer.
+
+- Follow-up safety bound: World Instance also limits a material payload to 16,384 total UV paint dabs across all targets and layers, in addition to the per-layer and per-target limits.
