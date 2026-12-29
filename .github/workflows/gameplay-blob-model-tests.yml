@@ -1,5 +1,5 @@
 # Focused regression checks for owner-scoped persistence models.
-name: Gameplay, Hostile, World, and Battle Blob Model Tests
+name: Gameplay, Hostile, World, Battle, and Runtime Blob Model Tests
 
 on:
   push:
@@ -8,6 +8,9 @@ on:
     paths:
       - "Authorities/00_CORE/SESSION_SEED.js"
       - "Authorities/00_CORE/CORE_ENTRY.js"
+      - "Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.js"
+      - "Authorities/00_CORE/RUNTIME_BLOB_COMMIT_ADAPTER.js"
+      - "Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.test.mjs"
       - "Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js"
       - "Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js"
       - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.js"
@@ -64,6 +67,8 @@ jobs:
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/TURN_AUTHORITY.js
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/BATTLE_STATE_BLOB_RECEPTACLE.js
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/BATTLE_BLOB_COMMIT_ADAPTER.js
+          node --experimental-default-type=module --check Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.js
+          node --experimental-default-type=module --check Authorities/00_CORE/RUNTIME_BLOB_COMMIT_ADAPTER.js
           node --experimental-default-type=module --check Authorities/00_CORE/CORE_ENTRY.js
           node --experimental-default-type=module --check Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js
 
@@ -78,6 +83,9 @@ jobs:
 
       - name: Run Battle blob model tests
         run: node --experimental-default-type=module --test Authorities/07_GAMEPLAY/BATTLE_STATE_BLOB_RECEPTACLE.test.mjs
+
+      - name: Run Runtime blob model tests
+        run: node --experimental-default-type=module --test Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.test.mjs
 
       - name: Set up browser test dependencies
         run: |
