@@ -1,3 +1,10 @@
+## 2026-12-28 — Make battle phase indicator non-obstructive
+
+- Interface Authority **1.27.13** removes the dim full-screen background and backdrop blur from the transient battle phase presentation.
+- Player / Companion / Enemy phase text, typography, centered positioning, spacing, divider, and round label remain unchanged. The transparent presentation no longer intercepts pointer input.
+- Phase timing, transition lifecycle, Turn Authority, and combat behavior are unchanged.
+- Updated the Interface dossier to match the implementation.
+
 ## 2026-12-28 — Implement actor-registered Press Turn glyph states
 
 - Turn Authority **1.3.21** now stores each Press Turn glyph against a stable Battle participant ID, including spent and bonus glyphs. Consumption, refunds, companion bonus actions, snapshots, validation, and restoration preserve actor identity.
