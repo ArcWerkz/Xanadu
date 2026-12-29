@@ -604,3 +604,20 @@ The current implementation has point-light construction for authored Light setti
 - Browser pointer/resize interaction and WebGL rendering after pop-out have not been exercised.
 
 **Pass 21 outcome:** Map-Map preview and editor surfaces can be opened as independent movable, resizable in-app windows without replacing their existing controls or runtime editor instances.
+
+
+## 32. Implementation pass 22 — incorporate current map-edge validation fix
+
+- Brought the current `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js` implementation from `Performance/garbage-collection` into `Designer/map-suite`.
+- Dungeon Builder advanced from **1.7.13** to **1.7.14**.
+- The XMAP mapdata parser now passes the edge collection decoded from the floor bitmap through `parseMapDataText()` into `parseMapObjectData()`. Deceptive-door validation uses that supplied `mapEdges` collection for target and contiguous-run checks rather than an undeclared `edges` variable.
+- Existing door-state validation rules are unchanged. The optional parser argument defaults to an empty collection for callers that do not supply edge data; XMAP parsing supplies the decoded bitmap edges.
+- This incorporates the two commits that had advanced on the source branch after `Designer/map-suite` was created, without merging unrelated repository history or changing the Designer branch ref.
+  
+### Verification and limits
+
+- Confirmed the suite branch's Builder source now reports **1.7.14**, matching the source branch.
+- Source inspection confirms `parseMapBitmap()` returns the edge collection, XMAP parsing passes `decodedMap.edges`, and deceptive-door validation uses `mapEdges`.
+- Browser startup and loading an affected XMAP have not been exercised.
+
+**Pass 22 outcome:** the Map Authoring Suite branch contains the current map-edge validation fix and no longer carries the 1.7.13 parser implementation.
