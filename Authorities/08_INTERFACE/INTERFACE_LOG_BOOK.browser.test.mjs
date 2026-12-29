@@ -100,7 +100,7 @@ try {
         speed.dispatchEvent(new Event("input", { bubbles: true }));
         if (interfaceAuthority.getPersistenceState().messageSpeed !== 1.5) throw new Error("Gameplay message speed was not retained in UI/UX state.");
         root.querySelector("[data-logbook-tab='World']").click();
-        if (!root.querySelector('[data-role="logbook-content"]').textContent.includes("door-1")) throw new Error("World-owned records were not rendered.");
+        if (!root.querySelector('[data-role="logbook-content"]').textContent.includes("False Door") || !root.querySelector("[data-role=logbook-content] [data-world-object-reference='door-1']")) throw new Error("World-owned records or inline object links were not rendered.");
         root.querySelector("[data-logbook-tab='UI/UX']").click();
         await new Promise(resolve => setTimeout(resolve, 20));
         if (!root.querySelector('[data-role="logbook-content"]').textContent.includes("panel-changed")) throw new Error("UI/UX persistence event history was not rendered.");
