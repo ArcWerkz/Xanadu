@@ -79,7 +79,7 @@ When Dosa would otherwise suffer fatal damage, Dog intervenes and forfeits his o
 
 ### Brace — Dog Combat Action
 
-Brace is Dog's stance. It costs 0 MP, has a 2-turn cooldown, and remains active for 1 turn. Each positive damage instance Dog takes while Brace is active has a Medium Chance (40%) to trigger an immediate free Swipe, provided Dog survives the hit. If the reactive Swipe deals damage, it has a High Chance (75%) to trigger Great Hunt; Great Hunt then has a separate High Chance (75%) to find a Mirror charge under Light dominance or a Lantern charge under Dark dominance. The charge is added at the start of the next Player turn. Neutral balance provides no Great Hunt reward. The former Light healing and Dark Freeze effects are removed. Brace does not redirect enemy aggro, reduce incoming damage, or protect Dog from fatal damage; fatal damage enters Hibernate at 0 HP.
+Brace is a Dog Combat Action with a reactive-stance effect. It costs 0 MP, has a 2-turn cooldown, and remains active for 1 Player round. Each positive damage instance Dog takes while Brace is active has a Medium Chance (40%) to trigger an immediate free Swipe, provided Dog survives the hit. If the reactive Swipe deals damage, it has a High Chance (75%) to trigger Great Hunt; Great Hunt then has a separate High Chance (75%) to find a Mirror charge under Light dominance or a Lantern charge under Dark dominance. The charge is added at the start of the next Player turn. Neutral balance provides no Great Hunt reward. The former Light healing and Dark Freeze effects are removed. Brace does not redirect enemy aggro, reduce incoming damage, or protect Dog from fatal damage; fatal damage enters Hibernate at 0 HP.
 
 ### Hibernate — Dog's Discipline
 
