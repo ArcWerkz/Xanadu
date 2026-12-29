@@ -19,7 +19,7 @@ import {
    Authority: 07_GAMEPLAY / COMBAT
    File: SKILL_POOL.js
 
-   Version: 1.3.18
+   Version: 1.3.19
 
    Responsibilities:
    - Maintain canonical skill definitions.
@@ -44,7 +44,7 @@ import {
    ========================================================= */
 
 const MODULE_ID = "SKILL_POOL";
-const MODULE_VERSION = "1.3.18";
+const MODULE_VERSION = "1.3.19";
 
 /* =========================================================
    SKILL CATEGORIES
@@ -137,9 +137,15 @@ const SKILL_DEFINITIONS = [
     ----------------------------------------------------- */
 
     { id: "shoot", name: "Shoot", category: "class" },
+    { id: "grenade", name: "Conditional Grenade", category: "class" },
     { id: "purify", name: "Purify", category: "discipline" },
     { id: "osmose", name: "Osmose", category: "discipline" },
+    { id: "embalm", name: "Embalm", category: "discipline" },
     { id: "adrenaline", name: "Adrenaline", category: "discipline" },
+    { id: "sedative", name: "Sedative", category: "discipline" },
+    { id: "craft_bullet", name: "Craft Bullet", category: "discipline" },
+    { id: "fire_shot", name: "Fire Shot", category: "discipline" },
+    { id: "ice_shot", name: "Ice Shot", category: "discipline" },
     { id: "panacea", name: "Panacea", category: "discipline" },
     { id: "ironhide", name: "Ironhide", category: "discipline" },
     { id: "phosphorous", name: "Phosphorous", category: "discipline" },
@@ -154,7 +160,13 @@ const SKILL_DEFINITIONS = [
 
     { id: "guard_stance", name: "Grit", category: "class" },
     { id: "killer_stance", name: "Grin", category: "class" },
+    { id: "release", name: "Release", category: "discipline" },
+    { id: "pummel", name: "Pummel", category: "class" },
     { id: "stinger", name: "Stinger", category: "discipline" },
+    { id: "athletics", name: "Athletics", category: "class" },
+    { id: "take_cover", name: "Take Cover", category: "class" },
+    { id: "eat", name: "Eat", category: "companion" },
+    { id: "revert", name: "Revert", category: "companion" },
 
     { id: "coin_toss", name: "Coin Toss", category: "class" },
     { id: "haggle", name: "Haggle", category: "discipline" },
