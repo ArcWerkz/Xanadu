@@ -246,7 +246,7 @@ Subsume is Dog-exclusive:
 
 Dog's other skill costs, bonus actions, and progression remain defined in the Dog/Player records and Skill Ledger. Do not generalize Dog's rules to Charm Yōma.
 
-### Dog's Discipline: Brace and Hibernate
+### Dog's Discipline: Hibernation and Spellbook Transfer
 
 Brace is a 0-MP Dog Combat Action selected during Dog's commanded turn, not from Dog's Discipline tab. It has a 2-turn cooldown and a 1-turn duration. Each positive damage instance taken by Dog while active has a 40% chance to trigger an immediate free Swipe if he survives. A damaging reactive Swipe has a 75% chance to trigger Great Hunt and a separate 75% chance to find a Mirror charge under Light dominance or a Lantern charge under Dark dominance at the next Player-turn start. Neutral balance gives no reward. The former Light healing and Dark Freeze effects are removed. It does not redirect aggro, reduce incoming damage, or prevent fatal damage; fatal damage enters Hibernate at 0 HP.
 
