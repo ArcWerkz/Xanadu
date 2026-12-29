@@ -223,7 +223,7 @@ try {
         !coreSource.includes("createWorldBlobRuntime({") ||
         connectionCalls !== 3 ||
         closeCalls !== 3 ||
-        !coreSource.includes('Version: 1.9.164') ||
+        !coreSource.includes('Version: 1.9.165') ||
         !coreSource.includes("createHostileBlobRuntime({") ||
         !coreSource.includes("createWorldBlobRuntime({") ||
         (coreSource.match(/startWorldBlobCapture\(\);/g) || []).length !== 3 ||
@@ -240,7 +240,8 @@ try {
     const worldInstanceResponse = await fetch("/Authorities/01_WORLD/WORLD_INSTANCE.js");
     if (!worldInstanceResponse.ok) throw new Error("WORLD_INSTANCE source could not be loaded.");
     const worldInstanceSource = await worldInstanceResponse.text();
-    if (!worldAuthoritySource.includes('const AUTHORITY_VERSION = "1.15.0"') ||
+    if (!worldAuthoritySource.includes('const AUTHORITY_VERSION = "1.16.0"') ||
+        !worldInstanceSource.includes("Version: 1.7.22") ||
         !worldAuthoritySource.includes("function validateSnapshot(snapshot)") ||
         !worldAuthoritySource.includes("function restoreSnapshot(snapshot") ||
         !worldAuthoritySource.includes("function registerFieldObject(record)") ||
