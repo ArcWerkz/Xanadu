@@ -2,7 +2,7 @@
 /*
  * XANADU — BATTLE AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/BATTLE_AUTHORITY.js
- * Version: 1.1.0
+ * Version: 1.1.2
  *
  * Generic battle lifecycle and participant registry.
  *
@@ -22,7 +22,7 @@
  */
 
 const AUTHORITY_ID = "BATTLE";
-const AUTHORITY_VERSION = "1.1.1";
+const AUTHORITY_VERSION = "1.1.2";
 
 const VALID_PHASES = new Set([
     "idle",
@@ -182,6 +182,7 @@ function createInitialState() {
         metadata: {},
         participants: new Map(),
         result: null,
+        participantLog: [],
         startedAt: null,
         endedAt: null,
         revision: 0
@@ -219,6 +220,7 @@ export function createBattleAuthority() {
             enemyCount: Array.from(state.participants.values())
                 .filter(participant => participant.side === "enemy").length,
             result: clone(state.result),
+            participantLog: clone(state.participantLog),
             startedAt: state.startedAt,
             endedAt: state.endedAt,
             revision: state.revision
@@ -371,6 +373,76 @@ export function createBattleAuthority() {
 
         return clone(updated);
     }
+
+
+    function getPersistenceSnapshot() {
+        return {
+            phase: state.phase, encounterId: state.encounterId, source: state.source,
+            metadata: clone(state.metadata), participants: getParticipantArray(),
+            result: clone(state.result), participantLog: clone(state.participantLog),
+            startedAt: state.startedAt, endedAt: state.endedAt
+        };
+    }
+
+    function validateSnapshot(input) {
+        if (!input || typeof input !== "object" || !VALID_PHASES.has(input.phase)) {
+            throw new TypeError("Invalid Battle persistence snapshot phase.");
+        }
+        const idle = input.phase === "idle";
+        if (!idle && !isNonEmptyString(input.encounterId)) throw new TypeError("Battle persistence snapshot requires an encounter ID.");
+        const participants = Array.isArray(input.participants) ? input.participants.map(normalizeParticipant) : [];
+        const ids = new Set();
+        for (const participant of participants) {
+            if (ids.has(participant.id)) throw new Error("Duplicate Battle participant ID: " + participant.id);
+            ids.add(participant.id);
+        }
+        if (input.phase === "active" &&
+            (!participants.some(item => item.side === "party") || !participants.some(item => item.side === "enemy"))) {
+            throw new Error("An active Battle snapshot requires party and enemy participants.");
+        }
+        if (!Array.isArray(input.participantLog)) throw new TypeError("Battle Participant Log must be an array.");
+        const result = input.result == null ? null : clone(input.result);
+        if (result && !["victory", "defeat", "escaped"].includes(result.outcome)) throw new TypeError("Invalid Battle result.");
+        return {
+            phase: input.phase, encounterId: idle ? null : input.encounterId.trim(),
+            source: idle ? null : (input.source ?? "other"),
+            metadata: input.metadata && typeof input.metadata === "object" ? clone(input.metadata) : {},
+            participants, result, participantLog: clone(input.participantLog),
+            startedAt: input.startedAt ?? null, endedAt: input.endedAt ?? null
+        };
+    }
+
+    function restoreSnapshot(input) {
+        requireStarted();
+        const validated = validateSnapshot(input);
+        const previousRevision = state.revision;
+        state = {
+            ...validated,
+            participants: new Map(validated.participants.map(item => [item.id, clone(item)])),
+            revision: previousRevision
+        };
+        initialEncounter = validated.phase === "idle" ? null : {
+            encounterId: validated.encounterId, source: validated.source || "other",
+            metadata: clone(validated.metadata), participants: clone(validated.participants)
+        };
+        commit("battle-restored");
+        return getPersistenceSnapshot();
+    }
+
+    function addParticipantLog(message, category = "combat", metadata = {}) {
+        requireActiveBattle();
+        if (!isNonEmptyString(message)) throw new TypeError("Participant Log message is required.");
+        const entry = {
+            id: "battle-log-" + (state.participantLog.length + 1) + "-" + Date.now().toString(36),
+            message: message.trim(), category: isNonEmptyString(category) ? category.trim() : "combat",
+            metadata: metadata && typeof metadata === "object" ? clone(metadata) : {}, createdAt: Date.now()
+        };
+        state.participantLog.push(entry);
+        commit("participant-log-added");
+        return clone(entry);
+    }
+
+    function getRevision() { return state.revision; }
 
     function getParticipant(participantId) {
         const participant = state.participants.get(participantId);
@@ -528,6 +600,11 @@ export function createBattleAuthority() {
         finishBattle,
         resetBattle,
         setBeforeBattleStartHandler,
+        getPersistenceSnapshot,
+        validateSnapshot,
+        restoreSnapshot,
+        addParticipantLog,
+        getRevision,
 
         subscribe,
 
