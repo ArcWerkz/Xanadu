@@ -1,3 +1,9 @@
+## 2026-12-28 — Add Stalker map-validation regression coverage
+
+- Added `Authorities/03_GEOMETRY/DUNGEON_BUILDER.test.mjs` to verify the Footsteps marker parses as a centered room marker, is rejected on Safe Room terrain, and is present in the `test-002` fixture.
+- Updated the Gameplay browser persistence test to recognize the current CORE 1.9.x version family instead of pinning the old 1.9.175 header; its prior exact-version assertion failed after legitimate CORE version increments.
+- The protected workflow definition was not changed; validation was performed directly and the existing workflow was rerun by the browser-test commit.
+
 ## 2026-12-28 — Correct Stalker decal orientation and arrival callback
 
 - Corrected the decal's cardinal rotation to rotate around its floor-plane normal, keeping the footprint plane horizontal in all four directions.
