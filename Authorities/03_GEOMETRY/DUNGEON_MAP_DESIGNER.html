@@ -721,7 +721,7 @@ function openMapMapApplet(key){
     item.addEventListener("click",()=>openMapMapApplet(objectKey));list.appendChild(item);
   }
   render();
-  ensureMapMapObject(key);renderMapMapControls(key);renderMapMapViewfinder(key);
+  ensureMapMapObject(key);renderMapMapControls(key);scheduleMapMapViewfinder(key);
   const dialog=document.getElementById("mapMapDialog");dialog.style.display="flex";dialog.setAttribute("aria-hidden","false");
   document.getElementById("mapMapClose").focus();
 }
@@ -759,7 +759,7 @@ function renderMapMapControls(key){
 function updateMapMapRecord(key,section,value){
   ensureMapMapObject(key);snapshot();mapMapData.data.objects[key][section]=value;
   const floor=floorLayers[activeFloorIndex];if(floor)floor.mapMap=JSON.parse(JSON.stringify(mapMapData));
-  renderMapMapControls(key);renderMapMapViewfinder(key);document.getElementById("mapMapFooter").textContent="Map-Map settings saved to active floor state · "+section.toUpperCase()+".";
+  renderMapMapControls(key);scheduleMapMapViewfinder(key);document.getElementById("mapMapFooter").textContent="Map-Map settings saved to active floor state · "+section.toUpperCase()+".";
 }
 document.addEventListener("DOMContentLoaded",()=>{document.getElementById("mapMapClose").addEventListener("click",closeMapMapApplet);document.getElementById("mapMapDialog").addEventListener("click",event=>{if(event.target.id==="mapMapDialog")closeMapMapApplet();});});
 canvas.addEventListener("pointerdown",e=>{
@@ -1198,9 +1198,16 @@ document.getElementById("undo").disabled=true;
 </div>
 <script>
 let previewWorldInstance=null,previewObjectUrl=null,previewRenderToken=0;
-let mapMapPreviewWorldInstance=null,mapMapPreviewObjectUrl=null,mapMapPreviewToken=0,mapMapWorldModulePromise=null;
+let mapMapPreviewWorldInstance=null,mapMapPreviewObjectUrl=null,mapMapPreviewToken=0,mapMapWorldModulePromise=null,mapMapPreviewTimer=null;
+function scheduleMapMapViewfinder(placementKey){
+  mapMapPreviewToken++;
+  if(mapMapPreviewTimer!==null){clearTimeout(mapMapPreviewTimer);mapMapPreviewTimer=null;}
+  mapMapPreviewWorldInstance?.shutdown();mapMapPreviewWorldInstance=null;
+  mapMapPreviewTimer=setTimeout(()=>{mapMapPreviewTimer=null;renderMapMapViewfinder(placementKey);},220);
+}
 function closeMapMapViewfinder(){
   mapMapPreviewToken++;
+  if(mapMapPreviewTimer!==null){clearTimeout(mapMapPreviewTimer);mapMapPreviewTimer=null;}
   mapMapPreviewWorldInstance?.shutdown();mapMapPreviewWorldInstance=null;
   if(mapMapPreviewObjectUrl)URL.revokeObjectURL(mapMapPreviewObjectUrl);mapMapPreviewObjectUrl=null;
   const image=document.getElementById("mapMapViewfinderImage"),status=document.getElementById("mapMapViewfinderStatus");
