@@ -1,3 +1,10 @@
+## 2026-12-28 — Reconcile Log Book documentation with Interface Authority 1.27.4
+
+- Updated the current Log Book structure in INTERFACE.md: Runtime, UI/UX, Battle, Map, and World top-level tabs; Talk and Inspect under Runtime; Battle, Party, and Notifications under Battle.
+- Clarified that Party and Notifications are presentation filters over the single Runtime_Notification_Party segment, not separate persistence streams.
+- Updated CORE.md, WORLD.md, and STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md to supersede stale Log Book and World-reference status descriptions.
+- No runtime implementation or Authority version was changed in this documentation-only pass. The 1.27.4 browser test remains unrun.
+
 ## 2026-12-28 — Split Log Book Gameplay records into Battle and Map
 
 - Advanced `INTERFACE_AUTHORITY.js` to **1.27.3**.
