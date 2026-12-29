@@ -3,7 +3,7 @@
 - Audited the six Player classes against their current class dossiers, Player Class Combat Authority, Skill Pool, Skill Ledger, and CORE execution paths.
 - Corrected the Skill Ledger's Mercenary hierarchy to the active Combat Stim and Bullet Arts disciplines, including Shoot / Conditional Grenade, Adrenaline / Sedative, and Craft Bullet / Fire Shot / Ice Shot. Replaced the obsolete Grenade rule with the current two-shot / four-shot conditional elemental grenade behavior.
 - Added declarative Skill Ledger rules for Sedative and Bullet Arts actions, and registered active class / Companion actions missing from the shared Skill Pool.
-- Removed the duplicate Hunter Poach definition that overwrote its class-ability classification; Poach now retains its canonical Hunter class-ability definition. Corrected Hunter Mark's declared two-round duration.
+- Removed the duplicate Hunter Poach definition that overwrote its class-ability classification; Poach now retains its canonical Hunter class-ability definition. Corrected Hunter Mark's two-Player-return duration clock.
 - Corrected Soul Etcher Point's Skill Ledger cost and minimum-HP condition to match the live 1-HP cost and 2-HP minimum.
 - Corrected Body Horror Heart's Skill Ledger conditions and no-Companion behavior to match its once-per-Player-turn runtime action, including Organelle creation when no Companion is present.
 - Documented Absorb's immediate caster recovery from the defeated Companion's remaining HP in the Skill Ledger, Soul Etcher dossier, and Character Select. The existing two-turn regeneration and Guard effect remain unchanged.
