@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.48
+   Version: 1.7.49
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -1763,7 +1763,55 @@ export function createWorldInstance(options = {}) {
 
     const transitionMaterials = [];
     const transitionPointMarkers = [];
+    const transitionFootprints = [];
+    const transitionFootprintColliders = new Map();
+    const transitionFootprintMaterial = new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        colorWrite: false,
+        depthWrite: false
+    });
+    const transitionFootprintGeometry = new THREE.BoxGeometry(1, wallHeight, 1);
+    transitionMaterials.push(transitionFootprintMaterial);
     const transitionRecords = mapData?.transitions || [];
+
+    function registerTransitionFootprint(transition, point, x, z) {
+        const footprint = Object.freeze({
+            transitionId: transition.id,
+            transitionKind: transition.kind,
+            point,
+            x,
+            z,
+            width: 1,
+            depth: 1,
+            playerPassable: true
+        });
+        transitionFootprints.push(footprint);
+
+        const key = tileKey(x, z);
+        if (!transitionFootprintColliders.has(key)) {
+            const collider = new THREE.Mesh(
+                transitionFootprintGeometry,
+                transitionFootprintMaterial
+            );
+            collider.name = "TRANSITION_FOOTPRINT_" + x + "_" + z;
+            collider.position.set(x + 0.5, wallHeight / 2, z + 0.5);
+            collider.visible = false;
+            collider.userData = {
+                xanaduType: "transition-footprint",
+                transitionId: transition.id,
+                transitionKind: transition.kind,
+                tileX: x,
+                tileZ: z,
+                footprintWidth: 1,
+                footprintDepth: 1,
+                playerPassable: true
+            };
+            world.add(collider);
+            placementObstacles.push(collider);
+            transitionFootprintColliders.set(key, collider);
+        }
+        return footprint;
+    }
     if (transitionRecords.length) {
         const upMaterial = new THREE.MeshStandardMaterial({
             color: 0x168fe5,
@@ -1796,6 +1844,7 @@ export function createWorldInstance(options = {}) {
                 return false;
             }
 
+            registerTransitionFootprint(transition, point, x, z);
             const diameter = 0.8;
             const marker = new THREE.Mesh(
                 new THREE.CylinderGeometry(diameter / 2, diameter / 2, wallHeight, 24),
@@ -3517,6 +3566,10 @@ export function createWorldInstance(options = {}) {
 
         getTransitions() {
             return Object.freeze([...(mapData?.transitions || [])]);
+        },
+
+        getTransitionFootprints() {
+            return Object.freeze([...transitionFootprints]);
         },
 
         getTransitionMarkers() {
