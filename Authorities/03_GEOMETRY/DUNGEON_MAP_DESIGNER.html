@@ -1229,7 +1229,7 @@ async function renderMapMapViewfinder(placementKey){
     syncActiveFloor();
     const floor=floorLayers[activeFloorIndex];
     if(!floor)throw new Error("No active floor is available.");
-    if(!mapMapWorldModulePromise)mapMapWorldModulePromise=import("https://raw.githubusercontent.com/ArcWerkz/Xanadu/Performance/garbage-collection/Authorities/01_WORLD/WORLD_INSTANCE.js");
+    if(!mapMapWorldModulePromise)mapMapWorldModulePromise=import("https://raw.githubusercontent.com/ArcWerkz/Xanadu/refs/heads/Performance/garbage-collection/Authorities/01_WORLD/WORLD_INSTANCE.js");
     const [{createWorldInstance}]=await Promise.all([mapMapWorldModulePromise]);
     if(token!==mapMapPreviewToken)return;
     const tiles=[];
