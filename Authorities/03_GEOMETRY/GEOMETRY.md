@@ -35,7 +35,7 @@ The implemented Falsifier Tool and mapdata serialization are described in the im
 
 ## Scope and authority
 
-Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.7**. The Dungeon Builder reports **1.7.4**; Architecture reports **1.1.1**. World Instance reports **1.7.17**.
+Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.7**. The Dungeon Builder reports **1.7.6**; Architecture reports **1.1.1**. World Instance reports **1.7.17**.
 
 Geometry Authority depends on Spatial Authority and the active World scene. It creates the Dungeon Builder and Architecture systems, initializes Material Authority/resources, and exposes map loading, dungeon loading, plan building, and world-rebinding operations.
 
@@ -57,7 +57,7 @@ Dungeon Builder supports three related map data paths:
 
 The BMP parser accepts the established uncompressed 24-bit BI_RGB format with odd pixel dimensions of at least 9 by 9. The image dimensions encode a logical map of `(pixelWidth - 1) / 2` by `(pixelHeight - 1) / 2` cells. Terrain and edge colors are parsed separately; unknown/transparent pixels and invalid map dimensions are rejected.
 
-The current palette includes black, corridor gray, room brown, beige start-room terrain, light-pink Safe Room terrain (#F4B6D2), blue water, green unlocked-door edges, red locked-door edges, and yellow Yōma wall edges. Authored placements and transitions are stored in sidecars rather than inferred from visual presentation.
+The terrain palette includes black, corridor gray, room brown, beige start-room terrain, light-pink Safe Room terrain (#F4B6D2), blue water, yellow Battle Room terrain (#FFFF00), red Boss Room terrain (#C00000), and dark-grey Battle Room terrain (#404040). All three Battle Room terrain types use the same authored Battle Map sizing, Battle Player placement, and encounter-room capacity rules; red Boss Room terrain remains the required terrain for Boss Yōma. Green unlocked-door and red locked-door edges remain separate edge markers. Authored placements and transitions are stored in sidecars rather than inferred from visual presentation.
 
 The JSON sidecar format is `XANADU_DUNGEON_OBJECTS_V1`; the plain-text mapdata format is `XANADU_MAPDATA_V1`; the plain-text dungeon manifest format is `XANADU_DUNGEON_V1`. Both sidecar formats persist per-floor `voidSettings` (`voidDepth`, `voidEdgeThickness`, and `voidMaterial`), with defaults of 2, 0.04, and `black`. Older sidecars without these fields remain compatible. Parsers validate dimensions, placement coordinates/types/slots/directions, Player start placement, transition records, manifest floor ordering, floor naming, and transition consistency.
 
