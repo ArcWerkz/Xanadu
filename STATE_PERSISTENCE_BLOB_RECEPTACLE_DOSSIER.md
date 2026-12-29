@@ -154,7 +154,7 @@ The following assignments are the authoritative ownership boundaries for Xanadu 
 
 **Hostile-to-Battle handoff:** Hostile owns the encounter start that leads to combat. Once combat begins, Battle owns the active session and its Participant Log, Turn Order Registry, and Eliminative slot mechanics. Hostile must not absorb those Battle records.
 
-**Runtime separation:** Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party remain distinct owners. Do not merge them into World, Gameplay, or a generic Runtime bucket.
+**Runtime persistence model:** Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party are three independently addressable segments within one Runtime persistence file. They are not three separate files or three independent persistence models. One Runtime handler owns orchestration for that file and contextually invokes the appropriate headless call for the matching segment. Each segment retains its own state/log stream and is read and written through the same immutable blob, event-reference, integrity, and restoration pattern as the other persistence streams. Do not merge their segment data into one undifferentiated record or move their ownership into World or Gameplay.
 
 **Session identity:** All categories participating in one run use the canonical Gameplay run/session ID established by the session seed. A browser tab or runtime instance ID is not a substitute.
 
@@ -586,7 +586,7 @@ The persistence and event-record system is organized around the following owners
 | **Runtime_Notification_Party** | Party interactions, including Dog's Feed item command, and inventory interactions that change inventory amounts or contents. | Owns the interaction/action result record. Gameplay remains authoritative for the resulting global inventory state; do not create a competing inventory state store here. |
 | **Battle** | Participant Log, Turn Order Registry, and Eliminative slot mechanics. | Owns battle-session participant and turn/slot mechanics after a combat encounter is handed off from Hostile. |
 
-**Runtime is a namespace/grouping, not one monolithic state owner.** Its named categories are separately owned and must remain separable for later expansion. The three Runtime categories defined here are Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party. Do not collapse them into one generic Runtime record.
+**Runtime is one persistence model and one physical Runtime file, with three separately addressable segments:** Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party. The segments are not separate files, modules, or independent persistence models. A single Runtime handler routes contextual headless calls to the relevant segment. Keep each segment's records and event stream distinguishable within the shared file; do not flatten them into one undifferentiated log.
 
 ## B. Ownership hand-offs and exclusions
 
@@ -597,6 +597,8 @@ The persistence and event-record system is organized around the following owners
 5. **Gameplay is not to be split or replaced** as part of this ownership model. The persistence system must adapt to the existing global record rather than redesigning it.
 6. **Battle does not absorb Hostile ownership.** The threat/encounter-start record remains Hostile; the active combat mechanics and participant/turn records belong to Battle.
 7. A cross-owner event may reference multiple owner records, but a reference does not transfer ownership or create a second authoritative copy.
+8. **Runtime file/segment boundary:** all three Runtime segments are stored in one Runtime file under one handler. The handler contextually calls the relevant segment's headless operation; it does not create a separate file per segment.
+9. **Runtime event update:** when an event matches a Runtime segment, that segment's log is updated with the corresponding event entry. Nonmatching segments are not written merely because another segment received an event.
 
 ## C. Existing-code mapping observed during the read-only audit
 
@@ -1023,7 +1025,7 @@ This section records the user's canonical ownership model and is authoritative o
 - **Hostile:** capture and exact-restore model are connected to runtime startup and fresh-session reset. Encounter, manifestation, map identity, and stalker progression are included. Allocator continuity and post-restore history-retention failure behavior are covered.
 - **World:** World-owned durable capture and exact-restore interfaces are implemented and connected to runtime startup and both fresh-session paths. Capture covers the active map identity/data, World Instance object progression, World-owned field-object identity/location, and World runtime progression records. Restore is explicit and restricted to the matching active map. No automatic reload restoration is enabled.
 - **Battle:** a separate Battle + Turn persistence model is now implemented and connected. It captures the active battle session, Participant Log, participant slot metadata, Turn Order Registry, Press Turn pools, and unique Player-turn-opening checkpoints. Exact restore is explicit; no automatic reload restoration is enabled.
-- **Runtime_Talk, Runtime_Inspect, Runtime_Notification_Party:** ownership is assigned; dedicated persistence capture/restore integrations remain outstanding.
+- **Runtime:** the persistence model is one Runtime file and one handler containing three separately addressable segments: Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party. Each segment is invoked contextually through its own headless call. On a matching event, only the corresponding segment log is updated with that event entry. This shared-file Runtime persistence integration remains outstanding.
 - **Logs access/interface, retention pruning/garbage collection, and measured allocation/GC/frame-time benchmarks:** remain outstanding. No implementation or performance result is implied by this ownership update.
 
 ### Capture and restore invariants
@@ -1059,7 +1061,7 @@ This section records the user's canonical ownership model and is authoritative o
 
 - Added World Node regression tests and real Chromium IndexedDB integration coverage. CI now runs source syntax checks plus Gameplay, Hostile, World, and Battle Node/browser persistence suites.
 - CORE remains the orchestrator for Talker model construction and projection; the World owner stores only field identity, presence/location, model transform, inspect target geometry, and conversation-start classification. Runtime_Talk owns demands and dialogue outcomes.
-- Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party remain separate outstanding owner models. Talker demand/dialogue persistence belongs to Runtime_Talk, not World.
+- Runtime is one outstanding persistence model/file, not three owner files. Its Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party segments are separately addressable and contextually invoked by one Runtime handler through matching headless calls. Talker demand/dialogue persistence belongs to the Runtime_Talk segment, not World.
 - No automatic reload restore, retention pruning/garbage collection, or measured allocation/GC/frame-time benchmark is claimed.
 
 
@@ -1093,4 +1095,4 @@ This section records the user's canonical ownership model and is authoritative o
 
 - Added Battle Node regression tests and a real Chromium IndexedDB integration test covering baseline capture, Player-turn checkpoint creation, owner-version validation, participant/turn restoration, and exact read-back.
 - The shared persistence workflow now checks Battle and Turn source syntax and runs the Battle Node and browser integration suites alongside Gameplay, Hostile, and World.
-- Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party remain outstanding. Logs applet access, retention pruning/garbage collection, and measured allocation/GC/frame-time benchmarks also remain outstanding.
+- The single Runtime persistence file/handler and its three contextual segments (Runtime_Talk, Runtime_Inspect, Runtime_Notification_Party) remain outstanding. Logs applet access, retention pruning/garbage collection, and measured allocation/GC/frame-time benchmarks also remain outstanding.
