@@ -118,3 +118,25 @@ Not specified and therefore not authorized by this dossier:
 - A new material/texture asset pipeline.
 - Changes to the underlying map layout format beyond an additive, versioned Map-Map payload within XMAP.
 - Broad renderer, lighting, AO, input, or runtime architecture rewrites.
+
+## 10. Verified repository baseline — 2026-12-29
+
+The dossier was created on `Performance/garbage-collection` at the repository root as `MAP_MAP_DOSSIER.md`. The following source facts were checked on that branch before implementation:
+
+- `Authorities/03_GEOMETRY/GEOMETRY_AUTHORITY.js` exports Geometry Authority **1.6.7**.
+- `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js` declares Dungeon Builder **1.7.7**.
+- Geometry Authority's `loadDungeon()` already loads `.xmap` archives through Dungeon Builder's `parseXmapBuffer()`; `buildDungeonFloor()` passes the decoded floor into `buildMapPlan()`.
+- XMAP currently uses the `XANADU_XMAP_V1` JSON payload (payload version 1) inside a ZIP archive. Each floor record currently carries index, id, role, instance mode, base64 bitmap, and mapdata text. The parser decodes the bitmap and mapdata into a floor object.
+- The current encoder reconstructs the version-1 payload from its supplied floor inputs and writes a ZIP containing the current XMAP payload entry. The parser reads that named entry. Therefore, preservation of arbitrary ZIP entries or unknown payload properties is **not currently established**; the earlier compatibility requirement must be implemented deliberately rather than assumed to be satisfied by the existing encoder.
+- `parseMapDataText()` is a strict parser for the `XANADU_MAPDATA_V1` sidecar. Map-Map should not be mixed into this strict record grammar without a separately agreed schema and compatibility strategy.
+- `DUNGEON_MAP_DESIGNER.html` currently clones floor state in `cloneFloor()` and restores it in `loadFloor()`. The clone currently covers cells, edges, walls, placements, chest settings, deceptions, player positions, transitions, and floor settings; it has no Map-Map field.
+- Existing selection help states: click to select, drag to move, right-click to delete, and double-click or the rotation handle to rotate torches and pillars. The canvas pointer handlers use pointer-down for selection/drag and double-click for rotation. A simple click-to-open Map-Map would collide with current selection semantics unless activation is carefully separated.
+
+### Implementation implications
+
+1. The XMAP envelope/schema needs an additive, versioned Map-Map field or extension strategy, with explicit handling of old version-1 files and unknown data preservation. Do not silently bump or reinterpret XMAP format without compatibility tests.
+2. Map-Map floor state must be included in floor cloning, active-floor synchronization, floor switching, undo snapshots, import/load, and save/encode paths.
+3. The click entry point must preserve selection and drag behavior; no interaction change should be made until the full pointer flow and desired activation gesture are reconciled.
+4. Runtime parsing must expose validated Map-Map data to the relevant runtime consumers. Merely storing the payload in XMAP is not runtime integration.
+
+**Implementation state:** no runtime, editor, or XMAP source files have been changed in this pass. This section records verified constraints and does not claim feature completion.
