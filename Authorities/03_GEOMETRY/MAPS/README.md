@@ -289,3 +289,8 @@ Terrain paints floor surfaces only; choosing a floor tile never creates walls. T
 Black BMP cells are recessed void space, not black floor tiles. Their surfaces render below floor level using the per-floor void depth (default 2 world units). Every exposed floor-tile side extends down to that depth; shared edges between adjacent floor tiles remain hidden. Floor-to-void sides use the selected void gradient, while open platform boundaries use the floor material. No perimeter wall is generated around the platform.
 
 Locked and unlocked door edges establish doorway openings on exact grid edges. Runtime splits any collinear authored wall segment around those openings and builds matching jambs and a header from the same edge coordinates. Door panels sit inset within the frame and use the configured wall height. Opening a door removes only its panel, leaving the frame in place.
+
+
+### Runtime test fixture
+
+- `test-002` now carries the `stalkerFootstepsMarker` placement in place of its previous generic Stalker spawn marker. Use this isolated test floor to exercise the footprint decal without changing a production dungeon floor.
