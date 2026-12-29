@@ -38,6 +38,11 @@ This register records differences between the current runtime, its declarative r
 - **Runtime:** `PLAYER_ACTION_PIPELINE.js` imports and instantiates `createDosaSkillExecutor` for every Player action pipeline and wires it as the resolver's Dosa skill route.
 - **Status:** Architecture coupling remains in runtime. The audit did not establish a current failure for non-Dosa classes.
 
+### Stalker Footsteps / Bakaneko presentation is specified but not implemented
+- **Design contract:** A dedicated Stalker marker form produces deep, stale-blood-red footprints that advance one grid step toward the Player per successful movement step, stop while the Player is stationary, and reach the Player on step 12. A completed Inspector Eye scan reveals a calmly grooming Bakaneko on the footsteps' current endpoint tile.
+- **Runtime truth:** CORE currently supports `stalkerSpawnMarker` and `stalkerMimicChestMarker`, with the existing room-step counter and Stalker encounter dispatch. There is no Footsteps marker type, floor-footprint renderer, Eye target for the trail, or Bakaneko reveal path.
+- **Status:** Design documented in `Authorities/07_GAMEPLAY/COMBAT/Stalker.md`; presentation and interaction remain unavailable in runtime. No code change is claimed.
+
 ## Missing or unavailable execution routes
 
 The following dossier/catalogue contracts are not currently implemented end-to-end. Their runtime status below takes precedence over any presentation in a catalogue or design description.
