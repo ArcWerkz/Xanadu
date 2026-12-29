@@ -248,7 +248,7 @@ try {
         !worldAuthoritySource.includes("function validateSnapshot(snapshot)") ||
         !worldAuthoritySource.includes("function restoreSnapshot(snapshot") ||
         !worldAuthoritySource.includes("function registerFieldObject(record)") ||
-        !interfaceSource.includes('const AUTHORITY_VERSION = "1.27.1"') ||
+        !interfaceSource.includes('const AUTHORITY_VERSION = "1.27.10"') ||
         !interfaceSource.includes("data-logbook-toggle") ||
         !interfaceSource.includes('data-logbook-tab="Runtime"') ||
         !interfaceSource.includes('data-runtime-segment="Runtime_Talk"') ||
