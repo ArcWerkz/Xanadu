@@ -397,4 +397,4 @@ The Log Book is a separate presentation window opened by its own scroll glyph be
 
 The scroll glyph/window is independent of the Service Panel. The Service Panel remains hidden by default and the header remains hidden by default. Log Book open state is transient and is not retained as a persistent UI setting.
 
-Chromium integration test passed in GitHub Actions run **248**, verifying the Log Book DOM, all tabs/subtabs, World-link click delegation, message-speed persistence, UI/UX history rendering, and Refresh UI. Full live-game visual/transition verification remains outstanding.
+Chromium integration test passed in GitHub Actions run **250**, verifying the Log Book DOM, all tabs/subtabs, Runtime and World field-object links, World-link click delegation, message-speed persistence, UI/UX history rendering, and Refresh UI. Full live-game visual/transition verification remains outstanding.
