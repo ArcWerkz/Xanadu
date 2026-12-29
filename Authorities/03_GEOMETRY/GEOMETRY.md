@@ -62,7 +62,7 @@ The implemented Falsifier Tool and mapdata serialization are described in the im
 
 ## Scope and authority
 
-Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.10**. The Dungeon Builder reports **1.7.14**; Architecture reports **1.1.1**. World Instance reports **1.7.46**.
+Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.10**. The Dungeon Builder reports **1.7.14**; Architecture reports **1.1.1**. World Instance reports **1.7.48**.
 
 Geometry Authority depends on Spatial Authority and the active World scene. It creates the Dungeon Builder and Architecture systems, initializes Material Authority/resources, and exposes map loading, dungeon loading, plan building, and world-rebinding operations.
 
@@ -72,7 +72,7 @@ The dedicated Stalker room is a distinct Battle Map floor type, `stalkerRoom`, w
 
 CORE_ENTRY **1.9.200** requires Stalker-category encounters to arrive on Stalker Room terrain, rejects non-Stalker encounters in that room, and retains Boss Room / standard Battle Room eligibility. Supporting non-Stalker enemies may accompany a Stalker encounter. The exploration `stalkerSpawnMarker` and Mimic Chest markers remain separate encounter triggers and are not Battle Map room types.
 
-Current Dungeon Builder version: **1.7.13**. World Instance version: **1.7.46**.
+Current Dungeon Builder version: **1.7.14**. World Instance version: **1.7.48**.
 
 ## XMAP runtime room snapshots
 
@@ -278,3 +278,12 @@ The Map-Map applet's Room View / Viewfinder, Prop Browser, Structure Editor, and
 ## Dungeon Builder 1.7.14 — map-edge validation handoff
 
 XMAP floor parsing passes the edge collection decoded from the floor bitmap through mapdata parsing into deceptive-door validation. Door-state target and contiguous-run checks use the supplied `mapEdges` collection. Callers that omit the optional parser argument retain the empty-edge default. Existing deceptive-door rules are unchanged.
+
+
+## Map-Map WebGL UV painting — World Instance 1.7.48
+
+The Map-Map Structure Editor's existing Three.js 0.180.0 WebGL scene supports direct UV-space brush painting on the selected runtime structure model. Pointer rays hit the actual cloned 3D mesh; hit UV coordinates are stored as authored brush dabs in the selected material layer. Brush color, UV radius, and opacity are captured per dab.
+
+The existing World Instance material-layer pipeline reconstructs a 1024×1024 CanvasTexture from the authored UV stroke records and samples it in the material shader. The base Material Authority profile remains intact. Paint data is stored inside the existing mapMap.data.materialLayers XMAP payload; generated CanvasTexture and shader/GPU resources remain transient runtime resources and are disposed with their material clones.
+
+Limits: 32 layers per target, 4,096 brush dabs per layer, normalized UV coordinates, and existing UV-mapped runtime targets only. The feature does not create a second renderer, alter material-profile assets, or change the XMAP envelope. Browser/WebGL painting, UV seam behavior, and XMAP round-trip remain unverified.
