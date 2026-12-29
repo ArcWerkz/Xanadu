@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.7.10";
+const DUNGEON_BUILDER_VERSION = "1.7.11";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -652,11 +652,11 @@ function normalizeMapMapPayload(value, label = "Map-Map data") {
         value.version !== 1 || !value.data || typeof value.data !== "object" || Array.isArray(value.data)) {
         throw new TypeError("[XANADU] " + label + " must be a version-1 object with a data object.");
     }
-    if (data.zones !== undefined) {
-        if (!data.zones || typeof data.zones !== "object" || Array.isArray(data.zones)) {
+    if (value.data.zones !== undefined) {
+        if (!value.data.zones || typeof value.data.zones !== "object" || Array.isArray(value.data.zones)) {
             throw new TypeError("[XANADU] " + label + " zones must be an object keyed by event instance.");
         }
-        for (const [instanceId, zone] of Object.entries(data.zones)) {
+        for (const [instanceId, zone] of Object.entries(value.data.zones)) {
             if (!instanceId || !zone || typeof zone !== "object" || Array.isArray(zone) ||
                 !["trap", "trigger"].includes(zone.eventType) || !Array.isArray(zone.tiles)) {
                 throw new TypeError("[XANADU] " + label + " contains an invalid Zone record.");
