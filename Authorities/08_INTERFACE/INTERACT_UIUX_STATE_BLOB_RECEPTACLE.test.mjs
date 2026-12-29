@@ -161,3 +161,33 @@ test("Interact UI/UX transition restore rebinds presentation to current model co
     assert.equal(restoredRecord.payload.presentation.activePanel, "DOG");
     await runtime.close();
 });
+
+test("future persistence models can register both a reader and a commit source", async () => {
+    const ui = fakeInterface();
+    const listeners = new Set();
+    let futureRevision = 0;
+    const futureSource = {
+        id: "FUTURE_MODEL",
+        subscribe(callback) { listeners.add(callback); return () => listeners.delete(callback); },
+        commit() {
+            futureRevision += 1;
+            for (const listener of listeners) listener({}, { method: "future-model-commit" });
+        }
+    };
+    const runtime = createInteractUiuxBlobRuntime({
+        sessionId: "uiux-future-model-session",
+        interfaceAuthority: ui,
+        storage: createMemoryInteractUiuxBlobStorage(),
+        readModels: async () => ({ Gameplay: { revision: 1 }, FutureModel: { revision: futureRevision } })
+    });
+    await runtime.flush();
+    assert.equal(runtime.registerSource(futureSource), true);
+    futureSource.commit();
+    await runtime.flush();
+    const latest = await runtime.receptacle.getLatestEvent();
+    const record = await runtime.receptacle.readBlob(latest.blobToken);
+    assert.equal(record.payload.modelContext.FutureModel.revision, 1);
+    assert.equal(runtime.registerSource(futureSource), false);
+    await runtime.close();
+    assert.equal(listeners.size, 0);
+});
