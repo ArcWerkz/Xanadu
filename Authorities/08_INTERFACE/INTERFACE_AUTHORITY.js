@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.11";
+const AUTHORITY_VERSION = "1.27.12";
 
 const xmapPreviewTasks = new Map();
 
@@ -3745,14 +3745,19 @@ function connectGameplay(context) {
 
 function isPressTurnAilment(participant) {
     const conditions = Array.isArray(participant?.conditions) ? participant.conditions : [];
-    const ailmentTypes = new Set([
-        "burn", "damage_over_time", "dosa_lantern_burn", "grenade_burn", "phosphorous_burn",
+    const disablingTypes = new Set([
         "freeze", "mercenary_freeze", "mercenary_stasis", "roar_stagger", "soul_etcher_stun",
-        "stagger", "concussed", "brawler_concussed", "sedative", "abilities_sealed",
-        "subsume_latched"
+        "hidden_potential_stun", "stun", "stagger", "concussed", "brawler_concussed",
+        "sedative", "abilities_sealed", "subsume_latched", "subsume_active"
     ]);
-    return conditions.some(condition => ailmentTypes.has(String(condition?.type || "").toLowerCase()) &&
-        (condition.remainingTurns === undefined || Number(condition.remainingTurns) > 0));
+    return conditions.some(condition => {
+        const type = String(condition?.type || "").toLowerCase();
+        const active = condition.remainingTurns === undefined || Number(condition.remainingTurns) > 0;
+        const damageOverTime = type === "damage_over_time" || type.endsWith("_burn") ||
+            Number(condition.damagePerTurn) > 0 || Number(condition.damagePerRound) > 0 ||
+            condition.damageOverTime === true;
+        return active && (damageOverTime || disablingTypes.has(type));
+    });
 }
 
 function renderPressTurns() {
