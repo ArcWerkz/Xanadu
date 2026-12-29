@@ -400,6 +400,7 @@ function startInteractUiuxBlobCapture() {
             getLatestEvent: () => interactUiuxBlobRuntime?.receptacle?.getLatestEvent?.() || null,
             readBlob: token => interactUiuxBlobRuntime?.receptacle?.readBlob?.(token),
             restoreExact: token => interactUiuxBlobRuntime?.restoreExact?.(token),
+            restorePresentation: token => interactUiuxBlobRuntime?.restorePresentation?.(token),
             captureNow: (reason, source) => interactUiuxBlobRuntime?.captureNow?.(reason, source),
             flush: () => interactUiuxBlobRuntime?.flush?.(),
             registerModelReader: registerInteractUiuxModelReader
