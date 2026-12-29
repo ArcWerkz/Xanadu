@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.14";
+const AUTHORITY_VERSION = "1.27.15";
 
 const xmapPreviewTasks = new Map();
 
@@ -7237,7 +7237,7 @@ async function renderSelectedMapPreview(mapId) {
   const edgeColor={unlocked:"#00ff00",locked:"#ff0000",yoma:"#ffff00"};ctx.lineCap="square";
   for(const edge of map.edges){if(!edgeColor[edge.type])continue;const x=pad+edge.x*size,y=pad+edge.z*size;ctx.strokeStyle=edgeColor[edge.type];ctx.lineWidth=3;ctx.beginPath();if(edge.direction==="north"){ctx.moveTo(x,y);ctx.lineTo(x+size,y);}else if(edge.direction==="south"){ctx.moveTo(x,y+size);ctx.lineTo(x+size,y+size);}else if(edge.direction==="west"){ctx.moveTo(x,y);ctx.lineTo(x,y+size);}else{ctx.moveTo(x+size,y);ctx.lineTo(x+size,y+size);}ctx.stroke();}
   for(const transition of transitions){const x=pad+(transition.x+.5)*size,y=pad+(transition.z+.5)*size;ctx.fillStyle=transition.kind==="down"?"#68d18a":"#55b9ef";ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();if(transition.kind==="area"&&Number.isInteger(transition.x2)&&Number.isInteger(transition.z2)){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(pad+(transition.x2+.5)*size,pad+(transition.z2+.5)*size);ctx.stroke();}}
-  const colors={torch:"#ffb84d",chest:"#e5c45c",pillar:"#d2d0c8",oldHag:"#bd83d8",obelisk:"#000000",bossMarker:"#e45d5d",stalkerSpawnMarker:"#a879d8",rustyKey:"#b87b43",silverKey:"#c8d3df",bossKey:"#e8c65a"};
+  const colors={torch:"#ffb84d",chest:"#e5c45c",pillar:"#d2d0c8",oldHag:"#bd83d8",obelisk:"#000000",bossMarker:"#e45d5d",stalkerSpawnMarker:"#a879d8",stalkerFootstepsMarker:"#651b25",rustyKey:"#b87b43",silverKey:"#c8d3df",bossKey:"#e8c65a"};
   for(const item of placements){if(!colors[item.type])continue;ctx.fillStyle=colors[item.type];if(item.type==="obelisk"){const x=pad+(item.x+.5)*size,y=pad+(item.z+.5)*size;ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x+6,y+5);ctx.lineTo(x-6,y+5);ctx.closePath();ctx.fill();}else{ctx.beginPath();ctx.arc(pad+(item.x+.5)*size,pad+(item.z+.5)*size,item.slot==="center"?4:2.5,0,Math.PI*2);ctx.fill();}}
   if(startPosition){const x=pad+(startPosition.x+.5)*size,y=pad+(startPosition.z+.5)*size,angle=[-Math.PI/2,0,Math.PI/2,Math.PI][startPosition.direction]??-Math.PI/2;ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.fillStyle="#fff0c9";ctx.strokeStyle="#302719";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(0,2);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
   canvas.setAttribute("aria-label",mapId+" decoded map preview, "+map.width+" by "+map.height+" tiles");
