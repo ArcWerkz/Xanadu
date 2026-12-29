@@ -4842,3 +4842,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - DEMOLISH now preflights every authored target segment against the physical wall's local coordinate system before changing geometry, then applies each exact-width cut. A failed multi-segment attempt cannot leave partial cuts; nearby misaligned wall meshes are rejected. The existing 2.0-world-unit opening, full wall-thickness cut, upper lintel, and original-geometry restoration are preserved. Removing a deceptive observation target also clears its room hint outline and glow.
 - Kept CORE's Falsifier action routing and the existing False Door, False Candle, Booby-Trapped Chest, Booby-Trapped Door, and Magically Sealed Door outcomes unchanged. Updated the World dossier and discrepancy register to reflect the corrected runtime.
 - Source-level verification only. Live Eye targeting, wall demolition/restoration, and deceptive-object gameplay tests have not been run.
+
+
+## 2026-12-29 — Make False Wall demolition atomic
+
+- World Instance advanced to **1.7.31**.
+- False Wall target segments are grouped by physical wall mesh and applied as one combined cutout per mesh.
+- World Instance snapshots affected geometry and cutout-registry state before applying cuts. If any geometry rebuild fails, all touched meshes and registry entries roll back and the False Wall remains registered for another attempt.
+- Existing False Wall target geometry, 2.0-unit opening, full wall thickness, upper lintel, and persistence restoration are unchanged.
+- False-object Eye target registration and CORE action routes were audited; the six deceptive object types retain their existing distinct actions and outcomes. No unrelated false-object behavior was changed.
+- Source-level verification only; no live browser or in-game test was performed.
