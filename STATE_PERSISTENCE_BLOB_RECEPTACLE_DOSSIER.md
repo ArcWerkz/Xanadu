@@ -17,6 +17,7 @@ The objectives are to:
 
 - Retain meaningful, committed game-state changes without continuously duplicating the complete runtime.
 - Categorize records by the authority and kind of state involved.
+- Preserve coherent UI presentation/context by reading all persistence models and retaining UI records according to each element's native state owner, without creating competing state ownership.
 - Store immutable state payloads in an external receptacle and refer to them by stable tokens.
 - Keep a human-readable event journal whose entries link to the state records they describe.
 - Create a silent battle checkpoint at every player-turn opening.
@@ -149,8 +150,13 @@ The following assignments are the authoritative ownership boundaries for Xanadu 
 | **Runtime_Talk** | Dialogue state and results. | Owns talk interaction state; World owns only the field encounter start that leads into the conversation. |
 | **Runtime_Inspect** | Results of Inspect usage. | Owns Inspect result state; it does not take ownership of the inspected field object. |
 | **Runtime_Notification_Party** | Party interactions, including Dog's Feed item command, and inventory interactions that change inventory amounts or contents. | Owns the interaction/notification result for those party and inventory operations; the underlying global Gameplay record remains intact. |
+| **Interact UI/UX** | Cross-model visual status and relevant contextual presentation state of UI elements. | Must read all persistence models (including future models) and record the display/context state according to the native owner model(s) for the represented information. It is a presentation/context persistence category, not a replacement or duplicate authority for the underlying data. Capture and restoration are gated by Temperance and Permanence. |
 
-**Orchestration boundary:** `CORE_ENTRY` coordinates startup, routing, and handoffs. It is not a persistence state owner.
+**Interact UI/UX read/record boundary:** Interact UI/UX must be able to read every persistence model and use those owner records to determine the status and relevant context that UI elements should display. It records the corresponding UI visual/context state and the owner/model references needed to re-establish a coherent presentation after applicable transitions or restoration. It does not assume ownership of the values or world facts being displayed, and it must not write those values back into their native owners merely because the UI presents them. The interface's native model determines what information is relevant to each element.
+
+**Temperance and Permanence gate:** UI/UX state capture, retention, transition continuity, and restoration must pass through both principles. Temperance governs the permitted scope and duration of retained UI/context state; Permanence governs preservation of the state/context that is required to remain established. Detailed rule definitions and transition-specific retention durations remain explicit follow-up specification work; this contract does not silently decide them.
+
+**Orchestration boundary:** `CORE_ENTRY` coordinates startup, routing, cross-model access, and handoffs. It is not a persistence state owner.
 
 **Hostile-to-Battle handoff:** Hostile owns the encounter start that leads to combat. Once combat begins, Battle owns the active session and its Participant Log, Turn Order Registry, and Eliminative slot mechanics. Hostile must not absorb those Battle records.
 
@@ -1121,3 +1127,28 @@ This section records the user's canonical ownership model and is authoritative o
 - Extended `.github/workflows/gameplay-blob-model-tests.yml` to syntax-check Runtime source and run Runtime Node/browser tests alongside Gameplay, Hostile, World, and Battle.
 - Verification: GitHub Actions run **162** passed all source syntax checks, all five Runtime Node tests, the Runtime IndexedDB browser test (including exact restore), and the existing Gameplay, Hostile, World, and Battle suites.
 - Automatic reload restoration is not enabled. Explicit exact restore commits a new `restore-exact` revision and moves the session's latest-file pointer to the selected immutable snapshot; it does not mutate that blob. Logs applet access, retention pruning/garbage collection, and measured allocation/GC/frame-time benchmarks remain outstanding.
+
+
+## 10.14 Interact UI/UX cross-model presentation persistence contract — 2026-12-28
+
+### Responsibility and model boundary
+
+Interact UI/UX is the cross-model visual-state and relevant-context persistence category for interface elements. Its responsibility is not limited to remembering local control values. It must be able to read all persistence models, including future models, and determine the status and contextual information each UI element should display according to that element's native model ownership.
+
+Interact UI/UX records the corresponding visual status and relevant presentation/context state so the interface can remain coherent across applicable transitions and restoration. Examples include toggle state, map presentation and selection, and other UI elements whose display depends on current model context. The interface's native model determines which source information is relevant; this list is illustrative, not exhaustive.
+
+### Read-all / own-presentation rule
+
+- Interact UI/UX must have read access to every persistence model. CORE coordinates the cross-model access path; Interface Authority consumes the relevant owner state for presentation.
+- UI/UX may compose presentation from several owners in one interface element. For example, a map presentation may combine World discovery/field state, Hostile presence/progression, Gameplay party state, and any other relevant model data.
+- UI/UX records its own visual/context presentation state and enough owner/model references or revision context to ensure that presentation can be reconciled with the authoritative sources.
+- UI/UX does not take ownership of, overwrite, or become a competing store for the underlying Gameplay, World, Hostile, Runtime, Battle, or future model data. The owner model remains authoritative for its data.
+- A restored UI record must be reconciled against the current or explicitly restored owner-model state; it must not display stale context as though it were authoritative.
+
+### Temperance and Permanence gate
+
+All UI/UX persistence capture, retention, transition continuity, and restoration must adhere to both Temperance and Permanence. They are mandatory gates, not optional display preferences. The exact transition classes, retention durations, reset boundaries, and enforcement mechanics remain to be specified and verified; this contract does not invent those policies.
+
+### Implementation status
+
+This section specifies the required architecture and ownership boundary. It does not claim that the cross-model read path, UI presentation/context record store, transition capture/restore hooks, or Temperance/Permanence enforcement are implemented. Those require a separate implementation audit and verified runtime tests. No gameplay behavior or existing owner-model contract is changed by this documentation update.
