@@ -43,7 +43,7 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 
 #### Sedative
 - **Cost:** 0 MP.
-- **Base success chance by current Bullet Arts ammunition:** 1 or fewer bullets = Low Chance (20%); 2 bullets = Medium Chance (40%); 3 or more bullets = High Chance (65%).
+- **Base success chance by current Bullet Arts ammunition:** 1 or fewer bullets = Low Chance (20%); 2 bullets = Medium Chance (40%); 3 or more bullets = High Chance (75%).
 - **Target:** One eligible enemy.
 - **Effect on success:** Instantly subdues and defeats the target, converting it into a Tarot in the Player's inventory.
 - **Effect on miss:** The next Player turn is forfeited, except while the rifle is blue.
@@ -65,7 +65,7 @@ Bullet Arts is a discipline process, not an item-crafting system. Bullets are ab
 - **Ammunition:** Incendiary round.
 - **Cost:** 1 Bullet.
 - **Effect:** Replaces normal Shoot while ammunition is available; deals 2 damage.
-- **Secondary effect:** High Chance (65%) to inflict Burn, dealing 1 follow-up damage per turn for 2 turns.
+- **Secondary effect:** High Chance (75%) to inflict Burn, dealing 1 follow-up damage per turn for 2 turns.
 
 #### Sapphire — Ice Shot
 - **Ammunition:** Cryo round.
@@ -89,7 +89,7 @@ Bullet Arts is a discipline process, not an item-crafting system. Bullets are ab
 - **Shoot / Fire Shot / Ice Shot / Conditional Grenade** — Integrated with the Player combat action pipeline. Mercenary's baseline Combat actions are Shoot and shared Guard. Fire Shot and Ice Shot appear while ammunition remains; the matching conditional grenade appears after two consecutive successful shots of one element. Grenade launch empties the magazine and starts the two-Player-turn Craft Bullet lockout.
 - **Craft Bullet** — Integrated; sacrifices a turn, has a 40% chance to craft 2, and caps at 4.
 - **Adrenaline** — Integrated; normally costs one Player turn to prepare, then grants +1 Class Ability damage for 1 Player turn without requiring or consuming ammunition; 2-turn cooldown. Red rifle makes it instant-cast, overrides cooldown, consumes one round per cast, and stacks +1 damage per cast up to 4× while rounds remain. The red-rifle effect ends at zero bullets.
-- **Sedative** — Integrated; usable at any ammunition count, with Low/Medium/High success chance (20%/40%/65%) based on current ammunition. Blue rifle removes the miss penalty and consumes 1 bullet per attempt; Bosses and Stalkers remain excluded.
+- **Sedative** — Integrated; usable at any ammunition count, with Low/Medium/High success chance (20%/40%/75%) based on current ammunition. Blue rifle removes the miss penalty and consumes 1 bullet per attempt; Bosses and Stalkers remain excluded.
 - **Conditional Grenade** — Integrated; two matching elemental shots load it, four matching shots fully charge it, and firing clears all ammunition and locks Craft Bullet for the next two Player turns.
 
 ## Class boundaries and source references
