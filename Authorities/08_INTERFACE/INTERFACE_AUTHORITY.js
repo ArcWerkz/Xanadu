@@ -8005,8 +8005,24 @@ function subscribePersistence(callback) {
     return () => state.persistenceSubscribers.delete(callback);
 }
 
-function restorePersistenceState(input) {
+function restorePersistenceState(input, options = {}) {
     const snapshot = validatePersistenceState(input);
+    const ledger = window.XANADU_RUNTIME?.getAsset?.("mapLedger") ||
+        window.XANADU_RUNTIME?.getAsset?.("mapCatalogue");
+    const mapIds = new Set((Array.isArray(ledger?.entries) ? ledger.entries : [])
+        .map(entry => entry?.id).filter(id => typeof id === "string"));
+    if (mapIds.size) {
+        if (snapshot.menu.mapId && !mapIds.has(snapshot.menu.mapId)) snapshot.menu.mapId = null;
+        if (snapshot.menu.selectedMapId && !mapIds.has(snapshot.menu.selectedMapId)) {
+            snapshot.menu.selectedMapId = mapIds.has(snapshot.menu.mapId)
+                ? snapshot.menu.mapId
+                : [...mapIds][0] || null;
+            snapshot.menu.confirmedMapId = null;
+        }
+        if (snapshot.menu.confirmedMapId && !mapIds.has(snapshot.menu.confirmedMapId)) {
+            snapshot.menu.confirmedMapId = null;
+        }
+    }
     state.activePanel = snapshot.activePanel;
     state.brawlerStatusTab = snapshot.brawlerStatusTab;
     state.disciplineSidebarExpanded = snapshot.disciplineSidebarExpanded;
