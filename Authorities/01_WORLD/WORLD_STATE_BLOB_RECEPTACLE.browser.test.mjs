@@ -234,6 +234,9 @@ try {
         throw new Error("CORE_ENTRY does not connect and rotate World blob capture at the expected session lifecycle points.");
     }
 
+    const interfaceResponse = await fetch("/Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js");
+    if (!interfaceResponse.ok) throw new Error("Interface Authority source could not be loaded.");
+    const interfaceSource = await interfaceResponse.text();
     const worldAuthorityResponse = await fetch("/Authorities/01_WORLD/WORLD_AUTHORITY.js");
     if (!worldAuthorityResponse.ok) throw new Error("WORLD_AUTHORITY source could not be loaded.");
     const worldAuthoritySource = await worldAuthorityResponse.text();
@@ -245,6 +248,15 @@ try {
         !worldAuthoritySource.includes("function validateSnapshot(snapshot)") ||
         !worldAuthoritySource.includes("function restoreSnapshot(snapshot") ||
         !worldAuthoritySource.includes("function registerFieldObject(record)") ||
+        !interfaceSource.includes('const AUTHORITY_VERSION = "1.27.0"') ||
+        !interfaceSource.includes("data-logbook-toggle") ||
+        !interfaceSource.includes("data-logbook-tab=\\"Runtime\\"") ||
+        !interfaceSource.includes("data-runtime-segment=\\"Runtime_Talk\\"") ||
+        !interfaceSource.includes("data-logbook-refresh") ||
+        !interfaceSource.includes("function refreshFromAuthorities()") ||
+        !interfaceSource.includes("data-message-speed") ||
+        !coreSource.includes("function addWorldReferences(result = {})") ||
+        !coreSource.includes("function connectLogBookModels()") ||
         !worldAuthoritySource.includes("function getObjectReference(id)") ||
         !worldAuthoritySource.includes("function highlightObject(id)") ||
         !worldInstanceSource.includes("highlightObservationTarget(id)") ||
