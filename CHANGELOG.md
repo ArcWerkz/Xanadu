@@ -1,3 +1,10 @@
+## 2026-12-28 — Prevent Companion and Enemy phases from becoming stranded
+
+- Turn Authority advanced to **1.3.22**. The Companion phase completion callback now resolves against the currently active companion instead of retaining the first companion's ID across the full companion sequence.
+- CORE_ENTRY advanced to **1.9.179**. Automatic Companion action errors are isolated so later slots can proceed. Enemy skill failures and Split utility-turn cleanup errors are isolated per enemy; an interrupted Enemy callback completes the phase during recovery rather than leaving the turn state stuck.
+- Added the confirmed registry / execution defects and their correction to the discrepancy register.
+- Source-level verification only; live in-game combat verification remains outstanding.
+
 ## 2026-12-28 — Complete Purify's independent rolls and Coin round-end resolution
 
 - CORE_ENTRY advanced to **1.9.178**. Purify now pre-rolls its Medium instant-kill and Low Yōma-backlash branches independently, applies each successful branch, and records every enemy defeat caused by either effect before flushing rewards.
