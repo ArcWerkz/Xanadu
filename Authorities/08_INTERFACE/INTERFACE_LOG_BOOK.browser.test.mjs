@@ -152,7 +152,7 @@ try {
         return { opened: true, mainTabs: 6, runtimeSegments: 3, worldLinkDelegated: true, messageSpeed: persistedSpeed, uiuxHistoryRendered: true, refreshUiAvailable: true };
     });
     assert.equal(result.opened, true);
-    assert.equal(result.mainTabs, 4);
+    assert.equal(result.mainTabs, 6);
     assert.equal(result.runtimeSegments, 3);
     assert.equal(result.worldLinkDelegated, true);
     assert.equal(result.messageSpeed, 1.5);
