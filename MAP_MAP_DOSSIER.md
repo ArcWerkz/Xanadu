@@ -1,0 +1,120 @@
+# Map-Map Dossier
+
+**Repository:** ArcWerkz/Xanadu  
+**Working branch:** `Performance/garbage-collection`  
+**Authority area:** `Authorities/03_GEOMETRY/`  
+**Status:** Specification recorded; implementation not yet started.
+
+## 1. Purpose and boundary
+
+Map-Map is an in-app utility for the Dungeon Map Designer. It adds room-specific visual, lighting, ambient-occlusion, event-footprint, and prop/structure configuration to an existing map without replacing, rewriting, or destructively transforming the underlying layout.
+
+The Map-Map editor/application code belongs to Xanadu. Authored Map-Map configuration belongs inside the relevant `.xmap` file and must be available to the runtime parser. The utility itself is not serialized into the map.
+
+## 2. Entry point
+
+Clicking an object in the Map Designer opens the Map-Map applet for that object/room. This entry point must be integrated with the existing object selection and drag/move behavior; those existing interactions must not be broken. Exact activation handling is an implementation detail to resolve against the current event model, not permission to silently change established selection behavior.
+
+## 3. Viewport 1 — room view
+
+**Position:** top-right.
+
+Displays the current room/section in runtime-like state within the Viewfinder capture, using a GL-preview-like presentation. It is used for mood and atmosphere work.
+
+### 3.1 Light
+
+Configure non-object lighting:
+- Color
+- Intensity
+- Warmth/coolness
+- Placement
+
+### 3.2 Candleholder
+
+Moves/positions a light source. The emitter is a persistent object, distinct from non-object Light configuration.
+
+### 3.3 Ambient
+
+Sets ambient-occlusion power. AO uses a texture file when available; otherwise it falls back to surface attenuation using light-to-surface sampling.
+
+### 3.4 Zone
+
+Places event types in the room, including traps and triggers. The configured event footprint is visualized as a short, semi-transparent volume.
+
+Zone footprint is tile-based, not duration-based. Selecting Zone opens a side utility containing a preconfigured tile grid. Clicking grid squares fills or clears them to define the footprint. The live room model updates to reflect the currently configured tile footprint. The footprint belongs to that event instance in that room. No default dimensions or automatic footprint sizing are specified.
+
+## 4. Viewport 2 — prop browser
+
+**Position:** bottom-left.
+
+- A list is populated with each map marker or object.
+- Two toggles appear beneath the attached viewport; their labels and behavior remain unspecified.
+- A smaller viewport is attached adjacent to the prop list. Dragging an object marker into it displays that object's WebGL model preview.
+- Vertically oriented, book-spine-like controls on the left side of the list are labeled **Material** and **Texture**.
+
+Do not invent toggle semantics or additional controls.
+
+## 5. Viewport 3 — structure editor
+
+**Position:** bottom-mid-right, with a larger prop configuration pane at bottom-right.
+
+Initially displays the clicked room structure object in GL (for example, a wall or pillar). The user styles a prop, then drags it into the larger pane to snap/configure it in relation to the room structure.
+
+### 5.1 Controls
+
+Controls appear along the top; a list appears on the right.
+
+- **Material:** applies a structure-object-specific material override, replacing the internal texture file only for the selected object.
+- **Generate Snap Points:** generates virtual vertex points by subdividing the assumed volume into fractal quadrants or another suitable geometric polygon shape.
+- Generated snap points are virtual and can be dragged.
+- **Enable Snap Mode:** permits a prop to be dragged and snapped to any generated point.
+- **Clear Snap Points:** removes all generated snap points.
+- **Edit Prop:** provides rotation. Every prop has a singular pin vertex by which the prop's shape/function is anchored.
+
+### 5.2 Structure list
+
+Lists structure objects present in the current room, such as walls, doors, doorframes, and floor tiles, with one entry per type. Selecting an entry changes the structure object displayed in the viewport. The list is restricted to the current room.
+
+## 6. XMAP persistence and runtime contract
+
+Map-Map data must be stored inside the `.xmap` file so runtime can parse and apply it.
+
+The data is additive refinement of the existing layout:
+- Preserve existing map layout and geometry data.
+- Do not rewrite, flatten, convert, or replace the underlying layout as a side effect of Map-Map editing.
+- Keep Map-Map authored data associated with its relevant room/floor and object/event instance.
+- Runtime consumes the authored data; runtime does not need the editor utility.
+- Existing XMAP files without Map-Map data must remain loadable.
+- Archive read/write must preserve existing XMAP entries and unrelated/unknown extension data.
+- Map-Map data needs an explicit, versioned representation and validation before runtime use. The exact archive entry name and schema must be selected only after inspecting the current XMAP manifest, parser, encoder, and compatibility rules.
+
+## 7. Existing implementation constraints to audit before coding
+
+The current Map Designer already has object selection and drag/move behavior. Map-Map activation must be reconciled with those interactions without breaking them.
+
+The current geometry implementation exposes XMAP parsing/encoding and mapdata parsing through Dungeon Builder. Before changing runtime or archive code, inspect the actual `.xmap` archive schema and read/write path. Do not assume a ZIP entry name or append an extension payload without verifying the current format.
+
+Map Designer floor cloning, undo/history, load, and save paths must be audited before adding Map-Map state so the new data survives normal editing operations and does not mutate the base layout.
+
+## 8. Implementation sequence
+
+1. Confirm this dossier's location and the current branch/source state.
+2. Inspect the XMAP archive manifest, parser, encoder, and all Map Designer floor clone/load/save/history paths.
+3. Define the versioned Map-Map payload and validation rules against the verified XMAP structure.
+4. Implement persistence and runtime parsing without changing existing layout semantics.
+5. Implement the Map-Map applet and integrate its entry point with existing object interactions.
+6. Implement the three viewports and the specified controls, including tile-grid Zone editing and live preview updates.
+7. Update the relevant Authority documentation and version numbers alongside implementation.
+8. Verify backward compatibility, round-trip preservation of unrelated XMAP data, Map Designer undo/load/save behavior, runtime parsing, and object selection/drag behavior.
+
+## 9. Current status and exclusions
+
+No Map-Map implementation is recorded as complete by this dossier. The requirements above are a design specification, not evidence of working code.
+
+Not specified and therefore not authorized by this dossier:
+- New event types or event execution semantics beyond placing event types already supported by the project.
+- Names or meanings for the two prop-browser toggles.
+- Default Zone footprint dimensions.
+- A new material/texture asset pipeline.
+- Changes to the underlying map layout format beyond an additive, versioned Map-Map payload within XMAP.
+- Broad renderer, lighting, AO, input, or runtime architecture rewrites.
