@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.19";
+const AUTHORITY_VERSION = "1.3.20";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -36,6 +36,9 @@ function createTurnAuthority(dependencies = {}) {
     };
 
     const subscribers = new Set();
+    let phaseEntryGateToken = 0;
+    let phaseEntryHeld = false;
+    const pendingPhaseCallbacks = [];
 
     let callbacks = {
         onPlayerTurn: null,
@@ -227,6 +230,7 @@ function createTurnAuthority(dependencies = {}) {
     }
 
     function resetTurnState() {
+        cancelPhaseEntry();
         state.phase = TURN_PHASES.IDLE;
         state.round = 0;
         state.activeActorId = null;
@@ -240,36 +244,60 @@ function createTurnAuthority(dependencies = {}) {
         publish();
     }
 
-    function invokeCallback(callback, payload, label) {
+    function invokeCallbackNow(callback, payload, label) {
         if (typeof callback !== "function") return null;
-
         try {
             const result = callback(payload);
-
             if (result && typeof result.then === "function") {
                 result.catch(error => {
                     setError(error);
                     publish();
-
-                    console.error(
-                        `[XANADU] ${label} callback failed:`,
-                        error
-                    );
+                    console.error(`[XANADU] ${label} callback failed:`, error);
                 });
             }
-
             return result;
         } catch (error) {
             setError(error);
             publish();
-
-            console.error(
-                `[XANADU] ${label} callback failed:`,
-                error
-            );
-
+            console.error(`[XANADU] ${label} callback failed:`, error);
             return null;
         }
+    }
+
+    function invokeCallback(callback, payload, label) {
+        if (typeof callback !== "function") return null;
+        if (!phaseEntryHeld) return invokeCallbackNow(callback, payload, label);
+        return new Promise(resolve => pendingPhaseCallbacks.push({ callback, payload, label, resolve }));
+    }
+
+    function holdPhaseEntry() {
+        phaseEntryGateToken += 1;
+        phaseEntryHeld = true;
+        return phaseEntryGateToken;
+    }
+
+    function isPhaseEntryHeld(token = null) {
+        return phaseEntryHeld && (token === null || token === phaseEntryGateToken);
+    }
+
+    function releasePhaseEntry(token) {
+        if (!isPhaseEntryHeld(token)) return false;
+        phaseEntryHeld = false;
+        const pending = pendingPhaseCallbacks.splice(0);
+        for (const entry of pending) {
+            Promise.resolve(invokeCallbackNow(entry.callback, entry.payload, entry.label))
+                .then(entry.resolve, entry.resolve);
+        }
+        return true;
+    }
+
+    function cancelPhaseEntry(token = null) {
+        if (token !== null && token !== phaseEntryGateToken) return false;
+        phaseEntryGateToken += 1;
+        phaseEntryHeld = false;
+        const pending = pendingPhaseCallbacks.splice(0);
+        for (const entry of pending) entry.resolve(null);
+        return true;
     }
 
     /* =====================================================
@@ -437,18 +465,15 @@ function createTurnAuthority(dependencies = {}) {
 
         if (typeof callbacks.onRoundEnd === "function") {
             try {
-                await callbacks.onRoundEnd({
-                    round: state.round,
-                    battle: getBattleState()
-                });
+                await invokeCallback(
+                    callbacks.onRoundEnd,
+                    { round: state.round, battle: getBattleState() },
+                    "Round-end"
+                );
             } catch (error) {
                 setError(error);
                 publish();
-
-                console.error(
-                    "[XANADU] Round-end callback failed:",
-                    error
-                );
+                console.error("[XANADU] Round-end callback failed:", error);
             }
         }
 
@@ -785,6 +810,7 @@ function createTurnAuthority(dependencies = {}) {
 
     function restoreSnapshot(input) {
         const value = validateSnapshot(input);
+        cancelPhaseEntry();
         Object.assign(state, {
             phase: value.phase, round: value.round, activeActorId: value.activeActorId,
             activeActorIds: [...value.activeActorIds], actionRequired: value.actionRequired,
@@ -874,6 +900,7 @@ function createTurnAuthority(dependencies = {}) {
        ===================================================== */
 
     function shutdown() {
+        cancelPhaseEntry();
         if (typeof state.unsubscribeBattle === "function") {
             state.unsubscribeBattle();
         }
@@ -935,7 +962,11 @@ function createTurnAuthority(dependencies = {}) {
 
         completeAction,
         completeEnemyTurn,
-        skipCurrentPhase
+        skipCurrentPhase,
+        holdPhaseEntry,
+        releasePhaseEntry,
+        cancelPhaseEntry,
+        isPhaseEntryHeld
     });
 }
 
