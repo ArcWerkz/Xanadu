@@ -6,7 +6,7 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_CLASS_COMBAT";
-const AUTHORITY_VERSION = "1.4.9";
+const AUTHORITY_VERSION = "1.4.10";
 
 const CLASS_ABILITIES = Object.freeze({
     dosa: Object.freeze(["lantern", "mirror"]),
@@ -14,7 +14,7 @@ const CLASS_ABILITIES = Object.freeze({
     hunter: Object.freeze(["mark", "shot_correction", "shoot", "poach"]),
     brawler: Object.freeze([]),
     gambler: Object.freeze(["shoot", "coin_toss"]),
-    soul_etcher: Object.freeze(["shoot", "absorb", "point"])
+    soul_etcher: Object.freeze(["shoot", "absorb", "point", "detonate"])
 });
 
 const CLASS_COMBAT_ACTIONS = Object.freeze({
@@ -74,7 +74,7 @@ const EXECUTABLE_CLASS_ABILITIES = Object.freeze({
     hunter: Object.freeze(["mark", "shot_correction", "shoot", "poach"]),
     brawler: Object.freeze([]),
     gambler: Object.freeze(["shoot", "coin_toss"]),
-    soul_etcher: Object.freeze(["shoot", "absorb", "point"])
+    soul_etcher: Object.freeze(["shoot", "absorb", "point", "detonate"])
 });
 
 function normalizeClassId(value) {
