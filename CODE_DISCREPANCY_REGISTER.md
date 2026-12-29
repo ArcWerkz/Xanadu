@@ -20,14 +20,11 @@ This register records differences between the current runtime, its declarative r
 - **Independent probability retained:** Soul Etcher's survivor-to-Perfect-Clone bonding remains 65%; it is a separately specified roll, not a High-tier roll.
 - **Status:** Resolved in runtime and registry. The shared chance denotations now match all identified High-tier handlers and declarations.
 
-### False Wall demolition spatial matching — tile-registration correction, gameplay verification pending
-- **Observed failure:** The prior correction still resolved wall candidates from invisible target geometry bounds against every registered wall mesh. It did not use the existing authored tile/door registration model, and its cut shape was not derived from the doorway aperture.
-- **Runtime correction:** World Instance **1.7.34** registers each physical authored wall segment by midpoint tile and exact authored endpoints. False Wall target segments carry the same registration; demolition resolves the physical wall from that tile registry and exact endpoint pair. The prior all-wall transformed-bounds solver has been removed.
-- **Door aperture reuse:** Real door construction and False Wall demolition share the same opening-profile dimensions. A door record on the target tile edge supplies its clear aperture; absent a physical door there, the canonical single-door profile is reused. The subtraction creates only the opening—no door panel, jambs, or header.
-- **Additional root cause corrected:** Axis-aligned wall construction emitted a complete span in its cursor pass and then emitted the same span again through a no-door fallback. The duplicate physical mesh could remain visible after the matched mesh was cut. The redundant fallback is removed.
-- **Mutation contract:** The opening remains floor-connected, full-thickness, and leaves the upper lintel. All target segments are resolved before mutation; transactional rollback and persistent restoration remain.
-- **Status:** Source correction is present and documented. Automated geometry regression and live browser/gameplay collision verification have not been performed; do not mark the defect fully verified until those checks pass.
-
+### False Wall demolition — World Instance 1.7.35
+- Replaced exact endpoint matching, which failed when the wall builder split an authored span around reserved door openings.
+- False Wall target resolution now uses tile registration, supporting-line identity, and projected segment overlap to find every intersecting physical wall mesh.
+- The centered aperture is projected into each matched mesh's local horizontal interval and subtracted only from intersecting spans. Transactional rollback and restoration remain in place.
+- Static source verification only; browser/gameplay geometry and collision verification remain outstanding.
 
 ## Runtime / registry discrepancies still present
 
