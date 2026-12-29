@@ -228,6 +228,7 @@ function connectWorldRestoreProjection() {
             record.model?.position.set(saved.x + 0.5, 0, saved.z + 0.5);
             record.model?.updateMatrixWorld(true);
             if (record.inspectTargetId) WORLD_AUTHORITY.updateInspectableTarget(record.inspectTargetId, saved.x, saved.z);
+            WORLD_AUTHORITY.updateObservationTarget("talker-eye-" + record.id, saved.x, saved.z);
         }
         const runtimeRecords = new Map((snapshot.runtimeRecords || []).map(record => [record.key, record.value]));
         const savedCandles = runtimeRecords.get("extinguishedFalseCandles");
