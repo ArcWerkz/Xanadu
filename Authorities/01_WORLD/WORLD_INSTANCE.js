@@ -3000,7 +3000,7 @@ export function createWorldInstance(options = {}) {
         mapMapMaterialLayerClones.clear();
     }
 
-    function createMapMapLayerMaterial(baseMaterial, layers) {
+    function createMapMapLayerMaterial(baseMaterial, layers, targetId) {
         const materials = Array.isArray(baseMaterial) ? baseMaterial : [baseMaterial];
         const patched = materials.map(base => {
             if (!base?.isMaterial) throw new TypeError("[XANADU] Material layer target has no valid Three.js material.");
@@ -3008,7 +3008,7 @@ export function createWorldInstance(options = {}) {
             material.defines = { ...(material.defines || {}), USE_UV: "" };
             const originalCompile = material.onBeforeCompile;
             const originalKey = material.customProgramCacheKey;
-            const signature = layers.map(layer => layer.id + ":" + layer.blendMode + ":" + layer.color + ":" + layer.opacity + ":" + (layer.paintStrokes?.length || 0)).join("|");
+            const signature = String(targetId) + "|" + layers.map(layer => layer.id + ":" + layer.blendMode + ":" + layer.color + ":" + layer.opacity + ":" + (layer.paintStrokes?.length || 0)).join("|");
             const paintTextures = [];
             material.userData.xanaduPaintTextures = paintTextures;
             material.onBeforeCompile = shader => {
@@ -3105,7 +3105,7 @@ export function createWorldInstance(options = {}) {
             }
             if (!layers.length) continue;
             const baseMaterial = mesh.material;
-            const layeredMaterial = createMapMapLayerMaterial(baseMaterial, layers);
+            const layeredMaterial = createMapMapLayerMaterial(baseMaterial, layers, targetId);
             mapMapMaterialLayerBases.set(mesh, baseMaterial);
             mapMapMaterialLayerClones.set(mesh, layeredMaterial);
             mesh.material = layeredMaterial;
