@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.34
+   Version: 1.7.35
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -695,12 +695,45 @@ export function createWorldInstance(options = {}) {
         return same(a, b) || reverse(a, b);
     }
 
-    function findRegisteredFalseWallObstacle(targetSegment) {
+    function findRegisteredFalseWallObstacles(targetSegment) {
         const authored = targetSegment?.userData?.xanaduAuthoredSegment;
-        if (!authored) return null;
-        const registrations = authoredWallSegmentsByTile.get(tileKey(authored.tileX, authored.tileZ)) || [];
-        const match = registrations.find(entry => authoredSegmentMatches(entry, authored));
-        return match?.mesh || null;
+        if (!authored) return [];
+        const dx = authored.x2 - authored.x1;
+        const dz = authored.z2 - authored.z1;
+        const length = Math.hypot(dx, dz);
+        if (length <= 0.0001) return [];
+        const tangentX = dx / length;
+        const tangentZ = dz / length;
+        const originX = (authored.x1 + authored.x2) / 2;
+        const originZ = (authored.z1 + authored.z2) / 2;
+        const minTileX = Math.floor(Math.min(authored.x1, authored.x2)) - 1;
+        const maxTileX = Math.floor(Math.max(authored.x1, authored.x2)) + 1;
+        const minTileZ = Math.floor(Math.min(authored.z1, authored.z2)) - 1;
+        const maxTileZ = Math.floor(Math.max(authored.z1, authored.z2)) + 1;
+        const candidates = new Set();
+        for (let tileX = minTileX; tileX <= maxTileX; tileX++) {
+            for (let tileZ = minTileZ; tileZ <= maxTileZ; tileZ++) {
+                for (const entry of authoredWallSegmentsByTile.get(tileKey(tileX, tileZ)) || []) candidates.add(entry);
+            }
+        }
+        const epsilon = 0.0001;
+        return [...candidates].flatMap(entry => {
+            const wallDx = entry.x2 - entry.x1;
+            const wallDz = entry.z2 - entry.z1;
+            const wallLength = Math.hypot(wallDx, wallDz);
+            if (wallLength <= epsilon) return [];
+            const cross = Math.abs(wallDx * tangentZ - wallDz * tangentX) / wallLength;
+            const wallMidX = (entry.x1 + entry.x2) / 2;
+            const wallMidZ = (entry.z1 + entry.z2) / 2;
+            const perpendicular = Math.abs((wallMidX - originX) * -tangentZ + (wallMidZ - originZ) * tangentX);
+            if (cross > epsilon || perpendicular > epsilon) return [];
+            const start = (entry.x1 - originX) * tangentX + (entry.z1 - originZ) * tangentZ;
+            const end = (entry.x2 - originX) * tangentX + (entry.z2 - originZ) * tangentZ;
+            const overlapStart = Math.max(-length / 2, Math.min(start, end));
+            const overlapEnd = Math.min(length / 2, Math.max(start, end));
+            if (overlapEnd - overlapStart <= epsilon) return [];
+            return [{ ...entry, overlapStart, overlapEnd, wallCenterOffset: (start + end) / 2 }];
+        });
     }
 
     function getTileDoorOpeningProfile(authoredSegment) {
@@ -2771,22 +2804,21 @@ export function createWorldInstance(options = {}) {
                 // Tile registration resolves the False Wall to its authored
                 // physical segment. The reusable door aperture supplies only
                 // the opening dimensions; no door panel or frame is spawned.
-                const obstacle = findRegisteredFalseWallObstacle(targetSegment);
-                if (!obstacle) return false;
                 const authoredSegment = targetSegment.userData.xanaduAuthoredSegment;
                 const tileDoorProfile = getTileDoorOpeningProfile(authoredSegment);
-                const apertureWidth = Math.min(
-                    tileDoorProfile.clearWidth,
-                    Math.hypot(
-                        authoredSegment.x2 - authoredSegment.x1,
-                        authoredSegment.z2 - authoredSegment.z1
-                    )
-                );
+                const targetLength = Math.hypot(authoredSegment.x2 - authoredSegment.x1, authoredSegment.z2 - authoredSegment.z1);
+                const apertureWidth = Math.min(tileDoorProfile.clearWidth, targetLength);
                 if (apertureWidth <= 0.0001) return false;
-                plannedCuts.push({
-                    obstacle,
-                    interval: [-apertureWidth / 2, apertureWidth / 2]
-                });
+                const wallMatches = findRegisteredFalseWallObstacles(targetSegment);
+                if (!wallMatches.length) return false;
+                for (const match of wallMatches) {
+                    const intervalStart = -apertureWidth / 2 - match.wallCenterOffset;
+                    const intervalEnd = apertureWidth / 2 - match.wallCenterOffset;
+                    const clippedStart = Math.max(intervalStart, match.overlapStart - match.wallCenterOffset);
+                    const clippedEnd = Math.min(intervalEnd, match.overlapEnd - match.wallCenterOffset);
+                    if (clippedEnd - clippedStart <= 0.0001) continue;
+                    plannedCuts.push({ obstacle: match.mesh, interval: [clippedStart, clippedEnd] });
+                }
             }
             // Apply one combined cut per physical wall mesh. Snapshot every
             // touched mesh and cut registry first so a geometry-build failure
