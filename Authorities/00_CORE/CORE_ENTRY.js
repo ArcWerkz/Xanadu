@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.170
+   Version: 1.9.171
 
    Responsibilities:
    - Register all runtime authorities.
@@ -900,10 +900,11 @@ function beginStalkerEncounter(marker, playerState, triggerType) {
 }
 
 function isSafeRoom(playerState) {
-    const roomId = getMapRoomId(playerState);
-    return Boolean(roomId && (talkerMapData?.tiles || []).some(tile =>
-        tile.terrain === "safeRoom" && activeMapRoomLookup.get(tile.x + "," + tile.z) === roomId
-    ));
+    if (!playerState || !Number.isFinite(playerState.x) || !Number.isFinite(playerState.z)) return false;
+    const x = Math.floor(playerState.x);
+    const z = Math.floor(playerState.z);
+    const tile = (talkerMapData?.tiles || []).find(entry => entry.x === x && entry.z === z);
+    return String(tile?.terrain || "").toLowerCase() === "saferoom";
 }
 
 function processStalkerRoomStep(playerState) {
@@ -9495,6 +9496,9 @@ function handlePlayerStep(playerState) {
         );
     }
     if (transitionInProgress) return true;
+    const safeRoomStep = isSafeRoom(playerState);
+    const stalkerStepHandled = processStalkerRoomStep(playerState);
+    if (!safeRoomStep && stalkerStepHandled) return true;
     const worldMapData = WORLD_AUTHORITY.getMapData();
     const mapData = activeDungeonBundle?.floors.find(floor =>
         floor.id === worldMapData?.id
@@ -9503,7 +9507,7 @@ function handlePlayerStep(playerState) {
     const matches = transitions.filter(transition =>
         transitionMatchesPlayer(transition, playerState)
     );
-    if (matches.length === 0) return processStalkerRoomStep(playerState);
+    if (matches.length === 0) return safeRoomStep;
     // A portal tile is the explicit contact trigger when it shares a tile with stairs.
     const portalMatches = matches.filter(transition => transition.kind === "area");
     const selectedMatches = portalMatches.length ? portalMatches : matches;
