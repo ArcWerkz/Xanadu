@@ -1,3 +1,9 @@
+## 2026-12-28 — Persist the Stalker 12th-step arrival transition
+
+- CORE now advances the existing marker step count to 12 before queuing the final decal animation. The asynchronous encounter callback therefore captures the completed step state, not an armed marker still at step 11.
+- If the manifestation cannot start on that callback, later movement continues the decal along the recorded path instead of leaving it permanently one tile behind.
+- CORE_ENTRY is now version 1.9.186.
+
 ## 2026-12-28 — Tune Stalker Footsteps approach and browser coverage
 
 - Changed the decal's approach from accelerating interpolation to a steady relative creep along the recorded cardinal path: it appears behind the Player on step 1, advances while the Player moves, and reaches the Player on step 12.
