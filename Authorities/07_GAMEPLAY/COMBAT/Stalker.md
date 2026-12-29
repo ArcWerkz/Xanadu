@@ -45,14 +45,14 @@ Stalker forms are map-authored variants. Each form defines how the presence pres
 This form presents the Stalker as an impossible trail of footsteps rather than a visible pursuer.
 
 **Footstep appearance**
-- Footprints are deep, stale-blood red: dark, dried, muted crimson, not bright red or fresh glossy blood.
+- Footprints use the paired bare-foot SVG decal at `Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg`. The marks are deep, stale-blood red: dark, dried, muted crimson, not bright red or fresh glossy blood. The asset has a transparent background and is designed to lie flat on one floor tile.
 - They are floor-level marks, not floating particles or a visible creature.
 - Their appearance should read as old blood that has somehow appeared on the floor and is moving.
 
 **Grid movement and progression**
 - The sequence is driven by successful Player grid movement inside the marker's room.
-- Each successful Player movement step advances the footsteps one discrete step toward the Player's current tile, following the Player's actual grid movement rather than a free-running animation or an independently moving actor.
-- The footsteps do not advance while the Player is stationary. Turning, blocked movement, and non-movement actions do not advance them.
+- The decal begins on a floor tile outside the Player's facing direction (initial placement is behind the Player, opposite the facing vector). As the Player moves, the decal creeps toward the Player in the same world/grid movement direction. Its travel is slow and visual; it does not act as an independently simulated actor.
+- The decal stops completely when the Player stops moving. It does not drift, animate forward, or continue its creep while the Player is stationary. Turning in place, blocked movement, and non-movement actions do not advance it.
 - The endpoint tracks the Player's current position as the sequence advances.
 - On the 12th successful movement step, the footsteps reach the Player and trigger the Stalker encounter.
 - The progression is a visual/presentation layer over the Stalker's existing room-step encounter lifecycle; it must not create a second encounter counter or bypass CORE's existing encounter dispatch.
@@ -76,7 +76,7 @@ This form presents the Stalker as an impossible trail of footsteps rather than a
 - [Springer Nature — Rikuchiku](https://link.springer.com/chapter/10.1007/978-3-032-08005-9_4): distinguishes bakeneko and nekomata and discusses age-related supernatural transformation and deceptive behavior.
 - [The Inuyasha Companion — Bakeneko cultural notes](https://2fwww.furinkan.com/iycompanion/culture/references/bakeneko.html): folklore examples of shape-changing cats, including both harmful and benevolent manifestations.
 
-**Implementation boundary:** This form is a design specification only. The new map placement type, floor-footprint rendering, movement-synchronized progression presentation, Eye target acquisition for the trail, and Bakaneko reveal have not been implemented or verified in runtime.
+**Implementation boundary:** The transparent footprint decal asset has been created. Runtime placement, floor rendering, movement-synchronized creeping/stopping, the new map placement type, Eye target acquisition, and Bakaneko reveal have not been implemented or verified.
 
 ## 3. Shared Stalker encounter rules
 
@@ -120,5 +120,5 @@ The Footsteps / Bakaneko presentation is not a new Stalker combat executor, Yōm
 - Existing Room Ambush and Mimic Chest marker behavior is present in CORE source.
 - Existing room-step threshold is 11 to arm, with the next successful movement step triggering the encounter.
 - Existing post-battle follow-up is a separate 20% roll.
-- Footsteps / Bakaneko behavior is documented design and is not currently implemented.
+- The Footsteps / Bakaneko decal artwork exists as an SVG asset; runtime placement and movement presentation are not implemented.
 - No live in-game visual or movement verification is claimed by this dossier.
