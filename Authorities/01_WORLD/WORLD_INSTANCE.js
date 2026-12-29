@@ -2729,7 +2729,7 @@ export function createWorldInstance(options = {}) {
             const snapshots = new Map();
             for (const obstacle of cutsByObstacle.keys()) {
                 snapshots.set(obstacle, {
-                    geometry: obstacle.geometry,
+                    geometry: obstacle.geometry.clone(),
                     originalGeometry: obstacle.userData.xanaduOriginalWallGeometry,
                     hadOriginalGeometry: Object.prototype.hasOwnProperty.call(
                         obstacle.userData,
@@ -2769,6 +2769,9 @@ export function createWorldInstance(options = {}) {
                 }
                 console.error("[XANADU] False Wall demolition was rolled back.", error);
                 return false;
+            }
+            for (const snapshot of snapshots.values()) {
+                snapshot.geometry.dispose?.();
             }
             destroyedFalseWalls.add(id);
             world.remove(object);
