@@ -4665,8 +4665,8 @@ async function executePlayerClassAbility(action) {
         return resolveSoulEtcherProcess(action);
     }
 
-    if (skillId === "prime_detonate") {
-        if (classId !== "soul_etcher") throw new Error("Prime and Detonate are only available to the Soul Etcher.");
+    if (skillId === "prime") {
+        if (classId !== "soul_etcher") throw new Error("Prime is only available to the Soul Etcher.");
         return resolveSoulEtcherPrimeDetonate();
     }
 
@@ -4689,6 +4689,13 @@ async function executePlayerClassAbility(action) {
 
     if (skillId === "point") {
         if (classId !== "soul_etcher") throw new Error("Point is only available to the Soul Etcher.");
+        const primedPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (primedPlayer?.metadata?.soulEtcherPrimed === true) {
+            if (primedPlayer.metadata?.soulEtcherDetonateReady !== true) {
+                throw new Error("Point becomes Detonate on the Player return after the Primed Companions complete their turn.");
+            }
+            return resolveSoulEtcherPrimeDetonate();
+        }
         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
         const playerVitals = BATTLE_AUTHORITY.getParticipant("player")?.vitals;
         const currentHp = Number(playerVitals?.hp ?? playerState.hp);
