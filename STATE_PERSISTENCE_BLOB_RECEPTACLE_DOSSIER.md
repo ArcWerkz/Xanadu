@@ -24,7 +24,7 @@ The objectives are to:
 - Provide a Logs applet that can inspect and recall retained state.
 - Reduce allocation pressure rather than merely moving full-state cloning into a storage layer.
 
-This is an architecture proposal consolidated from discussion. It does not assert that the described storage adapter, schema, applet, or authority integration already exists.
+This dossier began as an architecture proposal and retains its historical design notes. It now also records implemented storage models and runtime integrations; the authoritative implementation boundary and current outstanding work are summarized in Section 10.10 and the implementation sections that follow.
 
 ## 2. Core principle: persist committed perceived changes
 
