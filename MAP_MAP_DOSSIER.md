@@ -677,3 +677,5 @@ The current implementation has point-light construction for authored Light setti
 - Browser pointer interaction, transform orientation, snapping after free movement, and visual parity between the structure editor and room Viewfinder have not been exercised.
 
 **Pass 25 outcome:** prop manipulation now has explicit WebGL Move / Rotate / Scale controls in the existing 3D structure editor, and the resulting authored transforms flow through Map-Map into the runtime preview.
+
+- Follow-up: the room Viewfinder now prioritizes the staged in-memory `mapMapData` over the last recompiled `floor.mapMap` payload. This ensures WebGL transform edits appear in the live runtime preview before RECOMPILE.
