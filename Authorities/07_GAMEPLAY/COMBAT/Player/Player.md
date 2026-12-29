@@ -1,3 +1,5 @@
+> Branch audit: [Gameplay Code Discrepancy Register](../../../../CODE_DISCREPANCY_REGISTER.md).
+
 ## Exploration Eye acquisition — runtime implementation
 
 The Eye retains its existing glyph, cardinal readout, constrained camera look, and spring return. Holding it over an eligible registered object fills a separate acquisition tick-ring over 1,000 ms. Completion logs the target description and action instructions; release commits the target and exposes its action button. This does not change Player facing or movement-step accounting. The Eye remains unavailable in active combat/Talk.
