@@ -414,3 +414,14 @@ Chromium integration test passed in GitHub Actions run **250**, verifying the Lo
 ## Battle and Map Log Book sections — Interface Authority 1.27.3
 
 The former combined Gameplay Log Book tab is split into **Battle** and **Map**. Both read the canonical Gameplay Authority event log without duplicating or relocating its data: entries with type `combat` appear only in Battle; all non-combat entries appear only in Map. The Event Log continues to display the complete Gameplay event sequence. The cosmetic message-speed control is available in both sections and affects presentation animation only.
+
+
+## Diagnostics tab — Interface Authority 1.27.5
+
+The Log Book includes a **DIAG** tab for lightweight in-game recovery and capture.
+
+- **Capture FPS** starts a requestAnimationFrame-based frame-rate measurement. The live FPS readout appears beside the Log Book glyph while capture is active; stopping capture removes it.
+- **Download Logs (.ZIP)** exports the current Gameplay Event Log, all three Runtime history segments, and UI/UX history as separate JSON files in a ZIP archive. It does not export or mutate World/gameplay state.
+- **Refresh Logs** re-reads the latest available Gameplay, World, Battle, Runtime, and UI/UX authority state and rebuilds the cached views. It preserves persisted histories and uses their latest available records as the refreshed starting data. It does not clear persisted histories, reset gameplay, change World state, or interrupt running services.
+
+Diagnostics is a presentation/debug surface; it does not own or mutate the persistence sources it reads.
