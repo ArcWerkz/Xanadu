@@ -1171,7 +1171,7 @@ This section defines the architecture and ownership boundary implemented in Sect
 
 ### Interface presentation capture and Temperance gate
 
-- Updated Interface Authority to **1.26.118** with `getPersistenceState()`, `validatePersistenceState()`, `restorePersistenceState()`, and `subscribePersistence()`.
+- Updated Interface Authority to **1.26.119** (the UI/UX persistence APIs were introduced in **1.26.118**) with `getPersistenceState()`, `validatePersistenceState()`, `restorePersistenceState()`, and `subscribePersistence()`. Version 1.26.119 additionally repositions the persistent TEST SANDBOX environment indicator; this fixed display placement is not a retained UI preference or owner-model state.
 - The retained presentation allowlist includes active panel, Brawler status tab, discipline-sidebar disclosure, Event Log minimized state, menu screen and map selection, Help category/topic, minimap opacity, Inventory category/sort, and Merchant category.
 - Transient search text, hover/drag state, pending prompts, temporary targeting/interaction state, fusion selections, and the open Service Panel state are excluded. The Service Panel remains hidden by default; restoring UI/UX state does not reopen it.
 - Interface click/input/change events and explicit panel selection notify the persistence adapter. Commits from Gameplay, World, Hostile source authorities, and Battle also trigger a context capture. Runtime events trigger a follow-up context capture through CORE's Runtime event routing.
@@ -1191,3 +1191,13 @@ This section defines the architecture and ownership boundary implemented in Sect
 - Added a Chromium IndexedDB integration test for durable read-back, integrity, distinct event records, content deduplication, and exact restoration.
 - Extended `.github/workflows/gameplay-blob-model-tests.yml` to syntax-check the UI/UX modules and run Node and browser integration tests alongside Gameplay, Hostile, World, Battle, and Runtime.
 - GitHub Actions run **197** passed all source syntax checks, all six persistence-model Node suites, and all six Chromium IndexedDB integration tests, including Interact UI/UX exact restore. Live visual/gameplay transition behavior and the full transition contract remain to be verified.
+
+
+## 10.16 Test sandbox environment indicator placement — 2026-12-28
+
+- Interface Authority **1.26.119** positions the persistent, non-interactive TEST SANDBOX identifier in the upper-right of the Interface root.
+- Its CSS placement is `top: max(58px, calc(env(safe-area-inset-top, 0px) + 48px))` and `right: max(12px, env(safe-area-inset-right, 0px))`. The safe-area offsets keep the indicator below the viewport's top safe area and inside the right safe area.
+- The indicator uses `pointer-events: none`, is informational only, and remains visible across Main Menu and gameplay screens. It does not intercept input or change gameplay state.
+- The purpose of the move is to keep the TEST SANDBOX label out of the upper-right Press Turn display area and prevent it from obstructing the Press Turn icons or Eye of Inspection. Neither gameplay UI system was modified.
+- This is fixed layout, not a user-selectable presentation preference. It is not added to the Interact UI/UX persistence allowlist and does not create a new persistence record or owner.
+- Verification boundary: source and documentation inspection only. No live browser or in-game visual verification is claimed.
