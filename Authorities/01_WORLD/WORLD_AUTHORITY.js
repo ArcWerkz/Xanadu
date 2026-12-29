@@ -716,6 +716,7 @@ function inspect() { return requireWorld().inspect(); }
 function beginEyeLook() { if (state.movementLocked) return false; return requireWorld().beginEyeLook(); }
 function registerObservationTarget(target) { return requireWorld().registerObservationTarget(target); }
 function removeObservationTarget(id) { return requireWorld().removeObservationTarget(id); }
+function updateObservationTarget(id, x, z) { return requireWorld().updateObservationTarget(id, x, z); }
 function setEyeLookOffset(yawDegrees, pitchDegrees) { if (state.movementLocked) return false; return requireWorld().setEyeLookOffset(yawDegrees, pitchDegrees); }
 function releaseEyeLook() { return state.instance?.releaseEyeLook() || false; }
 function getEyeLookState() { return requireWorld().getEyeLookState(); }
@@ -798,6 +799,9 @@ function restoreSnapshot(snapshot, metadata = {}) {
     const safeTiles = staged.mapData.tiles.filter(tile => tile.terrain === "safeRoom");
     if (safeTiles.length) requireWorld().setSafeRoomTiles(safeTiles, true);
     state.fieldObjectRecords = new Map(staged.fieldObjects.map(record => [record.id, Object.freeze({ ...record })]));
+    for (const record of state.fieldObjectRecords.values()) {
+        if (record.kind === "talker") requireWorld().updateObservationTarget("talker-eye-" + record.id, record.x, record.z);
+    }
     state.runtimeRecords = new Map(staged.runtimeRecords.map(record => [record.key, record.value]));
     publishPersistentCommit("restoreSnapshot", { sourceBlobToken: metadata.sourceBlobToken || null });
     return getState();
@@ -829,6 +833,7 @@ function updateFieldObject(id, position) {
     const current = state.fieldObjectRecords.get(id);
     if (!current || !position || !Number.isFinite(position.x) || !Number.isFinite(position.z)) return false;
     state.fieldObjectRecords.set(id, Object.freeze({ ...current, x: position.x, z: position.z }));
+    if (current.kind === "talker") requireWorld().updateObservationTarget("talker-eye-" + id, position.x, position.z);
     publishPersistentCommit("updateFieldObject", { id });
     return true;
 }
@@ -1090,7 +1095,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     updateInspectableTarget,
     removeInspectableTarget,
     inspect,
-    beginEyeLook, registerObservationTarget, removeObservationTarget, setEyeLookOffset, releaseEyeLook, getEyeLookState, getEyeObservation,
+    beginEyeLook, registerObservationTarget, updateObservationTarget, removeObservationTarget, setEyeLookOffset, releaseEyeLook, getEyeLookState, getEyeObservation,
     unlockDoor,
     openDoor,
     setChestEmpty,
