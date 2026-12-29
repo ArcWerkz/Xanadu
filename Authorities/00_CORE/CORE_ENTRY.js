@@ -9260,6 +9260,10 @@ function resolveEyeTargetAction(targetId,action) {
         GAME_STATE_AUTHORITY.addLog("Opened chest: "+lootSummary.join(" and ")+".","exploration");
         INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
     }
+    if(action==="INTERACT"&&target.type==="blocked_door"){
+        GAME_STATE_AUTHORITY.addLog("The door won't budge.","interaction");
+        INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
+    }
     if(action==="INTERACT"&&target.type==="locked_door"){
         const doorId=target.metadata?.doorId,doorClass=target.metadata?.doorClass||"door";
         if(!doorId){GAME_STATE_AUTHORITY.addLog("The inspected door has no door identity.","system");return;}
