@@ -1311,9 +1311,12 @@ function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
   return {placements,chestSettings,walls,deceptions,startPosition,transitions:new Map(transitionItems.map(t=>[t.id,t])),voidSettings,wallHeight};
 }
 
-function downloadText(name,text,type){
-  const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
+function downloadBlob(name,blob){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.style.display="none";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+function downloadText(name,text,type){downloadBlob(name,new Blob([text],{type}));}
+async function buildXmapBlob(){syncActiveFloor();const naming=getDungeonNaming(document.getElementById("dungeonName").value),id=floorLayers.length===1?naming.firstName:naming.id,archive=await encodeLocalXmap(id,floorLayers,naming);return {id,blob:new Blob([archive],{type:"application/zip"})};}
+async function exportCurrentBmp(){syncActiveFloor();const floor=floorLayers[activeFloorIndex],id=fileStem(floor.mapBaseName||mapBaseName||"dungeon-map");downloadBlob(id+".bmp",encodeFloorBmp(floor));downloadText(id+".mapdata",floorMapData(floor),"text/plain;charset=utf-8");document.getElementById("status").textContent="Exported "+id+".bmp and "+id+".mapdata.";}
+async function shareCurrentMap(){const {id,blob}=await buildXmapBlob(),file=new File([blob],id+".xmap",{type:"application/zip"});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({title:"Xanadu map · "+id,text:"Xanadu Dungeon Map Designer map",files:[file]});document.getElementById("status").textContent="Map shared.";}else{downloadBlob(id+".xmap",blob);document.getElementById("status").textContent="System sharing is unavailable; downloaded "+id+".xmap instead.";}}
+async function commitCurrentMap(){const {id,blob}=await buildXmapBlob(),path="Authorities/03_GEOMETRY/MAPS/"+id+".xmap",token=window.prompt("GitHub fine-grained token with Contents: Read and write for ArcWerkz/Xanadu. It is used only for this request and is not saved.");if(!token)return;if(!window.confirm("Commit "+id+".xmap to ArcWerkz/Xanadu/"+path+" on Performance/garbage-collection?"))return;const bytes=new Uint8Array(await blob.arrayBuffer());let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));const response=await fetch("https://api.github.com/repos/ArcWerkz/Xanadu/contents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"PUT",headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"Content-Type":"application/json","X-GitHub-Api-Version":"2022-11-28"},body:JSON.stringify({message:"Add map "+id,content:btoa(binary),branch:"Performance/garbage-collection"})});if(!response.ok){let detail="GitHub returned HTTP "+response.status;try{const data=await response.json();if(data.message)detail+=": "+data.message;}catch{}throw new Error(detail);}const result=await response.json();document.getElementById("status").textContent="Committed "+path+" to Performance/garbage-collection.";if(result.content?.html_url)window.open(result.content.html_url,"_blank","noopener");}
 function encodeFloorBmp(floor){
   const w=floor.width,h=floor.height,bw=2*w+1,bh=2*h+1,stride=Math.floor((bw*3+3)/4)*4,pixelBytes=stride*bh,buffer=new ArrayBuffer(54+pixelBytes),view=new DataView(buffer),bytes=new Uint8Array(buffer);
   view.setUint8(0,0x42);view.setUint8(1,0x4D);view.setUint32(2,54+pixelBytes,true);view.setUint32(10,54,true);view.setUint32(14,40,true);view.setInt32(18,bw,true);view.setInt32(22,bh,true);view.setUint16(26,1,true);view.setUint16(28,24,true);view.setUint32(30,0,true);view.setUint32(34,pixelBytes,true);view.setInt32(38,2835,true);view.setInt32(42,2835,true);
@@ -1337,32 +1340,13 @@ function floorMapData(floor){
   for(const t of floor.transitions.values()){const d=t.destination||{};lines.push("transition="+[t.id,t.kind,t.x,t.z,t.facing||"north",t.x2??"",t.z2??"",d.mapId||"",d.floor??"",d.transitionId||"",t.generatedFrom||""].join("|"));}
   return lines.join("\n")+"\n";
 }
-document.getElementById("export").addEventListener("click",async()=>{
-  syncActiveFloor();
-  let naming;
-  try{naming=getDungeonNaming(document.getElementById("dungeonName").value);}catch(error){alert(error.message);return;}
-  const exportId=floorLayers.length===1?naming.firstName:naming.id;
-  dungeonBaseName=exportId;
-  const status=document.getElementById("status");
-  status.textContent="Building XMAP archive…";
-  try{
-    const archive=await encodeLocalXmap(exportId,floorLayers,naming);
-    const archiveBlob=new Blob([archive],{type:"application/zip"});
-    const archiveUrl=URL.createObjectURL(archiveBlob);
-    const archiveLink=document.createElement("a");
-    archiveLink.href=archiveUrl;
-    archiveLink.download=exportId+".xmap";
-    archiveLink.style.display="none";
-    document.body.appendChild(archiveLink);
-    archiveLink.click();
-    archiveLink.remove();
-    setTimeout(()=>URL.revokeObjectURL(archiveUrl),60000);
-    status.textContent="Exported "+exportId+".xmap ("+floorLayers.length+" floor(s)).";
-  }catch(error){
-    status.textContent="XMAP export failed.";
-    alert("Could not export XMAP: "+(error&&error.message?error.message:String(error)));
-  }
-});;
+document.getElementById("export").addEventListener("click",async()=>{try{const {id,blob}=await buildXmapBlob();dungeonBaseName=id;downloadBlob(id+".xmap",blob);document.getElementById("status").textContent="Exported "+id+".xmap ("+floorLayers.length+" floor(s)).";}catch(error){document.getElementById("status").textContent="XMAP export failed.";alert("Could not export XMAP: "+(error?.message||String(error)));}});
+document.getElementById("fileExportXmap").addEventListener("click",()=>{document.getElementById("fileMenu").open=false;document.getElementById("export").click();});
+document.getElementById("fileExportBmp").addEventListener("click",async()=>{document.getElementById("fileMenu").open=false;try{await exportCurrentBmp();}catch(error){alert("Could not export BMP: "+error.message);}});
+document.getElementById("fileShare").addEventListener("click",async()=>{document.getElementById("fileMenu").open=false;try{await shareCurrentMap();}catch(error){if(error.name!=="AbortError")alert("Could not share map: "+error.message);}});
+document.getElementById("fileGitCommit").addEventListener("click",async()=>{document.getElementById("fileMenu").open=false;try{await commitCurrentMap();}catch(error){alert("Git commit failed: "+error.message);}});
+document.getElementById("fileImportBmp").addEventListener("click",()=>{document.getElementById("fileMenu").open=false;document.getElementById("importBitmap").click();});
+document.getElementById("importBitmap").addEventListener("change",async event=>{const bmp=event.target.files?.[0];if(!bmp)return;try{const id=fileStem(bmp.name),floor=await decodeManifestFloor({mapId:id},bmp,null);floor.backdrops=new Map();floor.deceptions=new Map();applyOpenedMap([floor],id,{wallHeight:floor.wallHeight??3});document.getElementById("status").textContent="Imported "+bmp.name+" as a raw BMP working base. No sidecar data was loaded.";}catch(error){alert("Could not import BMP: "+error.message);}event.target.value="";});
 floorLayers=[cloneFloor({width,height,mapBaseName,cells,edges,walls,placements,chestSettings,backdrops,startPosition,voidSettings,wallHeight,transitions,battleFloorSize:"free",battleFloorType:"battleRoom"})];writeVoidSettingsControls();writeWallHeightControls();populateFloorSelect();
 render();
 requestAnimationFrame(fitView);
