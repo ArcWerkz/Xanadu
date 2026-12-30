@@ -427,12 +427,13 @@ function applyGeneralCurve(){
  if(!position||!normal){$("status").textContent="Curve deformation requires a mesh surface with positions and normals.";return;}
  const width=Math.max(.015,Math.min(1.2,Number($("sculpt-radius").value)||.28)),depth=Math.max(.002,Math.min(.5,Number($("sculpt-strength").value)||.18))*.65,profile=$("sculpt-curve-profile").value;
  const guides=generalCurveStrokes.flatMap(stroke=>stroke.map(sample=>({p:new THREE.Vector3(...sample.p)}))),source=Array.from({length:position.count},(_,i)=>new THREE.Vector3().fromBufferAttribute(position,i));
+ const layerBefore=new Float32Array(position.array);
  for(let i=0;i<position.count;i++){const p=source[i],n=new THREE.Vector3().fromBufferAttribute(normal,i).normalize();let nearest=Infinity;for(const g of guides){const d=p.distanceTo(g.p);if(d<nearest)nearest=d;}if(nearest>width*2.2)continue;
   const t=nearest/width,gauss=Math.exp(-t*t*2.4),shoulder=Math.exp(-Math.pow((t-1.05)/.34,2));let displacement=0;
   if(profile==="raised")displacement=depth*gauss;else if(profile==="pinch")displacement=-depth*gauss+depth*.28*shoulder;else if(profile==="crease")displacement=-depth*1.25*Math.exp(-t*t*5);else displacement=-depth*.72*Math.exp(-t*t*5)+depth*.48*shoulder;
   const point=p.clone().addScaledVector(n,displacement);position.setXYZ(i,point.x,point.y,point.z);
  }
- position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();refreshMeshWireframe(target);updateMeshStats(target);generalCurveStrokes.length=0;updateGeneralCurveButtons();redrawGeneralCurveGuides();$("status").textContent=profile+" curve deformation applied to "+target.name+".";
+ recordSculptLayerDelta(target,layerBefore);position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();refreshMeshWireframe(target);updateMeshStats(target);generalCurveStrokes.length=0;updateGeneralCurveButtons();redrawGeneralCurveGuides();$("status").textContent=profile+" curve deformation applied to "+target.name+".";
 }
 
 
