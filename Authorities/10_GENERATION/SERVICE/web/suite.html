@@ -204,7 +204,7 @@ import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { TransformControls } from "three/addons/controls/TransformControls.js";
 import { MarchingCubes } from "three/addons/objects/MarchingCubes.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
-let solidCSGModule=null;
+let manifoldWasmPromise=null;
 let meshBVHModule=null;
 let YOMA_GENERATOR=null;
 let getAllYomaDefinitions=null;
@@ -1019,59 +1019,91 @@ function inspectFusionTopology(geometry){
  let boundary=0,nonManifold=0,winding=0;for(const [key,count] of counts){if(count===1)boundary++;else if(count!==2)nonManifold++;else if(directions.get(key)!==0)winding++;}
  return {boundary,nonManifold,winding,edges:counts.size};
 }
+async function loadManifoldWasm(){
+ if(!manifoldWasmPromise){
+  manifoldWasmPromise=(async()=>{
+   const module=await import("https://esm.sh/manifold-3d@4.0.0");
+   const factory=module.default||module;
+   const wasm=await factory({locateFile:file=>file.endsWith(".wasm")?"https://cdn.jsdelivr.net/npm/manifold-3d@4.0.0/manifold.wasm":file});
+   if(typeof wasm.setup==="function")await wasm.setup();
+   if(!wasm.Manifold||!wasm.Mesh)throw new Error("Manifold WASM initialized without its mesh API.");
+   return wasm;
+  })().catch(error=>{manifoldWasmPromise=null;throw error;});
+ }
+ return manifoldWasmPromise;
+}
+function makeManifoldInputGeometry(geometry,ManifoldMesh){
+ const position=geometry.getAttribute("position"),index=geometry.index;
+ if(!position||!index||index.count<3)throw new Error("Source geometry must contain indexed triangles.");
+ const positions=new Float32Array(position.count*3);
+ for(let i=0;i<position.count;i++){positions[i*3]=position.getX(i);positions[i*3+1]=position.getY(i);positions[i*3+2]=position.getZ(i);}
+ const triangles=new Uint32Array(index.array);
+ let signedVolume=0;
+ for(let i=0;i<triangles.length;i+=3){
+  const a=triangles[i]*3,b=triangles[i+1]*3,c=triangles[i+2]*3;
+  signedVolume+=(positions[a]*(positions[b+1]*positions[c+2]-positions[b+2]*positions[c+1])+positions[a+1]*(positions[b+2]*positions[c]-positions[b]*positions[c+2])+positions[a+2]*(positions[b]*positions[c+1]-positions[b+1]*positions[c]))/6;
+ }
+ if(!Number.isFinite(signedVolume)||Math.abs(signedVolume)<1e-12)throw new Error("Source mesh has zero or invalid signed volume.");
+ if(signedVolume<0)for(let i=0;i<triangles.length;i+=3){const swap=triangles[i+1];triangles[i+1]=triangles[i+2];triangles[i+2]=swap;}
+ return new ManifoldMesh({numProp:3,vertProperties:positions,triVerts:triangles});
+}
 async function buildSolidMeshUnion(){
  const button=$("solid-union");if(button.disabled)return;
  const sources=[...constructionGroup.children,...(metaGroup?.children||[]),...metaCurveFeatureMeshes].filter(object=>object.isMesh);
- if(!sources.length){$("status").textContent="Add closed construction meshes before running Solid Union.";return;}
- button.disabled=true;button.textContent="Union…";
- let workingBrush=null,workingGeometry=null;
+ if(!sources.length){$("status").textContent="Add closed source meshes before running Solid Union.";return;}
+ button.disabled=true;button.textContent="Loading WASM…";
+ let accumulated=null;
  try{
-  if(!solidCSGModule)solidCSGModule=await import("https://esm.sh/three-bvh-csg@0.0.19?external=three");
-  const {Brush,Evaluator,ADDITION}=solidCSGModule;
-  const evaluator=new Evaluator();evaluator.attributes=["position"];evaluator.useGroups=false;
+  const wasm=await loadManifoldWasm();const {Manifold,Mesh}=wasm;
+  button.textContent="Union…";
   rigGroup.updateWorldMatrix(true,false);
   for(let i=0;i<sources.length;i++){
    const object=sources[i];object.updateWorldMatrix(true,false);
    let geometry=object.geometry.clone();geometry.clearGroups();geometry.setDrawRange(0,Infinity);
-   if(!geometry.getAttribute("position")||geometry.getAttribute("position").count<4)throw new Error("Source "+object.name+" has no usable triangle geometry.");
+   if(!geometry.getAttribute("position")||geometry.getAttribute("position").count<4)throw new Error("Source "+(object.name||("mesh "+(i+1)))+" has no usable triangle geometry.");
    geometry.deleteAttribute("normal");geometry.deleteAttribute("uv");geometry.deleteAttribute("color");
    const weldedSource=mergeVertices(geometry,1e-5);geometry.dispose();geometry=weldedSource;
    const sourceTopology=inspectFusionTopology(geometry);
-   if(sourceTopology.boundary||sourceTopology.nonManifold)throw new Error("Source "+(object.name||("mesh "+(i+1)))+" is not a closed two-manifold ("+sourceTopology.boundary+" boundary, "+sourceTopology.nonManifold+" non-manifold edges). Repair or replace it before Solid Union.");
-   geometry.applyMatrix4(object.matrixWorld);geometry.deleteAttribute("normal");geometry.deleteAttribute("uv");geometry.deleteAttribute("color");geometry.clearGroups();geometry.setDrawRange(0,Infinity);geometry.computeVertexNormals();
-   const brush=new Brush(geometry,new THREE.MeshStandardMaterial());brush.matrix.identity();brush.matrixWorld.identity();brush.matrixAutoUpdate=false;brush.updateMatrixWorld(true);
-   if(!workingBrush)workingBrush=brush;
-   else{
-    const combined=evaluator.evaluate(workingBrush,brush,ADDITION);
-    if(workingBrush.geometry&&workingBrush.geometry!==combined.geometry)workingBrush.geometry.dispose();
-    workingBrush=combined;brush.geometry.dispose();
-   }
+   if(!geometry.index||sourceTopology.boundary||sourceTopology.nonManifold||sourceTopology.winding)throw new Error("Source "+(object.name||("mesh "+(i+1)))+" is not a consistently wound closed two-manifold ("+sourceTopology.boundary+" boundary, "+sourceTopology.nonManifold+" non-manifold, "+sourceTopology.winding+" winding-conflict edges). Repair or replace it before Solid Union.");
+   geometry.applyMatrix4(object.matrixWorld);geometry.deleteAttribute("normal");geometry.deleteAttribute("uv");geometry.deleteAttribute("color");geometry.clearGroups();geometry.setDrawRange(0,Infinity);
+   const inputMesh=makeManifoldInputGeometry(geometry,Mesh);geometry.dispose();
+   let next=null;
+   try{next=new Manifold(inputMesh);if(accumulated){const combined=accumulated.add(next);accumulated.delete();next.delete();accumulated=combined;}else accumulated=next;}
+   catch(error){next?.delete();throw new Error("WASM could not ingest "+(object.name||("mesh "+(i+1)))+": "+(error?.message||String(error)));}
+   $("status").textContent="Solid Union WASM: processed "+(i+1)+" of "+sources.length+" source meshes…";
+   await new Promise(resolve=>requestAnimationFrame(resolve));
   }
-  if(!workingBrush?.geometry)throw new Error("The Boolean engine returned no geometry.");
-  let output=workingBrush.geometry.clone();output.setDrawRange(0,Infinity);output.clearGroups();output.deleteAttribute("normal");output.deleteAttribute("uv");output.deleteAttribute("color");
-  const weldedOutput=mergeVertices(output,1e-5);output.dispose();output=weldedOutput;output.setDrawRange(0,Infinity);
+  if(!accumulated)throw new Error("The WASM Boolean engine returned no solid.");
+  if(accumulated.isEmpty())throw new Error("The WASM Boolean engine returned an empty result.");
+  const wasmMesh=accumulated.getMesh(),stride=wasmMesh.numProp,vertexCount=wasmMesh.vertProperties.length/stride;
+  if(!stride||stride<3||!vertexCount||!wasmMesh.triVerts?.length)throw new Error("The WASM engine returned incomplete mesh data.");
+  const outputPositions=new Float32Array(vertexCount*3);
+  for(let i=0;i<vertexCount;i++){outputPositions[i*3]=wasmMesh.vertProperties[i*stride];outputPositions[i*3+1]=wasmMesh.vertProperties[i*stride+1];outputPositions[i*3+2]=wasmMesh.vertProperties[i*stride+2];}
+  const output=new THREE.BufferGeometry();output.setAttribute("position",new THREE.BufferAttribute(outputPositions,3));output.setIndex(new THREE.BufferAttribute(new Uint32Array(wasmMesh.triVerts),1));output.setDrawRange(0,Infinity);
   output.computeVertexNormals();output.computeBoundingBox();output.computeBoundingSphere();
-  const inverseRig=rigGroup.matrixWorld.clone().invert();output.applyMatrix4(inverseRig);output.computeVertexNormals();output.computeBoundingBox();output.computeBoundingSphere();const uvPosition=output.getAttribute("position"),uvValues=new Float32Array(uvPosition.count*2),uvCenter=output.boundingBox.getCenter(new THREE.Vector3());for(let i=0;i<uvPosition.count;i++){const p=new THREE.Vector3().fromBufferAttribute(uvPosition,i).sub(uvCenter),radius=Math.hypot(p.x,p.y,p.z)||1e-8;uvValues[i*2]=(Math.atan2(p.z,p.x)/(Math.PI*2)+1)%1;uvValues[i*2+1]=.5+Math.asin(THREE.MathUtils.clamp(p.y/radius,-1,1))/Math.PI;}output.setAttribute("uv",new THREE.BufferAttribute(uvValues,2));
+  const inverseRig=rigGroup.matrixWorld.clone().invert();output.applyMatrix4(inverseRig);output.computeVertexNormals();output.computeBoundingBox();output.computeBoundingSphere();
+  const uvPosition=output.getAttribute("position"),uvValues=new Float32Array(uvPosition.count*2),uvCenter=output.boundingBox.getCenter(new THREE.Vector3());
+  for(let i=0;i<uvPosition.count;i++){const p=new THREE.Vector3().fromBufferAttribute(uvPosition,i).sub(uvCenter),radius=Math.hypot(p.x,p.y,p.z)||1e-8;uvValues[i*2]=(Math.atan2(p.z,p.x)/(Math.PI*2)+1)%1;uvValues[i*2+1]=.5+Math.asin(THREE.MathUtils.clamp(p.y/radius,-1,1))/Math.PI;}
+  output.setAttribute("uv",new THREE.BufferAttribute(uvValues,2));
   const topology=inspectFusionTopology(output),positions=output.getAttribute("position");
   let finite=true;for(let i=0;i<positions.count;i++){if(!Number.isFinite(positions.getX(i)+positions.getY(i)+positions.getZ(i))){finite=false;break;}}
-  if(!finite||!positions.count||!output.index)throw new Error("Union output contains invalid or incomplete vertex data.");
-  if(topology.boundary||topology.nonManifold)throw new Error("Union output failed the closed-edge check ("+topology.boundary+" boundary, "+topology.nonManifold+" non-manifold edges). The previous surface was kept.");
+  if(!finite||!positions.count||!output.index)throw new Error("WASM union output contains invalid or incomplete vertex data.");
+  if(topology.boundary||topology.nonManifold||topology.winding)throw new Error("WASM union output failed closed oriented-edge validation ("+topology.boundary+" boundary, "+topology.nonManifold+" non-manifold, "+topology.winding+" winding-conflict edges). The previous surface was kept.");
   const material=new THREE.MeshStandardMaterial({color:0x91aaa0,roughness:.72,metalness:.03,side:THREE.DoubleSide});
-  const mesh=new THREE.Mesh(output,material);mesh.name="SOLID_BOOLEAN_UNION";mesh.userData.isFusedSculptSurface=true;mesh.userData.isIndexedSolidSurface=true;mesh.userData.fusionMode="mesh-boolean-addition";mesh.userData.fusionTopology={...topology,sourceCount:sources.length};
+  const mesh=new THREE.Mesh(output,material);mesh.name="SOLID_WASM_UNION";mesh.userData.isFusedSculptSurface=true;mesh.userData.isIndexedSolidSurface=true;mesh.userData.fusionMode="manifold-wasm-boolean-addition";mesh.userData.fusionTopology={...topology,sourceCount:sources.length,engine:"Manifold-3D WASM 4.0.0"};
   if(!fusionGroup){fusionGroup=new THREE.Group();fusionGroup.name="FUSED_SURFACE";rigGroup.add(fusionGroup);}
   const priorVisibility=fusionGroup.userData.sourceVisibility instanceof Map?fusionGroup.userData.sourceVisibility:new Map();
   const sourceVisibility=new Map(sources.map(source=>[source,priorVisibility.has(source)?priorVisibility.get(source):source.visible]));
   for(const child of [...fusionGroup.children]){fusionGroup.remove(child);child.geometry?.dispose();if(Array.isArray(child.material))child.material.forEach(m=>m.dispose());else child.material?.dispose();}
-  fusionGroup.userData.sourceVisibility=sourceVisibility;
-  sources.forEach(source=>{source.visible=false;});
+  fusionGroup.userData.sourceVisibility=sourceVisibility;sources.forEach(source=>{source.visible=false;});
   fusionGroup.add(mesh);selectedSculptMesh=mesh;["push","pull","clay","smooth"].forEach(name=>$("sculpt-"+name).disabled=false);$("clay-layer-add").disabled=false;$("sculpt-curve-toggle").disabled=false;proxyBuilt=true;$("clear-fusion").disabled=false;
-  const faces=output.index.count/3;$("model-meta").textContent=sources.length+" source meshes · closed Boolean union";
-  $("summary").textContent="Solid Union combined the actual transformed source mesh surfaces into one indexed mesh: "+positions.count+" shared vertices, "+Math.round(faces)+" triangles. Closed-edge validation passed with 0 boundary and 0 non-manifold edges. Editable source meshes remain intact. This is a triangle-mesh Boolean result, not a guarantee against self-intersections or all numerical defects.";
-  $("status").textContent="Solid Union complete. The result passed the closed-edge check; the previous surface was replaced only after validation.";
+  const faces=output.index.count/3;$("model-meta").textContent=sources.length+" source meshes · WASM solid union";
+  $("summary").textContent="Manifold-3D WASM combined "+sources.length+" transformed source meshes into one indexed solid: "+positions.count+" shared vertices, "+Math.round(faces)+" triangles. Output passed closed, consistently oriented edge validation. Editable source meshes remain intact.";
+  $("status").textContent="WASM Solid Union complete. Manifold-3D generated a closed oriented solid; source meshes remain editable and can be restored with Clear.";
  }catch(error){
-  console.error("Solid Union failed",error);$("status").textContent="Solid Union failed: "+(error?.message||String(error))+" Existing fused output and source meshes were preserved.";
+  console.error("WASM Solid Union failed",error);$("status").textContent="WASM Solid Union failed: "+(error?.message||String(error))+" Existing fused output and source meshes were preserved.";
  }finally{
-  if(workingBrush?.geometry)workingBrush.geometry.dispose();
+  accumulated?.delete();
   button.disabled=false;button.textContent="Solid Union";
  }
 }
