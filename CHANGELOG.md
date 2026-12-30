@@ -1,3 +1,10 @@
+## 2026-12-29 — Define map authoring and runtime bridge sandboxes
+
+- Updated `Authorities/03_GEOMETRY/MAPS/README.md` to define `Designer/map-suite` as the map authoring and storage sandbox, `Performance/garbage-collection` as the runtime bridge/import and diagnostics sandbox, and `main` as the integration destination.
+- Documented the bridge contract for XMAP and legacy BMP/sidecar import, runtime World Instance preview, and the two-pane in-game object investigator.
+- Recorded the investigator's observational-only selection behavior and the current limitation that observation-target APIs do not enumerate every rendered world object.
+- Documentation only; no runtime utility has yet been implemented or browser-tested in this pass.
+
 ## 2026-12-29 — Repair Map Authoring Suite JavaScript startup
 
 - Fixed two blocking syntax defects in the Designer's main inline script: a literal `\n` token between Falsifier event handlers, and a duplicated tail of the raw-BMP import handler containing a second unmatched `catch`.
