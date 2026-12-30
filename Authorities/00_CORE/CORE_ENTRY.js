@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.210
+   Version: 1.9.211
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1250,36 +1250,34 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         throw new Error("[XANADU] Runtime asset registration is unavailable.");
     }
 
+    // The selected map-source commit is the content authority. The catalogue
+    // supplies optional legacy BMP metadata only; XMAP archives are discovered
+    // and registered directly from the selected branch inventory below.
     const catalogueUrl = new URL("catalogue.json", MAPS_RAW_BASE);
-    const catalogueResponse = await fetch(catalogueUrl, { cache: "no-store" });
-    if (!catalogueResponse.ok) {
-        throw new Error(
-            "[XANADU] Map catalogue could not be loaded (HTTP " +
-            catalogueResponse.status + ")."
-        );
-    }
-
-    const catalogue = await catalogueResponse.json();
-    if (
-        !catalogue ||
-        !Array.isArray(catalogue.maps) ||
-        !Array.isArray(catalogue.dungeons)
-    ) {
-        throw new Error("[XANADU] Map catalogue has an invalid structure.");
+    let catalogueMaps = [];
+    let catalogueDungeons = [];
+    try {
+        const catalogueResponse = await fetch(catalogueUrl, { cache: "no-store" });
+        if (catalogueResponse.ok) {
+            const catalogue = await catalogueResponse.json();
+            if (catalogue && Array.isArray(catalogue.maps) && Array.isArray(catalogue.dungeons)) {
+                catalogueMaps = catalogue.maps;
+                catalogueDungeons = catalogue.dungeons;
+            }
+        }
+    } catch {
+        // Legacy metadata is optional. Its absence must not block XMAP loading.
     }
 
     const mapIds = new Set();
-    const entries = catalogue.maps.map(record => {
-        if (
-            !record ||
-            typeof record.id !== "string" ||
-            !/^[A-Za-z0-9_-]+$/.test(record.id) ||
-            mapIds.has(record.id) ||
-            !["auto", "mapdata", "objects", "none", "xmap"].includes(record.sidecarFormat) ||
-            !(record.dungeonId === null || typeof record.dungeonId === "string")
-        ) {
-            throw new Error("[XANADU] Map catalogue contains an invalid or duplicate map entry.");
-        }
+    const entries = catalogueMaps.filter(record =>
+        record &&
+        typeof record.id === "string" &&
+        /^[A-Za-z0-9_-]+$/.test(record.id) &&
+        !mapIds.has(record.id) &&
+        ["auto", "mapdata", "objects", "none"].includes(record.sidecarFormat) &&
+        (record.dungeonId === null || typeof record.dungeonId === "string")
+    ).map(record => {
         mapIds.add(record.id);
         return Object.freeze({
             id: record.id,
@@ -1369,19 +1367,19 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     }
     entries.sort((a, b) => a.id.localeCompare(b.id));
 
-    const catalogueDungeonIds = [...new Set(catalogue.dungeons)];
+    const catalogueDungeonIds = [...new Set(catalogueDungeons)];
     if (
-        catalogueDungeonIds.length !== catalogue.dungeons.length ||
-        catalogue.dungeons.some(id => typeof id !== "string" || !/^[A-Za-z0-9_-]+$/.test(id))
+        catalogueDungeonIds.length !== catalogueDungeons.length ||
+        catalogueDungeons.some(id => typeof id !== "string" || !/^[A-Za-z0-9_-]+$/.test(id))
     ) {
-        throw new Error("[XANADU] Map catalogue contains invalid or duplicate dungeon IDs.");
+        catalogueDungeonIds.length = 0;
     }
     const dungeonIds = [...new Set([...catalogueDungeonIds, ...discoveredDungeonIds])];
     if (entries.some(entry => entry.dungeonId !== null && !dungeonIds.includes(entry.dungeonId))) {
         throw new Error("[XANADU] Map catalogue references an unknown dungeon.");
     }
     if (entries.length === 0) {
-        throw new Error("[XANADU] No maps are registered in the map catalogue.");
+        throw new Error("[XANADU] The selected map source contains no loadable maps.");
     }
 
     const mapLedger = Object.freeze({
