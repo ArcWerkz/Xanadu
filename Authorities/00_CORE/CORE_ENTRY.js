@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.204
+   Version: 1.9.205
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1297,6 +1297,13 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
                     "; no GitHub API fallback URL was available).");
             }
             const archive = await parseXmapBuffer(archiveBuffer);
+            for (const floor of archive.floors) {
+                for (const warning of floor.warnings || []) {
+                    console.warn("[XANADU] XMAP floor loaded with a recovered map-data warning.", {
+                        archive: item.name, floorId: floor.id, ...warning
+                    });
+                }
+            }
             if (archive.id !== archiveId) throw new Error('[XANADU] XMAP filename does not match its internal dungeon ID: "' + item.name + '".');
             discoveredDungeonIds.push(archive.id);
             discoveredArchives.set(archive.id, archive);
