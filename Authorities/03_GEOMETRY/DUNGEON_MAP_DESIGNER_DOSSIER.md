@@ -1,3 +1,10 @@
+## 2026-12-30 — Optional backdrop geometry validation and XMAP restoration
+
+- Backdrop records now receive simple preset-derived geometry descriptors for Village, Mountains, Forest, Ruins, and Clutter. The descriptors are reconstructed from the existing preset IDs, so the XANADU_MAPDATA_V1 record format remains unchanged.
+- Missing/unknown optional backdrop geometry now emits a warning and resolves to `null`; World Instance skips only that scenery instance. Invalid coordinates, offsets, and duplicate backdrop tiles remain hard validation errors.
+- Fixed XMAP decode to carry parsed backdrop records into the staged floor, preventing backdrop paint from being silently lost during XMAP open.
+- Dungeon Builder advanced to **1.7.17**; World Instance advanced to **1.7.51**. Verification in this pass is source-level; browser load/render and XMAP round-trip tests remain outstanding.
+
 ## 2026-12-29 — Object-owned deceptive states and authored candle links
 
 - Replaced the Falsifier-branded property workflow with an Object state section in the Properties panel. Selection mode now inspects and moves placed props/room markers, backdrop anchors, Player Position / Battle Player / Preview Player markers, transitions, door-edge runs, and wall profiles/segments; state is edited on the selected target.
