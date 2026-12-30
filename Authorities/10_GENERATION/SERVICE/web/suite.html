@@ -129,29 +129,29 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
 .primitive-shelf,.meta-shelf,.authoring-sidebar,.lower>div,.component-pane{resize:both;overflow:auto}.primitive-shelf,.meta-shelf,.authoring-sidebar{position:relative}
 @media(max-width:700px){#editor-rack{left:8px;top:58px;width:calc(100vw - 16px)}#system-layer-tray{left:8px;top:120px;width:calc(100vw - 16px)}}
 
-/* Freeform modular workspace: a bounded grid below the application chrome. */
-#workspace-grid.freeform-workspace{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr);gap:7px;padding:7px;align-items:stretch;overflow:auto;background:#090f15}
-#workspace-grid.freeform-workspace>.workspace-primary{grid-column:span 2;min-width:0;min-height:0;max-height:none}
-#workspace-grid.freeform-workspace>.center.workspace-primary{grid-column:span 6;min-height:520px}
-.workspace-panel{position:relative;min-width:0;min-height:90px;resize:both;overflow:auto;border:1px solid #344454;border-radius:7px;background:#101923;box-shadow:0 5px 18px #0005}
-.workspace-panel-head{height:27px;min-height:27px;display:flex;align-items:center;justify-content:space-between;gap:7px;padding:0 7px;background:#1a2936;border-bottom:1px solid #35495a;color:#bcebf0;font-size:8px;letter-spacing:.1em;font-weight:850;cursor:grab;touch-action:none;user-select:none}
+/* Attaché-case workspace: discrete cells, calm snapping, intentional rearrangement. */
+#workspace-grid.freeform-workspace{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(170px,22vh);grid-auto-flow:row dense;gap:8px;padding:10px;align-items:stretch;overflow:auto;background-color:#0a1118;background-image:linear-gradient(#1b2b39 1px,transparent 1px),linear-gradient(90deg,#1b2b39 1px,transparent 1px);background-size:calc((100% - 20px)/12) 34px}
+#workspace-grid.freeform-workspace>.workspace-primary{min-width:0;min-height:150px;max-height:none}
+#workspace-grid.freeform-workspace>.workspace-primary.center{min-height:480px}
+.workspace-panel{position:relative;min-width:0;min-height:110px;overflow:auto;resize:none;border:1px solid #3b5264;border-radius:6px;background:#111c27;box-shadow:0 3px 12px #0005;transition:border-color .12s,box-shadow .12s}
+.workspace-panel-head{height:30px;min-height:30px;display:flex;align-items:center;justify-content:space-between;gap:7px;padding:0 8px;background:#1b2b39;border-bottom:1px solid #40596d;color:#c3e7ee;font-size:9px;letter-spacing:.08em;font-weight:800;cursor:grab;touch-action:none;user-select:none}
 .workspace-panel-head:active{cursor:grabbing}.workspace-panel-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .workspace-panel .panel-dock-actions{display:flex;gap:3px;flex:0 0 auto}
-.workspace-panel .panel-dock-actions button{font-size:8px;padding:2px 5px}
-.workspace-panel.workspace-locked>.workspace-panel-head{cursor:default;opacity:.7}
-.workspace-panel.floating-panel{position:fixed!important;z-index:120!important;display:flex;flex-direction:column;max-width:calc(100vw - 8px);max-height:calc(100vh - 52px);background:#101923f5;box-shadow:0 18px 55px #000b}
-.workspace-panel.floating-panel>.workspace-panel-head{flex:0 0 27px}
-.workspace-subdock{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));grid-auto-rows:minmax(100px,auto);gap:6px;min-width:0;min-height:70px;padding:6px;border:1px dashed #40586a;border-radius:6px;background:#0b141d}
-.workspace-subdock>.workspace-panel{min-width:0;max-width:100%;min-height:100px}
-.workspace-dragging{opacity:.9;outline:2px solid var(--accent)!important;z-index:150!important}
-.workspace-panel.workspace-locked{resize:none}
+.workspace-panel .panel-dock-actions button{font-size:9px;min-width:21px;padding:2px 5px}
+.workspace-panel.workspace-locked>.workspace-panel-head{cursor:default;opacity:.65}
+.workspace-panel.floating-panel{position:fixed!important;z-index:140!important;display:flex;flex-direction:column;max-width:calc(100vw - 16px);max-height:calc(100vh - 60px);background:#111c27f5;box-shadow:0 16px 45px #000b}
+.workspace-panel.floating-panel>.workspace-panel-head{flex:0 0 30px}
+.workspace-subdock{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(130px,auto);grid-auto-flow:row dense;gap:7px;min-width:0;min-height:90px;padding:8px;border:1px dashed #40586a;border-radius:6px;background:#0b151f}
+.workspace-subdock>.workspace-panel{grid-column:span 6;min-width:0;min-height:110px}
+.workspace-dragging{opacity:.82;outline:2px solid #65c6d0!important;box-shadow:0 0 0 5px #65c6d022!important}
+.workspace-panel.workspace-locked{border-color:#6c8799}
 #editor-rack,#system-layer-tray{z-index:130}
 #editor-rack .tabs{flex:1;min-height:0}
 #workspace-grid.freeform-workspace>.workspace-primary.center{display:flex;flex-direction:column}
 #workspace-grid.freeform-workspace>.workspace-primary.center>.viewport{flex:1;min-height:300px}
 #workspace-grid.freeform-workspace>.workspace-primary.center>.lower{flex:0 0 120px}
-@media(max-width:900px){#workspace-grid.freeform-workspace{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(130px,auto)}#workspace-grid.freeform-workspace>.workspace-primary{grid-column:span 2}#workspace-grid.freeform-workspace>.workspace-primary.center{grid-column:span 4;min-height:480px}}
-@media(max-width:650px){#workspace-grid.freeform-workspace{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(120px,auto)}#workspace-grid.freeform-workspace>.workspace-primary{grid-column:span 1}#workspace-grid.freeform-workspace>.workspace-primary.center{grid-column:1/-1;min-height:520px}.workspace-panel-head{font-size:7px}}
+@media(max-width:900px){#workspace-grid.freeform-workspace{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(145px,auto)}.workspace-subdock{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:650px){#workspace-grid.freeform-workspace{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(130px,auto)}#workspace-grid.freeform-workspace>.workspace-primary.center{grid-column:1/-1;min-height:500px}.workspace-subdock{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-subdock>.workspace-panel{grid-column:span 2}.workspace-panel-head{font-size:8px}}
 </style>
 </head>
 <body>
@@ -1559,111 +1559,84 @@ $("texture-panel").addEventListener("toggle",updateTextureTarget);
 $('wireframe-selected').addEventListener('click',toggleSelectedWireframe);
 $('wireframe-all').addEventListener('click',()=>setAllWireframes(!wireframeAllEnabled));
 function initToolboxDock(){
- const rack=$('editor-rack'),rackContent=$('editor-rack-content'),tabs=document.querySelector('.toolbar>.tabs');
- if(!rack||!tabs)return;
- const root=$('workspace-grid');
- root.classList.add('freeform-workspace');
+ const rack=$('editor-rack'),rackContent=$('editor-rack-content'),tabs=document.querySelector('.toolbar>.tabs'),root=$('workspace-grid'),layerTray=$('system-layer-tray'),layerContent=$('system-layer-content');
+ if(!rack||!tabs||!root)return;
+ root.classList.add('freeform-workspace','attaché-workspace');
  rackContent.appendChild(tabs);
- const layerTray=$('system-layer-tray'),layerContent=$('system-layer-content');
  ['clay-layer-add','clay-layer-select','clay-layer-visible','clay-layer-opacity','clay-layers-export','clay-layers-import','clay-layers-file'].forEach(id=>{const node=$(id);if(node)layerContent.appendChild(node)});
  const syncToggle=(panel,button)=>{if(button)button.setAttribute('aria-expanded',String(!panel.hidden))};
  $('toggle-editor-rack').addEventListener('click',()=>{rack.hidden=!rack.hidden;syncToggle(rack,$('toggle-editor-rack'))});
  $('editor-rack-close').addEventListener('click',()=>{rack.hidden=true;syncToggle(rack,$('toggle-editor-rack'))});
  $('toggle-system-layer-tray').addEventListener('click',()=>{layerTray.hidden=!layerTray.hidden;syncToggle(layerTray,$('toggle-system-layer-tray'))});
  $('system-layer-close').addEventListener('click',()=>{layerTray.hidden=true;syncToggle(layerTray,$('toggle-system-layer-tray'))});
- $('editor-rack-dock').textContent='Dock in workspace';
- $('editor-rack-dock').addEventListener('click',()=>dockFloatingWindow(rack,root));
- function dockFloatingWindow(panel,target){
-  const rect=target.getBoundingClientRect();panel.classList.remove('floating-panel','workspace-dragging');
-  panel.classList.add('workspace-panel','workspace-docked-window');
-  panel.style.left='';panel.style.top='';panel.style.width='';panel.style.height='';
-  target.appendChild(panel);
+ $('editor-rack-dock').textContent='Dock';
+ $('editor-rack-dock').addEventListener('click',()=>dockToRoot(rack));
+ function dockToRoot(panel){panel.classList.remove('floating-panel','workspace-docked-window');panel.style.left='';panel.style.top='';panel.style.width='';panel.style.height='';root.appendChild(panel);}
+ function setSpan(panel,span){span=Math.max(1,Math.min(12,span));panel.dataset.gridSpan=String(span);panel.style.gridColumn='span '+span;}
+ function floatPanel(panel){
+  if(panel.classList.contains('workspace-locked'))return;
+  const r=panel.getBoundingClientRect();panel.classList.add('floating-panel');
+  panel.style.left=Math.max(8,Math.min(innerWidth-220,r.left))+'px';panel.style.top=Math.max(52,Math.min(innerHeight-100,r.top))+'px';
+  panel.style.width=Math.max(240,r.width)+'px';panel.style.height=Math.max(140,r.height)+'px';panel.style.zIndex=String(120+document.querySelectorAll('.floating-panel').length);
  }
- function addPanelControls(panel,handle){
+ function addPanelControls(panel){
   if(panel.dataset.workspaceReady)return;
   panel.dataset.workspaceReady='1';panel.classList.add('workspace-panel');
   const head=document.createElement('div');head.className='workspace-panel-head';
   const name=panel.getAttribute('aria-label')||panel.querySelector('h3,strong')?.textContent?.trim()||panel.dataset.bodySlot||panel.id||panel.classList[0]||'Workspace module';
   const title=document.createElement('span');title.className='workspace-panel-title';title.textContent=name;
   const actions=document.createElement('span');actions.className='panel-dock-actions';
-  const float=document.createElement('button');float.type='button';float.textContent='Float';float.title='Float this module';
+  const smaller=document.createElement('button');smaller.type='button';smaller.textContent='−';smaller.title='Use fewer grid cells';
+  const larger=document.createElement('button');larger.type='button';larger.textContent='+';larger.title='Use more grid cells';
+  const float=document.createElement('button');float.type='button';float.textContent='Float';float.title='Detach as a floating window';
   const lock=document.createElement('button');lock.type='button';lock.textContent='Lock';lock.title='Lock module position';
-  actions.append(float,lock);head.append(title,actions);
-  panel.insertBefore(head,panel.firstChild);
+  actions.append(smaller,larger,float,lock);head.append(title,actions);panel.insertBefore(head,panel.firstChild);
+  setSpan(panel,Number(panel.dataset.gridSpan)||Number(panel.classList.contains('center')?8:panel.classList.contains('primitive-shelf')?2:panel.classList.contains('meta-shelf')?2:4));
+  smaller.addEventListener('click',()=>setSpan(panel,Number(panel.dataset.gridSpan)-1));
+  larger.addEventListener('click',()=>setSpan(panel,Number(panel.dataset.gridSpan)+1));
   float.addEventListener('click',()=>floatPanel(panel));
   lock.addEventListener('click',()=>{const locked=panel.classList.toggle('workspace-locked');lock.textContent=locked?'Unlock':'Lock';lock.setAttribute('aria-pressed',String(locked));});
-  (handle||head).classList.add('workspace-drag-handle');
-  makeDockable(panel,handle||head);
- }
- function floatPanel(panel){
-  if(panel.classList.contains('workspace-locked'))return;
-  const r=panel.getBoundingClientRect();
-  panel.classList.add('floating-panel');panel.style.left=Math.max(8,Math.min(innerWidth-180,r.left))+'px';panel.style.top=Math.max(52,Math.min(innerHeight-90,r.top))+'px';
-  panel.style.width=Math.max(190,r.width)+'px';panel.style.height=Math.max(100,r.height)+'px';panel.style.zIndex=String(100+document.querySelectorAll('.floating-panel').length);
+  makeDockable(panel,head);
  }
  function makeDockable(panel,handle){
   let drag=null;
   handle.addEventListener('pointerdown',event=>{
    if(event.target.closest('button')||panel.classList.contains('workspace-locked'))return;
-   const r=panel.getBoundingClientRect();drag={x:event.clientX,y:event.clientY,left:r.left,top:r.top,moved:false};
+   const r=panel.getBoundingClientRect();drag={x:event.clientX,y:event.clientY,moved:false,parent:panel.parentElement,next:panel.nextSibling};
    handle.setPointerCapture(event.pointerId);panel.classList.add('workspace-dragging');
   });
-  handle.addEventListener('pointermove',event=>{
-   if(!drag)return;
-   const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
-   if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;
-   if(!drag.moved)return;
-   if(!panel.classList.contains('floating-panel'))floatPanel(panel);
-   panel.style.left=Math.max(0,Math.min(innerWidth-panel.offsetWidth,drag.left+dx))+'px';
-   panel.style.top=Math.max(46,Math.min(innerHeight-38,drag.top+dy))+'px';
-  });
+  handle.addEventListener('pointermove',event=>{if(!drag)return;if(Math.abs(event.clientX-drag.x)+Math.abs(event.clientY-drag.y)>7)drag.moved=true;});
   const finish=event=>{
-   if(!drag)return;const moved=drag.moved;drag=null;panel.classList.remove('workspace-dragging');
-   if(!moved)return;
-   const under=document.elementsFromPoint(event.clientX,event.clientY);
-   const target=under.map(el=>el.closest?.('.workspace-panel,.freeform-workspace')).find(el=>el&&el!==panel&&!panel.contains(el));
+   if(!drag)return;const state=drag;drag=null;panel.classList.remove('workspace-dragging');if(!state.moved)return;
+   const target=document.elementsFromPoint(event.clientX,event.clientY).map(el=>el.closest?.('.workspace-panel,.freeform-workspace')).find(el=>el&&el!==panel&&!panel.contains(el));
    if(!target)return;
-   if(target.classList.contains('freeform-workspace')){dockFloatingWindow(panel,target);return;}
+   if(target.classList.contains('freeform-workspace')){dockToRoot(panel);return;}
    const r=target.getBoundingClientRect(),x=(event.clientX-r.left)/Math.max(1,r.width),y=(event.clientY-r.top)/Math.max(1,r.height);
-   if(x<.22||x>.78||y<.22||y>.78){
-    const parent=target.parentElement,after=(x>.78||y>.78);
-    if(parent){panel.classList.remove('floating-panel');panel.style.left='';panel.style.top='';panel.style.width='';panel.style.height='';panel.classList.add('workspace-docked-window');parent.insertBefore(panel,after?target.nextSibling:target);}
+   if(x<.25||x>.75||y<.25||y>.75){
+    const parent=target.parentElement;if(parent){panel.classList.remove('floating-panel','workspace-docked-window');panel.style.left='';panel.style.top='';panel.style.width='';panel.style.height='';parent.insertBefore(panel,(x>.75||y>.75)?target.nextSibling:target);}
    }else{
     let nest=target.querySelector(':scope > .workspace-subdock');
     if(!nest){nest=document.createElement('div');nest.className='workspace-subdock';target.appendChild(nest);}
-    panel.classList.remove('floating-panel');panel.style.left='';panel.style.top='';panel.style.width='';panel.style.height='';panel.classList.add('workspace-docked-window');nest.appendChild(panel);
+    panel.classList.remove('floating-panel','workspace-docked-window');panel.style.left='';panel.style.top='';panel.style.width='';panel.style.height='';nest.appendChild(panel);
    }
   };
   handle.addEventListener('pointerup',finish);handle.addEventListener('pointercancel',()=>{drag=null;panel.classList.remove('workspace-dragging')});
  }
- // The primary shelves and viewport are modules inside the bounded workspace.
  const primary=[...root.children].filter(el=>el.matches('aside,.center'));
- primary.forEach((panel,i)=>{addPanelControls(panel);panel.classList.add('workspace-primary');panel.style.setProperty('--workspace-order',String(i));});
- const secondary=[...document.querySelectorAll('.lower>div,.component-pane,.toolbar,.source-panel,.texture-panel,.uv-panel,.meta-curve-panel')];
- secondary.forEach(panel=>addPanelControls(panel));
- // Editor Rack and System Layer Tray are free-floating modules too.
- [rack,layerTray].forEach((panel,i)=>{
-  panel.classList.add('workspace-panel');
-  const grip=panel.querySelector('.workspace-window-head');
-  const lock=document.createElement('button');lock.type='button';lock.textContent='Lock';lock.title='Lock this window in place';
-  grip.insertBefore(lock,grip.lastElementChild);
+ primary.forEach(panel=>{addPanelControls(panel);panel.classList.add('workspace-primary');});
+ [...document.querySelectorAll('.lower>div,.component-pane,.toolbar,.source-panel,.texture-panel,.uv-panel,.meta-curve-panel')].forEach(addPanelControls);
+ [rack,layerTray].forEach(panel=>{
+  panel.classList.add('workspace-panel');const grip=panel.querySelector('.workspace-window-head');
+  const lock=document.createElement('button');lock.type='button';lock.textContent='Lock';lock.title='Lock this window in place';grip.insertBefore(lock,grip.lastElementChild);
   lock.addEventListener('click',()=>{const locked=panel.classList.toggle('workspace-locked');lock.textContent=locked?'Unlock':'Lock';lock.setAttribute('aria-pressed',String(locked));});
   makeDockable(panel,grip);
  });
- // The five component boxes start together in the editor rack as one detachable assembly.
- const componentDock=document.querySelector('.component-dock');
- if(componentDock){componentDock.classList.add('workspace-component-group');}
- // Keep the four tool groups reorderable inside the rack; pointer drag handles avoid native drag conflicts.
+ const componentDock=document.querySelector('.component-dock');if(componentDock)componentDock.classList.add('workspace-component-group');
  tabs.querySelectorAll('.toolbox-grip').forEach(grip=>{grip.title='Drag to reorder editor tools';grip.setAttribute('draggable','true')});
  let dragged=null;
- tabs.querySelectorAll('.toolbox-grip').forEach(grip=>{
-  const block=grip.closest('.toolbox');
-  grip.addEventListener('dragstart',event=>{dragged=block;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',block.querySelector('.toolbox-label')?.textContent||'editor')});
-  grip.addEventListener('dragend',()=>{dragged=null;tabs.querySelectorAll('.toolbox').forEach(item=>item.classList.remove('drop-before','drop-after'))});
- });
+ tabs.querySelectorAll('.toolbox-grip').forEach(grip=>{const block=grip.closest('.toolbox');grip.addEventListener('dragstart',event=>{dragged=block;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',block.querySelector('.toolbox-label')?.textContent||'editor')});grip.addEventListener('dragend',()=>{dragged=null;tabs.querySelectorAll('.toolbox').forEach(item=>item.classList.remove('drop-before','drop-after'))})});
  tabs.addEventListener('dragover',event=>{if(!dragged)return;event.preventDefault();const target=event.target.closest('.toolbox');if(!target||target===dragged)return;const r=target.getBoundingClientRect();tabs.insertBefore(dragged,event.clientX>r.left+r.width/2?target.nextSibling:target)});
 }
-initToolboxDock();
 
 $("turntable-toggle").addEventListener("click",()=>{if(!controls){$("status").textContent="3D viewport has not initialized; check the module/WebGL error above.";return;}controls.autoRotate=!controls.autoRotate;const enabled=controls.autoRotate;$("turntable-toggle").textContent="Turntable: "+(enabled?"On":"Off");$("turntable-toggle").setAttribute("aria-pressed",String(enabled));$("turntable-toggle").title=enabled?"Disable automatic turntable rotation":"Enable automatic turntable rotation";$("status").textContent="Automatic turntable rotation "+(enabled?"enabled":"paused")+". Manual orbit remains available.";});
 $("toggle-authoring-sidebar").addEventListener("click",()=>{const panel=$("authoring-sidebar"),collapsed=panel.classList.toggle("collapsed");$("authoring-sidebar").parentElement.classList.toggle("authoring-collapsed",collapsed);$("toggle-authoring-sidebar").textContent=collapsed?"Expand":"Collapse";$("toggle-authoring-sidebar").setAttribute("aria-expanded",String(!collapsed));$("toggle-authoring-sidebar").title=collapsed?"Expand authoring panel":"Collapse authoring panel";});
