@@ -288,7 +288,7 @@ The implemented selector switches the source revision for the entire runtime at 
 - `source-index.json` and `.github/workflows/update-source-index.yml`: generated branch revisions and XMAP inventory.
 - `Authorities/00_CORE/CORE_ENTRY.js` on `Performance/garbage-collection`: pinned map-source loading and manifest-driven XMAP registration.
 - `CHANGELOG.md` on `Performance/garbage-collection`: implementation and verification history.
-- CORE_ENTRY advanced to **1.9.208**; no other gameplay Authority version was changed.
+- CORE_ENTRY advanced to **1.9.209**; no other gameplay Authority version was changed.
 
 **Implementation status:** Runtime source-sandbox selection — implemented. Cross-branch world-data streaming — not implemented.
 
@@ -358,10 +358,17 @@ The selected runtime and map source are each pinned to the immutable commit SHA 
 - It is independent of CORE's Gearbox/Service Panel, gameplay UI, map loading, and in-game navigation.
 - Loading a map or proceeding through gameplay does not call the selector or reopen it.
 - CORE receives the selected runtime ref, map-source ref, immutable map-source SHA, and XMAP filename inventory. CORE does not own the entry-page dropdown.
-- No gameplay Authority version is changed by branch selection; CORE_ENTRY is version **1.9.208** for the map-source and XMAP inventory integration.
+- No gameplay Authority version is changed by branch selection; CORE_ENTRY is version **1.9.209** for the map-source and XMAP inventory integration.
 
 ### 16.6 Current behavior versus a possible future lifecycle
 
 This Performance entry shell does not persist the selected branch in `sessionStorage`. After successful startup the selector is hidden for the current page load. Reloading the page returns to the selector and loads the current same-origin source index; the user chooses a branch again. A new tab behaves the same way. If the source index is unavailable or invalid, LOAD remains disabled and the status reports the problem. If a selected branch has no MAPS directory, it is rejected before runtime import. If module loading fails, the selector is restored and controls are re-enabled for manual retry.
 
 **Current conclusion:** Git branches are usable as independently selectable Xanadu runtime/game-mode sandboxes. The selection is scoped to the current page load and is not a cross-device account preference or server-side setting. They are virtual-server-like only in the limited source/runtime-selection sense. Hosted servers, multiplayer isolation, cross-branch live switching, and cross-branch world streaming remain separate capabilities and are not provided by the dropdown. The `main` entry shell was not changed by this repair pass and may retain its separate prior behavior.
+
+
+### 16.7 Explicit map-source trace and forced map selection — CORE_ENTRY 1.9.209
+
+CORE now emits a startup console record identifying the selected runtime branch, map-source branch, immutable map-source commit, exact MAPS directory, base URL, and XMAP archive inventory. After registration it reports the catalogue URL, requested and selected map IDs, selected map type/archive, and the complete registered map list. These values are also retained on the runtime map ledger as source metadata. Map catalogue, XMAP, dungeon-manifest, BMP, and legacy sidecar fetches explicitly bypass the browser HTTP cache (`cache: no-store`) while continuing to use the same immutable map-source commit. There is no fallback to the Performance branch's local MAPS directory.
+
+To force a particular registered map, append `?map=<map-id>` to the published entry-page URL. For `mapsize-test.xmap`, the exact IDs are `dungeon-map-floor-001` through `dungeon-map-floor-007`; floor 004 is the preview floor, and floors 005–007 are battle maps. The map ID is validated against the catalogue and parsed XMAP archive inventory. If no map ID is supplied, the existing random selection behavior remains in effect. This change does not modify branch selection, create branches, or move/copy map files. Browser network and rendered-world verification remain outstanding.
