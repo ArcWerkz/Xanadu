@@ -1379,8 +1379,8 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         };
     } else if (selectedEntry.dungeonId) {
         const manifestUrl = new URL(
-            "../03_GEOMETRY/MAPS/" + selectedEntry.dungeonId + ".dungeon",
-            import.meta.url
+            selectedEntry.dungeonId + ".dungeon",
+            MAPS_RAW_BASE
         );
         const manifestResponse = await fetch(manifestUrl);
         if (!manifestResponse.ok) {
