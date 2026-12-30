@@ -94,7 +94,7 @@ Open `Authorities/07_GAMEPLAY/CHARACTER_BUILDER.html` from the published GitHub 
 - No Character Select loader or runtime installation path exists in this prototype.
 - No item registry picker / resolution, custom class registration, gameplay-effect compiler, Companion definition compiler, package migration, or external art pipeline exists.
 - No live gameplay state is changed by this tool.
-- Browser interaction and end-to-end download/import verification remain to be completed by the prototype test run.
+- GitHub Actions workflow `.github/workflows/character-card-prototype-tests.yml` run **7** passed the schema syntax checks, all **9** Node schema regression tests, and the Chromium browser test covering class selection, validation, JSON export, gzip package compilation, and package import round-trip. Live Character Select / gameplay integration remains unimplemented and unverified.
 
 ## Version history
 
