@@ -36,7 +36,7 @@ export const CLASS_CATALOGUE = freeze({
   }, combatActions:[] },
   brawler: { name:"Brawler", classAbilities:[], disciplines:{
     stance:{name:"Stance",skills:["guard_stance","release","killer_stance"]}
-  }, combatActions:["pummel","stinger","athletics"] },
+  }, combatActions:["stinger","athletics"], playerCommands:["pummel"] },
   gambler: { name:"Gambler", classAbilities:["shoot","coin_toss"], disciplines:{
     miser:{name:"Miser",skills:["haggle","bribe","extort"]},
     twelve_chambers:{name:"12 Chambers",skills:["twelve_chambers"]}
