@@ -10249,6 +10249,7 @@ console.info(
         installWorldInvestigator({
             worldAuthority: WORLD_AUTHORITY,
             gameStateAuthority: GAME_STATE_AUTHORITY,
+            battleAuthority: BATTLE_AUTHORITY,
             canvas: document.getElementById("world-canvas")
         });
 
