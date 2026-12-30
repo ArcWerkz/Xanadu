@@ -1,3 +1,10 @@
+## 2026-12-29 — Add map runtime bridge and in-game World Investigator
+
+- Added `Authorities/03_GEOMETRY/MAP_RUNTIME_BRIDGE.html` on `Performance/garbage-collection`. It imports XMAP through Dungeon Builder's canonical parser, supports legacy BMP plus `.mapdata` / `.objects.json` sidecars, and creates an isolated preview through the existing World Instance renderer.
+- Added `Authorities/01_WORLD/WORLD_INVESTIGATOR.js` and installed it from CORE after runtime startup. The visible WORLD DEBUG toggle / F8 opens a two-pane investigator for object metadata and Gameplay State, plus object-tree, authored-map, and explicit Map-Map event relationships. Active selection intercepts world-canvas pointer input and highlights the selected object without invoking gameplay interactions.
+- Updated CORE_ENTRY to **1.9.201**, CORE.md, WORLD.md, and added `MAP_RUNTIME_BRIDGE_DOSSIER.md` with integration and verification requirements.
+- Source syntax checks pass. Live browser rendering, pointer behavior, and runtime relationship coverage have not yet been tested. No World Authority, World Instance, Dungeon Builder, or map-format version changed.
+
 ## 2026-12-29 — Repair Performance map designer syntax baseline
 
 - Fixed the literal backslash-n token between the Falsifier Apply and Clear event-handler registrations in the older Performance branch copy.
