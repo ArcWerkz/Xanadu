@@ -55,7 +55,7 @@ const LEGACY_BMP_FILES = (() => {
     return Object.freeze([...files].sort());
 })();
 const MAPS_RAW_BASE = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" +
-    MAP_SOURCE_REF + "/Authorities/03_GEOMETRY/MAPS/";
+    MAP_SOURCE_COMMIT + "/Authorities/03_GEOMETRY/MAPS/";
 
 console.info("[XANADU] Explicit MAPS source selected.", {
     runtimeBranch: XANADU_SOURCE_REF,
@@ -1334,7 +1334,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         // GitHub content is temporarily unavailable. No directory API fallback.
         if (!archiveBuffer) {
             const cdnUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
-                MAP_SOURCE_REF + "/Authorities/03_GEOMETRY/MAPS/" +
+                MAP_SOURCE_COMMIT + "/Authorities/03_GEOMETRY/MAPS/" +
                 encodeURIComponent(archiveName);
             const cdnResponse = await fetch(cdnUrl, { cache: "no-store" });
             if (cdnResponse.ok) archiveBuffer = await cdnResponse.arrayBuffer();
@@ -1344,7 +1344,17 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
                     "; immutable CDN fallback: HTTP " + cdnResponse.status + ").");
             }
         }
-        const archive = await parseXmapBuffer(archiveBuffer);
+        let archive;
+        try {
+            archive = await parseXmapBuffer(archiveBuffer);
+        } catch (error) {
+            console.error("[XANADU] Skipping an unreadable XMAP archive; other maps will continue loading.", {
+                archive: archiveName,
+                mapSourceCommit: MAP_SOURCE_COMMIT,
+                error: error?.message || String(error)
+            });
+            continue;
+        }
         for (const floor of archive.floors) {
             for (const warning of floor.warnings || []) {
                 console.warn("[XANADU] XMAP floor loaded with a recovered map-data warning.", {
