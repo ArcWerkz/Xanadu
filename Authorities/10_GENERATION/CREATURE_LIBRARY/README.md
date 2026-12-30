@@ -29,6 +29,10 @@ A consolidated creature reference collection. It separates **lore**, **gameplay 
 - `docs/CREATURE_GENERATION_PIPELINE.md` — authoring-time dossier-to-asset pipeline.
 - `docs/GENERATION_SERVICE_README.md` — local service setup/API.
 
+## Creature groupings
+
+- **Partners:** Dog and Hound belong to one shared classification. They are neither ordinary Companions nor Disciplines. Their identities and mechanics remain distinct: Dog is a loyal girl stricken with Lycanthropy; Hound is a Yōma who nearly died saving a child.
+
 ## Important distinction
 
 The folders currently preserve source-mirror copies at their original logical paths; the three domains above are conceptual classifications, not a claim that every source file contains only one kind of information. Use the cross-reference document to distinguish mixed dossiers from authoritative runtime logic and visual-generation code.
