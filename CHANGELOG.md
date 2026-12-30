@@ -1,3 +1,11 @@
+## 2026-12-30 — Remove browser GitHub REST API dependencies from source loading
+
+- Root `index.html` now loads the generated `source-index.json` instead of calling the GitHub Branches and Commits APIs. The selector is populated from exact branch keys and runtime modules remain pinned to the recorded immutable commit SHA.
+- Added `source-index.json` with the seven verified branches, each branch's runtime commit, map-source branch and commit, MAPS availability, and XMAP archive inventory. The Performance runtime continues to use `Designer/map-suite`.
+- Added `.github/workflows/update-source-index.yml` to refresh the index from repository branch refs and recursive Git trees using the Actions token server-side. Truncated trees fail the workflow; no credentials are sent to the browser.
+- CORE_ENTRY advanced to **1.9.208**. XMAP discovery now consumes the source-index inventory and fetches archives from the immutable map-source commit, with an immutable jsDelivr fallback. The GitHub Contents API directory request and fallback were removed. Existing XMAP parsing, validation, identity/collision checks, registration, and legacy BMP/sidecar loading remain in place.
+- Updated CORE and World Branch Streaming documentation. Source-level checks completed; live published-page/browser verification and workflow execution remain pending.
+
 ## 2026-12-30 — Complete Designer map-source propagation into Performance
 
 - CORE_ENTRY advanced to **1.9.206**. Performance map discovery now fails on an unavailable or invalid Designer MAPS directory response instead of continuing with a partial legacy-only inventory. A Contents API listing at its 1,000-entry limit is rejected rather than accepted as complete.
