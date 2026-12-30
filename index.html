@@ -642,9 +642,12 @@
 
                         runtimeState.sourceCommit = commitSha;
                         branchStatus.textContent = "LOADING " + ref + " (" + commitSha.slice(0, 7) + ")";
+                        const mapSourceRef = ref === "Performance/garbage-collection"
+                            ? "Designer/map-suite"
+                            : ref;
                         const entryUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
                             commitSha + "/Authorities/00_CORE/CORE_ENTRY.js?xanaduRef=" +
-                            encodeURIComponent(ref);
+                            encodeURIComponent(ref) + "&mapSource=" + encodeURIComponent(mapSourceRef);
                         await import(entryUrl);
                         runtimeState.branchSelected = true;
                         branchScreen.classList.add("hidden");
