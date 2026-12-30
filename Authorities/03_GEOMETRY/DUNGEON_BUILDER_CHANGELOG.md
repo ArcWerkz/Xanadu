@@ -1,6 +1,6 @@
 ## 2026-12-29 — Move deceptive state editing into object properties
 
-- Replaced the Falsifier-labelled property section with object-owned state controls in the Properties panel. Selection mode now targets placed props/room markers, Player Position / Battle Player / Preview Player markers, transitions, door-edge runs, and wall profiles/segments.
+- Replaced the Falsifier-labelled property section with object-owned state controls in the Properties panel. Selection mode now targets placed props/room markers, backdrop anchors, Player Position / Battle Player / Preview Player markers, transitions, door-edge runs, and wall profiles/segments.
 - Added manual False Door candle linking and `all` / `sequence` selection. Candle links are serialized in mapdata as `candleRequirement` records and parsed into the Builder's existing deception records.
 
 - In Sequence mode, the order in which the designer checks candles is the required activation order; the Properties panel displays the assigned sequence numbers. Uncheck and recheck a candle to reposition it in the sequence. In `all` mode, order is irrelevant.
