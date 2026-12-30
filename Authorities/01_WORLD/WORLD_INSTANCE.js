@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.49
+   Version: 1.7.50
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -3448,6 +3448,7 @@ export function createWorldInstance(options = {}) {
         getCandleState(id) { const candle=candleById.get(id);return candle?Object.freeze({id,extinguished:candle.extinguished,x:candle.x,z:candle.z,deceptionState:candle.deceptionState}):null; },
         inspectTarget(id) { const target=inspectableTargets.get(id);if(!target)return Object.freeze({success:false,reason:"That object cannot be inspected."});return Object.freeze({success:true,target:Object.freeze({id:target.id,type:target.type,x:target.x,z:target.z}),result:target.inspect()}); },
         extinguishCandle(id) { const candle=candleById.get(id); if(!candle||candle.extinguished)return false;candle.extinguished=true;candle.flame.visible=false;candle.light.intensity=0;return true; },
+        relightCandle(id) { const candle=candleById.get(id); if(!candle||!candle.extinguished)return false;candle.extinguished=false;candle.flame.visible=true;candle.light.intensity=0.65;return true; },
         destroyChest(id) { const chest=chestById.get(id);if(!chest||chest.destroyed)return false;depleteChest(chest);chest.destroyed=true;chest.chest.visible=false;chest.glow.intensity=0;const obstacleIndex=placementObstacles.indexOf(chest.chest);if(obstacleIndex>=0)placementObstacles.splice(obstacleIndex,1);occupiedTiles.delete(tileKey(chest.x,chest.z));removeObservationTarget("loot_chest_"+id);removeInspectableTarget("loot_chest_"+id);const recordIndex=chestPositions.findIndex(record=>record.chestId===id);if(recordIndex>=0)chestPositions.splice(recordIndex,1);return true; },
         setDoorDamaged(id) { const door=doorById.get(id);if(!door||door.deceptionState==="blockedDoor"||door.opened||door.damaged)return false;door.damaged=true;door.mesh.material=materials.wall;return true; },
         dispelDoor(id) { const door=doorById.get(id);if(!door||door.deceptionState==="blockedDoor"||door.opened)return false;door.unlocked=true;return this.openDoor(id); },
