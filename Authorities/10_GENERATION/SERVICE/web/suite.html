@@ -9,7 +9,7 @@
 header{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#121923}.brand{font-weight:850;letter-spacing:.12em}.brand small{color:var(--accent);font-size:10px;margin-left:10px;letter-spacing:.15em}.top-actions{display:flex;gap:8px}.primary{background:var(--accent);border-color:var(--accent);color:#071419;font-weight:800}
 main{height:calc(100vh - 58px);min-height:620px;display:grid;grid-template-columns:148px 286px minmax(0,1fr);gap:0}main.authoring-collapsed{grid-template-columns:148px 34px minmax(0,1fr)}
 aside{background:var(--panel);min-width:0;overflow:auto}.left{display:none}.right{display:none}
-.authoring-sidebar{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-right:1px solid var(--line);background:#101720}.authoring-sidebar-head{height:38px;flex:0 0 38px;display:flex;align-items:center;justify-content:space-between;padding:0 9px;border-bottom:1px solid var(--line);font-size:9px;letter-spacing:.14em;color:var(--accent);font-weight:850}.authoring-sidebar-head button{font-size:9px;padding:4px 7px}.authoring-sidebar-content{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1;overflow:auto;padding:8px}.authoring-sidebar.collapsed{width:34px}.authoring-sidebar.collapsed .authoring-sidebar-head{height:auto;flex:1;flex-direction:column;justify-content:flex-start;gap:12px;padding:9px 4px}.authoring-sidebar.collapsed .authoring-sidebar-head span{writing-mode:vertical-rl;transform:rotate(180deg)}.authoring-sidebar.collapsed .authoring-sidebar-head button{writing-mode:vertical-rl;padding:7px 4px}.authoring-sidebar.collapsed .authoring-sidebar-content{display:none}.authoring-sidebar .source-panel,.authoring-sidebar .texture-panel{position:relative;width:100%;max-width:none;min-width:0;min-height:0;max-height:none;overflow:visible;resize:none;flex:0 0 auto;align-self:stretch;box-shadow:none}.authoring-sidebar .source-panel[open]{max-height:calc(100vh - 120px);overflow:auto}.authoring-sidebar .texture-panel[open]{max-height:calc(100vh - 120px);overflow:auto}.authoring-sidebar .texture-body{max-height:none;overflow:visible}.authoring-sidebar .dock-panel-grip{display:none}.authoring-sidebar .source-panel>summary,.authoring-sidebar .texture-panel>summary{padding:10px 9px;font-size:10px}.authoring-sidebar .source-panel .section{padding:9px 8px}.authoring-sidebar .source-panel .filebox{padding:7px}
+.authoring-sidebar{display:flex;flex-direction:column;min-width:0;overflow:hidden;border-right:1px solid var(--line);background:#101720}.authoring-sidebar-head{height:38px;flex:0 0 38px;display:flex;align-items:center;justify-content:space-between;padding:0 9px;border-bottom:1px solid var(--line);font-size:9px;letter-spacing:.14em;color:var(--accent);font-weight:850}.authoring-sidebar-head button{font-size:9px;padding:4px 7px}.authoring-sidebar-content{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1;overflow:auto;padding:8px}.authoring-sidebar.collapsed{width:34px}.authoring-sidebar.collapsed .authoring-sidebar-head{height:auto;flex:1;flex-direction:column;justify-content:flex-start;gap:12px;padding:9px 4px}.authoring-sidebar.collapsed .authoring-sidebar-head span{writing-mode:vertical-rl;transform:rotate(180deg)}.authoring-sidebar.collapsed .authoring-sidebar-head button{writing-mode:vertical-rl;padding:7px 4px}.authoring-sidebar.collapsed .authoring-sidebar-content{display:none}.uv-preview-wrap{width:100%;background:#0a1119;border:1px solid #344454;border-radius:6px;overflow:hidden;margin:7px 0}.uv-preview-wrap canvas{display:block;width:100%;height:auto;image-rendering:auto}.uv-controls{display:grid;grid-template-columns:1fr 1fr;gap:6px}.uv-controls label{display:flex;flex-direction:column;gap:3px;color:#9eafbf;font-size:9px}.uv-controls input{width:100%;min-width:0;background:#0b121a;color:#e5edf4;border:1px solid #354456;border-radius:4px;padding:5px;font-size:10px}.uv-panel .row{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}.uv-panel .row button{font-size:9px;padding:6px}..authoring-sidebar .source-panel,.authoring-sidebar .texture-panel{position:relative;width:100%;max-width:none;min-width:0;min-height:0;max-height:none;overflow:visible;resize:none;flex:0 0 auto;align-self:stretch;box-shadow:none}.authoring-sidebar .source-panel[open]{max-height:calc(100vh - 120px);overflow:auto}.authoring-sidebar .texture-panel[open]{max-height:calc(100vh - 120px);overflow:auto}.authoring-sidebar .texture-body{max-height:none;overflow:visible}.authoring-sidebar .dock-panel-grip{display:none}.authoring-sidebar .source-panel>summary,.authoring-sidebar .texture-panel>summary{padding:10px 9px;font-size:10px}.authoring-sidebar .source-panel .section{padding:9px 8px}.authoring-sidebar .source-panel .filebox{padding:7px}
 .primitive-shelf{padding:12px 9px;border-right:1px solid var(--line);background:#111923;display:flex;flex-direction:column;gap:9px;overflow:auto}
 .shelf-heading{font-size:10px;letter-spacing:.15em;color:var(--accent);font-weight:850;text-transform:uppercase;padding:2px 4px 8px;border-bottom:1px solid var(--line)}
 .primitive-card{min-height:94px;border:1px solid #344454;border-radius:9px;background:linear-gradient(145deg,#1b2733,#111923);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:grab;user-select:none;transition:border-color .12s,transform .12s,background .12s}
@@ -108,7 +108,7 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
 </style>
 </head>
 <body>
-<header><div class="brand">XANADU <small>CREATURE WORKSHOP · ALPHA</small></div><div class="top-actions"><button id="download" disabled>Export rig JSON</button><button id="export-glb" disabled>Export GLB</button><button id="reset">New session</button></div></header>
+<header><div class="brand">XANADU <small>CREATURE WORKSHOP · ALPHA</small></div><div class="top-actions"><button id="download" disabled>Export rig JSON</button><button id="export-glb" disabled>Export GLB</button><button id="open-uv-editor" type="button" title="Open UV extractor and editor">UV Editor</button><button id="reset">New session</button></div></header>
 <main>
 <aside class="primitive-shelf" aria-label="Primitive shelf">
  <div class="shelf-heading">Primitives</div>
@@ -136,7 +136,21 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
 </details>
   <details class="texture-panel" id="texture-panel"><summary>Material / Texture Maps <span style="float:right;color:#8da0b3">▾</span></summary><div class="texture-body"><div class="texture-target" id="texture-target">Target: select an object</div>
  <div class="slot"><strong>Base Color · Albedo</strong><span id="map-name-0">No map loaded</span><input type="file" accept="image/*" data-map="0"></div><div class="slot"><strong>Normal</strong><span id="map-name-1">No map loaded</span><input type="file" accept="image/*" data-map="1"></div><div class="slot"><strong>Roughness</strong><span id="map-name-2">No map loaded</span><input type="file" accept="image/*" data-map="2"></div><div class="slot"><strong>Metallic</strong><span id="map-name-3">No map loaded</span><input type="file" accept="image/*" data-map="3"></div><div class="slot"><strong>Ambient Occlusion</strong><span id="map-name-4">No map loaded</span><input type="file" accept="image/*" data-map="4"></div><div class="field-hint">Maps apply to the selected object and export with GLB. Existing UVs are used.</div></div></details>
- </div>
+  </div>
+  <details class="texture-panel uv-panel" id="uv-panel"><summary>UV Extractor / Editor <span style="float:right;color:#8da0b3">▾</span></summary>
+   <div class="texture-body">
+    <div class="texture-target" id="uv-target">Target: select or load a mesh</div>
+    <div class="uv-preview-wrap"><canvas id="uv-preview" width="640" height="480" aria-label="Extracted UV layout preview"></canvas></div>
+    <div class="uv-controls">
+     <label>U scale <input id="uv-scale-u" type="number" step="0.05" value="1"></label>
+     <label>V scale <input id="uv-scale-v" type="number" step="0.05" value="1"></label>
+     <label>U offset <input id="uv-offset-u" type="number" step="0.01" value="0"></label>
+     <label>V offset <input id="uv-offset-v" type="number" step="0.01" value="0"></label>
+    </div>
+    <div class="row"><button id="uv-extract" type="button">Extract / Refresh</button><button id="uv-apply" type="button">Apply UV edit</button><button id="uv-reset" type="button">Reset UVs</button></div>
+    <div class="field-hint" id="uv-status">Extract the selected mesh's existing UV coordinates. UV editing applies scale and offset to the existing layout.</div>
+   </div>
+  </details>
 </aside>
 <section class="center">
  <div class="toolbar">
@@ -181,8 +195,51 @@ function getTextureTarget(){
  if(rigGroup){return rigGroup.children.find(child=>child!==constructionGroup&&child!==fusionGroup)||null}
  return null;
 }
+function getUVTargetMeshes(){
+ const target=getTextureTarget();if(!target)return [];
+ const meshes=[];if(target.isMesh)meshes.push(target);else target.traverse(object=>{if(object.isMesh&&!object.userData.isWireframeOverlay)meshes.push(object)});
+ return meshes;
+}
+function drawUVPreview(){
+ const canvas=$('uv-preview'),ctx=canvas.getContext('2d');if(!ctx)return;
+ const w=canvas.width,h=canvas.height,pad=28;ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b121a';ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='#263847';ctx.lineWidth=1;
+ for(let i=0;i<=10;i++){const x=pad+(w-2*pad)*i/10,y=pad+(h-2*pad)*i/10;ctx.beginPath();ctx.moveTo(x,pad);ctx.lineTo(x,h-pad);ctx.stroke();ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke()}
+ ctx.strokeStyle='#718a9b';ctx.strokeRect(pad,pad,w-2*pad,h-2*pad);
+ const meshes=getUVTargetMeshes();let triangles=0,missing=0;
+ meshes.forEach((mesh,mi)=>{
+  const uv=mesh.geometry?.getAttribute('uv'),position=mesh.geometry?.getAttribute('position');if(!uv||!position){missing++;return}
+  const index=mesh.geometry.index,faceCount=index?index.count/3:position.count/3;
+  ctx.strokeStyle=['#8de2ec','#e5c47a','#b8a2ed','#8bd6a6'][mi%4];ctx.lineWidth=1;ctx.globalAlpha=.8;
+  for(let face=0;face<faceCount;face++){
+   const ids=index?[index.getX(face*3),index.getX(face*3+1),index.getX(face*3+2)]:[face*3,face*3+1,face*3+2];
+   const pts=ids.map(id=>({x:pad+uv.getX(id)*(w-2*pad),y:h-pad-uv.getY(id)*(h-2*pad)}));
+   ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);ctx.lineTo(pts[1].x,pts[1].y);ctx.lineTo(pts[2].x,pts[2].y);ctx.closePath();ctx.stroke();triangles++;
+  }
+  ctx.globalAlpha=1;
+ });
+ ctx.fillStyle='#a8bac9';ctx.font='12px sans-serif';ctx.fillText(triangles+' UV triangles · '+meshes.length+' mesh(es)',pad,h-8);
+ $('uv-target').textContent='Target: '+(getTextureTarget()?.name||'loaded creature')+' · '+triangles+' UV triangles';
+ $('uv-status').textContent=triangles?'UV layout extracted. '+missing+' mesh(es) without UV coordinates omitted.':'No UV coordinates found on this target. Generate/unwrap UVs before editing.';
+ $('uv-apply').disabled=!triangles;$('uv-reset').disabled=!triangles;
+}
+function extractUVs(){drawUVPreview()}
+function applyUVTransform(reset=false){
+ const meshes=getUVTargetMeshes();let changed=0;
+ const su=reset?1:Number($('uv-scale-u').value),sv=reset?1:Number($('uv-scale-v').value),ou=reset?0:Number($('uv-offset-u').value),ov=reset?0:Number($('uv-offset-v').value);
+ if(![su,sv,ou,ov].every(Number.isFinite)){ $('uv-status').textContent='Enter valid numeric UV transform values.';return}
+ meshes.forEach(mesh=>{
+  const uv=mesh.geometry?.getAttribute('uv');if(!uv)return;
+  if(!mesh.userData.uvOriginal)mesh.userData.uvOriginal=Float32Array.from(uv.array);
+  const original=mesh.userData.uvOriginal;
+  for(let i=0;i<uv.count;i++){uv.setXY(i,original[i*2]*su+ou,original[i*2+1]*sv+ov)}
+  uv.needsUpdate=true;mesh.geometry.computeBoundingSphere();changed++;
+ });
+ if(reset){$('uv-scale-u').value='1';$('uv-scale-v').value='1';$('uv-offset-u').value='0';$('uv-offset-v').value='0'}
+ if(changed){$('uv-status').textContent=reset?'Original UV coordinates restored.':'UV scale and offset applied to '+changed+' mesh(es).';drawUVPreview()}
+}
 function updateTextureTarget(){
- const target=getTextureTarget();$("texture-target").textContent="Target: "+(target?.name|| (currentProceduralId?"Procedural creature":currentSkeleton?"Generated rig":"select an object"));
+ const target=getTextureTarget();$("texture-target").textContent="Target: "+(target?.name|| (currentProceduralId?"Procedural creature":currentSkeleton?"Generated rig":"select an object"));if($("uv-panel")?.open)drawUVPreview();
 }
 function applyTextureToModel(slot,texture){
  const target=getTextureTarget();if(!target)throw new Error("Select or load an object before applying texture maps.");
@@ -671,6 +728,12 @@ $("download").addEventListener("click",()=>{if(!currentSkeleton)return;const blo
 $("reset").addEventListener("click",()=>{currentSkeleton=null;currentProceduralId=null;proxyBuilt=false;$("proxy-build").disabled=true;$("export-glb").disabled=true;$("reference").value="";$("reference-preview").style.display="none";$("interpret-reference").disabled=true;$("apply-profile").disabled=true;interpretedProfile=null;referencePalette=null;$("reference-readout").textContent="No reference interpretation yet.";$("name").value="";$("brief").value="";$("download").disabled=true;$("empty").style.display="grid";$("model-meta").textContent="No generated rig";$("bone-list").textContent="Bone hierarchy will appear here.";$("summary").textContent="The generated anatomy summary and assumptions will appear here.";clearRigGroup();for(const primitive of [...constructionGroup.children]){constructionGroup.remove(primitive);primitive.geometry.dispose();if(primitive.material)primitive.material.dispose()}fusionGroup=null;$("fuse-volumes").disabled=true;$("clear-fusion").disabled=true;primitiveSerial=0;$("model-meta").textContent="No generated rig";$("status").textContent="New session ready."});
 document.querySelectorAll("[data-map]").forEach(input=>input.addEventListener("change",()=>{const file=input.files[0];if(!file)return;const slot=input.dataset.map,url=URL.createObjectURL(file);const texture=new THREE.TextureLoader().load(url,()=>{URL.revokeObjectURL(url);if(slot==="0")texture.colorSpace=THREE.SRGBColorSpace;texture.flipY=true;activeTextures[slot]=texture;try{applyTextureToModel(slot,texture);$("map-name-"+slot).textContent=file.name+" · applied";$("status").textContent=file.name+" applied to the current model."}catch(error){$("map-name-"+slot).textContent=file.name+" · loaded, not applied";$("status").textContent=error.message}},undefined,error=>{URL.revokeObjectURL(url);$("status").textContent="Texture load failed: "+(error?.message||file.name)});}));
 $("texture-panel").addEventListener("toggle",updateTextureTarget);
+ $("uv-panel").addEventListener("toggle",()=>{if($("uv-panel").open)extractUVs()});
+ $("open-uv-editor").addEventListener("click",()=>{const sidebar=$("authoring-sidebar");if(sidebar.classList.contains("collapsed")){$("toggle-authoring-sidebar").click()}$("uv-panel").open=!$("uv-panel").open;if($("uv-panel").open)extractUVs();$("open-uv-editor").classList.toggle("active",$("uv-panel").open)});
+ $("uv-extract").addEventListener("click",extractUVs);
+ $("uv-apply").addEventListener("click",()=>applyUVTransform(false));
+ $("uv-reset").addEventListener("click",()=>applyUVTransform(true));
+
 
 // Fruity Loops-style modular toolbar: drag a grip to reorder blocks.
 // Flex sizing makes every docked block expand or compress to share the row.
