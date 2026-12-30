@@ -1,3 +1,9 @@
+## Designer map-source propagation through Geometry — GEOMETRY_AUTHORITY 1.6.11
+
+Geometry Authority accepts the configured `mapSourceBase` when CORE asks it to load a dungeon or a standalone legacy BMP map. XMAP dungeon loading accepts the already parsed archive from CORE's runtime archive registry; floor transitions therefore reuse the exact archive discovered and validated during startup instead of requesting the XMAP relative to the Performance module URL. Legacy `.dungeon` manifests, BMP terrain, `.mapdata`, and `.objects.json` sidecars resolve against the same configured MAPS base.
+
+CORE supplies the Designer MAPS base for Performance runtime loading. The default Geometry behavior remains module-relative for callers that do not provide a map source. No Dungeon Builder format or parser change was required. GEOMETRY_AUTHORITY version: **1.6.11**.
+
 ## XMAP reader recovery and edge-reference compatibility
 
 - DUNGEON_BUILDER **1.7.16** passes each decoded floor's BMP tiles and edges into mapdata validation, and resolves authored north/west door references to the equivalent canonical south/east bitmap edge where applicable.
