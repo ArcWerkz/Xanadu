@@ -31,7 +31,13 @@ button:disabled{opacity:.45;cursor:default}
 <main>
 <section>
 <h2>Import source</h2>
-<label for="xmapFile">XMAP archive</label>
+<label for="sourceSelect">Repository map source</label>
+<select id="sourceSelect"><option value="Designer/map-suite">Designer · authored MAPS folder</option><option value="Performance/garbage-collection">Performance · runtime MAPS folder</option></select>
+<label for="repositoryMap">Published map in selected MAPS folder</label>
+<select id="repositoryMap"><option value="">Choose a source file…</option></select>
+<button id="refreshRepository" type="button">Refresh repository files</button>
+<div class="note">Read-only access to the selected branch's MAPS folder. This does not commit or modify authored files.</div>
+<label for="xmapFile">Or import a local XMAP archive</label>
 <input id="xmapFile" type="file" accept=".xmap,application/zip">
 <label for="bmpFile">Legacy BMP map</label>
 <input id="bmpFile" type="file" accept=".bmp,image/bmp">
@@ -56,6 +62,9 @@ button:disabled{opacity:.45;cursor:default}
 import { createWorldInstance } from "../01_WORLD/WORLD_INSTANCE.js";
 import { parseXmapBuffer, parseMapBitmap, parseMapDataText, parseMapObjectData } from "./DUNGEON_BUILDER.js";
 
+const sourceSelect=document.getElementById("sourceSelect");
+const repositoryMap=document.getElementById("repositoryMap");
+const refreshRepository=document.getElementById("refreshRepository");
 const xmapInput=document.getElementById("xmapFile");
 const bmpInput=document.getElementById("bmpFile");
 const sidecarInput=document.getElementById("sidecarFile");
@@ -68,6 +77,65 @@ const details=document.getElementById("details");
 const canvas=document.getElementById("previewCanvas");
 const empty=document.getElementById("empty");
 let imported=null, previewInstance=null, generation=0;
+let repositoryFiles=[];
+const repositoryBase=()=> "https://raw.githubusercontent.com/ArcWerkz/Xanadu/"+sourceSelect.value+"/Authorities/03_GEOMETRY/MAPS/";
+async function refreshRepositoryFiles(){
+  repositoryMap.innerHTML='<option value="">Loading MAPS folder…</option>';
+  const api="https://api.github.com/repos/ArcWerkz/Xanadu/contents/Authorities/03_GEOMETRY/MAPS?ref="+encodeURIComponent(sourceSelect.value);
+  const response=await fetch(api,{headers:{Accept:"application/vnd.github+json"}});
+  if(!response.ok)throw new Error("MAPS folder listing failed (HTTP "+response.status+").");
+  const files=await response.json();
+  if(!Array.isArray(files))throw new Error("MAPS folder listing returned an invalid response.");
+  repositoryFiles=files.filter(item=>item.type==="file"&&/\\.(xmap|bmp)$/i.test(item.name));
+  repositoryMap.innerHTML='<option value="">Choose a source file…</option>';
+  repositoryFiles.sort((a,b)=>a.name.localeCompare(b.name)).forEach(item=>{
+    const option=document.createElement("option");option.value=item.name;option.textContent=item.name;repositoryMap.appendChild(option);
+  });
+  setStatus("Found "+repositoryFiles.length+" XMAP/BMP source file(s) in "+sourceSelect.value+".");
+}
+async function fetchRepositoryFile(name,as="arrayBuffer"){
+  const response=await fetch(new URL(name,repositoryBase()));
+  if(!response.ok)throw new Error('Could not read "'+name+'" (HTTP '+response.status+").");
+  return as==="text"?response.text():response.arrayBuffer();
+}
+async function importRepositorySource(name){
+  const catalogueText=await fetchRepositoryFile("catalogue.json","text").catch(()=>null);
+  const catalogue=catalogueText?JSON.parse(catalogueText):{maps:[]};
+  if(name.toLowerCase().endsWith(".xmap")){
+    const archive=await parseXmapBuffer(await fetchRepositoryFile(name));
+    imported={kind:"xmap",id:archive.id,floors:archive.floors,archive};
+    floorSelect.innerHTML="";
+    archive.floors.forEach((floor,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=(index+1)+". "+floor.id+" · "+floor.role;floorSelect.appendChild(option);});
+    floorSelect.disabled=false;
+    setStatus("Validated repository XMAP · "+sourceSelect.value+" · "+archive.id+".");
+    details.textContent=JSON.stringify({source:sourceSelect.value,file:name,format:archive.format,id:archive.id,floorCount:archive.floorCount,archiveEntries:archive.xmapArchiveEntries.map(entry=>entry.name)},null,2);
+  }else{
+    const id=name.replace(/\\.bmp$/i,"");
+    const bitmap=parseMapBitmap(await fetchRepositoryFile(name));
+    const record=(catalogue.maps||[]).find(item=>item.id===id);
+    const sidecarFormat=record?.sidecarFormat||"auto";
+    let sidecar={placements:[],walls:[],deceptions:[],transitions:[],backdrops:[],voidSettings:{voidDepth:2,voidEdgeThickness:0.04,voidMaterial:"black"},wallHeight:3};
+    let sidecarName=null,sidecarText=null;
+    if(sidecarFormat!=="none"){
+      if(sidecarFormat==="mapdata")sidecarName=id+".mapdata";
+      else if(sidecarFormat==="objects")sidecarName=id+".objects.json";
+      else{
+        sidecarName=id+".mapdata";
+        sidecarText=await fetchRepositoryFile(sidecarName,"text").catch(()=>null);
+        if(sidecarText===null){sidecarName=id+".objects.json";sidecarText=await fetchRepositoryFile(sidecarName,"text").catch(()=>null);}
+      }
+      if(sidecarText===null&&sidecarName)sidecarText=await fetchRepositoryFile(sidecarName,"text").catch(()=>null);
+      if(sidecarText!==null)sidecar=sidecarName.endsWith(".mapdata")?parseMapDataText(sidecarText,bitmap.tiles,bitmap.edges):parseMapObjectData(JSON.parse(sidecarText),bitmap.width,bitmap.height,bitmap.tiles,bitmap.edges);
+      else if(sidecarFormat==="mapdata"||sidecarFormat==="objects")throw new Error("Catalogue-required sidecar is missing: "+sidecarName);
+    }
+    const floor={...bitmap,...sidecar,id,role:sidecar.role||"dungeon"};
+    imported={kind:"legacy",id:floor.id,floors:[floor]};
+    floorSelect.innerHTML='<option value="0">'+floor.id+'</option>';floorSelect.disabled=true;
+    setStatus("Validated repository BMP"+(sidecarText!==null?" + "+sidecarName:" (no sidecar)")+" · "+sourceSelect.value+".");
+    details.textContent=JSON.stringify({source:sourceSelect.value,file:name,format:bitmap.format,id,width:floor.width,height:floor.height,tiles:floor.tiles.length,edges:floor.edges.length,placements:(floor.placements||[]).length,walls:(floor.walls||[]).length,transitions:(floor.transitions||[]).length,sidecar:sidecarName},null,2);
+  }
+  previewButton.disabled=false;
+}
 
 function setStatus(message){status.textContent=message;}
 function disposePreview(){
@@ -96,6 +164,7 @@ function defaultPlayer(map){
 }
 async function importSource(){
   disposePreview();imported=null;previewButton.disabled=true;details.textContent="";
+  if(repositoryMap.value){await importRepositorySource(repositoryMap.value);return;}
   const xmap=xmapInput.files[0],bmp=bmpInput.files[0];
   if(Boolean(xmap)===Boolean(bmp))throw new Error("Choose exactly one source: an XMAP archive or a legacy BMP.");
   if(xmap){
@@ -137,6 +206,9 @@ async function buildPreview(){
   await previewInstance.renderSnapshot();
   setStatus("Runtime preview ready · "+map.id+" · "+map.width+"×"+map.height+" · "+map.tiles.length+" walkable tiles.");
 }
+refreshRepository.addEventListener("click",()=>refreshRepositoryFiles().catch(error=>setStatus("Repository browse failed: "+error.message)));
+sourceSelect.addEventListener("change",()=>refreshRepositoryFiles().catch(error=>setStatus("Repository browse failed: "+error.message)));
+refreshRepositoryFiles().catch(error=>setStatus("Repository browse unavailable: "+error.message));
 importButton.addEventListener("click",async()=>{importButton.disabled=true;try{await importSource();}catch(error){setStatus("Import failed: "+(error?.message||String(error)));previewButton.disabled=true;}finally{importButton.disabled=false;}});
 previewButton.addEventListener("click",async()=>{previewButton.disabled=true;try{await buildPreview();}catch(error){setStatus("Preview failed: "+(error?.message||String(error)));disposePreview();}finally{previewButton.disabled=!imported;}});
 clearButton.addEventListener("click",()=>{disposePreview();setStatus(imported?"Preview cleared. Imported source remains available.":"No map imported.");});
