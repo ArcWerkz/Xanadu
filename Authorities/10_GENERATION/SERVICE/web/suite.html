@@ -112,11 +112,25 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
 .viewport-tools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:auto}.viewport-tools button{padding:6px 10px;font-size:10px;box-shadow:0 3px 12px #0009;background:#17232e;border-color:#405365}
 
 .meta-curve-panel{display:none}.meta-curve-panel[open]{display:block}.meta-curve-panel .texture-body{display:flex;flex-direction:column;gap:7px}.curve-view-wrap{height:270px;min-height:180px;max-height:70vh;resize:vertical;flex:0 0 auto;position:relative;border:1px solid #344454;border-radius:6px;background:#0a1119;overflow:hidden}.curve-view-wrap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}.curve-view-presets{position:absolute;left:6px;top:6px;display:flex;gap:3px;flex-wrap:wrap;max-width:78%;z-index:2}.curve-view-presets button,.curve-world-gimbal button{font-size:8px;padding:4px 6px;background:#17232ecc}.curve-world-gimbal{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:3px;z-index:2}.curve-world-gimbal button{width:25px;height:25px;font-weight:900}.curve-world-gimbal button[data-curve-axis="x"]{color:#ff7777}.curve-world-gimbal button[data-curve-axis="y"]{color:#83d69a}.curve-world-gimbal button[data-curve-axis="z"]{color:#83baff}.curve-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.curve-actions button,.curve-buttons button{font-size:9px;padding:6px 3px}.curve-buttons{display:flex;gap:5px}.curve-buttons button{flex:1}.curve-settings{display:grid;grid-template-columns:1fr 1fr;gap:6px}.curve-settings label{display:flex;flex-direction:column;gap:3px;margin:0;font-size:9px}.curve-settings input{width:100%;min-width:0;padding:5px;background:#0b121a;color:#e5edf4;border:1px solid #354456;border-radius:4px;font-size:10px}.curve-stroke-list{font-size:9px;color:#91a0b2;min-height:15px}
+
+/* Fruity-Loops-inspired freeform workspace */
+.workspace-actions{display:flex;gap:5px;align-items:center}.workspace-actions button{font-size:9px;padding:5px 8px}
+#editor-rack,#system-layer-tray{position:fixed;z-index:80;display:flex;flex-direction:column;min-width:280px;max-width:calc(100vw - 20px);max-height:calc(100vh - 70px);background:#101923f5;border:1px solid #4a6478;border-radius:9px;box-shadow:0 18px 55px #000b;resize:both;overflow:auto}
+#editor-rack{left:18%;top:72px;width:min(980px,78vw);height:auto}#editor-rack[hidden],#system-layer-tray[hidden]{display:none}
+.workspace-window-head,.workspace-panel-head{height:31px;flex:0 0 31px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 9px;background:#1b2a37;border-bottom:1px solid #3b5062;border-radius:8px 8px 0 0;color:#bcebf0;font-size:9px;font-weight:850;letter-spacing:.12em;cursor:grab;user-select:none;touch-action:none}
+.workspace-window-head:active,.workspace-panel-head:active{cursor:grabbing}.workspace-window-head button,.workspace-panel-head button{padding:3px 7px;font-size:9px}
+#editor-rack .tabs{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;padding:8px;overflow:auto}#editor-rack .toolbox{flex:1 1 360px;min-width:260px;max-width:100%;align-content:flex-start}
+#system-layer-tray{left:24px;top:160px;width:300px;min-height:130px}#system-layer-tray .layer-tray-body{padding:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}#system-layer-tray .layer-tray-body>*{max-width:100%}
+.workspace-dragging{opacity:.88;outline:2px solid var(--accent);z-index:100!important}.workspace-dock-target{outline:2px dashed var(--accent)!important;outline-offset:-4px}
+.workspace-panel-head{margin:-1px -1px 7px;border-radius:7px 7px 0 0}.workspace-panel{position:relative;resize:both;overflow:auto;min-width:150px;min-height:70px}.workspace-panel.floating-panel{position:fixed!important;z-index:75!important;box-shadow:0 14px 42px #000a;border:1px solid #4a6478;border-radius:8px;background:#111923f5}
+.workspace-panel.floating-panel>.workspace-panel-head{margin:0 0 7px}.workspace-panel-head .panel-dock-actions{display:flex;gap:4px}
+.primitive-shelf,.meta-shelf,.authoring-sidebar,.lower>div,.component-pane{resize:both;overflow:auto}.primitive-shelf,.meta-shelf,.authoring-sidebar{position:relative}
+@media(max-width:700px){#editor-rack{left:8px;top:58px;width:calc(100vw - 16px)}#system-layer-tray{left:8px;top:120px;width:calc(100vw - 16px)}}
 </style>
 </head>
 <body>
-<header><div class="brand">XANADU <small>CREATURE WORKSHOP · ALPHA</small></div><div class="top-actions"><button id="download" disabled>Export rig JSON</button><button id="export-glb" disabled>Export GLB</button><button id="reset">New session</button></div></header>
-<main>
+<header><div class="brand">XANADU <small>CREATURE WORKSHOP · ALPHA</small></div><div class="top-actions"><div class="workspace-actions"><button id="toggle-editor-rack" type="button" aria-expanded="true">Editor Rack</button><button id="toggle-system-layer-tray" type="button" aria-expanded="false">System Layers</button></div><button id="download" disabled>Export rig JSON</button><button id="export-glb" disabled>Export GLB</button><button id="reset">New session</button></div></header>
+<main id="workspace-grid">
 <aside class="primitive-shelf" aria-label="Primitive shelf">
  <div class="shelf-heading">Primitives</div>
  <div class="primitive-card" draggable="true" data-primitive="sphere" title="Drag sphere into the 3D scene"><span class="primitive-icon sphere"></span><strong>Sphere</strong></div>
@@ -189,6 +203,7 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
 </section>
 
 </main>
+<div id="editor-rack" role="region" aria-label="Floating editor rack"><div class="workspace-window-head" id="editor-rack-grip"><span>EDITOR RACK · TRANSFORM / MESH / SCULPT / SURFACE</span><button type="button" id="editor-rack-dock">Dock to toolbar</button><button type="button" id="editor-rack-close">×</button></div><div id="editor-rack-content"></div></div><div id="system-layer-tray" role="region" aria-label="System layer tray"><div class="workspace-window-head" id="system-layer-grip"><span>SYSTEM LAYER TRAY</span><button type="button" id="system-layer-close">×</button></div><div class="layer-tray-body" id="system-layer-content"></div></div>
 <script type="importmap">
 {
   "imports": {
@@ -1518,45 +1533,27 @@ $("texture-panel").addEventListener("toggle",updateTextureTarget);
 $('wireframe-selected').addEventListener('click',toggleSelectedWireframe);
 $('wireframe-all').addEventListener('click',()=>setAllWireframes(!wireframeAllEnabled));
 function initToolboxDock(){
- const dock=document.querySelector(".toolbar>.tabs");
- if(!dock)return;
- let dragged=null;
- const blocks=[...dock.querySelectorAll(".toolbox")];
- blocks.forEach(block=>{
-  const grip=block.querySelector(".toolbox-grip,.dock-panel-grip");
-  if(!grip)return;
-  grip.addEventListener("dragstart",event=>{
-   dragged=block;block.classList.add("dragging");
-   event.dataTransfer.effectAllowed="move";
-   event.dataTransfer.setData("text/plain",block.querySelector(".toolbox-label")?.textContent||block.id||"toolbox");
-  });
-  grip.addEventListener("dragend",()=>{
-   block.classList.remove("dragging");
-   dock.querySelectorAll(".toolbox").forEach(item=>item.classList.remove("drop-before","drop-after"));
-   dragged=null;
-  });
-  grip.addEventListener("keydown",event=>{
-   if(event.key!=="ArrowLeft"&&event.key!=="ArrowRight")return;
-   event.preventDefault();
-   const sibling=event.key==="ArrowLeft"?block.previousElementSibling:block.nextElementSibling;
-   if(sibling?.matches(".toolbox")){
-    if(event.key==="ArrowLeft")dock.insertBefore(block,sibling);else dock.insertBefore(sibling,block);
-    grip.focus();
-   }
-  });
- });
- dock.addEventListener("dragover",event=>{
-  if(!dragged)return;
-  event.preventDefault();event.dataTransfer.dropEffect="move";
-  const target=event.target.closest(".toolbox");
-  dock.querySelectorAll(".toolbox,.dock-panel").forEach(item=>item.classList.remove("drop-before","drop-after"));
-  if(!target||target===dragged)return;
-  const rect=target.getBoundingClientRect(),after=event.clientX>rect.left+rect.width/2;
-  target.classList.add(after?"drop-after":"drop-before");
-  dock.insertBefore(dragged,after?target.nextSibling:target);
- });
- dock.addEventListener("drop",event=>{if(dragged)event.preventDefault()});
+ const rack=$('editor-rack'),rackContent=$('editor-rack-content'),tabs=document.querySelector('.toolbar>.tabs');
+ if(!rack||!tabs)return;
+ // The four editor groups live together in a single movable/resizable rack.
+ rackContent.appendChild(tabs);
+ const layerTray=$('system-layer-tray'),layerContent=$('system-layer-content');
+ ['clay-layer-add','clay-layer-select','clay-layer-visible','clay-layer-opacity','clay-layers-export','clay-layers-import','clay-layers-file'].forEach(id=>{const node=$(id);if(node)layerContent.appendChild(node)});
+ $('toggle-editor-rack').addEventListener('click',()=>{rack.hidden=!rack.hidden;$('toggle-editor-rack').setAttribute('aria-expanded',String(!rack.hidden))});
+ $('editor-rack-close').addEventListener('click',()=>{rack.hidden=true;$('toggle-editor-rack').setAttribute('aria-expanded','false')});
+ $('toggle-system-layer-tray').addEventListener('click',()=>{layerTray.hidden=!layerTray.hidden;$('toggle-system-layer-tray').setAttribute('aria-expanded',String(!layerTray.hidden))});
+ $('system-layer-close').addEventListener('click',()=>{layerTray.hidden=true;$('toggle-system-layer-tray').setAttribute('aria-expanded','false')});
+ $('editor-rack-dock').addEventListener('click',()=>{const toolbar=document.querySelector('.toolbar');toolbar.insertBefore(tabs,toolbar.firstChild);tabs.style.width='100%';rack.hidden=true;$('toggle-editor-rack').setAttribute('aria-expanded','false')});
+ function makeWindowDraggable(panel,handle){let drag=null;handle.addEventListener('pointerdown',event=>{if(event.target.closest('button'))return;const rect=panel.getBoundingClientRect();drag={x:event.clientX,y:event.clientY,left:rect.left,top:rect.top};handle.setPointerCapture(event.pointerId);panel.classList.add('workspace-dragging')});handle.addEventListener('pointermove',event=>{if(!drag)return;panel.style.left=Math.max(0,Math.min(innerWidth-panel.offsetWidth,drag.left+event.clientX-drag.x))+'px';panel.style.top=Math.max(46,Math.min(innerHeight-45,drag.top+event.clientY-drag.y))+'px'});handle.addEventListener('pointerup',()=>{drag=null;panel.classList.remove('workspace-dragging')});handle.addEventListener('pointercancel',()=>{drag=null;panel.classList.remove('workspace-dragging')})}
+ makeWindowDraggable(rack,$('editor-rack-grip'));makeWindowDraggable(layerTray,$('system-layer-grip'));
+ // Major workspace modules can be floated, resized, or returned to the grid.
+ const modules=[...document.querySelectorAll('.primitive-shelf,.meta-shelf,.authoring-sidebar,.lower>div,.component-pane')];
+ modules.forEach((panel,index)=>{if(panel.dataset.workspaceReady)return;panel.dataset.workspaceReady='1';panel.classList.add('workspace-panel');const head=document.createElement('div');head.className='workspace-panel-head';const name=panel.getAttribute('aria-label')||panel.querySelector('h3,strong')?.textContent?.trim()||panel.dataset.bodySlot||panel.classList[0]||'Workspace panel';head.innerHTML='<span></span><span class="panel-dock-actions"><button type="button" data-float>Float</button><button type="button" data-return>Dock</button></span>';head.querySelector('span').textContent=name;panel.insertBefore(head,panel.firstChild);const float=head.querySelector('[data-float]'),ret=head.querySelector('[data-return]');float.addEventListener('click',()=>{if(!panel.dataset.gridParent){panel.dataset.gridParent='1';panel.dataset.gridClass=panel.className}panel.classList.add('floating-panel');panel.style.left=Math.max(8,Math.min(innerWidth-300,24+index*24))+'px';panel.style.top=Math.max(55,Math.min(innerHeight-180,90+index*18))+'px';panel.style.width=panel.dataset.floatWidth||'300px';panel.style.height=panel.dataset.floatHeight||'260px';});ret.addEventListener('click',()=>{panel.classList.remove('floating-panel');panel.style.removeProperty('left');panel.style.removeProperty('top');panel.style.removeProperty('width');panel.style.removeProperty('height')});makeWindowDraggable(panel,head)});
+ // Toolboxes retain their IDs and listeners while they are moved between rack and toolbar.
+ tabs.querySelectorAll('.toolbox').forEach(block=>{const grip=block.querySelector('.toolbox-grip');if(grip){grip.title='Drag within the rack to reorder';grip.setAttribute('draggable','true')}});
+ let dragged=null;tabs.querySelectorAll('.toolbox-grip').forEach(grip=>{const block=grip.closest('.toolbox');grip.addEventListener('dragstart',event=>{dragged=block;event.dataTransfer.effectAllowed='move';event.dataTransfer.setData('text/plain',block.querySelector('.toolbox-label')?.textContent||'editor')});grip.addEventListener('dragend',()=>{dragged=null;tabs.querySelectorAll('.toolbox').forEach(item=>item.classList.remove('drop-before','drop-after'))})});tabs.addEventListener('dragover',event=>{if(!dragged)return;event.preventDefault();const target=event.target.closest('.toolbox');if(!target||target===dragged)return;const rect=target.getBoundingClientRect(),after=event.clientX>rect.left+rect.width/2;tabs.insertBefore(dragged,after?target.nextSibling:target)});
 }
+
 initToolboxDock();
 
 $("turntable-toggle").addEventListener("click",()=>{if(!controls){$("status").textContent="3D viewport has not initialized; check the module/WebGL error above.";return;}controls.autoRotate=!controls.autoRotate;const enabled=controls.autoRotate;$("turntable-toggle").textContent="Turntable: "+(enabled?"On":"Off");$("turntable-toggle").setAttribute("aria-pressed",String(enabled));$("turntable-toggle").title=enabled?"Disable automatic turntable rotation":"Enable automatic turntable rotation";$("status").textContent="Automatic turntable rotation "+(enabled?"enabled":"paused")+". Manual orbit remains available.";});
