@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.207
+   Version: 1.9.208
 
    Responsibilities:
    - Register all runtime authorities.
@@ -26,8 +26,24 @@ const MAP_SOURCE_REF = (() => {
         ? requested.replace(/^\/+|\/+$/g, "")
         : XANADU_SOURCE_REF;
 })();
-const MAPS_RAW_BASE = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/refs/heads/" +
-    MAP_SOURCE_REF + "/Authorities/03_GEOMETRY/MAPS/";
+const MAP_SOURCE_COMMIT = new URL(import.meta.url).searchParams.get("mapSourceCommit") || "";
+if (!/^[a-f0-9]{40}$/i.test(MAP_SOURCE_COMMIT)) {
+    throw new Error("[XANADU] A valid immutable map-source commit is required.");
+}
+const XMAP_ARCHIVE_FILES = (() => {
+    const raw = new URL(import.meta.url).searchParams.get("xmapArchives");
+    if (raw === null) throw new Error("[XANADU] The source index did not provide an XMAP archive inventory.");
+    let files;
+    try { files = JSON.parse(raw); } catch { throw new Error("[XANADU] The XMAP archive inventory is not valid JSON."); }
+    if (!Array.isArray(files) || files.some(name =>
+        typeof name !== "string" || !/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+\.xmap$/.test(name)
+    ) || new Set(files).size !== files.length) {
+        throw new Error("[XANADU] The XMAP archive inventory contains invalid or duplicate filenames.");
+    }
+    return Object.freeze([...files].sort());
+})();
+const MAPS_RAW_BASE = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" +
+    MAP_SOURCE_COMMIT + "/Authorities/03_GEOMETRY/MAPS/";
 
 import "./BOOTSTRAP.js";
 
@@ -1260,75 +1276,56 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
 
     const discoveredDungeonIds = [];
     const discoveredArchives = new Map();
-    const mapsDirectoryApi = "https://api.github.com/repos/ArcWerkz/Xanadu/contents/Authorities/03_GEOMETRY/MAPS?ref=" + encodeURIComponent(MAP_SOURCE_REF);
-    const directoryResponse = await fetch(mapsDirectoryApi, { headers: { Accept: "application/vnd.github+json" } });
-    if (!directoryResponse.ok) {
-        throw new Error("[XANADU] Designer map-source directory discovery failed for " + MAP_SOURCE_REF + " (HTTP " + directoryResponse.status + ").");
-    }
-    const directoryItems = await directoryResponse.json();
-    if (!Array.isArray(directoryItems)) {
-        throw new Error("[XANADU] MAPS directory discovery returned an invalid directory listing for " + MAP_SOURCE_REF + ".");
-    }
-    if (directoryItems.length >= 1000) {
-        throw new Error("[XANADU] MAPS directory listing reached the GitHub Contents API 1,000-entry limit; refusing an incomplete map inventory.");
-    }
-    for (const item of directoryItems.filter(file => file.type === "file" && typeof file.name === "string" && file.name.endsWith(".xmap"))) {
-            const archiveId = item.name.slice(0, -5);
-            // Archive filenames are descriptive hyphenated slugs, not dungeon IDs.
-            if (!/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+$/.test(archiveId)) continue;
-            const archiveUrl = item.download_url || "https://raw.githubusercontent.com/ArcWerkz/Xanadu/refs/heads/" + MAP_SOURCE_REF + "/Authorities/03_GEOMETRY/MAPS/" + item.name;
-            let archiveBuffer = null;
-            let rawFailure = null;
-            try {
-                const archiveResponse = await fetch(archiveUrl);
-                if (archiveResponse.ok) archiveBuffer = await archiveResponse.arrayBuffer();
-                else rawFailure = "HTTP " + archiveResponse.status;
-            } catch (error) {
-                rawFailure = error?.message || String(error);
-            }
+    for (const archiveName of XMAP_ARCHIVE_FILES) {
+        const archiveUrl = new URL(encodeURIComponent(archiveName), MAPS_RAW_BASE).href;
+        let archiveBuffer = null;
+        let rawFailure = null;
+        try {
+            const archiveResponse = await fetch(archiveUrl);
+            if (archiveResponse.ok) archiveBuffer = await archiveResponse.arrayBuffer();
+            else rawFailure = "HTTP " + archiveResponse.status;
+        } catch (error) {
+            rawFailure = error?.message || String(error);
+        }
 
-            // GitHub's raw-content host can return transient 5xx responses even when
-            // the archive exists. Fall back to the Contents API's raw media type.
-            if (!archiveBuffer && typeof item.url === "string") {
-                const apiResponse = await fetch(item.url, {
-                    headers: { Accept: "application/vnd.github.raw+json" }
-                });
-                if (apiResponse.ok) archiveBuffer = await apiResponse.arrayBuffer();
-                else {
-                    throw new Error('[XANADU] Discovered XMAP "' + item.name +
-                        '" could not be loaded (raw content: ' + rawFailure +
-                        "; GitHub Contents API: HTTP " + apiResponse.status + ").");
-                }
-            }
-            if (!archiveBuffer) {
-                throw new Error('[XANADU] Discovered XMAP "' + item.name +
+        // Retry the same immutable archive revision through jsDelivr if raw
+        // GitHub content is temporarily unavailable. No directory API fallback.
+        if (!archiveBuffer) {
+            const cdnUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
+                MAP_SOURCE_COMMIT + "/Authorities/03_GEOMETRY/MAPS/" +
+                encodeURIComponent(archiveName);
+            const cdnResponse = await fetch(cdnUrl);
+            if (cdnResponse.ok) archiveBuffer = await cdnResponse.arrayBuffer();
+            else {
+                throw new Error('[XANADU] Discovered XMAP "' + archiveName +
                     '" could not be loaded (raw content: ' + rawFailure +
-                    "; no GitHub API fallback URL was available).");
-            }
-            const archive = await parseXmapBuffer(archiveBuffer);
-            for (const floor of archive.floors) {
-                for (const warning of floor.warnings || []) {
-                    console.warn("[XANADU] XMAP floor loaded with a recovered map-data warning.", {
-                        archive: item.name, floorId: floor.id, ...warning
-                    });
-                }
-            }
-            // The validated filename is a human-readable archive label. The XMAP
-            // payload ID is authoritative for dungeon registration and lookup.
-            if (discoveredArchives.has(archive.id)) {
-                throw new Error('[XANADU] Multiple XMAP files declare the same internal dungeon ID "' + archive.id + '".');
-            }
-            discoveredDungeonIds.push(archive.id);
-            discoveredArchives.set(archive.id, archive);
-            for (const floor of archive.floors) {
-                if (mapIds.has(floor.id)) throw new Error('[XANADU] XMAP floor ID "' + floor.id + '" conflicts with another registered map.');
-                mapIds.add(floor.id);
-                entries.push(Object.freeze({
-                    id: floor.id, bmp: null, objects: null, mapdata: null, sidecarFormat: "xmap",
-                    dungeonId: archive.id, archiveUrl, hasObjectData: false, hasMapData: false
-                }));
+                    "; immutable CDN fallback: HTTP " + cdnResponse.status + ").");
             }
         }
+        const archive = await parseXmapBuffer(archiveBuffer);
+        for (const floor of archive.floors) {
+            for (const warning of floor.warnings || []) {
+                console.warn("[XANADU] XMAP floor loaded with a recovered map-data warning.", {
+                    archive: archiveName, floorId: floor.id, ...warning
+                });
+            }
+        }
+        // The validated filename is a human-readable archive label. The XMAP
+        // payload ID is authoritative for dungeon registration and lookup.
+        if (discoveredArchives.has(archive.id)) {
+            throw new Error('[XANADU] Multiple XMAP files declare the same internal dungeon ID "' + archive.id + '".');
+        }
+        discoveredDungeonIds.push(archive.id);
+        discoveredArchives.set(archive.id, archive);
+        for (const floor of archive.floors) {
+            if (mapIds.has(floor.id)) throw new Error('[XANADU] XMAP floor ID "' + floor.id + '" conflicts with another registered map.');
+            mapIds.add(floor.id);
+            entries.push(Object.freeze({
+                id: floor.id, bmp: null, objects: null, mapdata: null, sidecarFormat: "xmap",
+                dungeonId: archive.id, archiveUrl, hasObjectData: false, hasMapData: false
+            }));
+        }
+    }
     entries.sort((a, b) => a.id.localeCompare(b.id));
 
     const catalogueDungeonIds = [...new Set(catalogue.dungeons)];
