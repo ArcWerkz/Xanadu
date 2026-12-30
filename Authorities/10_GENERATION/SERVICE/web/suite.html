@@ -622,7 +622,7 @@ function storeMetaObject(object){
  transformControls.detach();if(selectedMetaObject===object)selectedMetaObject=null;
  if(sculptMode)setSculptMode(null);
  object.userData.storedMeta=true;object.visible=false;metaGroup.remove(object);storedMetaObjects.push(object);
- renderStoredMetaShelf();updateBodySlotLabels();storeMetaMode=false;$("store-meta").classList.remove("meta-mode-active");$("store-meta").setAttribute("aria-pressed","false");$("store-meta").textContent="⇩ Store Meta: Off";$("meta-shelf").classList.remove("store-active");
+ renderStoredMetaShelf();updateBodySlotLabels();storeMetaMode=false;$("store-meta").classList.remove("meta-mode-active");$("store-meta").setAttribute("aria-pressed","false");$("store-meta").textContent="⇩ Store Selected Meta";$("meta-shelf").classList.remove("store-active");
  $("status").textContent=object.name+" stored. Drag it from the shelf into a head, torso, arm or legs slot.";
 }
 function placeStoredMeta(index,slot){
