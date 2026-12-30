@@ -17,7 +17,7 @@ The production game parser remains the internal Dungeon Builder parser. It suppo
 
 The root launch page automatically sets `mapSource=Designer/map-suite` when the selected runtime branch is `Performance/garbage-collection`. This keeps runtime code on Performance while loading published map archives from Designer. Other runtime branches use their own branch as the map source by default. Direct CORE launches can still set the module URL query parameter `mapSource` explicitly. This source selection is read-only.
 
-The [Map Runtime Bridge](../MAP_RUNTIME_BRIDGE.html) is an optional developer utility. It can browse the Designer or Performance MAPS folder, import and validate a selected XMAP/BMP source, and preview it through the existing World Instance renderer. It does not author, commit, save, or rewrite maps.
+The [Map Runtime Bridge](../MAP_RUNTIME_BRIDGE.html) is an optional developer utility. It can browse the Designer or Performance MAPS folder, import and validate a selected XMAP/BMP source, and preview it through the existing World Instance renderer. It does not author, commit, save, or rewrite maps. The bridge refreshes the selected branch to an immutable commit before listing and reading files; its direct BMP import auto-detects matching `.mapdata` first and `.objects.json` second without requiring `catalogue.json`. XMAP files are read directly from the same pinned commit. This diagnostic path does not participate in production gameplay loading.
 
 The in-game World Investigator is the initial diagnostic foundation. The broader developer Asset / Task / Art Inspector is a separate tool direction and must not replace the production map parser or the game's normal map-loading flow.
 
