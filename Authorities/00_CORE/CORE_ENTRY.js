@@ -9571,7 +9571,7 @@ async function loadDungeonBundle(dungeonId) {
     if (dungeonBundleCache.has(dungeonId)) {
         return dungeonBundleCache.get(dungeonId);
     }
-    const xmapArchives = runtime.getAsset("xmapArchives");
+    const xmapArchives = window.XANADU_RUNTIME?.getAsset?.("xmapArchives");
     const bundle = await GEOMETRY_AUTHORITY.loadDungeon(dungeonId, {
         mapSourceBase: MAPS_RAW_BASE,
         xmapArchive: xmapArchives instanceof Map ? xmapArchives.get(dungeonId) || null : null
