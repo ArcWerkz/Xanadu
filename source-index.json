@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-30T10:26:42.950Z",
+  "generatedAt": "2026-12-30T10:27:09.659Z",
   "branches": {
     "Data/Hero": {
       "commit": "2c519ad7ec6060a1081eab5c119cb62f7cbc9c24",
@@ -23,7 +23,7 @@
       ]
     },
     "Performance/garbage-collection": {
-      "commit": "a9ea5cf6824e6f00777d71302bc7abf3ba7895e8",
+      "commit": "e5ac6ab1431e06279b3f80e06275d3d3ee5c33c7",
       "mapSourceRef": "Designer/map-suite",
       "mapSourceCommit": "bbc26d9ad05f7463798baa044db037af275336e0",
       "mapSourceAvailable": true,
