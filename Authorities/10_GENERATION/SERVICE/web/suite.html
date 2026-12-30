@@ -182,7 +182,7 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
    <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Transform" title="Drag to rearrange">⠿</span><span class="toolbox-label">Transform</span><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="delete-primitive" disabled>Delete</button><label class="axis-scale">X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label><label class="axis-scale">Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label><label class="axis-scale">Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label></div>
    <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Mesh" title="Drag to rearrange">⠿</span><span class="toolbox-label">Mesh</span><button id="wireframe-selected" class="tab" disabled title="Toggle wireframe on selected primitive">Wire Selected</button><button id="wireframe-all" class="tab" title="Toggle wireframe on all visible rig meshes">Wire All</button><label class="axis-scale">Head Display <select id="head-display-mode" aria-label="Head display mode" style="width:118px"><option value="normal">Default</option><option value="wireframe">Wireframe</option><option value="wire-over-mesh">Wire-over-mesh</option><option value="checkerboard">Checkerboard</option><option value="white-matte">White Matte</option><option value="black-gloss">Black Gloss</option></select></label><label class="axis-scale">Sides <input id="mesh-resolution" type="number" min="3" max="32" step="1" value="8" style="width:42px"></label><span id="mesh-stats" class="field-hint">No selection</span><button id="vertex-edit" class="tab" disabled>Vertex</button><button id="edge-edit" class="tab" disabled>Edge</button><button id="face-edit" class="tab" disabled>Face</button><button id="subdivide-mesh" disabled>Subdivide +</button><button id="proxy-build" disabled>Build proxy</button><span id="subdivision-level" class="field-hint">Level 0</span><button id="smooth-mesh" disabled>Smooth</button></div>
    <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Sculpt" title="Drag to rearrange">⠿</span><span class="toolbox-label">Sculpt</span><button id="sculpt-push" class="tab" disabled>Push</button><button id="sculpt-pull" class="tab" disabled>Pull</button><button id="sculpt-clay" class="tab" disabled>Layered Clay</button><button id="sculpt-smooth" class="tab" disabled>Smooth Brush</button><button id="clay-layer-add" type="button" disabled>New Layer +</button><select id="clay-layer-select" aria-label="Active clay layer" disabled style="max-width:82px;padding:4px;font-size:9px;background:#0d141c;color:#edf2f7;border:1px solid #354456;border-radius:4px"><option value="0">Layer 1</option></select><label class="axis-scale"><input id="clay-layer-visible" type="checkbox" checked disabled> Visible</label><label class="axis-scale">Opacity <input id="clay-layer-opacity" type="number" min="0" max="1" step="0.05" value="1" disabled style="width:42px"></label><button id="clay-layers-export" type="button">Save Layers</button><button id="clay-layers-import" type="button">Load Layers</button><input id="clay-layers-file" type="file" accept=".json,application/json" hidden><button id="sculpt-curve-toggle" type="button" disabled>Curve Guide: Off</button><select id="sculpt-curve-profile" aria-label="Curve deformation profile" style="max-width:88px;padding:4px;font-size:9px;background:#0d141c;color:#edf2f7;border:1px solid #354456;border-radius:4px"><option value="raised">Raised</option><option value="pinch">Pinch</option><option value="crease">Crease</option><option value="seam">Seam</option></select><button id="sculpt-curve-apply" type="button" disabled>Apply Curve</button><button id="sculpt-curve-undo" type="button" disabled>Undo</button><button id="sculpt-curve-clear" type="button" disabled>Clear</button><button id="meta-sculpt-mode" class="tab" disabled title="Enter dedicated meta-object sculpt mode">Meta Sculpt</button><div class="symmetry-controls"><span class="toolbox-label">Sym</span><button id="sym-x" type="button" aria-pressed="false">X</button><button id="sym-y" type="button" aria-pressed="false">Y</button><button id="sym-z" type="button" aria-pressed="false">Z</button></div><label class="axis-scale">Radius <input id="sculpt-radius" type="number" min="0.03" max="1.5" step="0.01" value="0.28" style="width:42px"></label><label class="axis-scale">Force <input id="sculpt-strength" type="number" min="0.01" max="1" step="0.01" value="0.18" style="width:42px"></label></div>
-   <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Surface" title="Drag to rearrange">⠿</span><span class="toolbox-label">Surface</span><button id="solid-union" disabled title="Boolean-union the actual source mesh geometry">Solid Union</button><button id="fuse-volumes" disabled title="Organic metaball blend from source bounds">Organic Fuse</button><label class="axis-scale" title="Higher precision captures finer surface detail but takes longer to generate">Precision <input id="fusion-resolution" type="range" min="32" max="128" step="8" value="72" style="width:88px"><output id="fusion-resolution-value">72</output></label><label class="axis-scale">Blend <input id="fusion-tightness" type="number" min="0.25" max="1.5" step="0.05" value="0.65" style="width:42px" title="Controls how broadly nearby source volumes blend"></label><button id="clear-fusion" disabled>Clear</button></div>
+   <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Surface" title="Drag to rearrange">⠿</span><span class="toolbox-label">Surface</span><button id="solid-union" disabled title="Boolean-union the actual source mesh geometry">Solid Union</button><button id="fuse-volumes" disabled title="Build a mesh-derived signed-distance union using three-mesh-bvh">Organic Fuse</button><label class="axis-scale" title="Higher grid resolution captures finer contours but takes longer and uses more memory">Precision <input id="fusion-resolution" type="range" min="32" max="128" step="8" value="96" style="width:88px"><output id="fusion-resolution-value">96</output></label><label class="axis-scale" title="World-space radius of the smooth transition between source surfaces">Blend distance <input id="fusion-tightness" type="number" min="0" max="1.5" step="0.01" value="0.12" style="width:52px"></label><button id="clear-fusion" disabled>Clear</button></div>
   </div><span id="model-meta" class="muted">No generated rig</span>
  </div><div class="viewport"><canvas id="scene" aria-label="Interactive perspective 3D viewport"></canvas><div class="assembly-tools"><button id="assembly-view" class="active" type="button">Assembly</button><button id="dissect-view" type="button">Dissect</button></div><div class="component-dock"><div class="component-pane" data-body-slot="head"><div class="component-pane-head"><strong>Head</strong><button class="snap-out" type="button" data-snap-out="head" title="Snap this component out into a focused view">↗ Snap out</button></div><span id="slot-head">Drop a stored meta object here</span></div><div class="component-pane" data-body-slot="torso"><div class="component-pane-head"><strong>Torso</strong><button class="snap-out" type="button" data-snap-out="torso" title="Snap this component out into a focused view">↗ Snap out</button></div><span id="slot-torso">Drop a stored meta object here</span></div><div class="component-pane" data-body-slot="leftArm"><div class="component-pane-head"><strong>Left Arm</strong><button class="snap-out" type="button" data-snap-out="leftArm" title="Snap this component out into a focused view">↗ Snap out</button></div><span id="slot-leftArm">Drop a stored meta object here</span></div><div class="component-pane" data-body-slot="rightArm"><div class="component-pane-head"><strong>Right Arm</strong><button class="snap-out" type="button" data-snap-out="rightArm" title="Snap this component out into a focused view">↗ Snap out</button></div><span id="slot-rightArm">Drop a stored meta object here</span></div><div class="component-pane" data-body-slot="legs"><div class="component-pane-head"><strong>Legs</strong><button class="snap-out" type="button" data-snap-out="legs" title="Snap this component out into a focused view">↗ Snap out</button></div><span id="slot-legs">Drop a stored meta object here</span></div><div class="mirror-controls"><label><input id="mirror-x" type="checkbox"> Mirror X</label><label><input id="mirror-z" type="checkbox"> Mirror Z</label></div></div><div id="component-focus" class="component-focus" aria-live="polite"><div class="component-focus-head"><div><strong id="component-focus-title">COMPONENT FOCUS</strong><br><span id="component-focus-detail">Focused component editing</span></div><button id="snap-in" type="button">↙ Snap in · Assembly</button></div></div><div class="viewport-tools"><button id="turntable-toggle" type="button" aria-pressed="false" title="Toggle automatic turntable rotation">Turntable: Off</button></div><div class="empty-view" id="empty"><div><strong>3D turntable</strong><span class="muted">Load an existing procedural Yōma or generate a rig from a reference.<br>Drag to orbit · scroll to zoom · right-drag to pan.</span></div></div><div class="view-hud">PERSPECTIVE · RIG BLOCKOUT</div><div class="view-bottom">X LEFT · Y UP · Z FORWARD</div></div>
  <div class="lower"><div><h3>GENERATED STRUCTURE</h3><div id="bone-list" class="bone-list"><span class="muted">Bone hierarchy will appear here.</span></div></div><div><h3>GENERATION NOTES</h3><div id="summary" class="summary">The generated anatomy summary and assumptions will appear here. Treat uncertain hidden anatomy as provisional.</div></div></div>
@@ -205,6 +205,7 @@ import { TransformControls } from "three/addons/controls/TransformControls.js";
 import { MarchingCubes } from "three/addons/objects/MarchingCubes.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 let solidCSGModule=null;
+let meshBVHModule=null;
 let YOMA_GENERATOR=null;
 let getAllYomaDefinitions=null;
 const $=id=>document.getElementById(id);
@@ -1074,22 +1075,124 @@ async function buildSolidMeshUnion(){
  }
 }
 function buildMarchingCubesFusion(){
+ const button=$("fuse-volumes");if(button.disabled)return;
  const sources=[...constructionGroup.children,...(metaGroup?.children||[]),...metaCurveFeatureMeshes].filter(object=>object.isMesh);
- if(!sources.length){$('status').textContent='Add construction primitives before fusing volumes.';return;}
- constructionGroup.updateWorldMatrix(true,true);const bounds=new THREE.Box3();sources.forEach(object=>bounds.expandByObject(object));
- const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),span=Math.max(size.x,size.y,size.z,.2)*1.24;
- const resolution=Math.max(32,Math.min(128,Math.round(Number($('fusion-resolution').value)||72)));
- const tightness=THREE.MathUtils.clamp(Number($('fusion-tightness').value)||.65,.25,1.5);$('fusion-tightness').value=tightness;$('fusion-resolution').value=resolution;$('fusion-resolution-value').textContent=resolution;
- const material=new THREE.MeshStandardMaterial({color:0x91aaa0,roughness:.72,metalness:.03}),field=new MarchingCubes(resolution,material,true,false);
- field.name='MARCHING_CUBES_SURFACE';field.userData.isFusedSculptSurface=true;field.position.copy(rigGroup.worldToLocal(center.clone()));field.scale.setScalar(span*.5);
- const subtract=12;sources.forEach(object=>{const worldCenter=new THREE.Vector3();object.getWorldPosition(worldCenter);const local=worldCenter.sub(center).divideScalar(span).addScalar(.5);const worldScale=new THREE.Vector3();object.getWorldScale(worldScale);if(!object.geometry.boundingSphere)object.geometry.computeBoundingSphere();const radius=object.geometry.boundingSphere.radius*Math.max(worldScale.x,worldScale.y,worldScale.z);const strength=Math.max(.015,Math.pow(radius/span,2)*(field.isolation+subtract)*tightness);field.addBall(THREE.MathUtils.clamp(local.x,0,1),THREE.MathUtils.clamp(local.y,0,1),THREE.MathUtils.clamp(local.z,0,1),strength,subtract)});
- field.update();const raw=field.geometry;raw.deleteAttribute('normal');raw.deleteAttribute('uv');const geometry=mergeVertices(raw,1e-5);raw.dispose();field.geometry=geometry;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();autoUnwrapMesh(field);
- const topology=inspectFusionTopology(geometry),closed=topology.boundary===0&&topology.nonManifold===0;field.userData.isIndexedSolidSurface=closed;field.userData.fusionTopology={...topology,resolution};
- if(fusionGroup){for(const child of [...fusionGroup.children]){if(child.geometry)child.geometry.dispose();if(child.material)child.material.dispose();fusionGroup.remove(child)}}else{fusionGroup=new THREE.Group();fusionGroup.name='FUSED_SURFACE';rigGroup.add(fusionGroup)}
- fusionGroup.add(field);selectedSculptMesh=field;['push','pull','clay','smooth'].forEach(name=>{$('sculpt-'+name).disabled=false});$('clay-layer-add').disabled=false;$('sculpt-curve-toggle').disabled=false;proxyBuilt=true;$('clear-fusion').disabled=false;$('fuse-volumes').disabled=false;
- const vertices=geometry.getAttribute('position').count,faces=geometry.index?geometry.index.count/3:vertices/3;$('model-meta').textContent=sources.length+' source volumes · '+(closed?'closed fused surface':'fusion needs inspection');
- $('summary').textContent='Marching Cubes fused '+sources.length+' source volumes into '+vertices+' shared vertices and '+Math.round(faces)+' faces at precision '+resolution+'. Topology check: '+topology.boundary+' boundary edges, '+topology.nonManifold+' non-manifold edges. Source primitives remain editable. Fusion currently uses a blended volume approximation; precision controls grid detail, not exact triangle-level shrinkwrap fidelity.';
- $('status').textContent=closed?'Fusion complete: indexed surface passed the closed-edge check at precision '+resolution+'. Increase Precision for finer detail (slower generation); source primitives remain editable.':'Fusion generated, but topology validation found '+topology.boundary+' open boundary edges and '+topology.nonManifold+' non-manifold edges. Treat this result as provisional rather than a guaranteed solid.';
+ if(!sources.length){$("status").textContent="Add closed source meshes before running Organic Fuse.";return;}
+ button.disabled=true;button.textContent="Building…";
+ const bvhSources=[];
+ let field=null,rawGeometry=null,outputGeometry=null;
+ try{
+  if(!meshBVHModule)meshBVHModule=await import("https://esm.sh/three-mesh-bvh@0.9.5?external=three");
+  const {MeshBVH}=meshBVHModule;
+  rigGroup.updateWorldMatrix(true,true);
+  const bounds=new THREE.Box3();
+  for(let i=0;i<sources.length;i++){
+   const object=sources[i];object.updateWorldMatrix(true,false);
+   if(!object.geometry?.getAttribute("position")||object.geometry.getAttribute("position").count<4)throw new Error("Source "+(object.name||("mesh "+(i+1)))+" has no usable triangle geometry.");
+   let geometry=object.geometry.clone();geometry.clearGroups();geometry.setDrawRange(0,Infinity);
+   geometry.deleteAttribute("normal");geometry.deleteAttribute("uv");geometry.deleteAttribute("color");
+   geometry.applyMatrix4(object.matrixWorld);
+   const welded=mergeVertices(geometry,1e-5);geometry.dispose();geometry=welded;
+   const topology=inspectFusionTopology(geometry);
+   if(!geometry.index||topology.boundary||topology.nonManifold)throw new Error("Source "+(object.name||("mesh "+(i+1)))+" is not a closed two-manifold ("+topology.boundary+" boundary and "+topology.nonManifold+" non-manifold edges). Repair or replace it before Organic Fuse.");
+   const position=geometry.getAttribute("position"),index=geometry.index.array;
+   let signedVolume=0;
+   for(let t=0;t<index.length;t+=3){
+    const a=new THREE.Vector3().fromBufferAttribute(position,index[t]);
+    const b=new THREE.Vector3().fromBufferAttribute(position,index[t+1]);
+    const c=new THREE.Vector3().fromBufferAttribute(position,index[t+2]);
+    signedVolume+=a.dot(new THREE.Vector3().crossVectors(b,c))/6;
+   }
+   if(Math.abs(signedVolume)<1e-10)throw new Error("Source "+(object.name||("mesh "+(i+1)))+" has near-zero enclosed volume and cannot produce a reliable signed distance.");
+   if(signedVolume<0){for(let t=0;t<index.length;t+=3){const swap=index[t+1];index[t+1]=index[t+2];index[t+2]=swap;}geometry.index.needsUpdate=true;}
+   const tree=new MeshBVH(geometry);
+   const faceNormals=new Float32Array(index.length);
+   for(let t=0;t<index.length;t+=3){
+    const a=new THREE.Vector3().fromBufferAttribute(position,index[t]);
+    const b=new THREE.Vector3().fromBufferAttribute(position,index[t+1]);
+    const c=new THREE.Vector3().fromBufferAttribute(position,index[t+2]);
+    const n=new THREE.Vector3().crossVectors(b.sub(a),c.sub(a)).normalize(),o=t;
+    faceNormals[o]=n.x;faceNormals[o+1]=n.y;faceNormals[o+2]=n.z;
+   }
+   geometry.computeBoundingBox();bounds.union(geometry.boundingBox);
+   bvhSources.push({geometry,tree,faceNormals,target:{point:new THREE.Vector3(),distance:0,faceIndex:0},name:object.name||("mesh "+(i+1))});
+  }
+  const blendDistance=THREE.MathUtils.clamp(Number($("fusion-tightness").value)||0,0,1.5);
+  $("fusion-tightness").value=blendDistance.toFixed(2);
+  const resolution=Math.max(32,Math.min(128,Math.round(Number($("fusion-resolution").value)||96)));
+  $("fusion-resolution").value=resolution;$("fusion-resolution-value").textContent=resolution;
+  const boundsSize=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+  const cellEstimate=Math.max(boundsSize.x,boundsSize.y,boundsSize.z)/resolution;
+  const padding=Math.max(blendDistance*1.75,cellEstimate*3,.015);
+  bounds.expandByScalar(padding);
+  const paddedSize=bounds.getSize(new THREE.Vector3()),span=Math.max(paddedSize.x,paddedSize.y,paddedSize.z,.1);
+  const maxPolyCount=Math.max(100000,Math.ceil(resolution*resolution*resolution*.32));
+  const material=new THREE.MeshStandardMaterial({color:0x91aaa0,roughness:.72,metalness:.03});
+  field=new MarchingCubes(resolution,material,false,false,maxPolyCount);
+  field.name="BVH_SIGNED_DISTANCE_FUSION";field.userData.isFusedSculptSurface=true;
+  field.position.copy(rigGroup.worldToLocal(center.clone()));field.scale.setScalar(span*.5);field.isolation=0;field.reset();
+  const samplePoint=new THREE.Vector3(),delta=new THREE.Vector3();
+  const smoothMin=(a,b,k)=>{
+   if(k<=1e-8)return Math.min(a,b);
+   const h=Math.max(k-Math.abs(a-b),0)/k;
+   return Math.min(a,b)-h*h*k*.25;
+  };
+  const size=field.size,half=field.halfsize;
+  for(let z=1;z<size-1;z++){
+   const wz=center.z+((z-half)/half)*(span*.5);
+   for(let y=1;y<size-1;y++){
+    const wy=center.y+((y-half)/half)*(span*.5);
+    for(let x=1;x<size-1;x++){
+     samplePoint.set(center.x+((x-half)/half)*(span*.5),wy,wz);
+     let unionDistance=Infinity;
+     for(const source of bvhSources){
+      const hit=source.tree.closestPointToPoint(samplePoint,source.target);
+      if(!hit)continue;
+      const face=Math.max(0,Math.min(source.faceNormals.length/3-1,source.target.faceIndex))*3;
+      delta.subVectors(samplePoint,source.target.point);
+      const side=delta.x*source.faceNormals[face]+delta.y*source.faceNormals[face+1]+delta.z*source.faceNormals[face+2];
+      const signedDistance=(side<0?-1:1)*source.target.distance;
+      unionDistance=unionDistance===Infinity?signedDistance:smoothMin(unionDistance,signedDistance,blendDistance);
+     }
+     field.field[z*field.size2+y*size+x]=unionDistance===Infinity?span:-unionDistance;
+    }
+   }
+  }
+  field.update();
+  if(field.count<3)throw new Error("No surface was generated. Check source mesh winding and bounds.");
+  if(field.count>=maxPolyCount*3)throw new Error("The generated surface exceeded its polygon buffer. Reduce Precision or increase the buffer limit.");
+  rawGeometry=new THREE.BufferGeometry();
+  rawGeometry.setAttribute("position",new THREE.Float32BufferAttribute(field.positionArray.slice(0,field.count*3),3));
+  outputGeometry=mergeVertices(rawGeometry,1e-5);rawGeometry.dispose();rawGeometry=null;
+  outputGeometry.computeVertexNormals();outputGeometry.computeBoundingBox();outputGeometry.computeBoundingSphere();
+  const topology=inspectFusionTopology(outputGeometry),closed=topology.boundary===0&&topology.nonManifold===0;
+  if(!closed)throw new Error("Generated surface failed the closed-edge check ("+topology.boundary+" boundary and "+topology.nonManifold+" non-manifold edges). Source meshes were left visible and the previous result was preserved.");
+  field.geometry.dispose();field.geometry=outputGeometry;outputGeometry=null;
+  autoUnwrapMesh(field);
+  field.userData.isIndexedSolidSurface=true;field.userData.fusionTopology={...topology,resolution,blendDistance,method:"three-mesh-bvh signed distance + smooth minimum"};
+  let nextGroup=fusionGroup;
+  if(!nextGroup){nextGroup=new THREE.Group();nextGroup.name="FUSED_SURFACE";rigGroup.add(nextGroup);}
+  const sourceVisibility=nextGroup.userData.sourceVisibility instanceof Map?nextGroup.userData.sourceVisibility:new Map();
+  sources.forEach(source=>{if(!sourceVisibility.has(source))sourceVisibility.set(source,source.visible);source.visible=false;});
+  nextGroup.userData.sourceVisibility=sourceVisibility;
+  for(const child of [...nextGroup.children]){if(child.geometry)child.geometry.dispose();if(child.material){const mats=Array.isArray(child.material)?child.material:[child.material];mats.forEach(m=>m.dispose());}nextGroup.remove(child);}
+  nextGroup.add(field);fusionGroup=nextGroup;selectedSculptMesh=field;
+  ["push","pull","clay","smooth"].forEach(name=>{$("sculpt-"+name).disabled=false;});
+  $("clay-layer-add").disabled=false;$("sculpt-curve-toggle").disabled=false;proxyBuilt=true;$("clear-fusion").disabled=false;
+  const vertices=field.geometry.getAttribute("position").count,faces=field.geometry.index?field.geometry.index.count/3:vertices/3;
+  $("model-meta").textContent=sources.length+" source meshes · closed BVH fused surface";
+  $("summary").textContent="Organic Fuse sampled the actual source triangles using three-mesh-bvh, combined their signed distance fields with a "+blendDistance.toFixed(2)+" world-unit smooth transition, and generated "+vertices+" shared vertices / "+Math.round(faces)+" triangles at grid precision "+resolution+". The result passed the closed-edge check (0 boundary and 0 non-manifold edges). Source meshes remain editable and are hidden until Clear.";
+  $("status").textContent="Organic Fuse complete: mesh-derived surface passed the closed-edge check. Blend distance and grid precision are independent controls.";
+ }catch(error){
+  console.error("Organic Fuse failed",error);
+  if(field?.parent!==fusionGroup&&field?.geometry)field.geometry.dispose();
+  $("status").textContent="Organic Fuse failed: "+(error?.message||String(error))+" Existing fused output and source meshes were preserved.";
+ }finally{
+  if(rawGeometry)rawGeometry.dispose();
+  if(outputGeometry)outputGeometry.dispose();
+  bvhSources.forEach(source=>{source.tree=null;if(source.geometry)source.geometry.dispose();});
+  button.disabled=false;button.textContent="Organic Fuse";
+ }
 }
 function clearMarchingCubesFusion(){
  if(!fusionGroup)return;
@@ -1185,7 +1288,7 @@ $("edge-edit").addEventListener("click",()=>setVertexEditMode(vertexEditMode&&me
 $("face-edit").addEventListener("click",()=>setVertexEditMode(vertexEditMode&&meshEditMode==="face"?null:"face"));
 $("smooth-mesh").addEventListener("click",smoothSelectedPrimitive);
 ["push","pull","clay","smooth"].forEach(name=>$("sculpt-"+name).addEventListener("click",()=>setSculptMode(sculptMode===name?null:name)));$("clay-layer-add").addEventListener("click",addClayLayer);$("clay-layers-export").addEventListener("click",exportClayLayerPackage);$("clay-layers-import").addEventListener("click",()=>$("clay-layers-file").click());$("clay-layers-file").addEventListener("change",event=>{importClayLayerPackage(event.target.files?.[0]);event.target.value="";});$("clay-layer-select").addEventListener("change",()=>{const mesh=getActiveSculptTarget(),state=getClayLayerState(mesh,false);if(!state)return;state.active=Number($("clay-layer-select").value)||0;syncClayLayerUI(mesh)});$("clay-layer-visible").addEventListener("change",()=>{const mesh=getActiveSculptTarget(),state=getClayLayerState(mesh,false);if(!state)return;state.layers[state.active].visible=$("clay-layer-visible").checked;composeClayLayers(mesh)});$("clay-layer-opacity").addEventListener("change",()=>{const mesh=getActiveSculptTarget(),state=getClayLayerState(mesh,false);if(!state)return;state.layers[state.active].opacity=Math.max(0,Math.min(1,Number($("clay-layer-opacity").value)||0));composeClayLayers(mesh)});$("sculpt-curve-toggle").addEventListener("click",()=>setGeneralCurveMode(!generalCurveMode));$("sculpt-curve-apply").addEventListener("click",applyGeneralCurve);$("sculpt-curve-undo").addEventListener("click",()=>{generalCurveStrokes.pop();updateGeneralCurveButtons();redrawGeneralCurveGuides()});$("sculpt-curve-clear").addEventListener("click",()=>{generalCurveStrokes.length=0;updateGeneralCurveButtons();redrawGeneralCurveGuides()});
-$("fuse-volumes").addEventListener("click",buildMarchingCubesFusion);$("solid-union").addEventListener("click",buildSolidMeshUnion);$("fusion-resolution").addEventListener("input",()=>{$("fusion-resolution-value").textContent=$("fusion-resolution").value});
+$("fuse-volumes").addEventListener("click",buildMarchingCubesFusion);$("solid-union").addEventListener("click",buildSolidMeshUnion);$("fusion-resolution").addEventListener("input",()=>{$("fusion-resolution-value").textContent=$("fusion-resolution").value});$("fusion-tightness").addEventListener("change",()=>{const value=Number($("fusion-tightness").value);$("fusion-tightness").value=Number.isFinite(value)?THREE.MathUtils.clamp(value,0,1.5).toFixed(2):"0.12";});
 $("clear-fusion").addEventListener("click",clearMarchingCubesFusion);
 $("subdivide-mesh").addEventListener("click",subdivideSelectedPrimitive);
 $("delete-primitive").addEventListener("click",deleteSelectedPrimitive);
