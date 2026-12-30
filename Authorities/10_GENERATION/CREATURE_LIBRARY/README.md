@@ -1,57 +1,44 @@
 # Xanadu Creature Library
 
-Consolidated, non-destructive reference collection for creature data, creature runtime authorities, and generation documentation.
+A consolidated creature reference collection. It separates **lore**, **gameplay logic**, and **procedural asset generation**, while cross-referencing them by creature identity.
 
-## Purpose
+## Start here
 
-This folder gathers copies of the existing Yōma and Charm Yōma source materials beside the creature-generation pipeline. It is an authoring/reference library; it does not replace or relocate live runtime authorities.
+- `CREATURE_DATA_CROSS_REFERENCE.md` — domain definitions, source map, cross-reference matrix, known discrepancies and future record format.
 
-## Runtime creature sources
+## Three domains
 
-- `runtime/yoma/YOMA_ROSTER.js` — canonical Yōma identities and gameplay definitions.
-- `runtime/yoma/YOMA_GENERATOR.js` — procedural Three.js model builders and model cache.
-- `runtime/yoma/YOMA_INSTANCE_AUTHORITY.js` — runtime scene instance lifecycle.
-- `runtime/yoma/YOMA_ENCOUNTER_AUTHORITY.js` — encounter selection and formation templates.
-- `runtime/yoma/YOMA_BATTLE_ADAPTER.js` — battle participant/model integration.
-- `runtime/yoma/YOMA_MANIFESTATION_AUTHORITY.js` — manifestation lifecycle.
-- `runtime/yoma/Yoma.md` — Yōma design and lore documentation.
-- `runtime/charm-yoma/CHARM_YOMA_PROFILE.js` — Charm Yōma definitions.
-- `runtime/charm-yoma/CHARM_YOMA_AUTHORITY.js` — Charm Yōma authority.
-- `runtime/charm-yoma/CHARM_YOMA_PARTICIPANT_ADAPTER.js` — participant integration.
-- `runtime/charm-yoma/CharmYomas.md` — Charm Yōma documentation.
+### Lore — world identity and description
+- `runtime/yoma/Yoma.md`
+- `runtime/charm-yoma/CharmYomas.md`
+- `runtime/dog/Dog.md`
 
-## Generation documentation
+### Logic — canonical game behavior
+- `runtime/yoma/YOMA_ROSTER.js`
+- `runtime/yoma/YOMA_ENCOUNTER_AUTHORITY.js`
+- `runtime/yoma/YOMA_MANIFESTATION_AUTHORITY.js`
+- `runtime/yoma/YOMA_INSTANCE_AUTHORITY.js`
+- `runtime/yoma/YOMA_BATTLE_ADAPTER.js`
+- `runtime/charm-yoma/CHARM_YOMA_PROFILE.js`
+- `runtime/charm-yoma/CHARM_YOMA_AUTHORITY.js`
+- `runtime/charm-yoma/CHARM_YOMA_PARTICIPANT_ADAPTER.js`
+- `runtime/dog/DOG_COMBAT_AUTHORITY.js`
 
-- `docs/CREATURE_GENERATION_PIPELINE.md` — dossier-to-skeleton/anatomy/material/GLB pipeline specification.
-- `docs/GENERATION_SERVICE_README.md` — local generation service setup and API reference.
+### Procedural — asset creation and visual construction
+- `runtime/yoma/YOMA_GENERATOR.js` — existing hand-authored procedural runtime model builders.
+- `docs/CREATURE_GENERATION_PIPELINE.md` — authoring-time dossier-to-asset pipeline.
+- `docs/GENERATION_SERVICE_README.md` — local service setup/API.
 
-## Source provenance
+## Important distinction
 
-All copies are snapshots from `ACTOR/combat-creature-generator-v2`, cloned from `Performance/garbage-collection` at commit `8dcdbdb88a21c7cb2281326057c79cda99ec71a7`.
+The folders currently preserve source-mirror copies at their original logical paths; the three domains above are conceptual classifications, not a claim that every source file contains only one kind of information. Use the cross-reference document to distinguish mixed dossiers from authoritative runtime logic and visual-generation code.
 
-Original source files remain at their original paths. These copies do not auto-sync. When updating this library, compare each copy with its source and refresh deliberately.
+## Provenance and safety
 
-## Authority boundary
+The library is a snapshot on `ACTOR/combat-creature-generator-v2`, cloned from `Performance/garbage-collection` at `8dcdbdb88a21c7cb2281326057c79cda99ec71a7`. Originals remain at their original repository paths. These copies do not auto-sync.
 
-- Treat the original `YOMA_ROSTER.js` as the gameplay identity/stat source of truth until a deliberate migration is designed.
-- The copied procedural Yōma builder is not a replacement for the authoring-time creature pipeline.
-- The generation service produces authoring assets; runtime combat continues to use existing runtime authorities.
-- Editing these copies alone does not change the live game. Integrate approved outputs explicitly.
-
-## Copy manifest
-
-| Consolidated copy | Original source |
-|---|---|
-| `runtime/yoma/YOMA_BATTLE_ADAPTER.js` | `Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_BATTLE_ADAPTER.js` |
-| `runtime/yoma/YOMA_ENCOUNTER_AUTHORITY.js` | `Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_ENCOUNTER_AUTHORITY.js` |
-| `runtime/yoma/YOMA_GENERATOR.js` | `Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_GENERATOR.js` |
-| `runtime/yoma/YOMA_INSTANCE_AUTHORITY.js` | `Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_INSTANCE_AUTHORITY.js` |
-| `runtime/yoma/YOMA_MANIFESTATION_AUTHORITY.js` | `Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_MANIFESTATION_AUTHORITY.js` |
-| `runtime/yoma/YOMA_ROSTER.js` | `Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js` |
-| `runtime/yoma/Yoma.md` | `Authorities/07_GAMEPLAY/COMBAT/Yoma/Yoma.md` |
-| `runtime/charm-yoma/CHARM_YOMA_AUTHORITY.js` | `Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_AUTHORITY.js` |
-| `runtime/charm-yoma/CHARM_YOMA_PARTICIPANT_ADAPTER.js` | `Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PARTICIPANT_ADAPTER.js` |
-| `runtime/charm-yoma/CHARM_YOMA_PROFILE.js` | `Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js` |
-| `runtime/charm-yoma/CharmYomas.md` | `Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CharmYomas.md` |
-| `docs/CREATURE_GENERATION_PIPELINE.md` | `Authorities/10_GENERATION/CREATURE_GENERATION_PIPELINE.md` |
-| `docs/GENERATION_SERVICE_README.md` | `Authorities/10_GENERATION/SERVICE/README.md` |
+- Original gameplay authorities remain authoritative for runtime behavior.
+- The generation pipeline is an authoring-time asset workflow, not a replacement for encounter or combat logic.
+- Lore informs design but does not override gameplay values.
+- Procedural output does not establish canonical creature identity, stats or skills.
+- Unresolved contradictions are documented rather than silently reconciled.
