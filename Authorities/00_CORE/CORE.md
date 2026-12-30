@@ -1,3 +1,13 @@
+## Designer-to-Performance map loading — CORE_ENTRY 1.9.206 / GEOMETRY 1.6.11
+
+CORE keeps runtime code and map data on independent branch sources. The Performance launch pairs `xanaduRef=Performance/garbage-collection` with `mapSource=Designer/map-suite`. CORE reads the Designer `catalogue.json` for legacy BMP registrations and discovers every `.xmap` archive in the same Designer MAPS directory. Each XMAP is parsed by the existing Dungeon Builder parser and all of its floors are registered in the ordinary session map ledger. Legacy BMP entries continue through the catalogue's declared sidecar format and existing map ledger.
+
+The directory discovery request is mandatory: an unavailable or malformed listing fails startup rather than presenting only the legacy BMP catalogue as a complete inventory. A listing at the GitHub Contents API's 1,000-entry limit is rejected rather than treated as complete. Each discovered archive must download and parse successfully, and filename/internal dungeon identity plus floor-ID collisions are checked before ledger registration.
+
+CORE retains parsed XMAP archives in the runtime asset registry. Dungeon/floor transition loading passes the registered archive into Geometry Authority, so it does not refetch the XMAP from the Performance code branch. Geometry receives the configured Designer MAPS base for both XMAP archive resolution and legacy `.dungeon` / `.bmp` / sidecar loading. Direct legacy BMP destination loads also use that same map-source base. The production parser and World/Geometry construction path remain unchanged; the optional Map Runtime Bridge is not involved.
+
+This update does not change map format or require a catalogue entry for XMAP. Legacy BMP maps remain catalogue-registered. No map-specific IDs, test-only maps, alternate renderer, or Main fallback are used. CORE_ENTRY: **1.9.206**. GEOMETRY_AUTHORITY: **1.6.11**. Source-level wiring and branch references were inspected; browser/gameplay loading was not run in this pass.
+
 ## XMAP reader recovery diagnostics — CORE_ENTRY 1.9.205
 
 CORE logs structured warnings returned by the Performance-side Dungeon Builder when an XMAP floor contains an invalid door-deception overlay that can be safely omitted without discarding the floor. Each warning includes the archive filename, floor ID, target, deception state, observed edge type, and observed segment count. The ordinary door edge and other valid floor data remain loaded. This is diagnostic reporting for the narrow XMAP recovery path; it does not weaken direct mapdata validation or change Designer-authored files.
