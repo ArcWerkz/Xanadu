@@ -1438,7 +1438,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
                 throw new Error('[XANADU] Map "' + mapId + '" belongs to an XMAP dungeon but its catalogue entry is not marked xmap.');
             }
             const archiveUrl = new URL(manifest.xmap, MAPS_RAW_BASE);
-            const archiveResponse = await fetch(archiveUrl);
+            const archiveResponse = await fetch(archiveUrl, { cache: "no-store" });
             if (!archiveResponse.ok) {
                 throw new Error('[XANADU] XMAP archive "' + manifest.xmap + '" could not be loaded (HTTP ' + archiveResponse.status + ").");
             }
