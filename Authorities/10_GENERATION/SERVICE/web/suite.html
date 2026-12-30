@@ -104,7 +104,8 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
 }
 
 
-.meta-shelf{padding:8px 6px;gap:6px;border-right:1px solid var(--line);background:#101923;display:flex;flex-direction:column;overflow:auto;min-width:0}.meta-shelf-list{display:flex;flex-direction:column;gap:5px}.meta-shelf-card{width:100%;min-height:46px;border:1px solid #344454;border-radius:6px;background:#17232e;color:#c6d3df;text-align:left;padding:6px;font-size:9px;cursor:pointer}.meta-shelf-card:hover{border-color:var(--accent);background:#1d303b}.meta-shelf-empty{font-size:8px;color:#8092a4;line-height:1.4;padding:4px}.symmetry-controls{display:flex;align-items:center;gap:3px}.symmetry-controls button{font-size:9px;padding:4px 7px}.meta-mode-active{border-color:var(--accent)!important;color:#bcebf0!important;background:#223441!important}\n.viewport-tools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:auto}.viewport-tools button{padding:6px 10px;font-size:10px;box-shadow:0 3px 12px #0009;background:#17232e;border-color:#405365}
+.meta-shelf{padding:8px 6px;gap:6px;border-right:1px solid var(--line);background:#101923;display:flex;flex-direction:column;overflow:auto;min-width:0}.meta-shelf-list{display:flex;flex-direction:column;gap:5px}.meta-shelf-card{width:100%;min-height:46px;border:1px solid #344454;border-radius:6px;background:#17232e;color:#c6d3df;text-align:left;padding:6px;font-size:9px;cursor:pointer}.meta-shelf-card:hover{border-color:var(--accent);background:#1d303b}.meta-shelf-empty{font-size:8px;color:#8092a4;line-height:1.4;padding:4px}.symmetry-controls{display:flex;align-items:center;gap:3px}.symmetry-controls button{font-size:9px;padding:4px 7px}.meta-mode-active{border-color:var(--accent)!important;color:#bcebf0!important;background:#223441!important}
+.viewport-tools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:auto}.viewport-tools button{padding:6px 10px;font-size:10px;box-shadow:0 3px 12px #0009;background:#17232e;border-color:#405365}
 </style>
 </head>
 <body>
@@ -185,7 +186,8 @@ let YOMA_GENERATOR=null;
 let getAllYomaDefinitions=null;
 const $=id=>document.getElementById(id);
 let renderer,scene,camera,controls,rigGroup,constructionGroup,fusionGroup=null,transformControls,selectedPrimitive=null,wireframeAllEnabled=false,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;
-let selectedSculptMesh=null,selectedMetaObject=null,metaGroup=null,metaSerial=0,metaSculptMode=false;\nconst recentMetaShapes=[],symmetryAxes={x:false,y:false,z:false};
+let selectedSculptMesh=null,selectedMetaObject=null,metaGroup=null,metaSerial=0,metaSculptMode=false;
+const recentMetaShapes=[],symmetryAxes={x:false,y:false,z:false};
 let vertexEditMode=false,meshEditMode="vertex",vertexHandleGroup=null,selectedVertexHandle=null,vertexHandleGeometry=null,vertexHandleMaterial=null;
 let primitiveSerial=0,sculptMode=null,sculpting=false,sculptLastPoint=null,sculptBrush=null;
 const MAX_SUBDIVISION_LEVEL=3;
