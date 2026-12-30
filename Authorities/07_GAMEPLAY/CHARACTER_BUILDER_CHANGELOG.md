@@ -11,6 +11,7 @@
 
 ## 0.2.0 — 2026-12-29
 - Reworked the existing Character Builder around a versioned structured character-card contract.
+- Kept Brawler Pummel on the Player Action Command route rather than granting it as a class-sourced skill.
 - Added canonical Player class selection and class-filtered Skill Pool references with source ownership.
 - Replaced free-text starting stats with numeric base WIT, SOUL, HUMANITY, and MIGHT fields; separated optional HP / MP overrides.
 - Added structured equipment ID / quantity references and class-bound canonical Companion references.
