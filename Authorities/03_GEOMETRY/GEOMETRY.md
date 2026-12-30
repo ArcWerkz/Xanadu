@@ -1,3 +1,19 @@
+## Authored False Door candle requirements — runtime contract
+
+
+
+- A `falseDoor` deception may include `candleRequirements: { mode: "all" | "sequence", candles: [placementTarget, ...] }`. Each placement target must identify an authored `falseCandle` state using the full `p:x,z,slot,direction,type` target key.
+
+- The False Door owns the link list. A candle may appear in no more than one False Door's list. `all` mode requires every listed candle to be extinguished, in any order. `sequence` mode requires the listed order; a wrong activation relights every candle in that door's list and clears their persisted extinguished state.
+
+- Unlinked False Candles retain their existing chest/Stalker event behavior. Doors without an authored requirement list do not acquire candles through proximity or random selection.
+
+- Dungeon Builder **1.7.15** validates the contract; CORE evaluates it at runtime. The current Designer UI/serialization does not yet expose the link list or mode, so authored records currently require a compatible sidecar source rather than the Designer workflow.
+
+- Source inspection only; browser and gameplay behavior remain unverified.
+
+
+
 ## Dungeon Map Designer Settings panel repair
 
 - The Settings sidebar is an explicit workspace overlay controlled by its `aria-hidden` state; opening, closing, and Escape dismissal now share one state setter so visibility and the button's expanded state cannot drift apart.
