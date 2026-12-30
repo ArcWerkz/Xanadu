@@ -69,23 +69,25 @@ The GitHub Pages workshop is a browser-based 3D creature authoring environment b
 The workspace uses compact, draggable tool modules inspired by desktop creative applications. The Creature Source and Material / Texture modules are collapsible and can be repositioned with the other toolboxes. Tool modules reorder by dragging their grip; the toolbox row wraps and flexes to available width. Source and texture modules also have native resize handles, subject to their CSS layout bounds.
 
 - **Creature Source** — choose an available runtime Yōma builder and load its procedural creature into the viewport.
-- **Primitives** — add sphere, box, and cylinder construction meshes.
-- **Transform** — select and move, rotate, or scale the selected object; X, Y, and Z scale values can be edited independently.
-- **Mesh** — toggle wireframe guides on the selected primitive or all rig meshes; change primitive resolution, inspect vertex and face counts, edit vertices, edges, or faces, smooth indexed geometry, subdivide, and build a surface proxy when a rig is available.
-- **Sculpt** — use Push, Pull, and Clay brush modes on the selected primitive. Brush radius and strength are adjustable.
-- **Surface** — combine construction primitives into a separate Marching Cubes fused surface. The source primitives remain available for further editing.
+- **Primitives** — add sphere, box, and cylinder staging meshes; these remain construction props for the fusion workflow.
+- **Meta Objects** — add independent Meta Sphere, Meta Box, and Meta Cylinder surfaces. Meta objects have their own selection and transform controls, and the shelf retains the five most recently used meta-shape types for quick duplication.
+- **Transform** — select and move, rotate, or scale construction primitives and meta objects; X, Y, and Z scale values can be edited independently.
+- **Mesh** — toggle wireframe guides; inspect vertex and face counts; edit vertices, edges, or faces across the selected mesh surface; smooth indexed geometry, subdivide, and build a surface proxy when a rig is available.
+- **Sculpt** — use Push, Pull, and Clay brush modes on the fused surface. Select a meta object and enter **Meta Sculpt** to use the same cursor brush directly on that object. Brush radius and strength are adjustable.
+- **Symmetry** — toggle X, Y, and Z mirror axes; sculpt strokes are reflected across enabled local axes.
+- **Surface** — combine staging primitives and meta objects into a separate Marching Cubes fused surface. The source objects remain available for further editing.
 - **Material / Texture** — assign local base-color, normal, roughness, metallic, and ambient-occlusion map files to the current target.\n- **UV Editor** — open the docked UV extractor/editor independently from the header button; inspect existing UV triangles and apply/reset U/V scale and offset on the current target.
 - **File controls** — export rig JSON or a binary GLB, or start a new authoring session.
 
 ### Primitive and mesh workflow
 
 1. Load a procedural creature or add a construction primitive.
-2. Select a primitive in the viewport.
+2. Select a staging primitive or meta object in the viewport.
 3. Use Transform to position, rotate, and scale it.
 4. Set the side/resolution value when creating a primitive. Changing resolution with a primitive selected rebuilds that primitive's geometry while retaining its transform and material.
 5. Use vertex, edge, or face edit mode to move the corresponding handles. Edge and face handles move their associated source vertices.
 6. Apply Smooth or one subdivision step to refine supported geometry. Subdivision is capped at three levels.
-7. Use Push, Pull, or Clay to displace the selected mesh with a soft brush falloff.
+7. Use Push, Pull, or Clay on a fused surface, or enter Meta Sculpt to edit a selected meta object with the cursor brush. Enable X, Y, or Z symmetry to mirror the stroke.
 8. Optionally fuse construction volumes into a separate generated surface. Clear the fused result to rebuild it from the still-editable source primitives.
 9. Toggle Wire Selected for the active construction primitive, or Wire All to show/hide mesh-edge overlays across the current rig and construction meshes. Overlays follow transforms and are rebuilt after supported geometry edits.\n10. Export the current authoring scene as GLB.
 
@@ -93,10 +95,13 @@ Mesh statistics are read from the selected geometry's actual position and index 
 
 ### Current implementation notes and limits
 
-- Primitive geometry and fused surfaces are separate scene objects. Fusion does not destroy or replace the source primitives.
+- Primitive staging meshes, independent meta objects, and fused surfaces are separate scene objects. Fusion does not destroy or replace its source objects.
+- Meta Sphere, Meta Box, and Meta Cylinder are individual Marching Cubes surfaces. The recent-meta shelf stores the five most recently used meta-shape types for one-click duplication.
+- Vertex mode places a handle at every unique surface position; coincident triangle-corner positions share one handle so a single edit moves the full welded position set.
+- Symmetry is a sculpt-brush mirror across the selected object's local X, Y, and/or Z axis.
 - Marching Cubes currently approximates each source primitive as a rounded metaball volume; it is not an exact signed-distance union.
 - Vertex, edge, and face editing are direct geometry-position edits. Edge/face operations are local handle-based translations, not a complete polygon-modeling or edge-loop system.
-- Box geometry can contain duplicated face-corner vertices, so editing a displayed vertex handle may affect only that face's copy.
+- Vertex handles merge coincident positions for editing, but the underlying mesh may still contain split or duplicated vertices at UV and normal boundaries.
 - Smoothing requires indexed geometry. It is a simple Laplacian pass, not a production smoothing or remeshing system.
 - Subdivision is limited to three levels to keep the prototype manageable.\n- Wireframe guides are generated from the current mesh topology and are viewport overlays; they do not modify source geometry or export as UV data. They are useful topology references, but are not UV islands, seams, or a generated UV layout.
 - Push, Pull, and Clay directly displace mesh vertices. Clay is normal-based surface displacement, not volumetric clay accumulation or voxel remeshing.
