@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-30  
 **Area:** Published browser page / source and map loading  
-**Status:** Open — repair scope recorded; implementation not yet performed  
+**Status:** Implementation committed; generated-index workflow execution and browser verification pending  
 **Target branch:** `Performance/garbage-collection`
 
 ## Problem
@@ -15,8 +15,8 @@ Map startup also depends on the GitHub Contents API to enumerate XMAP archives. 
 
 ### 1. Root `index.html` — branch discovery and selection
 
-- [ ] Remove the browser dependency on `api.github.com/repos/ArcWerkz/Xanadu/branches` for branch-list population.
-- [ ] Populate the selector with all seven currently verified repository branches:
+- [x] Remove the browser dependency on `api.github.com/repos/ArcWerkz/Xanadu/branches` for branch-list population.
+- [x] Populate the selector with all seven currently verified repository branches:
   - `Data/Hero`
   - `Designer/map-suite`
   - `Performance/garbage-collection`
@@ -24,28 +24,28 @@ Map startup also depends on the GitHub Contents API to enumerate XMAP archives. 
   - `feature/combat-runtime-prototype`
   - `feature/dungeon-direction-handles`
   - `main`
-- [ ] Preserve branch names exactly, including slashes.
-- [ ] Retain the current branch-selection interface and useful error reporting.
+- [x] Preserve branch names exactly, including slashes.
+- [x] Retain the current branch-selection interface and useful error reporting.
 - [ ] Remove the browser dependency on the GitHub commits API for resolving branch SHAs.
-- [ ] Resolve the selected branch to an immutable commit using a credential-free mechanism that works in the published browser page.
-- [ ] Preserve the purpose of `runtimeState.sourceCommit`.
-- [ ] Keep runtime module imports pinned to the resolved commit.
+- [x] Resolve the selected branch to an immutable commit using a credential-free mechanism that works in the published browser page.
+- [x] Preserve the purpose of `runtimeState.sourceCommit`.
+- [x] Keep runtime module imports pinned to the resolved commit.
 
 ### 2. `Authorities/00_CORE/CORE_ENTRY.js` — map discovery
 
-- [ ] Remove the GitHub Contents API directory-listing dependency for XMAP archive discovery.
-- [ ] Establish a reliable, credential-free way to discover available XMAP archives. The current map catalogue does not enumerate archive filenames, so this discovery mechanism must be specified rather than assumed.
-- [ ] Preserve existing XMAP parsing and validation.
-- [ ] Preserve map catalogue and dungeon registration behavior.
+- [x] Remove the GitHub Contents API directory-listing dependency for XMAP archive discovery.
+- [x] Establish a reliable, credential-free way to discover available XMAP archives. The current map catalogue does not enumerate archive filenames, so this discovery mechanism must be specified rather than assumed.
+- [x] Preserve existing XMAP parsing and validation.
+- [x] Preserve map catalogue and dungeon registration behavior.
 - [ ] Preserve legacy BMP and sidecar map formats.
-- [ ] Keep map-source selection separate from runtime-source selection.
+- [x] Keep map-source selection separate from runtime-source selection.
 
 ### 3. Source consistency
 
-- [ ] Keep the selected runtime branch and its resolved commit identifiable.
-- [ ] Preserve the existing `Performance/garbage-collection` → `Designer/map-suite` map-source relationship.
-- [ ] Prevent accidental mixing of runtime code and map data from unintended sources.
-- [ ] Keep public-source loading credential-free.
+- [x] Keep the selected runtime branch and its resolved commit identifiable.
+- [x] Preserve the existing `Performance/garbage-collection` → `Designer/map-suite` map-source relationship.
+- [x] Prevent accidental mixing of runtime code and map data from unintended sources.
+- [x] Keep public-source loading credential-free.
 
 ## Verification requirements
 
@@ -55,7 +55,7 @@ Map startup also depends on the GitHub Contents API to enumerate XMAP archives. 
 - [ ] Verify map catalogue and XMAP archive discovery/registration.
 - [ ] Verify legacy BMP and sidecar map loading.
 - [ ] Inspect browser console errors and failed network requests on the published page.
-- [ ] Update the relevant repository dossier/authority documentation and changelog to reflect the implemented behavior.
+- [x] Update the relevant repository dossier/authority documentation and changelog to reflect the implemented behavior.
 - [ ] Audit documentation against the resulting code and runtime behavior.
 
 ## Explicit exclusions
@@ -77,6 +77,10 @@ Map startup also depends on the GitHub Contents API to enumerate XMAP archives. 
 
 This ticket records the repair scope only. The XMAP archive discovery strategy remains an implementation decision that must be checked against the repository's existing specifications before code is changed.
 
+## Authorization
+
+**Approved:** 2026-12-30 — user authorized the generated source-index manifest and GitHub Actions workflow while retaining the restrictions: no new branch and no destructive processes without prior consent.
+
 ## Discoveries
 
 ### Addendum to the first ticket entry — architecture/specification conflict
@@ -95,3 +99,15 @@ Repository documentation review found that the requested removal of GitHub REST 
 **Scope impact:** This proposal adds a generated manifest and a GitHub Actions workflow to the files in scope. It is an architectural addition beyond the original ticket's direct file list.
 
 **Authorization:** Not yet authorized. Do not add the workflow/manifest or modify implementation files on the basis of this proposal until the user approves the scope expansion. No implementation changes were made during this discovery pass.
+
+
+## Implementation log
+
+**Logged:** 2026-12-30 12/30/2026, 01:15:30 PST (UTC−08:00)
+
+- Updated root `index.html` to read `source-index.json`; browser-side GitHub Branches and Commits API requests removed.
+- Updated `Authorities/00_CORE/CORE_ENTRY.js` to require the manifest-provided immutable map-source commit and XMAP inventory; browser-side Contents API directory discovery and fallback removed.
+- Added the generated source index and Actions workflow. The workflow is scoped to pushes/manual dispatch on the existing `Performance/garbage-collection` branch; it does not create or switch branches.
+- Updated CORE and World Branch Streaming documentation and root changelog.
+- CORE_ENTRY version: **1.9.208**.
+- Static source validation: pending final checks. Browser runtime and workflow execution: pending.
