@@ -414,17 +414,15 @@ function sculptAtPointer(event,first){
  });
  const normalAttr=geometry.getAttribute("normal"),stepStrength=strength*(sculptMode==="clay"?.012:.009);
  for(let i=0;i<position.count;i++){
-  const point=new THREE.Vector3().fromBufferAttribute(position,i);let distance=Infinity;
-  for(const center of brushCenters){const d=point.distanceTo(center);if(d<distance)distance=d}
-  if(distance>radius*1.35)continue;
-  const t=Math.max(0,1-distance/(radius*1.35));
-  const falloff=t*t*(3-2*t);
+  const point=new THREE.Vector3().fromBufferAttribute(position,i);let falloff=0;
+  for(const center of brushCenters){const distance=point.distanceTo(center);if(distance>radius*1.35)continue;const t=1-distance/(radius*1.35);falloff+=t*t*(3-2*t)}
+  falloff=Math.min(2.5,falloff);
   if(falloff<=0)continue;
   let direction;
   if(normalAttr)direction=new THREE.Vector3().fromBufferAttribute(normalAttr,i).normalize();
   else direction=hit.face.normal.clone().normalize();
   if(sculptMode==="push")direction.negate();
-  const delta=direction.multiplyScalar(stepStrength*falloff*dabs.length);
+  const delta=direction.multiplyScalar(stepStrength*falloff);
   point.add(delta);position.setXYZ(i,point.x,point.y,point.z);
  }
  position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();updateMeshStats(mesh);refreshMeshWireframe(mesh);if($("uv-panel").open)drawUVPreview();
