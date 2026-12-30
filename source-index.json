@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-30T11:34:38.072Z",
+  "generatedAt": "2026-12-30T12:44:34.142Z",
   "branches": {
     "Data/Hero": {
       "commit": "2c519ad7ec6060a1081eab5c119cb62f7cbc9c24",
@@ -32,9 +32,9 @@
       ]
     },
     "Designer/map-suite": {
-      "commit": "bbc26d9ad05f7463798baa044db037af275336e0",
+      "commit": "b753d5c032b7698d76496b76e975061bbaf91c5e",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "bbc26d9ad05f7463798baa044db037af275336e0",
+      "mapSourceCommit": "b753d5c032b7698d76496b76e975061bbaf91c5e",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "mapsize-test.xmap",
@@ -61,9 +61,9 @@
       ]
     },
     "Performance/garbage-collection": {
-      "commit": "56afd04d35dfbd5a4c7dc4b8cac2093bb5b08c8e",
+      "commit": "f599d1df1239db29d34001f9f96a04737634ba53",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "bbc26d9ad05f7463798baa044db037af275336e0",
+      "mapSourceCommit": "b753d5c032b7698d76496b76e975061bbaf91c5e",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "mapsize-test.xmap",
