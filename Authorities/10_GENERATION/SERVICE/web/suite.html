@@ -27,8 +27,8 @@ label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:7
 header{height:46px;padding:0 12px}
 header .top-actions{gap:5px}
 header .top-actions button{padding:5px 8px;font-size:10px;border-radius:5px}
-main{height:calc(100vh - 46px);grid-template-columns:116px 232px minmax(0,1fr)}
-main.authoring-collapsed{grid-template-columns:116px 30px minmax(0,1fr)}
+main{height:calc(100vh - 46px);grid-template-columns:116px 116px 232px minmax(0,1fr)}
+main.authoring-collapsed{grid-template-columns:116px 116px 30px minmax(0,1fr)}
 .primitive-shelf{padding:8px 6px;gap:6px}
 .shelf-heading{font-size:9px;padding:1px 3px 5px}
 .primitive-card{min-height:70px;gap:5px;border-radius:6px}
@@ -91,8 +91,8 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
 .bone-chip{font-size:9px;padding:3px 5px}
 .summary{font-size:10px}
 @media(max-width:650px){
- main{height:calc(100vh - 46px);grid-template-columns:88px 190px minmax(0,1fr)}
- main.authoring-collapsed{grid-template-columns:88px 30px minmax(0,1fr)}
+ main{height:calc(100vh - 46px);grid-template-columns:88px 88px 190px minmax(0,1fr)}
+ main.authoring-collapsed{grid-template-columns:88px 88px 30px minmax(0,1fr)}
  .primitive-shelf{padding:6px 4px;gap:5px}
  .primitive-card{min-height:60px}
  .primitive-icon{width:23px;height:23px}
@@ -104,7 +104,7 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
 }
 
 
-.viewport-tools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:auto}.viewport-tools button{padding:6px 10px;font-size:10px;box-shadow:0 3px 12px #0009;background:#17232e;border-color:#405365}
+.meta-shelf{padding:8px 6px;gap:6px;border-right:1px solid var(--line);background:#101923;display:flex;flex-direction:column;overflow:auto;min-width:0}.meta-shelf-list{display:flex;flex-direction:column;gap:5px}.meta-shelf-card{width:100%;min-height:46px;border:1px solid #344454;border-radius:6px;background:#17232e;color:#c6d3df;text-align:left;padding:6px;font-size:9px;cursor:pointer}.meta-shelf-card:hover{border-color:var(--accent);background:#1d303b}.meta-shelf-empty{font-size:8px;color:#8092a4;line-height:1.4;padding:4px}.symmetry-controls{display:flex;align-items:center;gap:3px}.symmetry-controls button{font-size:9px;padding:4px 7px}.meta-mode-active{border-color:var(--accent)!important;color:#bcebf0!important;background:#223441!important}\n.viewport-tools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:auto}.viewport-tools button{padding:6px 10px;font-size:10px;box-shadow:0 3px 12px #0009;background:#17232e;border-color:#405365}
 </style>
 </head>
 <body>
@@ -117,6 +117,7 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
  <div class="primitive-card" draggable="true" data-primitive="cylinder" title="Drag cylinder into the 3D scene"><span class="primitive-icon cylinder"></span><strong>Cylinder</strong></div>
  <div class="shelf-hint">Drag a shape into the viewport to place it. Select it to transform, edit, or sculpt.</div>
 </aside>
+<aside class="meta-shelf" aria-label="Recent meta objects"><div class="shelf-heading">Recent Meta</div><div id="meta-recent-list" class="meta-shelf-list"><div class="meta-shelf-empty">Your five most recent meta objects will appear here.</div></div><div class="shelf-hint">Select a recent shape to add another copy. Meta objects remain independently movable and sculptable.</div></aside>
 <aside class="authoring-sidebar" id="authoring-sidebar" aria-label="Creature source and materials">
  <div class="authoring-sidebar-head"><span>AUTHORING</span><button id="toggle-authoring-sidebar" type="button" aria-expanded="true" title="Collapse authoring panel">Collapse</button></div>
  <nav class="authoring-tabs" role="tablist" aria-label="Authoring panels"><button class="authoring-tab active" type="button" role="tab" aria-selected="true" data-authoring-tab="source-panel">Creature Source</button><button class="authoring-tab" type="button" role="tab" aria-selected="false" data-authoring-tab="texture-panel">Materials</button><button class="authoring-tab" type="button" role="tab" aria-selected="false" data-authoring-tab="uv-panel">UV Editor</button></nav>
@@ -158,7 +159,7 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
   <div class="tabs">
    <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Transform" title="Drag to rearrange">⠿</span><span class="toolbox-label">Transform</span><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="delete-primitive" disabled>Delete</button><label class="axis-scale">X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label><label class="axis-scale">Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label><label class="axis-scale">Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label></div>
    <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Mesh" title="Drag to rearrange">⠿</span><span class="toolbox-label">Mesh</span><button id="wireframe-selected" class="tab" disabled title="Toggle wireframe on selected primitive">Wire Selected</button><button id="wireframe-all" class="tab" title="Toggle wireframe on all visible rig meshes">Wire All</button><label class="axis-scale">Sides <input id="mesh-resolution" type="number" min="3" max="32" step="1" value="8" style="width:42px"></label><span id="mesh-stats" class="field-hint">No selection</span><button id="vertex-edit" class="tab" disabled>Vertex</button><button id="edge-edit" class="tab" disabled>Edge</button><button id="face-edit" class="tab" disabled>Face</button><button id="subdivide-mesh" disabled>Subdivide +</button><button id="proxy-build" disabled>Build proxy</button><span id="subdivision-level" class="field-hint">Level 0</span><button id="smooth-mesh" disabled>Smooth</button></div>
-   <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Sculpt" title="Drag to rearrange">⠿</span><span class="toolbox-label">Sculpt</span><button id="sculpt-push" class="tab" disabled>Push</button><button id="sculpt-pull" class="tab" disabled>Pull</button><button id="sculpt-clay" class="tab" disabled>Clay</button><label class="axis-scale">Radius <input id="sculpt-radius" type="number" min="0.03" max="1.5" step="0.01" value="0.28" style="width:42px"></label><label class="axis-scale">Force <input id="sculpt-strength" type="number" min="0.01" max="1" step="0.01" value="0.18" style="width:42px"></label></div>
+   <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Sculpt" title="Drag to rearrange">⠿</span><span class="toolbox-label">Sculpt</span><button id="sculpt-push" class="tab" disabled>Push</button><button id="sculpt-pull" class="tab" disabled>Pull</button><button id="sculpt-clay" class="tab" disabled>Clay</button><button id="meta-sculpt-mode" class="tab" disabled title="Enter dedicated meta-object sculpt mode">Meta Sculpt</button><div class="symmetry-controls"><span class="toolbox-label">Sym</span><button id="sym-x" type="button" aria-pressed="false">X</button><button id="sym-y" type="button" aria-pressed="false">Y</button><button id="sym-z" type="button" aria-pressed="false">Z</button></div><label class="axis-scale">Radius <input id="sculpt-radius" type="number" min="0.03" max="1.5" step="0.01" value="0.28" style="width:42px"></label><label class="axis-scale">Force <input id="sculpt-strength" type="number" min="0.01" max="1" step="0.01" value="0.18" style="width:42px"></label></div>
    <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Surface" title="Drag to rearrange">⠿</span><span class="toolbox-label">Surface</span><button id="fuse-volumes" disabled>Fuse</button><label class="axis-scale">Resolution <input id="fusion-resolution" type="number" min="24" max="96" step="4" value="48" style="width:42px"></label><label class="axis-scale">Tightness <input id="fusion-tightness" type="number" min="0.25" max="1.5" step="0.05" value="0.65" style="width:42px" title="Lower values hug source primitives more tightly"></label><button id="clear-fusion" disabled>Clear</button></div>
   </div><span id="model-meta" class="muted">No generated rig</span>
  </div><div class="viewport"><canvas id="scene" aria-label="Interactive perspective 3D viewport"></canvas><div class="viewport-tools"><button id="turntable-toggle" type="button" aria-pressed="false" title="Toggle automatic turntable rotation">Turntable: Off</button></div><div class="empty-view" id="empty"><div><strong>3D turntable</strong><span class="muted">Load an existing procedural Yōma or generate a rig from a reference.<br>Drag to orbit · scroll to zoom · right-drag to pan.</span></div></div><div class="view-hud">PERSPECTIVE · RIG BLOCKOUT</div><div class="view-bottom">X LEFT · Y UP · Z FORWARD</div></div>
@@ -184,7 +185,7 @@ let YOMA_GENERATOR=null;
 let getAllYomaDefinitions=null;
 const $=id=>document.getElementById(id);
 let renderer,scene,camera,controls,rigGroup,constructionGroup,fusionGroup=null,transformControls,selectedPrimitive=null,wireframeAllEnabled=false,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;
-let selectedSculptMesh=null;
+let selectedSculptMesh=null,selectedMetaObject=null,metaGroup=null,metaSerial=0,metaSculptMode=false;\nconst recentMetaShapes=[],symmetryAxes={x:false,y:false,z:false};
 let vertexEditMode=false,meshEditMode="vertex",vertexHandleGroup=null,selectedVertexHandle=null,vertexHandleGeometry=null,vertexHandleMaterial=null;
 let primitiveSerial=0,sculptMode=null,sculpting=false,sculptLastPoint=null,sculptBrush=null;
 const MAX_SUBDIVISION_LEVEL=3;
@@ -291,7 +292,7 @@ function init3D(){
  const rim=new THREE.DirectionalLight(0x6abacb,1.2);rim.position.set(-4,2,-3);scene.add(rim);
  const grid=new THREE.GridHelper(3,30,0x526779,0x263541);grid.position.y=-.65;scene.add(grid);
  rigGroup=new THREE.Group();scene.add(rigGroup);
- constructionGroup=new THREE.Group();constructionGroup.name="PRIMITIVE_CONSTRUCTION";rigGroup.add(constructionGroup);fusionGroup=new THREE.Group();fusionGroup.name="FUSED_SURFACE";rigGroup.add(fusionGroup);
+ constructionGroup=new THREE.Group();constructionGroup.name="PRIMITIVE_CONSTRUCTION";rigGroup.add(constructionGroup);metaGroup=new THREE.Group();metaGroup.name="META_OBJECTS";rigGroup.add(metaGroup);fusionGroup=new THREE.Group();fusionGroup.name="FUSED_SURFACE";rigGroup.add(fusionGroup);
  transformControls=new TransformControls(camera,canvas);scene.add(transformControls.getHelper());
  vertexHandleGroup=new THREE.Group();vertexHandleGroup.name="VERTEX_EDIT_HANDLES";scene.add(vertexHandleGroup);
  vertexHandleGeometry=new THREE.SphereGeometry(.012,8,6);vertexHandleMaterial=new THREE.MeshBasicMaterial({color:0xffd36a,depthTest:false});
