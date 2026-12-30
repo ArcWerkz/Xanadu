@@ -1,3 +1,9 @@
+## Designer map publication and Performance consumption
+
+Designer owns the authored files in this directory. Publish a complete dungeon as one `.xmap` archive; the runtime discovers each archive from the MAPS directory and registers every floor from its archive contents without a `catalogue.json` entry. Legacy `.bmp` maps remain registered through `catalogue.json`, which declares the sidecar format and optional dungeon membership. Their `.mapdata` or `.objects.json` sidecars and any legacy `.dungeon` manifests are read from this same Designer branch.
+
+For pre-promotion validation, the Performance launcher selects `Performance/garbage-collection` for runtime code and `Designer/map-suite` for map data. CORE and Geometry use that map source for discovery, archive/floor loading, and legacy BMP/sidecar reads. Loading is read-only; it does not write to Designer or promote map data to Main. The normal Dungeon Builder parser and Geometry/World runtime path remain authoritative.
+
 ## Designer-authored deceptive states and candle links
 
 False Door candle requirements are edited from the selected door's Object state properties in the Map Designer. The designer manually selects the False Candle placements and chooses `all` or `sequence`; each candle can be linked to at most one door. XMAP/mapdata preserves the link list using `candleRequirement` records, which the Builder validates and CORE evaluates. Selection movement and erasure keep door/wall deception records attached to their owning geometry. Browser interaction and XMAP round-trip verification remain outstanding.
