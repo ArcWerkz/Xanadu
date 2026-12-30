@@ -1,6 +1,6 @@
 # Map Loading Pipeline — Update Plan
 
-**Status:** Planning record; implementation work has not yet begun from this plan.  
+**Status:** Implemented on `Performance/garbage-collection`; Designer remains the read-only map-data source.  
 **Authoring branch:** `Designer/map-suite`  
 **Runtime validation branch:** `Performance/garbage-collection`  
 **Promotion destination:** `main`  
@@ -315,3 +315,52 @@ When implementation begins, report each pass using this structure:
 8. **Outstanding issues** — concrete remaining work only.
 
 Do not label the pipeline complete while any required stage remains unimplemented or unverified.
+
+
+---
+
+## 7. Implementation record — 2026-12-30
+
+The Designer → Performance map-loading path described above has been implemented in the Performance runtime.
+
+### Implemented behavior
+
+1. The root launcher continues to select Performance runtime code and Designer map data independently.
+2. CORE loads the Designer MAPS catalogue for legacy BMP registrations and discovers `.xmap` archives directly from the Designer MAPS directory.
+3. XMAP archives are parsed with the existing Dungeon Builder parser. Every floor is registered in the ordinary session map ledger, and the parsed archive is retained in the runtime asset registry.
+4. An unavailable or invalid MAPS directory response now fails map registration instead of silently continuing with only legacy catalogue maps. A directory listing that reaches the GitHub Contents API's 1,000-entry limit is rejected rather than treated as complete.
+5. CORE passes the configured Designer MAPS base to Geometry Authority for dungeon/floor loading and standalone BMP destination loading.
+6. Geometry reuses the XMAP archive already parsed and registered by CORE. It does not refetch the archive relative to the Performance module URL.
+7. Legacy `.dungeon` manifests, `.bmp` terrain, `.mapdata`, and `.objects.json` sidecars resolve against the same configured Designer MAPS base.
+8. The existing Dungeon Builder parser and existing Geometry/World construction path remain in use. No map-specific IDs, test-only maps, alternate renderer, new map format, catalogue registration requirement for XMAP, or Main fallback were introduced.
+
+### Files changed
+
+**Performance/garbage-collection**
+- `Authorities/00_CORE/CORE_ENTRY.js` — CORE_ENTRY **1.9.205 → 1.9.206**.
+- `Authorities/03_GEOMETRY/GEOMETRY_AUTHORITY.js` — GEOMETRY_AUTHORITY **1.6.10 → 1.6.11**.
+- `Authorities/00_CORE/CORE.md` — documented source pairing, discovery, archive handoff, BMP path, and failure behavior.
+- `Authorities/03_GEOMETRY/GEOMETRY.md` — documented configured map-source propagation through Geometry.
+- `Authorities/03_GEOMETRY/MAPS/README.md` — documented both XMAP and legacy BMP production paths.
+- `CHANGELOG.md` — recorded the implementation and Authority versions.
+
+**Designer/map-suite**
+- This plan — implementation status and exact implementation record.
+
+### Source-level checks
+
+- Confirmed the root launch page pairs `Performance/garbage-collection` runtime code with `Designer/map-suite` map data.
+- Confirmed Designer's current MAPS directory contains XMAP archives and legacy BMP files, and confirmed the Designer catalogue entries and declared sidecar formats.
+- Confirmed CORE's catalogue, archive discovery, archive parsing, floor registration, and retained archive registry use the selected map source.
+- Confirmed CORE passes the registered archive and Designer MAPS base into Geometry for dungeon/floor transitions.
+- Confirmed Geometry resolves legacy BMP, mapdata, object sidecars, and dungeon manifests against the supplied map-source base.
+- Confirmed directory-discovery failures no longer produce a successful partial inventory.
+- Confirmed no files were changed on Main and no new branch was created.
+
+### Runtime execution
+
+The source and branch wiring were inspected through the repository. Browser startup, live cross-branch fetch, map selection, and in-game floor transition execution were not run in this implementation pass. No live-gameplay result is claimed.
+
+### Completion status
+
+The code path for loading Designer XMAP and catalogue-registered BMP map data into the Performance runtime is implemented. Runtime execution remains the final environment-level check; it is not represented as having passed.
