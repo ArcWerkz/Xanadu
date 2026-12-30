@@ -155,12 +155,12 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
       </label>
       <p class="propertyNote">Setting either field to a specific value guarantees an accessory in this chest. Random leaves that property to runtime selection; if both fields are Random, the chest uses the normal 20% accessory drop chance.</p>
     </section>
-    <section class="propertyGroup" id="advancedObjectProperties">
-      <h2>Advanced · Falsifier state</h2>
-      <div id="falsifierTarget" class="propertyEmpty">Select an object, door edge, or wall profile to edit its state.</div>
-      <label>Appended state
-        <select id="falsifierState" disabled data-tip="Apply a supported deceptive state to the selected object, door edge, or wall profile.">
-          <option value="">No appended state</option>
+    <section class="propertyGroup" id="objectStateProperties">
+      <h2>Object state</h2>
+      <div id="falsifierTarget" class="propertyEmpty">Select a placed object, door edge, or wall profile to inspect its state.</div>
+      <label>State
+        <select id="falsifierState" disabled data-tip="Edit the selected object or structure state.">
+          <option value="">No special state</option>
           <option value="falseWall">False Wall</option>
           <option value="falseDoor">False Door</option>
           <option value="falseCandle">False Candle</option>
@@ -171,10 +171,10 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
         </select>
       </label>
       <div class="panelActions">
-        <button class="action" id="applyFalsifier" type="button" disabled>APPLY STATE</button>
-        <button class="action" id="clearFalsifier" type="button" disabled>CLEAR STATE</button>
+        <button class="action" id="applyFalsifier" type="button" disabled>SAVE OBJECT STATE</button>
+        <button class="action" id="clearFalsifier" type="button" disabled>CLEAR OBJECT STATE</button>
       </div>
-      <p id="falsifierHelp" class="propertyNote">Existing Falsifier validation is retained. Unsupported object/state combinations cannot be applied.</p>
+      <p id="falsifierHelp" class="propertyNote">Select an object in Selection mode. Its supported state is edited here.</p>
     </section>
     <section class="propertyGroup" id="otherEditingProcesses">
       <h2>Other editing processes</h2>
@@ -440,7 +440,7 @@ function updateFacingFromPointer(event){if(!facingDrag)return;const rect=canvas.
 function renderTransitionRegistry(){syncActiveFloor();const list=document.getElementById("transitionList");if(!list)return;list.innerHTML="";const items=floorLayers.flatMap((f,i)=>[...f.transitions.values()].map(t=>({...t,floorIndex:i})));if(!items.length){list.textContent="No transitions placed.";return;}for(const t of items){const b=document.createElement("button");b.type="button";b.className="transitionItem"+(t.id===selectedTransitionId?" selected":"");b.textContent=t.id+" · "+t.kind.toUpperCase()+" · floor "+(t.floorIndex+1)+(t.destination?" → "+(t.destination.mapId||"map"):(t.kind==="area"?" · local portal pair":" · paired stair"))+(transitionUsesFacing(t)?" · "+(t.facing||"north"):"");b.dataset.tip=(t.kind==="area"?"Area Portal Pair · either endpoint activates":t.kind==="up"?"UP Stair":"DN Stair")+" · floor "+(t.floorIndex+1)+(transitionUsesFacing(t)?" · facing "+(t.facing||"north"):" · omnidirectional")+(t.destination?" · destination assigned":(t.kind==="area"?" · local paired endpoints":" · adjacent-floor pair"))+". Select to edit.";b.addEventListener("click",()=>{selectedTransitionId=t.id;if(t.floorIndex!==activeFloorIndex)loadFloor(t.floorIndex);document.getElementById("destMap").value=t.destination?.mapId||"";document.getElementById("destFloor").value=t.destination?.floor==null?"":t.destination.floor+1;document.getElementById("destTransition").value=t.destination?.transitionId||"";render();});list.appendChild(b);}}
 
 function updateStatus(){
-  document.getElementById("status").textContent=width+" × "+height+" cells · "+(mode==="wall"?(active==="lineSegment"?"wall: smart trace · drag along grid points/edges": "wall: "+(wallSubtract?"subtract":active)+" · "+wallBrushSize+"×"+wallBrushSize):mode==="terrain"?"terrain: ":mode==="edge"?"edge: ":mode==="marker"?"marker: ":mode==="transition"?"transition: ":mode==="select"?"select objects":mode==="falsifier"?"falsifier select":"object: ")+(mode==="select"||mode==="wall"&&active==="lineSegment"?"":active);
+  document.getElementById("status").textContent=width+" × "+height+" cells · "+(mode==="wall"?(active==="lineSegment"?"wall: smart trace · drag along grid points/edges": "wall: "+(wallSubtract?"subtract":active)+" · "+wallBrushSize+"×"+wallBrushSize):mode==="terrain"?"terrain: ":mode==="edge"?"edge: ":mode==="marker"?"marker: ":mode==="transition"?"transition: ":mode==="select"?"select objects":mode==="falsifier"?"object state":"object: ")+(mode==="select"||mode==="wall"&&active==="lineSegment"?"":active);
 }
 function renderObjectProperties(){
   const label=document.getElementById("propertySelection"),typeSelect=document.getElementById("chestAccessoryType"),raritySelect=document.getElementById("chestAccessoryRarity");
@@ -1095,8 +1095,7 @@ canvas.addEventListener("pointerdown",e=>{
     canvas.setPointerCapture(e.pointerId);return;
   }
   const facingTarget=facingHandleHit(e);if(facingTarget){snapshot();facingDrag={pointerId:e.pointerId,...facingTarget};canvas.setPointerCapture(e.pointerId);return;}
-  if(mode==="falsifier"){selectFalsifierTarget(e);canvas.setPointerCapture(e.pointerId);return;}
-  if(mode==="select"){falsifierSelection=null;selectedPlacementKey=placementAt(e);const transitionId=selectedPlacementKey?null:transitionAt(e);if(transitionId)selectedTransitionId=transitionId;selectDrag=selectedPlacementKey?{pointerId:e.pointerId,key:selectedPlacementKey,startX:e.clientX,startY:e.clientY,moved:false,saved:false}:transitionId?{pointerId:e.pointerId,transitionId,startX:e.clientX,startY:e.clientY,moved:false,saved:false}:null;render();canvas.setPointerCapture(e.pointerId);return;}
+  if(mode==="select"){selectedPlacementKey=placementAt(e);const transitionId=selectedPlacementKey?null:transitionAt(e);if(transitionId)selectedTransitionId=transitionId;const selectedEdge=selectedPlacementKey||transitionId?null:(()=>{const p=pointerCell(e),key=edgeKey(p.x,p.y,p.side),value=edges.get(key);return value==="locked"||value==="unlocked"?{target:"e:"+key,kind:"edge",key,label:(value==="locked"?"Locked":"Unlocked")+" door edge at "+p.x+", "+p.y+" ("+p.side+")"}:null;})();const wallKey=selectedPlacementKey||transitionId||selectedEdge?null:wallProfileAt(e);falsifierSelection=selectedPlacementKey?{target:"p:"+selectedPlacementKey,kind:"placement",key:selectedPlacementKey,label:String(placements.get(selectedPlacementKey))+" at "+selectedPlacementKey.split(",").slice(0,2).join(", ")}:selectedEdge||(wallKey?{target:(walls.get(wallKey)?.kind==="segment"?"ws:"+[walls.get(wallKey).x1,walls.get(wallKey).z1,walls.get(wallKey).x2,walls.get(wallKey).z2].join(","):"w:"+wallKey),kind:walls.get(wallKey)?.kind==="segment"?"wallSegment":"wall",key:wallKey,label:"Wall at "+wallKey}:null);selectDrag=selectedPlacementKey?{pointerId:e.pointerId,key:selectedPlacementKey,startX:e.clientX,startY:e.clientY,moved:false,saved:false}:transitionId?{pointerId:e.pointerId,transitionId,startX:e.clientX,startY:e.clientY,moved:false,saved:false}:null;render();canvas.setPointerCapture(e.pointerId);return;}
   if(!(mode==="wall"&&active==="lineSegment"))snapshot();painting=true;canvas.setPointerCapture(e.pointerId);applyAt(e);
 });
 canvas.addEventListener("pointermove",e=>{if(lightDrag&&e.pointerId===lightDrag.pointerId){moveMapMapLightHandle(e);return;}if(facingDrag&&e.pointerId===facingDrag.pointerId){updateFacingFromPointer(e);return;}if(mode==="select"&&selectDrag&&e.pointerId===selectDrag.pointerId){if(!selectDrag.moved&&Math.hypot(e.clientX-selectDrag.startX,e.clientY-selectDrag.startY)>3)selectDrag.moved=true;if(selectDrag.moved){if(!selectDrag.saved){snapshot();selectDrag.saved=true;}if(selectDrag.transitionId){const p=pointerCell(e);if(!moveTransitionTo(selectDrag.transitionId,p.x,p.y))document.getElementById("status").textContent="The transition cannot move onto an occupied object or transition footprint.";render();}else moveSelectedPlacement(e);}return;}if(!painting||panning)return;applyAt(e);});
