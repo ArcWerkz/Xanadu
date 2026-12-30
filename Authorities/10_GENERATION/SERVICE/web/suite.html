@@ -159,7 +159,7 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
   <details class="texture-panel meta-curve-panel" id="meta-curve-panel" hidden><summary>Meta Curves / Shape Builder <span style="float:right;color:#8da0b3">▾</span></summary>
    <div class="texture-body">
     <div class="muted">Draw profiles on the 2D canvas, or pick a head mesh and draw facial forms directly on its surface.</div>
-    <div class="curve-buttons"><button type="button" id="curve-generate-head">Generate head</button><button type="button" id="curve-pick-anchor">Pick head anchor</button><button type="button" id="curve-draw-surface" disabled>Draw on head</button><button type="button" id="curve-stop-surface" disabled>Stop</button></div><div class="curve-stroke-list" id="curve-anchor-status">No head anchor selected.</div>
+    <div class="curve-buttons"><button type="button" id="curve-generate-head">Generate egg head</button><button type="button" id="curve-pick-anchor">Pick head anchor</button><button type="button" id="curve-draw-surface" disabled>Draw on head</button><button type="button" id="curve-stop-surface" disabled>Stop</button></div><div class="curve-stroke-list" id="curve-anchor-status">No head anchor selected.</div>
     <div class="curve-draw-wrap"><canvas id="meta-curve-canvas" width="640" height="480" aria-label="Draw curve profiles and shapes"></canvas></div>
     <div class="curve-actions"><button type="button" id="curve-mode-free" class="meta-mode-active">Free curve</button><button type="button" id="curve-mode-line">Line</button><button type="button" id="curve-mode-erase">Erase</button></div>
     <div class="curve-actions"><button type="button" id="curve-add-circle">+ Circle</button><button type="button" id="curve-add-ellipse">+ Ellipse</button><button type="button" id="curve-add-arc">+ Arc</button></div>
@@ -598,25 +598,29 @@ function installMetaCurveDrawing(){
 function setMetaCurveMode(mode){metaCurveMode=mode;["free","line","erase"].forEach(name=>$("curve-mode-"+name).classList.toggle("meta-mode-active",name===mode));}
 
 function generateMetaCurveHeadAnchor(){
- const template=YOMA_GENERATOR.get("kappa"),source=template.getObjectByName("HEAD");
- if(!source)throw new Error("The procedural Kappa template has no HEAD group.");
- const head=source.clone(true);
- head.name="CURVE_HEAD_ANCHOR";head.userData.isCurveHeadAnchor=true;
- head.traverse(object=>{
-  if(object.isMesh){
-   object.geometry=object.geometry.clone();
-   object.material=Array.isArray(object.material)?object.material.map(material=>material.clone()):object.material.clone();
-  }
- });
- head.position.set(0,0,0);head.rotation.set(0,0,0);head.scale.setScalar(1);
+ // A clean, standalone egg-shaped head proxy keeps the curve workflow independent
+ // of any creature roster, attached anatomy, or procedural character hierarchy.
+ const profile=[
+  new THREE.Vector2(0,-.48),new THREE.Vector2(.13,-.45),
+  new THREE.Vector2(.25,-.34),new THREE.Vector2(.34,-.16),
+  new THREE.Vector2(.37,.08),new THREE.Vector2(.34,.29),
+  new THREE.Vector2(.25,.43),new THREE.Vector2(.12,.49),
+  new THREE.Vector2(0,.50)
+ ];
+ const geometry=new THREE.LatheGeometry(profile,48);
+ geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
+ const material=new THREE.MeshStandardMaterial({color:0x9aabb6,roughness:.82,metalness:0.02});
+ const head=new THREE.Group();head.name="CURVE_HEAD_ANCHOR";head.userData.isCurveHeadAnchor=true;
+ const mesh=new THREE.Mesh(geometry,material);mesh.name="EGG_HEAD_SURFACE";mesh.castShadow=true;mesh.receiveShadow=true;
+ head.add(mesh);head.position.set(0,.48,0);
  rigGroup.add(head);metaCurveAnchor=head;metaCurveAnchorPickMode=false;
  metaCurveSurfaceStrokes.length=0;metaCurveSurfaceDrawMode=false;metaCurveSurfaceDrawing=false;
  head.updateMatrixWorld(true);
  const bounds=new THREE.Box3().setFromObject(head),center=bounds.getCenter(new THREE.Vector3());
  controls.target.copy(center);controls.update();
  updateMetaCurveAnchorUI();
- $("curve-status").textContent="Generated a procedural Kappa head anchor. Draw facial curves directly on its surface.";
- $("status").textContent="Procedural head generated for Meta Curves. It is a separate editable anchor object.";
+ $("curve-status").textContent="Generated a clean egg-shaped head anchor. Draw facial curves directly on its surface.";
+ $("status").textContent="Standalone egg head generated for Meta Curves. No creature model or attached geometry is loaded.";
  return head;
 }
 function updateMetaCurveAnchorUI(){
