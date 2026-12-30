@@ -1,3 +1,16 @@
+## Designer → Performance production map loading
+
+The Performance runtime loads map data from `Designer/map-suite` while its runtime code remains on `Performance/garbage-collection`. The root branch launcher supplies this pairing through `xanaduRef` and `mapSource`.
+
+Both supported production paths are retained:
+
+- **XMAP (`.xmap`)** — CORE discovers every `.xmap` archive in the Designer MAPS directory without a catalogue entry. Dungeon Builder parses each archive; CORE registers every ordered floor in the normal map ledger and retains the parsed archive for gameplay floor transitions and snapshots.
+- **Legacy BMP (`.bmp`)** — CORE reads Designer's `catalogue.json` and registers each declared BMP map. The catalogue's `sidecarFormat` determines whether `.mapdata`, `.objects.json`, or no sidecar is used. Legacy dungeon manifests and their BMP/sidecar files are resolved from Designer as well.
+
+The two paths use the same ordinary map-selection and Geometry/World construction flow. Geometry receives the selected Designer MAPS base from CORE, and XMAP floor transitions reuse the archive already parsed during startup. The loader does not refetch an XMAP or legacy BMP relative to the Performance module URL.
+
+A failed Designer directory request, invalid directory response, incomplete 1,000-entry Contents API listing, archive download, or archive parse fails map registration; CORE does not silently continue with a partial BMP-only inventory. XMAP floor IDs are checked against legacy catalogue IDs before the ledger is published. No map-specific loader path or Main-branch fallback is used.
+
 # Performance sandbox map source
 
 The production game parser remains the internal Dungeon Builder parser. It supports XMAP archives and legacy BMP with `.mapdata` / `.objects.json` sidecars. CORE can read the Designer branch's MAPS folder directly without making the optional bridge part of gameplay loading.
