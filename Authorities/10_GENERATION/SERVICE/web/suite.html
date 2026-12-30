@@ -123,7 +123,8 @@ function addPrimitive(kind){
 }
 function setTransformMode(mode){
  if(!transformControls)return;transformControls.setMode(mode);
- ["move","rotate","scale"].forEach(name=>$("tool-"+name).classList.toggle("active",name===mode));
+ const active=mode==="translate"?"move":mode;
+ ["move","rotate","scale"].forEach(name=>$("tool-"+name).classList.toggle("active",name===active));
 }
 function deleteSelectedPrimitive(){
  if(!selectedPrimitive)return;const target=selectedPrimitive;selectPrimitive(null);constructionGroup.remove(target);target.geometry.dispose();if(target.material)target.material.dispose();
