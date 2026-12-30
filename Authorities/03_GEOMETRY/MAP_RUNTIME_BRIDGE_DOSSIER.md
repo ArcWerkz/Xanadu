@@ -1,3 +1,11 @@
+## XMAP reader edge-context compatibility repair
+
+DUNGEON_BUILDER **1.7.15** fixes a cross-branch XMAP decode defect. `parseXmapBuffer` previously decoded the floor bitmap and called `parseMapDataText(record.mapdata, map.tiles)` without passing `map.edges`. Mapdata validation consequently received an empty edge list. False Door and Booby Trapped Door validation then calculated a door run without the authored red/green edge segments and rejected valid two-segment doors.
+
+The XMAP reader now calls `parseMapDataText(record.mapdata, map.tiles, map.edges)`. This preserves strict validation while supplying the exact edge context required by the validator. Designer-authored archives and mapdata are not rewritten. No XMAP or mapdata format version changed.
+
+Verification: source-level call-path inspection confirms the decoded bitmap edge list is now passed to the existing shared validator. Live browser startup, actual archive fetch, and full-map load verification remain outstanding.
+
 ## Designer MAPS folder access and production boundary
 
 The Designer branch remains the sole authorship authority for authored map files. CORE's internal Dungeon Builder parser remains the production parser. CORE_ENTRY **1.9.202** accepts an independent `mapSource` module URL query parameter; `mapSource=Designer/map-suite` points catalogue, XMAP directory discovery, manifests, BMP files, and sidecars at the Designer branch's `Authorities/03_GEOMETRY/MAPS/` folder while the game code continues loading from its configured runtime branch. With no override, the map source follows the runtime source ref. This is read-only source selection, not a new map-loading route.
