@@ -339,27 +339,22 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
             const horizontal=side==="N"||side==="S",line=horizontal?(side==="N"?z:z+1):(side==="W"?x:x+1),index=horizontal?x:z;
             const sameRun=mapEdges.filter(item=>{const dir=String(item.direction||"").toLowerCase(),isHorizontal=dir==="north"||dir==="south",fixed=dir==="north"?item.z:dir==="south"?item.z+1:dir==="west"?item.x:item.x+1;return item.type===edge?.type&&isHorizontal===horizontal&&fixed===line;}).map(item=>horizontal?item.x:item.z).sort((a,b)=>a-b);
             let left=index,right=index;while(sameRun.includes(left-1))left--;while(sameRun.includes(right+1))right++;const runWidth=right-left+1;
-undefined
+            const invalidDoorState = (entry.state === "blockedDoor" && (edge?.type !== "locked" || ![1,3].includes(runWidth))) ||
+                (entry.state === "magicallySealedDoor" && (edge?.type !== "unlocked" || ![1,3].includes(runWidth))) ||
+                (["falseDoor","boobyTrappedDoor"].includes(entry.state) && (!["locked","unlocked"].includes(edge?.type) || runWidth !== 2));
+            if (invalidDoorState && options.recoverInvalidDoorDeceptions === true) {
+                warnings.push(Object.freeze({ code: "INVALID_DOOR_DECEPTION_SKIPPED", severity: "warning", index, target, state: entry.state, edgeType: edge?.type || null, actualSegments: runWidth, message: "Skipped an invalid " + entry.state + " overlay; the underlying authored door edge remains available." }));
+                return null;
+            }
+            if (entry.state === "blockedDoor" && invalidDoorState) throw new TypeError("[XANADU] Blocked doors require exactly 1 red segment or 3 consecutive red segments.");
+            if (entry.state === "magicallySealedDoor" && invalidDoorState) throw new TypeError("[XANADU] Magically sealed doors require exactly 1 green segment or 3 consecutive green segments.");
+            if (["falseDoor","boobyTrappedDoor"].includes(entry.state) && invalidDoorState) throw new TypeError("[XANADU] Lockpickable doors require exactly 2 consecutive red or green segments.");
         }
         if(entry.state==="falseWall"){
             if(target.startsWith("w:")){if(parts.length!==2||!Number.isInteger(Number(parts[0]))||!Number.isInteger(Number(parts[1]))||!walls.some(wall=>wall.kind!=="segment"&&wall.x===Number(parts[0])&&wall.z===Number(parts[1])))throw new TypeError("[XANADU] False Wall must target an authored wall profile.");}
             else if(target.startsWith("ws:")){const coords=target.slice(3).split(",").map(Number);if(coords.length!==4||!coords.every(Number.isFinite)||!walls.some(wall=>wall.kind==="segment"&&[wall.x1,wall.z1,wall.x2,wall.z2].every((value,i)=>Math.abs(value-coords[i])<0.0001)))throw new TypeError("[XANADU] False Wall must target an authored Smart Trace segment.");}
             else throw new TypeError("[XANADU] Invalid False Wall target.");
         }
-        const invalidDoorState = (entry.state === "blockedDoor" && (edge?.type !== "locked" || ![1,3].includes(runWidth))) ||
-            (entry.state === "magicallySealedDoor" && (edge?.type !== "unlocked" || ![1,3].includes(runWidth))) ||
-            (["falseDoor","boobyTrappedDoor"].includes(entry.state) && !["locked","unlocked"].includes(edge?.type) || ["falseDoor","boobyTrappedDoor"].includes(entry.state) && runWidth !== 2);
-        if (invalidDoorState && options.recoverInvalidDoorDeceptions === true) {
-            warnings.push(Object.freeze({
-                code: "INVALID_DOOR_DECEPTION_SKIPPED", severity: "warning", index,
-                target, state: entry.state, edgeType: edge?.type || null, actualSegments: runWidth,
-                message: "Skipped an invalid " + entry.state + " overlay; the underlying authored door edge remains available."
-            }));
-            return null;
-        }
-        if (entry.state === "blockedDoor" && invalidDoorState) throw new TypeError("[XANADU] Blocked doors require exactly 1 red segment or 3 consecutive red segments.");
-        if (entry.state === "magicallySealedDoor" && invalidDoorState) throw new TypeError("[XANADU] Magically sealed doors require exactly 1 green segment or 3 consecutive green segments.");
-        if (["falseDoor","boobyTrappedDoor"].includes(entry.state) && invalidDoorState) throw new TypeError("[XANADU] Lockpickable doors require exactly 2 consecutive red or green segments.");
         return Object.freeze({ target, state: entry.state });
     }).filter(Boolean);
     if (new Set(deceptions.map(entry=>entry.target)).size !== deceptions.length) throw new Error("[XANADU] Duplicate deceptive object target.");
