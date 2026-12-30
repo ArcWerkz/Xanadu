@@ -1,3 +1,11 @@
+## 2026-12-30 — Repair designer module alignment and XMAP backdrop fidelity
+
+- Removed immutable historical-commit URLs from the Designer's runtime Room View, Map-Map Viewfinder, and Temporary Preview imports. These imports now resolve the sibling WORLD_INSTANCE.js and MAP_SNAPSHOT_CACHE.js modules from the published Designer directory, keeping runtime modules aligned with the active published branch instead of mixing branch code with pinned older implementations.
+- Corrected decodeLocalXmap() to carry restored.backdrops into each reconstructed floor. The encoder and parser already wrote and parsed backdrop records; the decoder had omitted the property, causing XMAP open/restore to silently discard it. BMP plus sidecar loading already preserved the same field.
+- Backdrop geometry remains derived from the five known preset IDs. Unknown/legacy preset geometry resolves to null with a warning; valid coordinates and uniqueness remain enforced. No geometry field was added to the persisted mapdata format.
+- Corrects the earlier entry above that stated XMAP decoding already retained backdrops: inspection of the actual return object showed that it did not.
+- Source-level verification only. Browser module loading, Room View/Temporary Preview rendering, and XMAP save/open round-trip tests remain outstanding.
+
 ## 2026-12-30 — Optional backdrop geometry validation and XMAP restoration
 
 - Backdrop records now receive simple preset-derived geometry descriptors for Village, Mountains, Forest, Ruins, and Clutter. The descriptors are reconstructed from the existing preset IDs, so the XANADU_MAPDATA_V1 record format remains unchanged.
