@@ -70,16 +70,29 @@ The workspace uses compact, draggable tool modules inspired by desktop creative 
 
 - **Creature Source** — choose an available runtime Yōma builder and load its procedural creature into the viewport.
 - **Primitives** — add sphere, box, and cylinder staging meshes; these remain construction props for the fusion workflow.
-- **Meta Objects** — add independent Meta Sphere, Meta Box, and Meta Cylinder surfaces.\n- **Meta Curves** — draw freehand curves or straight lines on a 2D profile canvas, erase strokes, and add circle, ellipse, or arc shapes. Set tube radius and depth, then build all strokes into one selectable Marching Cubes meta mesh. The result supports transform, Meta Sculpt, UV editing, fusion, and GLB export. Meta objects have their own selection and transform controls, and the shelf retains the five most recently used meta-shape types for quick duplication.
+- **Meta Objects** — add independent Meta Sphere, Meta Box, and Meta Cylinder surfaces.
+- **Meta Curves** — draw 2D profiles or pick a head mesh and draw facial curves directly on its surface. Surface strokes become one attached tube mesh; 2D curves and shape stamps remain available for general blockouts. Meta objects have their own selection and transform controls, and the shelf retains the five most recently used meta-shape types for quick duplication.
 - **Transform** — select and move, rotate, or scale construction primitives and meta objects; X, Y, and Z scale values can be edited independently.
 - **Mesh** — toggle wireframe guides; inspect vertex and face counts; edit vertices, edges, or faces across the selected mesh surface; vertex handles retain compact visible nodes with larger transparent pick targets for easier selection, and the active point highlights while its transform gizmo is attached; smooth indexed geometry, subdivide, and build a surface proxy when a rig is available.
 - **Sculpt** — use Push, Pull, and Clay brush modes on the fused surface. Select a meta object and enter **Meta Sculpt** to use the same cursor brush directly on that object. Brush radius and strength are adjustable. Strokes use evenly spaced interpolated brush stamps, so fast drags remain continuous and deformation is less dependent on pointer-event frequency; the soft falloff accumulates smoothly along the stroke.
 - **Symmetry** — toggle X, Y, and Z mirror axes; sculpt strokes are reflected across enabled local axes.
 - **Surface** — combine staging primitives and meta objects into a separate Marching Cubes fused surface. The source objects remain available for further editing.
-- **Material / Texture** — assign local base-color, normal, roughness, metallic, and ambient-occlusion map files to the current target.\n- **UV Editor** — open the docked UV extractor/editor independently from the header button; inspect existing UV triangles and apply/reset U/V scale and offset on the current target.
+- **Material / Texture** — assign local base-color, normal, roughness, metallic, and ambient-occlusion map files to the current target.
+- **UV Editor** — open the docked UV extractor/editor independently from the header button; inspect existing UV triangles and apply/reset U/V scale and offset on the current target.
 - **File controls** — export rig JSON or a binary GLB, or start a new authoring session.
 
-### Meta Curve workflow\n\n1. Open **Authoring → Meta Curves**.\n2. Draw freehand profiles or straight lines on the canvas; add circles, ellipses, or arcs as shape elements.\n3. Adjust tube radius and Z depth. Use Undo stroke, Erase, or Clear all to refine the profile.\n4. Select **Build single Meta Mesh**. The tool samples and smooths strokes into rounded volumetric tubes and combines them in one Marching Cubes mesh object.\n5. Move the generated mesh into place, use Meta Sculpt for refinement, and apply materials or UV edits as needed.\n\nThe drawing canvas is a 2D X/Y profile with a shared Z depth for the generated elements. It is intended for facial details and custom anatomy blockouts; it is not yet a full 3D spline editor, a variable-radius sweep, or a topology-preserving CAD surface tool. Separate, non-overlapping strokes remain disconnected regions within the same mesh object; overlapping strokes fuse into continuous geometry.\n\n### Primitive and mesh workflow
+### Meta Curve workflow
+
+1. Open **Authoring → Meta Curves**.
+2. Select **Pick head anchor**, then click the head mesh in the 3D viewport.
+3. Select **Draw on head** and draw directly over the visible surface. The pointer raycasts against the chosen head mesh and records points in its local coordinate space.
+4. Adjust tube radius, undo or clear surface strokes, then choose **Build single Meta Mesh**.
+5. The tool creates one combined tube mesh parented to the anchor head. It follows the anchor's object transforms and can be selected, transformed, sculpted, UV-edited, fused, and exported.
+6. The original 2D profile canvas remains available for curves and shape stamps that are not surface-attached.
+
+Surface strokes are smoothed and converted into rounded tube geometry. The current anchor attachment follows the head mesh's rigid object transform; it does not yet bind each curve point to skinning weights or deform automatically when the underlying head vertices are sculpted or animated. For best results, finish the head's major shape before laying down facial curves. The anchor must be a mesh in the loaded creature model, not a construction primitive or a fused surface.
+
+### Primitive and mesh workflow
 
 1. Load a procedural creature or add a construction primitive.
 2. Select a staging primitive or meta object in the viewport.
@@ -89,7 +102,8 @@ The workspace uses compact, draggable tool modules inspired by desktop creative 
 6. Apply Smooth or one subdivision step to refine supported geometry. Subdivision is capped at three levels.
 7. Use Push, Pull, or Clay on a fused surface, or enter Meta Sculpt to edit a selected meta object with the cursor brush. Enable X, Y, or Z symmetry to mirror the stroke.
 8. Optionally fuse construction volumes into a separate generated surface. Clear the fused result to rebuild it from the still-editable source primitives.
-9. Toggle Wire Selected for the active construction primitive, or Wire All to show/hide mesh-edge overlays across the current rig and construction meshes. Overlays follow transforms and are rebuilt after supported geometry edits.\n10. Export the current authoring scene as GLB.
+9. Toggle Wire Selected for the active construction primitive, or Wire All to show/hide mesh-edge overlays across the current rig and construction meshes. Overlays follow transforms and are rebuilt after supported geometry edits.
+10. Export the current authoring scene as GLB.
 
 Mesh statistics are read from the selected geometry's actual position and index buffers. Geometry edits update normals, bounds, and displayed counts.
 
@@ -103,9 +117,11 @@ Mesh statistics are read from the selected geometry's actual position and index 
 - Vertex, edge, and face editing are direct geometry-position edits. Edge/face operations are local handle-based translations, not a complete polygon-modeling or edge-loop system.
 - Vertex handles merge coincident positions for editing, but the underlying mesh may still contain split or duplicated vertices at UV and normal boundaries.
 - Smoothing requires indexed geometry. It is a simple Laplacian pass, not a production smoothing or remeshing system.
-- Subdivision is limited to three levels to keep the prototype manageable.\n- Wireframe guides are generated from the current mesh topology and are viewport overlays; they do not modify source geometry or export as UV data. They are useful topology references, but are not UV islands, seams, or a generated UV layout.
+- Subdivision is limited to three levels to keep the prototype manageable.
+- Wireframe guides are generated from the current mesh topology and are viewport overlays; they do not modify source geometry or export as UV data. They are useful topology references, but are not UV islands, seams, or a generated UV layout.
 - Push, Pull, and Clay directly displace mesh vertices. Clay is normal-based surface displacement, not volumetric clay accumulation or voxel remeshing.
-- Texture-map controls accept local files and apply the selected map to the current material target. They are not a texture-painting, baking, UV-atlas, or map-transfer pipeline.\n- The UV panel visualizes existing UV attributes and edits their scale/offset. It does not generate missing UVs, unwrap meshes, pack islands, or edit individual UV vertices/seams yet.
+- Texture-map controls accept local files and apply the selected map to the current material target. They are not a texture-painting, baking, UV-atlas, or map-transfer pipeline.
+- The UV panel visualizes existing UV attributes and edits their scale/offset. It does not generate missing UVs, unwrap meshes, pack islands, or edit individual UV vertices/seams yet.
 - GLB export includes the current scene geometry, including construction primitives and any generated fused surface. Review the exported asset in a separate viewer before treating it as production-ready.
 - Toolbox order and panel sizing are session UI state; they are not saved as a project layout.
 - The workshop source has been checked for matching DOM IDs and event wiring. Browser/runtime verification of all tools and export paths remains necessary; this document does not claim that such testing has passed.
@@ -161,7 +177,7 @@ The preview is a technical projection of the generated skeleton, not a diffusion
 
 ## Current boundary
 
-Implemented in this stage: browser creature workshop; Meta Curve profile drawing and single-object Marching Cubes mesh generation; runtime procedural Yōma loading; editable sphere, box, and cylinder primitives; transform gizmos and independent XYZ scale controls; configurable primitive resolution and mesh statistics; vertex, edge, and face handle editing; basic smoothing and subdivision; Push, Pull, and Clay sculpt brushes; separate Marching Cubes fused-surface generation; rig JSON and binary GLB export; collapsible, draggable tool modules; and resizable Creature Source and Material / Texture panels. The UV Editor includes a basic spherical auto-unwrap with a back seam and UV scale / offset editing; Marching Cubes surfaces retain generated UVs or receive the same fallback unwrap when needed. Fusion resolution is adjustable from 24–96 and a Tightness control scales metaball influence to pull the envelope closer to source primitives. The separate generation service supports image and dossier input, Gemini-compatible vision/text interpretation, skeletal validation, front/side bone previews, and rig JSON output. The rig-derived surface proxy remains a segmented blockout.
+Implemented in this stage: browser creature workshop; Meta Curve profile drawing, head-surface anchored facial curve generation, and single-object mesh generation; runtime procedural Yōma loading; editable sphere, box, and cylinder primitives; transform gizmos and independent XYZ scale controls; configurable primitive resolution and mesh statistics; vertex, edge, and face handle editing; basic smoothing and subdivision; Push, Pull, and Clay sculpt brushes; separate Marching Cubes fused-surface generation; rig JSON and binary GLB export; collapsible, draggable tool modules; and resizable Creature Source and Material / Texture panels. The UV Editor includes a basic spherical auto-unwrap with a back seam and UV scale / offset editing; Marching Cubes surfaces retain generated UVs or receive the same fallback unwrap when needed. Fusion resolution is adjustable from 24–96 and a Tightness control scales metaball influence to pull the envelope closer to source primitives. The separate generation service supports image and dossier input, Gemini-compatible vision/text interpretation, skeletal validation, front/side bone previews, and rig JSON output. The rig-derived surface proxy remains a segmented blockout.
 
 Not implemented or not yet production-ready: manual seam painting, advanced angle-based UV unwrapping, UV island packing, UV distortion/overlap validation, true volumetric sculpting/remeshing, exact SDF fusion, robust polygon/edge-loop modeling, texture painting, map baking/transfer, diffusion texture generation, unified production topology, asset approval/catalogue integration, authentication, and production deployment. The workshop's source wiring has been statically checked, but full browser interaction and export verification remain outstanding. Keep the service local/private until authentication and deployment hardening are added.
 
