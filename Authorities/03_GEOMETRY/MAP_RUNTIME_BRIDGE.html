@@ -134,7 +134,7 @@ async function buildPreview(){
   previewInstance=createWorldInstance({canvas,mapData:map,previewOnly:true,previewWidth:960,previewHeight:540,playerPosition:position});
   previewInstance.setPlayerPosition(position);
   previewInstance.renderer.setSize(960,540,false);
-  previewInstance.renderSnapshot();
+  await previewInstance.renderSnapshot();
   setStatus("Runtime preview ready · "+map.id+" · "+map.width+"×"+map.height+" · "+map.tiles.length+" walkable tiles.");
 }
 importButton.addEventListener("click",async()=>{importButton.disabled=true;try{await importSource();}catch(error){setStatus("Import failed: "+(error?.message||String(error)));previewButton.disabled=true;}finally{importButton.disabled=false;}});
