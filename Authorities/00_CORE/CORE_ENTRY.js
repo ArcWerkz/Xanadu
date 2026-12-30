@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.205
+   Version: 1.9.206
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1262,9 +1262,17 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     const discoveredArchives = new Map();
     const mapsDirectoryApi = "https://api.github.com/repos/ArcWerkz/Xanadu/contents/Authorities/03_GEOMETRY/MAPS?ref=" + encodeURIComponent(MAP_SOURCE_REF);
     const directoryResponse = await fetch(mapsDirectoryApi, { headers: { Accept: "application/vnd.github+json" } });
-    if (directoryResponse.ok) {
-        const directoryItems = await directoryResponse.json();
-        for (const item of directoryItems.filter(file => file.type === "file" && typeof file.name === "string" && file.name.endsWith(".xmap"))) {
+    if (!directoryResponse.ok) {
+        throw new Error("[XANADU] Designer map-source directory discovery failed for " + MAP_SOURCE_REF + " (HTTP " + directoryResponse.status + ").");
+    }
+    const directoryItems = await directoryResponse.json();
+    if (!Array.isArray(directoryItems)) {
+        throw new Error("[XANADU] MAPS directory discovery returned an invalid directory listing for " + MAP_SOURCE_REF + ".");
+    }
+    if (directoryItems.length >= 1000) {
+        throw new Error("[XANADU] MAPS directory listing reached the GitHub Contents API 1,000-entry limit; refusing an incomplete map inventory.");
+    }
+    for (const item of directoryItems.filter(file => file.type === "file" && typeof file.name === "string" && file.name.endsWith(".xmap"))) {
             const archiveId = item.name.slice(0, -5);
             if (!/^[A-Za-z0-9_-]+$/.test(archiveId)) continue;
             const archiveUrl = item.download_url || "https://raw.githubusercontent.com/ArcWerkz/Xanadu/refs/heads/" + MAP_SOURCE_REF + "/Authorities/03_GEOMETRY/MAPS/" + item.name;
@@ -1316,9 +1324,6 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
                 }));
             }
         }
-    } else {
-        console.warn("[XANADU] XMAP directory discovery unavailable (HTTP " + directoryResponse.status + "); loading legacy catalogue maps only.");
-    }
     entries.sort((a, b) => a.id.localeCompare(b.id));
 
     const catalogueDungeonIds = [...new Set(catalogue.dungeons)];
@@ -9566,7 +9571,11 @@ async function loadDungeonBundle(dungeonId) {
     if (dungeonBundleCache.has(dungeonId)) {
         return dungeonBundleCache.get(dungeonId);
     }
-    const bundle = await GEOMETRY_AUTHORITY.loadDungeon(dungeonId);
+    const xmapArchives = runtime.getAsset("xmapArchives");
+    const bundle = await GEOMETRY_AUTHORITY.loadDungeon(dungeonId, {
+        mapSourceBase: MAPS_RAW_BASE,
+        xmapArchive: xmapArchives instanceof Map ? xmapArchives.get(dungeonId) || null : null
+    });
     dungeonBundleCache.set(dungeonId, bundle);
     return bundle;
 }
@@ -9700,7 +9709,7 @@ async function resolveTransitionDestination(transition, currentMap, currentPlaye
             if (destinationFloor !== null) {
                 throw new Error("A destination floor was supplied, but the destination map is not in a dungeon manifest.");
             }
-            destinationMap = await GEOMETRY_AUTHORITY.loadMap(destination.mapId);
+            destinationMap = await GEOMETRY_AUTHORITY.loadMap(destination.mapId, { mapSourceBase: MAPS_RAW_BASE });
         }
     } else if (destinationFloor !== null) {
         bundle = await findDungeonBundleForMap(currentMap.id);
