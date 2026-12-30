@@ -324,8 +324,8 @@ function sculptAtPointer(event,first){
 function selectPrimitive(object){
  if(selectedPrimitive&&selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x000000);
  selectedPrimitive=object||null;selectedVertexHandle=null;
- if(selectedPrimitive){if(selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x244b55);if(!vertexEditMode)transformControls.attach(selectedPrimitive);$("delete-primitive").disabled=false;$("vertex-edit").disabled=false;$("edge-edit").disabled=false;$("face-edit").disabled=false;$("smooth-mesh").disabled=false;["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=false});$("subdivide-mesh").disabled=(selectedPrimitive.userData.subdivisionLevel||0)>=MAX_SUBDIVISION_LEVEL;$("subdivision-level").textContent="Level "+(selectedPrimitive.userData.subdivisionLevel||0);$("summary").textContent="Selected "+selectedPrimitive.name+". Use the gizmo or edit its individual vertices.";}
- else{transformControls.detach();clearVertexHandles();$("delete-primitive").disabled=true;$("vertex-edit").disabled=true;$("edge-edit").disabled=true;$("face-edit").disabled=true;$("smooth-mesh").disabled=true;["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=true});if(sculptMode)setSculptMode(null);if(vertexEditMode){vertexEditMode=false;$("vertex-edit").classList.remove("active");}}
+ if(selectedPrimitive){if(selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x244b55);if(!vertexEditMode)transformControls.attach(selectedPrimitive);$("delete-primitive").disabled=false;$("wireframe-selected").disabled=false;$("wireframe-selected").classList.toggle("active",!!selectedPrimitive.userData.wireframeVisible);$("wireframe-selected").textContent=selectedPrimitive.userData.wireframeVisible?"Wire Selected: On":"Wire Selected";$("vertex-edit").disabled=false;$("edge-edit").disabled=false;$("face-edit").disabled=false;$("smooth-mesh").disabled=false;["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=false});$("subdivide-mesh").disabled=(selectedPrimitive.userData.subdivisionLevel||0)>=MAX_SUBDIVISION_LEVEL;$("subdivision-level").textContent="Level "+(selectedPrimitive.userData.subdivisionLevel||0);$("summary").textContent="Selected "+selectedPrimitive.name+". Use the gizmo or edit its individual vertices.";}
+ else{transformControls.detach();clearVertexHandles();$("delete-primitive").disabled=true;$("wireframe-selected").disabled=true;$("wireframe-selected").classList.remove("active");$("wireframe-selected").textContent="Wire Selected";$("vertex-edit").disabled=true;$("edge-edit").disabled=true;$("face-edit").disabled=true;$("smooth-mesh").disabled=true;["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=true});if(sculptMode)setSculptMode(null);if(vertexEditMode){vertexEditMode=false;$("vertex-edit").classList.remove("active");}}
  syncScaleFields();updateMeshStats(selectedPrimitive);updateTextureTarget();if(vertexEditMode)refreshVertexHandles();
 }
 function buildPrimitiveGeometry(kind,segments){
@@ -336,11 +336,11 @@ function buildPrimitiveGeometry(kind,segments){
 function refreshMeshWireframe(mesh){
  if(!mesh?.isMesh)return;
  const old=mesh.children.find(child=>child.userData?.isWireframeOverlay);
- const visible=old?old.visible:!!mesh.userData.wireframeVisible;
+ const visible=!!mesh.userData.wireframeVisible;
  if(old){mesh.remove(old);old.geometry.dispose();old.material.dispose()}
  if(!visible)return;
  const geometry=new THREE.WireframeGeometry(mesh.geometry);
- const material=new THREE.LineBasicMaterial({color:0x8de2ec,transparent:true,opacity:.82,depthTest:true,depthWrite:false});
+ const material=new THREE.LineBasicMaterial({color:0x8de2ec,transparent:true,opacity:.82,depthTest:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
  const overlay=new THREE.LineSegments(geometry,material);overlay.name='UV_GUIDE_WIREFRAME';overlay.userData.isWireframeOverlay=true;overlay.renderOrder=2;mesh.add(overlay);
 }
 function setMeshWireframe(mesh,visible){if(!mesh?.isMesh)return;mesh.userData.wireframeVisible=!!visible;refreshMeshWireframe(mesh)}
@@ -359,7 +359,7 @@ function rebuildSelectedPrimitiveGeometry(){
  const old=selectedPrimitive.geometry;
  selectedPrimitive.geometry=buildPrimitiveGeometry(selectedPrimitive.userData.primitiveKind,segments);
  selectedPrimitive.userData.meshSegments=segments;
- old.dispose();refreshMeshWireframe(selectedPrimitive);updateMeshStats(selectedPrimitive);refreshMeshWireframe(selectedPrimitive);if(vertexEditMode)refreshVertexHandles();
+ old.dispose();refreshMeshWireframe(selectedPrimitive);updateMeshStats(selectedPrimitive);if(vertexEditMode)refreshVertexHandles();
  $("status").textContent=selectedPrimitive.name+" geometry rebuilt at "+segments+" segments.";
 }
 function subdivideGeometryOnce(source){
