@@ -71,7 +71,7 @@ The workspace uses compact, draggable tool modules inspired by desktop creative 
 - **Creature Source** — choose an available runtime Yōma builder and load its procedural creature into the viewport.
 - **Primitives** — add sphere, box, and cylinder staging meshes; these remain construction props for the fusion workflow.
 - **Meta Objects** — add independent Meta Sphere, Meta Box, and Meta Cylinder surfaces.
-- **Meta Curves** — draw 2D profiles, generate a clean standalone egg-shaped head anchor, or pick a head mesh and draw facial curves directly on its surface. Surface strokes become one attached tube mesh; 2D curves and shape stamps remain available for general blockouts. Meta objects have their own selection and transform controls, and the shelf retains the five most recently used meta-shape types for quick duplication.
+- **Meta Curves** — draw 2D profiles over a clean egg-shaped head guide rendered inside the Meta Curves drawing canvas, or pick a head mesh in the 3D viewport and draw facial curves directly on its surface. Surface strokes become one attached tube mesh; 2D curves and shape stamps remain available for general blockouts. Meta objects have their own selection and transform controls, and the shelf retains the five most recently used meta-shape types for quick duplication.
 - **Transform** — select and move, rotate, or scale construction primitives and meta objects; X, Y, and Z scale values can be edited independently.
 - **Mesh** — toggle wireframe guides; inspect vertex and face counts; edit vertices, edges, or faces across the selected mesh surface; vertex handles retain compact visible nodes with larger transparent pick targets for easier selection, and the active point highlights while its transform gizmo is attached; smooth indexed geometry, subdivide, and build a surface proxy when a rig is available.
 - **Sculpt** — use Push, Pull, and Clay brush modes on the fused surface. Select a meta object and enter **Meta Sculpt** to use the same cursor brush directly on that object. Brush radius and strength are adjustable. Strokes use evenly spaced interpolated brush stamps, so fast drags remain continuous and deformation is less dependent on pointer-event frequency; the soft falloff accumulates smoothly along the stroke.
@@ -175,9 +175,10 @@ The preview is a technical projection of the generated skeleton, not a diffusion
 
 +Y is up, +Z is forward, +X is creature-left. Coordinates are unitless in creature-local rest-pose space. The longest dimension is normalized to approximately 1.0 and the bounding-box center is at the origin.
 
-## Meta Curves head anchor
+## Meta Curves head guide
 
-The Meta Curves panel can generate a clean, standalone egg-shaped head anchor with a tapered chin and rounded cranium. It is independent of the creature roster and does not load any character or attached anatomy. The generated head is placed in the viewport as a separate editable object and is immediately available for surface drawing; alternatively, **Pick head anchor** can target a mesh in an already loaded creature. Surface raycasts include child meshes of the generated head group. Facial curve geometry is attached to the anchor and follows its object transform. It does not skin-bind to or deform with underlying head vertices.
+The **Generate egg head** action draws a shaded, standalone egg-shaped reference directly inside the Meta Curves 2D drawing canvas. It does not add geometry to the main 3D workspace. Freehand strokes, lines, and shape stamps can be drawn over the guide and built into a single Meta Curve mesh using the existing 2D profile workflow. The guide is a visual drawing reference; it is not itself a 3D mesh and 2D strokes are not automatically wrapped onto its surface. For true surface-attached curves on a 3D head, use **Pick head anchor** on a mesh in the viewport and then **Draw on head**.
+
 
 ## Current boundary
 
