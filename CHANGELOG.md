@@ -5023,3 +5023,9 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - CORE_ENTRY advanced to **1.9.203** to pass the runtime, Geometry Authority, and Rendering Authority into the workbench.
 - The Task Monitor does not invent a task queue: no general-purpose runtime job-queue API was found in the inspected runtime surface.
 - Updated CORE, World, and map bridge dossiers. Source-level implementation only; browser and live-game interaction tests remain outstanding.
+
+## 2026-12-29 — Complete selected MAPS source routing
+
+- Corrected the remaining CORE dungeon-manifest fetch to resolve from MAPS_RAW_BASE, ensuring .dungeon manifests use the selected MAP_SOURCE_REF rather than the runtime module's relative branch path.
+- Audited CORE map resource references: catalogue, BMP, object/mapdata sidecars, XMAP manifests/archives, and dungeon manifests now resolve through the selected map source.
+- CORE_ENTRY remains 1.9.203.
