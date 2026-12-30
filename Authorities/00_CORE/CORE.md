@@ -439,3 +439,10 @@ The selected MAP_SOURCE_REF now governs the dungeon manifest (.dungeon) fetch as
 ### XMAP archive filename and identity contract
 
 XMAP discovery accepts descriptive filenames made of two or more alphanumeric segments separated by hyphens and ending in `.xmap` (for example, `mapsize-test.xmap` or `prison-tester1-map.xmap`). The filename is an archive label and is not required to equal the dungeon ID stored in `dungeon.json`. CORE parses the archive and uses its validated internal payload ID as the authoritative dungeon identity. A second archive declaring the same internal ID is rejected; floor IDs continue through the normal map-ledger collision checks.
+
+
+### Explicit MAPS source verification and requested-map loading — CORE_ENTRY 1.9.209
+
+CORE reports the runtime branch, map-source branch, immutable map-source commit, exact `Authorities/03_GEOMETRY/MAPS/` directory, catalogue URL, XMAP inventory, requested map ID, selected map ID, and selected archive URL in the browser console. The runtime map ledger also exposes `sourceBranch`, `sourceCommit`, and `sourceDirectory` alongside its catalogue URL. Catalogue, XMAP, dungeon manifest, BMP, and legacy sidecar requests use `cache: "no-store"` so a load makes an explicit network request to the pinned source rather than relying on a stale browser cache. The immutable commit remains the authority; no Performance-local MAPS fallback or branch-alias fetch is used.
+
+A map can be forced by adding its exact registered ID to the entry-page URL, for example `?map=dungeon-map-floor-001`. The existing map selector validates that ID against the catalogue plus parsed XMAP archive floors and fails with a clear error if it is absent. For `mapsize-test.xmap`, valid floor IDs are `dungeon-map-floor-001` through `dungeon-map-floor-007`; floor 004 is the preview floor and floors 005–007 are battle maps. Without `?map=...`, existing random map selection remains unchanged. Source-level checks only; browser network and rendered-world verification remain outstanding.
