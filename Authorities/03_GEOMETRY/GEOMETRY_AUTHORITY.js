@@ -10,7 +10,7 @@ import {
 } from "./04_MATERIAL/MATERIAL_RESOURCES.js";
 
 const AUTHORITY_ID = "GEOMETRY";
-const AUTHORITY_VERSION = "1.6.10";
+const AUTHORITY_VERSION = "1.6.11";
 
 const state = {
     status: "uninitialized",
@@ -287,6 +287,7 @@ async function loadMap(mapId, options = {}) {
     }
     let placements = Object.freeze([]);
     let walls = Object.freeze([]);
+    let backdrops = Object.freeze([]);
     let startPosition = null;
     let transitions = Object.freeze([]);
     let voidSettings = Object.freeze({ voidDepth: 2, voidEdgeThickness: 0.04, voidMaterial: "black" });
@@ -295,6 +296,7 @@ async function loadMap(mapId, options = {}) {
         const parsed = state.builder.parseMapDataText(await mapdataResponse.text(), mapData.tiles);
         placements = parsed.placements;
         walls = parsed.walls || Object.freeze([]);
+        backdrops = parsed.backdrops || Object.freeze([]);
         startPosition = parsed.startPosition;
         transitions = parsed.transitions;
         voidSettings = parsed.voidSettings || voidSettings;
@@ -310,6 +312,7 @@ async function loadMap(mapId, options = {}) {
         );
         placements = objectData.placements;
         walls = objectData.walls || Object.freeze([]);
+        backdrops = objectData.backdrops || Object.freeze([]);
         startPosition = objectData.startPosition;
         transitions = objectData.transitions || Object.freeze([]);
         voidSettings = objectData.voidSettings || voidSettings;
@@ -321,6 +324,7 @@ async function loadMap(mapId, options = {}) {
         ...mapData,
         placements,
         walls,
+        backdrops,
         startPosition,
         transitions,
         voidSettings,
