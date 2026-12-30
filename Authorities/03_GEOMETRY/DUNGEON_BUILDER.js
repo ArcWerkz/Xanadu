@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.7.14";
+const DUNGEON_BUILDER_VERSION = "1.7.15";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -714,7 +714,7 @@ async function parseXmapBuffer(buffer) {
         let binary; try { binary = atob(record.bitmap); } catch (_) { throw new TypeError("[XANADU] XMAP floor bitmap is not valid base64."); }
         const bitmap = new Uint8Array(binary.length);
         for (let i = 0; i < binary.length; i++) bitmap[i] = binary.charCodeAt(i);
-        const map = parseMapBitmap(bitmap.buffer), sidecar = parseMapDataText(record.mapdata, map.tiles);
+        const map = parseMapBitmap(bitmap.buffer), sidecar = parseMapDataText(record.mapdata, map.tiles, map.edges);
         if (record.role && sidecar.role && record.role !== sidecar.role) throw new TypeError("[XANADU] XMAP floor role metadata does not match its mapdata.");
         const knownFloorKeys = new Set(["index", "id", "role", "instanceMode", "bitmap", "mapdata", "mapMap"]);
         const xmapUnknown = Object.fromEntries(Object.entries(record).filter(([key]) => !knownFloorKeys.has(key)));
