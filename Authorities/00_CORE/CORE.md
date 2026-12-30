@@ -1,3 +1,7 @@
+## Backdrop data handoff — CORE_ENTRY 1.9.203
+
+CORE_ENTRY now preserves the parsed backdrops collection when constructing the runtime worldMap asset. This applies to XMAP archive floors, legacy BMP + .mapdata sidecars, and legacy BMP + .objects.json sidecars. Previously, the sidecar parsers returned backdrop records but CORE copied only placements, Player Position, and transitions into the final asset, silently dropping backdrop data before World received it. Missing backdrop data remains optional and defaults to an empty collection. No scene instances are synthesized from toolbox catalogue entries.
+
 ## Current World / Battle Map integration — CORE_ENTRY 1.9.196
 
 CORE_ENTRY **1.9.196** validates Battle Map arrival against the authored room category. Standard encounters require `battleRoom`, Boss encounters require `bossRoom`, and Stalker encounters require the dedicated `stalkerRoom`. A Stalker encounter may include supporting non-Stalker enemies; the room requirement is based on the encounter category, not on every roster member being a Stalker.
