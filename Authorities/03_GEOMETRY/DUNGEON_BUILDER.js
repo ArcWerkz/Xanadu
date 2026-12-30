@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.7.16";
+const DUNGEON_BUILDER_VERSION = "1.7.17";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -432,8 +432,8 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
             generatedFrom: item.generatedFrom || null
         });
     });
-    const backdropPresets=new Set(["village","mountains","forest","ruins","clutter"]),backdropKeys=new Set();
-    const normalizedBackdrops=(Array.isArray(data.backdrops)?data.backdrops:[]).map((item,index)=>{if(!Number.isInteger(item.x)||!Number.isInteger(item.z)||item.x<0||item.z<0||item.x>=mapWidth||item.z>=mapHeight||!backdropPresets.has(item.preset)||!Number.isFinite(item.height)||item.height< -20||item.height>50||!Number.isFinite(item.depth)||item.depth< -50||item.depth>50)throw new Error(`[XANADU] Invalid backdrop paint record at entry ${index}.`);const key=item.x+","+item.z;if(backdropKeys.has(key))throw new Error("[XANADU] Duplicate backdrop paint tile.");backdropKeys.add(key);return Object.freeze({...item});});
+    const backdropGeometry={village:{kind:"box",width:0.72,height:1.05,depth:0.62},mountains:{kind:"cone",radius:0.78,height:2.1,segments:5},forest:{kind:"cone",radius:0.38,height:1.8,segments:6},ruins:{kind:"box",width:0.65,height:1.35,depth:0.48},clutter:{kind:"dodecahedron",radius:0.42,detail:0}},backdropKeys=new Set();
+    const normalizedBackdrops=(Array.isArray(data.backdrops)?data.backdrops:[]).map((item,index)=>{if(!Number.isInteger(item?.x)||!Number.isInteger(item?.z)||item.x<0||item.z<0||item.x>=mapWidth||item.z>=mapHeight||!Number.isFinite(item.height)||item.height< -20||item.height>50||!Number.isFinite(item.depth)||item.depth< -50||item.depth>50)throw new Error(`[XANADU] Invalid backdrop paint record at entry ${index}.`);const key=item.x+","+item.z;if(backdropKeys.has(key))throw new Error("[XANADU] Duplicate backdrop paint tile.");backdropKeys.add(key);const geometry=backdropGeometry[item.preset]||null;if(!geometry)console.warn("[XANADU] Optional backdrop geometry unavailable; using null.",{preset:item.preset,key});return Object.freeze({...item,geometry});});
     return Object.freeze({
         placements: Object.freeze(placements),
         walls: Object.freeze(walls),
