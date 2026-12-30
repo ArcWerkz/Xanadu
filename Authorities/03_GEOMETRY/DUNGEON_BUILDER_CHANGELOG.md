@@ -1,3 +1,10 @@
+## 2026-12-30 — Fix backdrop sidecar validator scope error
+
+- Fixed `validateLocalSidecar()` referencing undeclared `backdropItems`. The validator now reads `data.backdrops` locally and defaults an absent field to an empty collection.
+- Valid backdrop records retain preset-derived geometry and are validated for supported presets, bounds, numeric ranges, and duplicate tiles.
+- This removes the accidental dependency on backdrop usage for ordinary BMP/JSON sidecar imports while preserving backdrop support.
+- Source-level verification only; browser import and XMAP round-trip tests remain outstanding. No Authority version changed.
+
 ## 2026-12-30 — Align Designer modules and restore XMAP backdrops
 
 - Updated the Designer's runtime World Instance and Map Snapshot Cache dynamic imports to resolve sibling modules from the published Designer directory rather than fixed historical commits. This prevents the Designer from mixing current parser/editor code with stale runtime implementations.
