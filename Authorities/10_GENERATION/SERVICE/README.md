@@ -71,7 +71,7 @@ The workspace uses compact, draggable tool modules inspired by desktop creative 
 - **Creature Source** — choose an available runtime Yōma builder and load its procedural creature into the viewport.
 - **Primitives** — add sphere, box, and cylinder construction meshes.
 - **Transform** — select and move, rotate, or scale the selected object; X, Y, and Z scale values can be edited independently.
-- **Mesh** — change primitive resolution, inspect vertex and face counts, edit vertices, edges, or faces, smooth indexed geometry, subdivide, and build a surface proxy when a rig is available.
+- **Mesh** — toggle wireframe guides on the selected primitive or all rig meshes; change primitive resolution, inspect vertex and face counts, edit vertices, edges, or faces, smooth indexed geometry, subdivide, and build a surface proxy when a rig is available.
 - **Sculpt** — use Push, Pull, and Clay brush modes on the selected primitive. Brush radius and strength are adjustable.
 - **Surface** — combine construction primitives into a separate Marching Cubes fused surface. The source primitives remain available for further editing.
 - **Material / Texture** — assign local base-color, normal, roughness, metallic, and ambient-occlusion map files to the current target.
@@ -87,7 +87,7 @@ The workspace uses compact, draggable tool modules inspired by desktop creative 
 6. Apply Smooth or one subdivision step to refine supported geometry. Subdivision is capped at three levels.
 7. Use Push, Pull, or Clay to displace the selected mesh with a soft brush falloff.
 8. Optionally fuse construction volumes into a separate generated surface. Clear the fused result to rebuild it from the still-editable source primitives.
-9. Export the current authoring scene as GLB.
+9. Toggle Wire Selected for the active construction primitive, or Wire All to show/hide mesh-edge overlays across the current rig and construction meshes. Overlays follow transforms and are rebuilt after supported geometry edits.\n10. Export the current authoring scene as GLB.
 
 Mesh statistics are read from the selected geometry's actual position and index buffers. Geometry edits update normals, bounds, and displayed counts.
 
@@ -98,7 +98,7 @@ Mesh statistics are read from the selected geometry's actual position and index 
 - Vertex, edge, and face editing are direct geometry-position edits. Edge/face operations are local handle-based translations, not a complete polygon-modeling or edge-loop system.
 - Box geometry can contain duplicated face-corner vertices, so editing a displayed vertex handle may affect only that face's copy.
 - Smoothing requires indexed geometry. It is a simple Laplacian pass, not a production smoothing or remeshing system.
-- Subdivision is limited to three levels to keep the prototype manageable.
+- Subdivision is limited to three levels to keep the prototype manageable.\n- Wireframe guides are generated from the current mesh topology and are viewport overlays; they do not modify source geometry or export as UV data. They are useful topology references, but are not UV islands, seams, or a generated UV layout.
 - Push, Pull, and Clay directly displace mesh vertices. Clay is normal-based surface displacement, not volumetric clay accumulation or voxel remeshing.
 - Texture-map controls accept local files and apply the selected map to the current material target. They are not a texture-painting, baking, UV-atlas, or map-transfer pipeline.
 - GLB export includes the current scene geometry, including construction primitives and any generated fused surface. Review the exported asset in a separate viewer before treating it as production-ready.
