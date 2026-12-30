@@ -71,3 +71,9 @@ test("Brawler Pummel remains a Player Action Command, not a class skill grant",(
  assert.ok(!options.includes("pummel"));
  assert.deepEqual(CLASS_CATALOGUE.brawler.playerCommands,["pummel"]);
 });
+
+test("authoring cards cannot claim runtime readiness",()=>{
+ const card=createEmptyCard(); card.id="test"; card.lore.name="Test";
+ card.compiler.runtimeReady=true;
+ assert.ok(validateCard(card).some(x=>x.path==="compiler.runtimeReady"));
+});
