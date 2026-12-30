@@ -490,11 +490,9 @@ function sculptAtPointer(event,first){
  const hit=sculptHit(event);if(!hit)return;updateSculptBrush(event);
  const mesh=getActiveSculptTarget(),geometry=mesh.geometry,position=geometry.getAttribute("position");if(!position)return;
  const localHit=mesh.worldToLocal(hit.point.clone());
- const layerBefore=new Float32Array(geometry.getAttribute("position").array);
+ const layerBefore=new Float32Array(position.array);
  const radius=Math.max(.03,Math.min(1.5,Number($("sculpt-radius").value)||.28));
  const strength=Math.max(.01,Math.min(1,Number($("sculpt-strength").value)||.18));
- // Stamp evenly along the pointer path so fast drags cannot leave gaps and
- // sculpt strength no longer changes with the user's pointer event rate.
  const dabs=[];
  if(first||!sculptLastPoint)dabs.push(localHit.clone());
  else{
@@ -507,29 +505,58 @@ function sculptAtPointer(event,first){
   brushCenters.push(center);
   Object.entries(symmetryAxes).forEach(([axis,enabled])=>{if(enabled){const mirrored=center.clone();mirrored[axis]*=-1;brushCenters.push(mirrored)}});
  });
- const normalAttr=geometry.getAttribute("normal"),stepStrength=strength*(sculptMode==="clay"?.018:sculptMode==="smooth"?.0:.009);
- let smoothNeighbors=null;
- if(sculptMode==="smooth"){
-  smoothNeighbors=Array.from({length:position.count},()=>new Set());
-  const keyFor=i=>[position.getX(i),position.getY(i),position.getZ(i)].map(v=>v.toFixed(5)).join(",");
-  const groups=new Map();for(let i=0;i<position.count;i++){const key=keyFor(i);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(i);}
-  const count=geometry.index?geometry.index.count:position.count,at=i=>geometry.index?geometry.index.getX(i):i;
-  for(let k=0;k<count;k+=3){const tri=[at(k),at(k+1),at(k+2)];for(let a=0;a<3;a++)for(let b=0;b<3;b++)if(a!==b){const group=groups.get(keyFor(tri[b]))||[];group.forEach(j=>{if(j!==tri[a])smoothNeighbors[tri[a]].add(j)});}}
- }
+ // Treat coincident vertices as one sculpt vertex. Flat-shaded and non-indexed
+ // primitives duplicate positions at face seams; moving those copies separately
+ // opens cracks even though they occupy the same point before the stroke.
+ const groups=new Map(),vertexGroup=new Int32Array(position.count);
+ const keyFor=i=>[position.getX(i),position.getY(i),position.getZ(i)].map(v=>Math.round(v*1e6)).join(",");
  for(let i=0;i<position.count;i++){
-  const point=new THREE.Vector3().fromBufferAttribute(position,i);let falloff=0;
-  for(const center of brushCenters){const distance=point.distanceTo(center);if(distance>radius*1.35)continue;const t=1-distance/(radius*1.35);falloff+=t*t*(3-2*t)}
-  falloff=Math.min(2.5,falloff);
-  if(falloff<=0)continue;
-  let direction;
-  if(normalAttr)direction=new THREE.Vector3().fromBufferAttribute(normalAttr,i).normalize();
-  else direction=hit.face.normal.clone().normalize();
-  if(sculptMode==="smooth"){const adjacent=[...smoothNeighbors[i]];if(adjacent.length){const avg=new THREE.Vector3();adjacent.forEach(j=>avg.add(new THREE.Vector3().fromBufferAttribute(position,j)));avg.multiplyScalar(1/adjacent.length);point.lerp(avg,Math.min(.55,strength*falloff*.65));position.setXYZ(i,point.x,point.y,point.z);}continue;}
-  if(sculptMode==="push")direction.negate();
-  const delta=direction.multiplyScalar(stepStrength*falloff);
-  point.add(delta);position.setXYZ(i,point.x,point.y,point.z);
+  const key=keyFor(i);let group=groups.get(key);
+  if(!group){group={indices:[],point:new THREE.Vector3(),normal:new THREE.Vector3(),neighbors:new Set()};groups.set(key,group);}
+  group.indices.push(i);group.point.add(new THREE.Vector3().fromBufferAttribute(position,i));vertexGroup[i]=group;
  }
- position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();updateMeshStats(mesh);refreshMeshWireframe(mesh);if($("uv-panel").open)drawUVPreview();
+ const uniqueGroups=[...groups.values()];
+ uniqueGroups.forEach(group=>{
+  group.point.multiplyScalar(1/group.indices.length);
+  if(geometry.index){
+   const normal=geometry.getAttribute("normal");
+   if(normal)group.indices.forEach(i=>group.normal.add(new THREE.Vector3().fromBufferAttribute(normal,i)));
+  }
+ });
+ if(sculptMode==="smooth"){
+  const index=geometry.index,count=index?index.count:position.count,at=i=>index?index.getX(i):i;
+  for(let k=0;k<count;k+=3){
+   const tri=[vertexGroup[at(k)],vertexGroup[at(k+1)],vertexGroup[at(k+2)]];
+   for(let a=0;a<3;a++)for(let b=0;b<3;b++)if(a!==b&&tri[a]!==tri[b])tri[a].neighbors.add(tri[b]);
+  }
+ }
+ const normalAttr=geometry.getAttribute("normal");
+ const stepStrength=strength*(sculptMode==="clay"?.018:.009);
+ for(const group of uniqueGroups){
+  let falloff=0;
+  for(const center of brushCenters){
+   const distance=group.point.distanceTo(center);if(distance>radius*1.35)continue;
+   const t=1-distance/(radius*1.35);falloff+=t*t*(3-2*t);
+  }
+  falloff=Math.min(2.5,falloff);if(falloff<=0)continue;
+  let nextPoint=group.point.clone();
+  if(sculptMode==="smooth"){
+   if(group.neighbors.size){
+    const average=new THREE.Vector3();group.neighbors.forEach(neighbor=>average.add(neighbor.point));
+    average.multiplyScalar(1/group.neighbors.size);
+    nextPoint.lerp(average,Math.min(.55,strength*falloff*.65));
+   }
+  }else{
+   const direction=group.normal.lengthSq()>1e-12?group.normal.normalize():hit.face.normal.clone().normalize();
+   if(sculptMode==="push")direction.negate();
+   nextPoint.addScaledVector(direction,stepStrength*falloff);
+  }
+  // Every duplicate of a coincident seam vertex receives exactly the same
+  // displacement, preserving positional continuity across face boundaries.
+  group.indices.forEach(i=>position.setXYZ(i,nextPoint.x,nextPoint.y,nextPoint.z));
+ }
+ position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
+ updateMeshStats(mesh);refreshMeshWireframe(mesh);if($("uv-panel").open)drawUVPreview();
  recordSculptLayerDelta(mesh,layerBefore);
  sculptLastPoint=localHit.clone();
 }
