@@ -165,6 +165,7 @@ let lastBattlePhasePresentationKey = null;
 let pendingDoorUnlock = null;
 let pendingDeceptivePrompt = null;
 const falseDoorSwitches = new Map();
+const falseDoorSequenceModes = new Map();
 const falseCandleDoorLinks = new Map();
 const falseDoorWorldIds = new Map();
 const falseDoorKeyById = new Map();
@@ -8974,50 +8975,43 @@ function spawnTalkerInstance({
 }
 
 function buildFalseCandleAssociations(mapData) {
-    falseDoorSwitches.clear(); falseCandleDoorLinks.clear(); falseDoorWorldIds.clear(); falseDoorKeyById.clear();
-    const world=WORLD_AUTHORITY.getWorld();
-    for(const candleId of extinguishedFalseCandles)WORLD_AUTHORITY.extinguishCandle(candleId);
-    const floors=Array.isArray(activeDungeonBundle?.floors)&&activeDungeonBundle.floors.length
-        ? activeDungeonBundle.floors.map((floor,index)=>({floor,index}))
-        : [{floor:mapData,index:0}];
-    const doors=[],candles=[];
-    for(const {floor,index} of floors){
-        const floorId=floor.id||mapData.id, floorIndex=Number.isInteger(floor.floorIndex)?floor.floorIndex:index;
-        for(const entry of floor.deceptions||[])if(entry.state==="falseDoor"&&entry.target.startsWith("e:")){
-            const [x,z,side]=entry.target.slice(2).split(",");
-            doors.push({key:floorId+"|"+entry.target.slice(2),floorId,floorIndex,x:Number(x),z:Number(z),side});
+    falseDoorSwitches.clear(); falseDoorSequenceModes.clear(); falseCandleDoorLinks.clear(); falseDoorWorldIds.clear(); falseDoorKeyById.clear();
+    const world = WORLD_AUTHORITY.getWorld();
+    for (const candleId of extinguishedFalseCandles) WORLD_AUTHORITY.extinguishCandle(candleId);
+    const floors = Array.isArray(activeDungeonBundle?.floors) && activeDungeonBundle.floors.length
+        ? activeDungeonBundle.floors.map((floor, index) => ({ floor, index }))
+        : [{ floor: mapData, index: 0 }];
+    for (const { floor, index } of floors) {
+        const floorId = floor.id || mapData.id;
+        const candles = new Map();
+        for (const entry of floor.deceptions || []) {
+            if (entry.state !== "falseCandle" || !entry.target.startsWith("p:")) continue;
+            const parts = entry.target.slice(2).split(",");
+            candles.set(entry.target, "candle_map_" + floorId + "_" + Number(parts[0]) + "_" + Number(parts[1]));
         }
-        for(const entry of floor.deceptions||[])if(entry.state==="falseCandle"&&entry.target.startsWith("p:")){
-            const [x,z]=entry.target.slice(2).split(",");
-            candles.push({id:"candle_map_"+floorId+"_"+Number(x)+"_"+Number(z),floorId,floorIndex,x:Number(x),z:Number(z)});
-        }
-    }
-    for(const door of doors){
-        const candidates=candles.filter(candle=>Math.abs(candle.floorIndex-door.floorIndex)<=1&&Math.hypot(candle.x-door.x,candle.z-door.z)<=75);
-        const overlappingDoors=doors.filter(other=>other.key!==door.key&&candidates.some(candle=>Math.abs(candle.floorIndex-other.floorIndex)<=1&&Math.hypot(candle.x-other.x,candle.z-other.z)<=75));
-        const ledgerKey=(activeDungeonBundle?.manifest?.id||mapData.id)+":"+door.key;
-        let required=falseDoorRequirementLedger.get(ledgerKey);
-        if(!required){
-            if(overlappingDoors.length===0)required=candidates.map(candle=>candle.id);
-            else if(candidates.length){
-                const minimum=candles.length>doors.length?2:1;
-                const count=Math.min(candidates.length,minimum+Math.floor(Math.random()*Math.max(1,candidates.length-minimum+1)));
-                required=[...candidates].sort(()=>Math.random()-0.5).slice(0,count).map(candle=>candle.id);
-            }else required=[];
-            falseDoorRequirementLedger.set(ledgerKey,required);
-            WORLD_AUTHORITY.setWorldRuntimeRecord("falseDoorRequirementLedger", [...falseDoorRequirementLedger.entries()].map(([key, value]) => ({ key, value: [...value] })));
-        }
-        falseDoorSwitches.set(door.key,required);
-        for(const candleId of required){if(!falseCandleDoorLinks.has(candleId))falseCandleDoorLinks.set(candleId,[]);falseCandleDoorLinks.get(candleId).push(door.key);}
-        if(door.floorId===mapData.id){
-            const liveDoor=world?.getDoorAtEdge?.(door.x,door.z,door.side);
-            if(liveDoor?.id){falseDoorWorldIds.set(door.key,liveDoor.id);falseDoorKeyById.set(liveDoor.id,door.key);}
+        for (const entry of floor.deceptions || []) {
+            if (entry.state !== "falseDoor" || !entry.target.startsWith("e:") || !entry.candleRequirements) continue;
+            const parts = entry.target.slice(2).split(",");
+            const doorKey = floorId + "|" + entry.target.slice(2);
+            const required = entry.candleRequirements.candles.map(target => candles.get(target)).filter(Boolean);
+            falseDoorSwitches.set(doorKey, required);
+            falseDoorSequenceModes.set(doorKey, entry.candleRequirements.mode);
+            falseDoorRequirementLedger.set((activeDungeonBundle?.manifest?.id || mapData.id) + ":" + doorKey, required);
+            for (const candleTarget of entry.candleRequirements.candles) {
+                const candleId = candles.get(candleTarget);
+                if (candleId) falseCandleDoorLinks.set(candleId, doorKey);
+            }
+            if (floorId === mapData.id) {
+                const liveDoor = world?.getDoorAtEdge?.(Number(parts[0]), Number(parts[1]), parts[2]);
+                if (liveDoor?.id) { falseDoorWorldIds.set(doorKey, liveDoor.id); falseDoorKeyById.set(liveDoor.id, doorKey); }
+            }
         }
     }
-    for(const [doorKey,doorId] of falseDoorWorldIds){
-        const required=falseDoorSwitches.get(doorKey)||[];
-        if(required.length&&required.every(candleId=>extinguishedFalseCandles.has(candleId)))WORLD_AUTHORITY.demolishDoor(doorId);
-        world?.setObservationTargetAction?.(doorId,required.length?"ANALYZE":"LOCKPICK");
+    WORLD_AUTHORITY.setWorldRuntimeRecord("falseDoorRequirementLedger", [...falseDoorRequirementLedger.entries()].map(([key, value]) => ({ key, value: [...value] })));
+    for (const [doorKey, doorId] of falseDoorWorldIds) {
+        const required = falseDoorSwitches.get(doorKey) || [];
+        if (required.length && required.every(candleId => extinguishedFalseCandles.has(candleId))) WORLD_AUTHORITY.demolishDoor(doorId);
+        world?.setObservationTargetAction?.(doorId, required.length ? "ANALYZE" : "LOCKPICK");
     }
 }
 function getEyeActionForType(type,target=null) {
@@ -9193,16 +9187,29 @@ function resolveEyeTargetAction(targetId,action) {
     }
     if(action==="EXTINGUISH"&&target.type==="false_candle"){
         const candleId=target.metadata?.candleId;
+        const doorKey = falseCandleDoorLinks.get(candleId);
+        const required = doorKey ? (falseDoorSwitches.get(doorKey) || []) : [];
+        if (doorKey && falseDoorSequenceModes.get(doorKey) === "sequence") {
+            const expected = required.find(id => !extinguishedFalseCandles.has(id));
+            if (expected !== candleId) {
+                for (const id of required) { extinguishedFalseCandles.delete(id); WORLD_AUTHORITY.relightCandle(id); }
+                WORLD_AUTHORITY.setWorldRuntimeRecord("extinguishedFalseCandles", [...extinguishedFalseCandles]);
+                GAME_STATE_AUTHORITY.addLog("The sequence breaks. Every linked candle relights; begin again in the authored order.", "interaction");
+                INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT"); return;
+            }
+        }
         if(!WORLD_AUTHORITY.extinguishCandle(candleId)){GAME_STATE_AUTHORITY.addLog("The candle is already extinguished.","exploration");return;}
         extinguishedFalseCandles.add(candleId);
         WORLD_AUTHORITY.setWorldRuntimeRecord("extinguishedFalseCandles", [...extinguishedFalseCandles]);
-        const doorKeys=falseCandleDoorLinks.get(candleId)||[];
-        if(doorKeys.length){
-            let opened=0,waiting=0,remoteReady=0;
-            for(const doorKey of doorKeys){const required=falseDoorSwitches.get(doorKey)||[];const complete=required.length>0&&required.every(id=>extinguishedFalseCandles.has(id));const doorId=falseDoorWorldIds.get(doorKey);if(complete&&doorId){if(WORLD_AUTHORITY.demolishDoor(doorId))opened++;}else if(complete)remoteReady++;else waiting++;}
-            GAME_STATE_AUTHORITY.addLog(opened?"The extinguished candle releases a hidden door.":remoteReady?"The linked switches are satisfied; a hidden door on another floor is released when reached.":"The candle goes dark. Other linked candles must also be extinguished.", "interaction");
-            if(waiting)GAME_STATE_AUTHORITY.addLog(waiting+" linked door(s) still await their switches.","exploration");
-        }else resolveFalseCandleEvent(target);
+        if (doorKey) {
+            const complete = required.length > 0 && required.every(id => extinguishedFalseCandles.has(id));
+            const doorId = falseDoorWorldIds.get(doorKey);
+            if (complete && doorId) WORLD_AUTHORITY.demolishDoor(doorId);
+            GAME_STATE_AUTHORITY.addLog(complete
+                ? (doorId ? "The linked candles release the hidden door." : "The linked candles are satisfied; the hidden door will be released when reached.")
+                : (falseDoorSequenceModes.get(doorKey) === "sequence" ? "The candle goes dark in the authored sequence." : "The candle goes dark. All other linked candles must also be extinguished."),
+                "interaction");
+        } else resolveFalseCandleEvent(target);
         INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
     }
     if(action==="ANALYZE"&&target.type==="false_door"){
