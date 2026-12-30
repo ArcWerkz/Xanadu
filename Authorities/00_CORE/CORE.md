@@ -1,3 +1,9 @@
+## In-game World Investigator — CORE_ENTRY 1.9.201
+
+CORE installs the Performance-sandbox World Investigator after runtime startup and supplies World Authority plus Gameplay State Authority. The utility is toggled with the on-screen **WORLD DEBUG · F8** control or F8. While active, primary-pointer selection on the world canvas is intercepted before normal world input, raycast against the existing World Instance scene, and highlights the selected object without invoking its gameplay interaction. Its first pane reports object identity, transform, mesh/material data, user metadata, and a live Gameplay State snapshot. Its second pane reports object-tree ancestry/children, registered observation metadata, authored placements/transitions at the selected tile, and explicit Map-Map event/interaction metadata when those records expose matching identifiers. It does not infer unrecorded event connections. The investigator is a diagnostic overlay; it does not replace the renderer or alter map persistence.
+
+The investigator is available only in the Performance sandbox. Browser/in-game picking and visual behavior have not yet been tested; source syntax checks pass.
+
 ## Current World / Battle Map integration — CORE_ENTRY 1.9.196
 
 CORE_ENTRY **1.9.196** validates Battle Map arrival against the authored room category. Standard encounters require `battleRoom`, Boss encounters require `bossRoom`, and Stalker encounters require the dedicated `stalkerRoom`. A Stalker encounter may include supporting non-Stalker enemies; the room requirement is based on the encounter category, not on every roster member being a Stalker.
