@@ -158,7 +158,8 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
   </details>
   <details class="texture-panel meta-curve-panel" id="meta-curve-panel" hidden><summary>Meta Curves / Shape Builder <span style="float:right;color:#8da0b3">▾</span></summary>
    <div class="texture-body">
-    <div class="muted">Draw profiles on the 2D canvas, or pick a head mesh and draw facial forms directly on its surface.</div>\n    <div class="curve-buttons"><button type="button" id="curve-pick-anchor">Pick head anchor</button><button type="button" id="curve-draw-surface" disabled>Draw on head</button><button type="button" id="curve-stop-surface" disabled>Stop</button></div><div class="curve-stroke-list" id="curve-anchor-status">No head anchor selected.</div>
+    <div class="muted">Draw profiles on the 2D canvas, or pick a head mesh and draw facial forms directly on its surface.</div>
+    <div class="curve-buttons"><button type="button" id="curve-pick-anchor">Pick head anchor</button><button type="button" id="curve-draw-surface" disabled>Draw on head</button><button type="button" id="curve-stop-surface" disabled>Stop</button></div><div class="curve-stroke-list" id="curve-anchor-status">No head anchor selected.</div>
     <div class="curve-draw-wrap"><canvas id="meta-curve-canvas" width="640" height="480" aria-label="Draw curve profiles and shapes"></canvas></div>
     <div class="curve-actions"><button type="button" id="curve-mode-free" class="meta-mode-active">Free curve</button><button type="button" id="curve-mode-line">Line</button><button type="button" id="curve-mode-erase">Erase</button></div>
     <div class="curve-actions"><button type="button" id="curve-add-circle">+ Circle</button><button type="button" id="curve-add-ellipse">+ Ellipse</button><button type="button" id="curve-add-arc">+ Arc</button></div>
@@ -169,7 +170,9 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
     <div class="field-hint" id="curve-status">Freehand and line strokes are smoothed into rounded tubes. Circle, ellipse, and arc stamps can be combined before building. The result is one selectable/sculptable mesh.</div>
    </div>
   </details>
-\n</aside>\n<section class="center">
+
+</aside>
+<section class="center">
  <div class="toolbar">
   <div class="tabs">
    <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Transform" title="Drag to rearrange">⠿</span><span class="toolbox-label">Transform</span><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="delete-primitive" disabled>Delete</button><label class="axis-scale">X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label><label class="axis-scale">Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label><label class="axis-scale">Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label></div>
@@ -201,7 +204,9 @@ let getAllYomaDefinitions=null;
 const $=id=>document.getElementById(id);
 let renderer,scene,camera,controls,rigGroup,constructionGroup,fusionGroup=null,transformControls,selectedPrimitive=null,wireframeAllEnabled=false,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;
 let selectedSculptMesh=null,selectedMetaObject=null,metaGroup=null,metaSerial=0,metaSculptMode=false;
-const recentMetaShapes=[],symmetryAxes={x:false,y:false,z:false};\nconst metaCurveStrokes=[];let metaCurveMode="free",metaCurveDrawing=false,metaCurveCurrent=null;\nlet metaCurveAnchor=null,metaCurveAnchorPickMode=false,metaCurveSurfaceDrawMode=false,metaCurveSurfaceDrawing=false,metaCurveSurfaceCurrent=null;const metaCurveSurfaceStrokes=[],metaCurveFeatureMeshes=[];
+const recentMetaShapes=[],symmetryAxes={x:false,y:false,z:false};
+const metaCurveStrokes=[];let metaCurveMode="free",metaCurveDrawing=false,metaCurveCurrent=null;
+let metaCurveAnchor=null,metaCurveAnchorPickMode=false,metaCurveSurfaceDrawMode=false,metaCurveSurfaceDrawing=false,metaCurveSurfaceCurrent=null;const metaCurveSurfaceStrokes=[],metaCurveFeatureMeshes=[];
 let vertexEditMode=false,meshEditMode="vertex",vertexHandleGroup=null,selectedVertexHandle=null,vertexHandleGeometry=null,vertexHandleMaterial=null;
 let primitiveSerial=0,sculptMode=null,sculpting=false,sculptLastPoint=null,sculptBrush=null;
 const MAX_SUBDIVISION_LEVEL=3;
@@ -328,9 +333,9 @@ function init3D(){
  host.addEventListener("dragover",event=>{const types=Array.from(event.dataTransfer?.types||[]);if(types.includes("application/x-xanadu-primitive")){event.preventDefault();event.dataTransfer.dropEffect="copy";host.classList.add("drag-target")}});
  host.addEventListener("dragleave",event=>{if(!host.contains(event.relatedTarget))host.classList.remove("drag-target")});
  host.addEventListener("drop",event=>{const kind=event.dataTransfer?.getData("application/x-xanadu-primitive");if(!["sphere","box","cylinder"].includes(kind))return;event.preventDefault();host.classList.remove("drag-target");addPrimitive(kind,event)});
- canvas.addEventListener("pointerdown",event=>{if(metaCurveSurfaceDrawMode&&metaCurveAnchor){const sample=sampleMetaCurveSurface(event);if(sample){metaCurveSurfaceDrawing=true;controls.enabled=false;canvas.setPointerCapture(event.pointerId);metaCurveSurfaceCurrent={points:[sample]};$("curve-status").textContent="Drawing on "+(metaCurveAnchor.name||"head")+"…";}return;}if(!sculptMode||!getActiveSculptTarget())return;sculpting=true;controls.enabled=false;canvas.setPointerCapture(event.pointerId);sculptAtPointer(event,true)});
+ canvas.addEventListener("pointerdown",event=>{if(metaCurveAnchorPickMode){controls.enabled=false;canvas.setPointerCapture(event.pointerId);return;}if(metaCurveSurfaceDrawMode&&metaCurveAnchor){const sample=sampleMetaCurveSurface(event);if(sample){metaCurveSurfaceDrawing=true;controls.enabled=false;canvas.setPointerCapture(event.pointerId);metaCurveSurfaceCurrent={points:[sample]};$("curve-status").textContent="Drawing on "+(metaCurveAnchor.name||"head")+"…";}return;}if(!sculptMode||!getActiveSculptTarget())return;sculpting=true;controls.enabled=false;canvas.setPointerCapture(event.pointerId);sculptAtPointer(event,true)});
  canvas.addEventListener("pointermove",event=>{if(metaCurveSurfaceDrawing){const sample=sampleMetaCurveSurface(event),last=metaCurveSurfaceCurrent?.points.at(-1);if(sample&&last){const distance=new THREE.Vector3(...sample.point).distanceTo(new THREE.Vector3(...last.point));if(distance>Number($("curve-radius").value)*.35)metaCurveSurfaceCurrent.points.push(sample)}return;}if(!sculptMode||!getActiveSculptTarget())return;updateSculptBrush(event);if(sculpting)sculptAtPointer(event,false)});
- canvas.addEventListener("pointerup",event=>{if(metaCurveSurfaceDrawing){metaCurveSurfaceDrawing=false;controls.enabled=true;if(metaCurveSurfaceCurrent?.points.length>1)metaCurveSurfaceStrokes.push(metaCurveSurfaceCurrent);metaCurveSurfaceCurrent=null;updateMetaCurveAnchorUI();try{canvas.releasePointerCapture(event.pointerId)}catch(error){}$("curve-status").textContent="Surface strokes: "+metaCurveSurfaceStrokes.length+" · build when ready.";return;}if(metaCurveAnchorPickMode){pickMetaCurveAnchor(event);return;}if(sculpting){sculpting=false;controls.enabled=true;sculptLastPoint=null;try{canvas.releasePointerCapture(event.pointerId)}catch(error){}return;}if(transformControls.dragging)return;const rect=canvas.getBoundingClientRect();selectionPointer.x=((event.clientX-rect.left)/rect.width)*2-1;selectionPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;selectionRaycaster.setFromCamera(selectionPointer,camera);
+ canvas.addEventListener("pointerup",event=>{if(metaCurveSurfaceDrawing){metaCurveSurfaceDrawing=false;controls.enabled=true;if(metaCurveSurfaceCurrent?.points.length>1)metaCurveSurfaceStrokes.push(metaCurveSurfaceCurrent);metaCurveSurfaceCurrent=null;updateMetaCurveAnchorUI();try{canvas.releasePointerCapture(event.pointerId)}catch(error){}$("curve-status").textContent="Surface strokes: "+metaCurveSurfaceStrokes.length+" · build when ready.";return;}if(metaCurveAnchorPickMode){controls.enabled=true;try{canvas.releasePointerCapture(event.pointerId)}catch(error){}pickMetaCurveAnchor(event);return;}if(sculpting){sculpting=false;controls.enabled=true;sculptLastPoint=null;try{canvas.releasePointerCapture(event.pointerId)}catch(error){}return;}if(transformControls.dragging)return;const rect=canvas.getBoundingClientRect();selectionPointer.x=((event.clientX-rect.left)/rect.width)*2-1;selectionPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;selectionRaycaster.setFromCamera(selectionPointer,camera);
   if(vertexEditMode){const vertexTarget=getVertexEditTarget(),vertexHits=selectionRaycaster.intersectObjects(vertexHandleGroup.children,true);if(vertexTarget&&vertexHits.length){const picked=vertexHits[0].object;if(selectedVertexHandle?.userData.visibleNode)selectedVertexHandle.userData.visibleNode.material.color.setHex(0xffd36a);selectedVertexHandle=picked.parent?.userData.isVertexEditHandle?picked.parent:picked;if(selectedVertexHandle.userData.visibleNode)selectedVertexHandle.userData.visibleNode.material.color.setHex(0xfff0a8);selectedVertexHandle.userData.editCenter=vertexTarget.worldToLocal(selectedVertexHandle.position.clone());transformControls.attach(selectedVertexHandle);transformControls.setMode("translate");return;}}
   const metaHits=selectionRaycaster.intersectObjects([...(metaGroup?.children||[]),...metaCurveFeatureMeshes],false);if(metaHits.length){selectPrimitive(null);selectedSculptMesh=null;selectedMetaObject=metaHits[0].object;transformControls.attach(selectedMetaObject);$("delete-primitive").disabled=false;$("meta-sculpt-mode").disabled=false;$("vertex-edit").disabled=false;$("edge-edit").disabled=false;$("face-edit").disabled=false;$("smooth-mesh").disabled=false;["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=false});$("status").textContent="Meta object selected. Transform it, edit its vertices, or enter Meta Sculpt mode.";updateMeshStats(selectedMetaObject);if(vertexEditMode)refreshVertexHandles();updateTextureTarget();return;}
   const fusedHits=fusionGroup?selectionRaycaster.intersectObjects(fusionGroup.children,false):[];if(fusedHits.length){selectPrimitive(null);selectedMetaObject=null;selectedSculptMesh=fusedHits[0].object;transformControls.attach(selectedSculptMesh);$("vertex-edit").disabled=false;$("edge-edit").disabled=false;$("face-edit").disabled=false;$("status").textContent="Fused surface selected. Edit its full vertex surface or choose Push, Pull or Clay.";["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=false});updateMeshStats(selectedSculptMesh);return;}const hits=selectionRaycaster.intersectObjects(constructionGroup.children,false);if(hits.length){selectedSculptMesh=null;selectPrimitive(hits[0].object);}
@@ -340,6 +345,7 @@ function init3D(){
  const tick=()=>{requestAnimationFrame(tick);controls.update();renderer.render(scene,camera)};tick();
 }
 function clearRigGroup(){
+ metaCurveAnchor=null;metaCurveAnchorPickMode=false;metaCurveSurfaceDrawMode=false;metaCurveSurfaceDrawing=false;metaCurveSurfaceCurrent=null;metaCurveSurfaceStrokes.length=0;metaCurveFeatureMeshes.length=0;updateMetaCurveAnchorUI();
  transformControls.detach();selectedMetaObject=null;metaSculptMode=false;$("meta-sculpt-mode").disabled=true;$("meta-sculpt-mode").classList.remove("meta-mode-active");
  if(selectedPrimitive){selectedPrimitive=null;$("delete-primitive").disabled=true;}
  clearVertexHandles();vertexEditMode=false;$("vertex-edit").classList.remove("active");$("edge-edit").classList.remove("active");$("face-edit").classList.remove("active");$("vertex-edit").disabled=true;$("edge-edit").disabled=true;$("face-edit").disabled=true;$("smooth-mesh").disabled=true;
@@ -640,7 +646,9 @@ function buildAnchoredMetaCurveMesh(){
  $("status").textContent="Anchored facial curve mesh created on "+(metaCurveAnchor.name||"head")+".";
  return mesh;
 }
-\nfunction buildMetaCurveMesh(){
+
+function buildMetaCurveMesh(){
+ if(metaCurveSurfaceStrokes.length){buildAnchoredMetaCurveMesh();return}
  if(!metaGroup||!metaCurveStrokes.length){$("curve-status").textContent="Draw at least one stroke or add a shape first.";return}
  const radius=THREE.MathUtils.clamp(Number($("curve-radius").value)||.045,.015,.16),depth=THREE.MathUtils.clamp(Number($("curve-depth").value)||0,-.7,.7),resolution=48;
  const material=new THREE.MeshStandardMaterial({color:0x91bfc0,roughness:.46,metalness:.06});
@@ -659,7 +667,8 @@ function buildAnchoredMetaCurveMesh(){
  $("curve-status").textContent="Built "+field.name+" as one Marching Cubes mesh from "+metaCurveStrokes.length+" curve/shape elements. Select, transform, sculpt, fuse, UV edit, or export it.";
  $("status").textContent="Meta Curve mesh created. All drawn elements are one editable mesh."; 
 }
-\nfunction addPrimitive(kind,dropEvent=null){
+
+function addPrimitive(kind,dropEvent=null){
  const material=new THREE.MeshStandardMaterial({color:kind==="sphere"?0x79b9bd:kind==="box"?0xb69a70:0x8799b5,roughness:.62,metalness:.04});
  const segments=Math.max(3,Math.min(32,Math.round(Number($("mesh-resolution").value)||8)));
  const geometry=buildPrimitiveGeometry(kind,segments);
@@ -681,7 +690,7 @@ function deleteSelectedPrimitive(){
   const target=selectedMetaObject;
   if(selectedVertexHandle&&vertexHandleGroup.children.includes(selectedVertexHandle))transformControls.detach();
   clearVertexHandles();selectedMetaObject=null;metaSculptMode=false;setSculptMode(null);transformControls.detach();
-  metaGroup.remove(target);target.geometry.dispose();target.material?.dispose();
+  if(target.userData.isAnchoredFaceCurve){target.parent?.remove(target);const featureIndex=metaCurveFeatureMeshes.indexOf(target);if(featureIndex>=0)metaCurveFeatureMeshes.splice(featureIndex,1);}else metaGroup.remove(target);target.geometry.dispose();target.material?.dispose();
   $("meta-sculpt-mode").disabled=true;$("delete-primitive").disabled=true;
   if(vertexEditMode){vertexEditMode=false;["vertex","edge","face"].forEach(name=>$(""+name+"-edit").classList.remove("active"));}
   $("status").textContent="Deleted "+target.name+" and its vertex controls.";
@@ -896,7 +905,13 @@ $("load-procedural").addEventListener("click",()=>{try{showProceduralYoma($("yom
 $("load-procedural").addEventListener("click",()=>{$("horror-kappa").disabled=$("yoma-select").value!=="kappa";$("interpret-reference").disabled=!$("reference").files[0];$("apply-profile").disabled=!interpretedProfile});
 $("horror-kappa").addEventListener("click",()=>{try{applyHorrorKappa()}catch(error){$("status").textContent=error.message}});
 $("proxy-build").addEventListener("click",buildSurfaceProxy);
-installMetaCurveDrawing();\n$("curve-pick-anchor").addEventListener("click",()=>{metaCurveAnchorPickMode=true;metaCurveSurfaceDrawMode=false;updateMetaCurveAnchorUI();$("status").textContent="Click the creature head in the viewport to set the facial curve anchor."});\n$("curve-draw-surface").addEventListener("click",()=>{if(!metaCurveAnchor)return;metaCurveSurfaceDrawMode=!metaCurveSurfaceDrawMode;updateMetaCurveAnchorUI();$("status").textContent=metaCurveSurfaceDrawMode?"Draw directly on the anchored head surface.":"Surface drawing paused."});\n$("curve-stop-surface").addEventListener("click",()=>{metaCurveSurfaceDrawMode=false;metaCurveSurfaceDrawing=false;controls.enabled=true;metaCurveSurfaceCurrent=null;updateMetaCurveAnchorUI()});\n$("curve-undo-surface").addEventListener("click",()=>{metaCurveSurfaceStrokes.pop();updateMetaCurveAnchorUI()});\n$("curve-clear-surface").addEventListener("click",()=>{metaCurveSurfaceStrokes.length=0;updateMetaCurveAnchorUI()});\n$("meta-add-sphere").addEventListener("click",()=>addMetaObject("meta-sphere"));
+installMetaCurveDrawing();
+$("curve-pick-anchor").addEventListener("click",()=>{metaCurveAnchorPickMode=true;metaCurveSurfaceDrawMode=false;updateMetaCurveAnchorUI();$("status").textContent="Click the creature head in the viewport to set the facial curve anchor."});
+$("curve-draw-surface").addEventListener("click",()=>{if(!metaCurveAnchor)return;metaCurveSurfaceDrawMode=!metaCurveSurfaceDrawMode;updateMetaCurveAnchorUI();$("status").textContent=metaCurveSurfaceDrawMode?"Draw directly on the anchored head surface.":"Surface drawing paused."});
+$("curve-stop-surface").addEventListener("click",()=>{metaCurveSurfaceDrawMode=false;metaCurveSurfaceDrawing=false;controls.enabled=true;metaCurveSurfaceCurrent=null;updateMetaCurveAnchorUI()});
+$("curve-undo-surface").addEventListener("click",()=>{metaCurveSurfaceStrokes.pop();updateMetaCurveAnchorUI()});
+$("curve-clear-surface").addEventListener("click",()=>{metaCurveSurfaceStrokes.length=0;updateMetaCurveAnchorUI()});
+$("meta-add-sphere").addEventListener("click",()=>addMetaObject("meta-sphere"));
 $("meta-add-box").addEventListener("click",()=>addMetaObject("meta-box"));
 $("meta-add-cylinder").addEventListener("click",()=>addMetaObject("meta-cylinder"));
 document.querySelectorAll(".primitive-card").forEach(card=>{card.addEventListener("dragstart",event=>{event.dataTransfer.effectAllowed="copy";event.dataTransfer.setData("application/x-xanadu-primitive",card.dataset.primitive);event.dataTransfer.setData("text/plain",card.dataset.primitive)});card.addEventListener("dragend",()=>document.querySelector(".viewport")?.classList.remove("drag-target"))});
