@@ -2,7 +2,7 @@
 
 ## Status
 
-The first authoring stage is implemented under `SERVICE/`: dossier submission, LLM interpretation, a validated skeletal hierarchy, and an image preview projected from the generated bone endpoints. Physical anatomy construction and final skin/texture generation remain planned.
+The authoring prototype now has two related paths under `SERVICE/`: a browser-only Three.js workshop for loading existing procedural Yōma and constructing/editing geometry, and a separate Python API for dossier/reference interpretation into validated skeletal hierarchies. The browser workshop includes primitive transforms, basic mesh editing, subdivision, Push/Pull/Clay sculpting, metaball-style Marching Cubes fusion, and GLB export. These are prototype authoring tools, not a completed production anatomy/retopology/texture pipeline.
 
 ## Purpose
 
@@ -33,21 +33,23 @@ The service validates unique IDs, parent references, exactly one root, non-zero 
 
 ### 2. Physical anatomy construction
 
-Input: the approved bone definition and the anatomical specification.
+Input: an approved bone definition and anatomical specification, or an existing procedural Yōma loaded as a starting point.
 
-This process constructs the actual creature body around the skeleton: torso and body masses, head, limbs, joints, plates, shells, carapace, tendrils, and other structures supported by the dossier. Construction should be procedural and structurally constrained by the skeleton, not an image model guessing the creature's topology.
+The current browser workshop provides a manual blockout path: add sphere, box, and cylinder primitives; select and transform them; adjust primitive resolution; edit vertex/edge/face handles; smooth or subdivide supported meshes; and sculpt with Push, Pull, and Clay brushes. Multiple construction primitives can be combined into a separate Marching Cubes surface while retaining the editable source objects.
 
-Output: an anatomical volume or implicit surface representation with enough structure to preserve the intended silhouette and support later surface extraction.
+The current fusion is a metaball approximation of primitive volumes, not an exact signed-distance union. Sculpting is direct vertex displacement, not volumetric remeshing. Edge/face operations are handle-based local edits, not full polygon-modeling tools. The rig-derived surface proxy is a segmented blockout. This stage is therefore a working authoring prototype rather than production anatomy construction.
+
+Output: an editable Three.js scene that can be exported as binary GLB, including construction primitives and any generated fused surface. Production-quality watertight anatomy, robust topology, and retopology remain future work.
 
 ### 3. Skin and texture generation
 
-Input: the anatomical volume/surface and approved appearance details from the dossier.
+Input: the anatomical surface and approved appearance details from the dossier.
 
-This process extracts the polygon surface from the anatomy using marching cubes where the chosen volume representation requires it, performs mesh cleanup, and prepares UVs. A simple diffusion model generates texture imagery conditioned on the dossier and generated creature views. Texture output is baked or projected onto the extracted mesh.
+The workshop currently exposes local file slots for base-color, normal, roughness, metallic, and ambient-occlusion maps and can assign maps to the selected material target. These controls do not yet provide texture painting, UV atlas packing, baking, or high-resolution map transfer. Marching Cubes currently generates a fused geometry surface from approximate primitive volumes; it does not generate texture maps.
 
-Marching cubes creates surface geometry; it does not generate texture maps and is not inherently a mesh-optimization method. Surface extraction, mesh cleanup, and texture synthesis are distinct operations.
+The planned skin/texture process still requires mesh cleanup, production UV preparation, texture synthesis or authoring, and map baking/projection. Surface extraction, topology cleanup, UV preparation, and texture synthesis remain distinct operations.
 
-Output: a textured creature mesh and supporting files, packaged for Xanadu's WebGL/Three.js runtime, preferably as glTF/GLB.
+Output target: a reviewed textured creature mesh and supporting files, packaged for Xanadu's WebGL/Three.js runtime, preferably as glTF/GLB.
 
 ## Service and API boundary
 
@@ -85,4 +87,4 @@ The game loads approved creature definitions and assets. Runtime instancing appl
 
 ## Deferred work
 
-Physical anatomy construction, marching-cubes extraction, diffusion texture generation, GLB export, asset approval/catalogue integration, authentication, and production deployment remain unimplemented.
+Further work: robust volumetric sculpting and remeshing, exact surface fusion, production topology/retopology, UV atlas packing, texture painting and map baking/transfer, diffusion texture generation, asset approval/catalogue integration, authentication, and production deployment. GLB export is present in the browser workshop, but its full runtime behavior still needs browser verification.
