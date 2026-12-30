@@ -117,17 +117,22 @@ export function validateCard(card) {
   if (!card || typeof card!=="object" || Array.isArray(card)) return [{path:"$",message:"Character card must be an object."}];
   if(card.schema!==SCHEMA_ID) add("schema","Unsupported character-card schema.");
   if(card.schemaVersion!==SCHEMA_VERSION) add("schemaVersion","Unsupported schema version; import through a compatible migration before editing.");
-  const lore=card.lore||{};
-  if(typeof lore.name!=="string"||!lore.name.trim()) add("lore.name","Character name is required.");
-  if(!Array.isArray(lore.traits)||lore.traits.some(x=>typeof x!=="string")) add("lore.traits","Traits must be an array of text values.");
-  const build=card.identityClassBuild||{};
-  const classId=build.classId;
+  const lore=card.lore;
+  if(!lore||typeof lore!=="object"||Array.isArray(lore)) { add("lore","Lore must be an object."); }
+  const safeLore=lore&&typeof lore==="object"&&!Array.isArray(lore)?lore:{};
+  if(typeof safeLore.name!=="string"||!safeLore.name.trim()) add("lore.name","Character name is required.");
+  for(const key of ["title","summary","biography"]) if(typeof safeLore[key]!=="string") add("lore."+key,"Lore field must be text.");
+  if(!Array.isArray(safeLore.traits)||safeLore.traits.some(x=>typeof x!=="string")) add("lore.traits","Traits must be an array of text values.");
+  const build=card.identityClassBuild;
+  if(!build||typeof build!=="object"||Array.isArray(build)) add("identityClassBuild","Identity / Class Build must be an object.");
+  const safeBuild=build&&typeof build==="object"&&!Array.isArray(build)?build:{};
+  const classId=safeBuild.classId;
   if(!CLASS_CATALOGUE[classId]) add("identityClassBuild.classId","Choose one of the six registered Player classes.");
   const allowed=new Map(getClassSkillOptions(classId).map(x=>[x.skillId,x]));
-  if(!Array.isArray(build.skills)) add("identityClassBuild.skills","Skills must be an array.");
+  if(!Array.isArray(safeBuild.skills)) add("identityClassBuild.skills","Skills must be an array.");
   else {
     const seen=new Set();
-    build.skills.forEach((entry,index)=>{
+    safeBuild.skills.forEach((entry,index)=>{
       const path="identityClassBuild.skills["+index+"]";
       if(!entry||typeof entry!=="object"){add(path,"Skill entry must be an object.");return;}
       if(!SKILL_CATALOGUE[entry.skillId]) add(path+".skillId","Skill ID is not in the canonical Skill Pool.");
@@ -138,30 +143,39 @@ export function validateCard(card) {
       if(typeof entry.notes!=="string") add(path+".notes","Skill notes must be text.");
     });
   }
-  const start=build.starting||{}, stats=start.stats||{}, resources=start.resources||{};
-  if(!Number.isInteger(start.level)||start.level<1) add("identityClassBuild.starting.level","Starting level must be a whole number of at least 1.");
+  const start=safeBuild.starting;
+  if(!start||typeof start!=="object"||Array.isArray(start)) add("identityClassBuild.starting","Starting configuration must be an object.");
+  const safeStart=start&&typeof start==="object"&&!Array.isArray(start)?start:{};
+  const stats=safeStart.stats&&typeof safeStart.stats==="object"?safeStart.stats:{};
+  const resources=safeStart.resources&&typeof safeStart.resources==="object"?safeStart.resources:{};
+  if(!Number.isInteger(safeStart.level)||safeStart.level<1) add("identityClassBuild.starting.level","Starting level must be a whole number of at least 1.");
   for(const key of ["wit","soul","humanity","might"]) if(!Number.isFinite(stats[key])||stats[key]<0) add("identityClassBuild.starting.stats."+key,"Base stat must be a finite number of 0 or higher.");
   for(const key of ["hp","mp"]) if(resources[key]!==null && resources[key]!==undefined && (!Number.isFinite(resources[key])||resources[key]<0)) add("identityClassBuild.starting.resources."+key,"Starting resource override must be a non-negative number or null.");
-  if(!Array.isArray(start.equipment)) add("identityClassBuild.starting.equipment","Equipment must be an array of item references.");
+  if(!Array.isArray(safeStart.equipment)) add("identityClassBuild.starting.equipment","Equipment must be an array of item references.");
   else {
     const seenItems=new Set();
-    start.equipment.forEach((item,index)=>{
-      if(!item||typeof item.id!=="string"||!item.id.trim()) add("identityClassBuild.starting.equipment["+index+"].id","Equipment needs a canonical item ID.");
+    safeStart.equipment.forEach((item,index)=>{
+      if(!item||typeof item!=="object"||Array.isArray(item)) { add("identityClassBuild.starting.equipment["+index+"]","Equipment entry must be an object."); return; }
+      if(typeof item.id!=="string"||!item.id.trim()) add("identityClassBuild.starting.equipment["+index+"].id","Equipment needs a canonical item ID.");
       else if(seenItems.has(item.id)) add("identityClassBuild.starting.equipment["+index+"].id","Duplicate equipment item ID.");
       else seenItems.add(item.id);
       if(!Number.isInteger(item.quantity)||item.quantity<1) add("identityClassBuild.starting.equipment["+index+"].quantity","Quantity must be a whole number of at least 1.");
     });
   }
-  const companion=build.companion||{};
-  if(companion.enabled){
-    if(companion.source==="canonical"){
-      const profile=COMPANION_CATALOGUE[companion.profileId];
+  const companion=safeBuild.companion;
+  if(!companion||typeof companion!=="object"||Array.isArray(companion)) add("identityClassBuild.companion","Companion configuration must be an object.");
+  const safeCompanion=companion&&typeof companion==="object"&&!Array.isArray(companion)?companion:{};
+  if(safeCompanion.enabled){
+    if(safeCompanion.source==="canonical"){
+      const profile=COMPANION_CATALOGUE[safeCompanion.profileId];
       if(!profile) add("identityClassBuild.companion.profileId","Choose a registered canonical Companion.");
       else if(profile.ownerClass!==classId) add("identityClassBuild.companion.profileId","This Companion is not compatible with the selected class.");
-    } else if(companion.source==="custom"){
-      if(typeof companion.name!=="string"||!companion.name.trim()) add("identityClassBuild.companion.name","A custom Companion draft requires a name.");
-      if(!Array.isArray(companion.skillRefs)) add("identityClassBuild.companion.skillRefs","Custom Companion skill references must be an array.");
-      else companion.skillRefs.forEach((id,index)=>{if(!SKILL_CATALOGUE[id])add("identityClassBuild.companion.skillRefs["+index+"]","Unknown canonical Skill Pool ID.");});
+      if(safeCompanion.notes!==undefined&&typeof safeCompanion.notes!=="string") add("identityClassBuild.companion.notes","Companion notes must be text.");
+    } else if(safeCompanion.source==="custom"){
+      if(typeof safeCompanion.name!=="string"||!safeCompanion.name.trim()) add("identityClassBuild.companion.name","A custom Companion draft requires a name.");
+      if(!Array.isArray(safeCompanion.skillRefs)) add("identityClassBuild.companion.skillRefs","Custom Companion skill references must be an array.");
+      else safeCompanion.skillRefs.forEach((id,index)=>{if(!SKILL_CATALOGUE[id])add("identityClassBuild.companion.skillRefs["+index+"]","Unknown canonical Skill Pool ID.");});
+      if(safeCompanion.notes!==undefined&&typeof safeCompanion.notes!=="string") add("identityClassBuild.companion.notes","Companion notes must be text.");
     } else add("identityClassBuild.companion.source","Enabled Companion must be canonical or a custom definition draft.");
   }
   const art=card.presentationArt||{};
