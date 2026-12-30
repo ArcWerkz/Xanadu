@@ -681,7 +681,7 @@ function moveSelectedStructure(event){
     let index=horizontal?Number(baseX):Number(baseZ),left=index,right=index;while(run.some(key=>{const parts=key.split(",");return Number(horizontal?parts[0]:parts[1])===left-1;}))left--;while(run.some(key=>{const parts=key.split(",");return Number(horizontal?parts[0]:parts[1])===right+1;}))right++;
     const runKeys=run.filter(key=>{const parts=key.split(",");const n=Number(horizontal?parts[0]:parts[1]);return n>=left&&n<=right;});
     const moving=new Set(runKeys),moves=runKeys.map(key=>{const [x,z,edgeSide]=key.split(",");const nextKey=(Number(x)+dx)+","+(Number(z)+dz)+","+edgeSide;return {oldKey:key,nextKey,record:deceptions.get("e:"+key)};});
-    if(moves.some(item=>edges.has(item.nextKey)&&!moving.has(item.nextKey)))return;
+    if(moves.some(item=>{const [x,z]=item.nextKey.split(",").map(Number);return x<0||z<0||x>=width||z>=height||(edges.has(item.nextKey)&&!moving.has(item.nextKey));}))return;
     for(const item of moves){edges.delete(item.oldKey);deceptions.delete("e:"+item.oldKey);}
     for(const item of moves){edges.set(item.nextKey,value);if(item.record)deceptions.set("e:"+item.nextKey,item.record);}
     const nextKey=(Number(baseX)+dx)+","+(Number(baseZ)+dz)+","+side,nextTarget="e:"+nextKey;
