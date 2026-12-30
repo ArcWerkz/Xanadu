@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import base64
+import io
 import json
 import os
 import uuid
@@ -13,7 +15,7 @@ from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, UnidentifiedImageError
 
 load_dotenv()
 
@@ -24,6 +26,7 @@ LLM_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("LLM_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "gemini-helium")
 LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "180"))
 MAX_DOSSIER_CHARS = int(os.getenv("MAX_DOSSIER_CHARS", "50000"))
+MAX_REFERENCE_IMAGE_BYTES = int(os.getenv("MAX_REFERENCE_IMAGE_BYTES", str(8 * 1024 * 1024)))
 OUTPUT_DIR = Path(os.getenv("GENERATOR_OUTPUT_DIR", "generated")).resolve()
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
@@ -233,7 +236,7 @@ def render_skeleton_preview(result: BoneGenerationResult, destination: Path) -> 
     image.save(destination, format="PNG", optimize=True)
 
 
-async def _call_llm(request: BoneGenerationRequest) -> BoneGenerationResult:
+async def _call_llm(request: BoneGenerationRequest, image_data_url: str | None = None) -> BoneGenerationResult:
     if not LLM_API_KEY:
         raise HTTPException(
             status_code=503,
@@ -247,13 +250,19 @@ async def _call_llm(request: BoneGenerationRequest) -> BoneGenerationResult:
         f"STRUCTURAL NOTES:\n{request.structural_notes or 'None supplied.'}\n\n"
         "Generate the skeletal definition. Keep the bone count within the requested maximum."
     )
+    user_content: str | list[dict[str, object]] = user_prompt
+    if image_data_url:
+        user_content = [
+            {"type": "text", "text": user_prompt + "\n\nUse the supplied reference image as visual evidence. Infer only visible anatomy; state uncertain or occluded details as assumptions in bone notes."},
+            {"type": "image_url", "image_url": {"url": image_data_url}},
+        ]
     payload = {
         "model": LLM_MODEL,
         "temperature": 0.2,
         "response_format": {"type": "json_object"},
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": user_prompt},
+            {"role": "user", "content": user_content},
         ],
     }
 
@@ -327,6 +336,11 @@ async def _generate_and_save(request: BoneGenerationRequest) -> BoneGenerationRe
 
 @app.get("/", include_in_schema=False)
 async def authoring_page() -> FileResponse:
+    return FileResponse(WEB_DIR / "suite.html")
+
+
+@app.get("/bones", include_in_schema=False)
+async def bone_generator_page() -> FileResponse:
     return FileResponse(WEB_DIR / "index.html")
 
 
@@ -378,6 +392,45 @@ async def upload_dossier(
         max_bones=max_bones,
     )
     return await _generate_and_save(request)
+
+
+@app.post("/api/generation/bones/image", response_model=BoneGenerationResponse)
+async def generate_bones_from_image(
+    reference_image: Annotated[UploadFile, File(description="Creature reference image: PNG, JPEG, or WebP")],
+    creature_name: Annotated[str | None, Form()] = None,
+    structural_notes: Annotated[str | None, Form()] = None,
+    max_bones: Annotated[int, Form(ge=1, le=256)] = 64,
+) -> BoneGenerationResponse:
+    """Generate an editable skeletal starting point from a visual reference."""
+    mime_type = (reference_image.content_type or "").lower()
+    allowed_types = {"image/png", "image/jpeg", "image/webp"}
+    if mime_type not in allowed_types:
+        raise HTTPException(status_code=415, detail="Use a PNG, JPEG, or WebP reference image.")
+    raw = await reference_image.read(MAX_REFERENCE_IMAGE_BYTES + 1)
+    if len(raw) > MAX_REFERENCE_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Reference image exceeds the 8 MB limit.")
+    try:
+        with Image.open(io.BytesIO(raw)) as image:
+            image.verify()
+    except (UnidentifiedImageError, OSError) as exc:
+        raise HTTPException(status_code=415, detail="The uploaded file is not a valid supported image.") from exc
+
+    request = BoneGenerationRequest(
+        creature_name=creature_name or None,
+        dossier_text=(
+            "Visual-reference-only creature brief. Build a practical skeletal structure "
+            "that approximates the visible silhouette, body plan, appendages, and pose. "
+            "Do not invent hidden anatomy as fact. Record uncertain inferences in bone notes."
+        ),
+        structural_notes=structural_notes or "Use the uploaded image as the primary visual reference.",
+        max_bones=max_bones,
+    )
+    image_data_url = f"data:{mime_type};base64,{base64.b64encode(raw).decode('ascii')}"
+    try:
+        result = await _call_llm(request, image_data_url=image_data_url)
+        return _save_generation(result)
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail=f"Could not save generated creature output: {exc}") from exc
 
 
 def _generation_file(generation_id: str, filename: str) -> Path:
