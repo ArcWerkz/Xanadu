@@ -1057,7 +1057,11 @@ async function buildSolidMeshUnion(){
   const material=new THREE.MeshStandardMaterial({color:0x91aaa0,roughness:.72,metalness:.03,side:THREE.DoubleSide});
   const mesh=new THREE.Mesh(output,material);mesh.name="SOLID_BOOLEAN_UNION";mesh.userData.isFusedSculptSurface=true;mesh.userData.isIndexedSolidSurface=true;mesh.userData.fusionMode="mesh-boolean-addition";mesh.userData.fusionTopology={...topology,sourceCount:sources.length};
   if(!fusionGroup){fusionGroup=new THREE.Group();fusionGroup.name="FUSED_SURFACE";rigGroup.add(fusionGroup);}
+  const priorVisibility=fusionGroup.userData.sourceVisibility instanceof Map?fusionGroup.userData.sourceVisibility:new Map();
+  const sourceVisibility=new Map(sources.map(source=>[source,priorVisibility.has(source)?priorVisibility.get(source):source.visible]));
   for(const child of [...fusionGroup.children]){fusionGroup.remove(child);child.geometry?.dispose();if(Array.isArray(child.material))child.material.forEach(m=>m.dispose());else child.material?.dispose();}
+  fusionGroup.userData.sourceVisibility=sourceVisibility;
+  sources.forEach(source=>{source.visible=false;});
   fusionGroup.add(mesh);selectedSculptMesh=mesh;["push","pull","clay","smooth"].forEach(name=>$("sculpt-"+name).disabled=false);$("clay-layer-add").disabled=false;$("sculpt-curve-toggle").disabled=false;proxyBuilt=true;$("clear-fusion").disabled=false;
   const faces=output.index.count/3;$("model-meta").textContent=sources.length+" source meshes · closed Boolean union";
   $("summary").textContent="Solid Union combined the actual transformed source mesh surfaces into one indexed mesh: "+positions.count+" shared vertices, "+Math.round(faces)+" triangles. Closed-edge validation passed with 0 boundary and 0 non-manifold edges. Editable source meshes remain intact. This is a triangle-mesh Boolean result, not a guarantee against self-intersections or all numerical defects.";
@@ -1091,9 +1095,11 @@ function clearMarchingCubesFusion(){
  if(!fusionGroup)return;
  selectedSculptMesh=null;if(sculptMode)setSculptMode(null);["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=true});
  for(const child of [...fusionGroup.children]){if(child.geometry)child.geometry.dispose();if(child.material)child.material.dispose();fusionGroup.remove(child)}
+ const sourceVisibility=fusionGroup.userData.sourceVisibility;
+ if(sourceVisibility instanceof Map){sourceVisibility.forEach((visible,source)=>{if(source)source.visible=visible;});fusionGroup.userData.sourceVisibility=null;}
  $("clear-fusion").disabled=true;proxyBuilt=false;
  $("model-meta").textContent=constructionGroup.children.length+" construction volumes";
- $("status").textContent="Fused surface cleared. Construction primitives were preserved.";
+ $("status").textContent="Fused surface cleared. Original source meshes and their previous visibility were restored.";
 }
 function buildSurfaceProxy(){
  if(!currentSkeleton)return;
