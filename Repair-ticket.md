@@ -56,7 +56,7 @@ Map startup also depends on the GitHub Contents API to enumerate XMAP archives. 
 - [ ] Verify legacy BMP and sidecar map loading.
 - [ ] Inspect browser console errors and failed network requests on the published page.
 - [x] Update the relevant repository dossier/authority documentation and changelog to reflect the implemented behavior.
-- [ ] Audit documentation against the resulting code and runtime behavior.
+- [x] Audit documentation against the resulting code. Live runtime behavior remains subject to the separate browser verification items above.
 
 ## Explicit exclusions
 
@@ -122,3 +122,6 @@ Repository documentation review found that the requested removal of GitHub REST 
 
 
 **Final static verification update:** The latest source-index workflow run completed successfully. Its validation step passed for the inline root entry script, CORE_ENTRY module syntax, and JSON parsing. The generation step completed and refreshed the seven-branch inventory. The manifest records the Performance runtime code revision and pins its map data to the Designer/map-suite revision. The source-index refresh commit itself is metadata-only; the Performance runtime SHA intentionally points to the immediately preceding code revision to avoid a self-referential commit SHA. The repository's Gameplay/Hostile/World/Battle/Runtime/Interact UI/UX CI run for CORE_ENTRY **1.9.208** also passed. Live published-page startup, network inspection, and actual map registration remain unverified.
+
+
+**Documentation audit:** Updated the older CORE map-source paragraph and World Branch Streaming implementation sections so they no longer describe the retired browser Branches/Commits API flow or the old sessionStorage resume behavior. The dossier now explicitly distinguishes the updated Performance branch from the unchanged `main` entry shell. Logged 12/30/2026, 01:21:17 PST (UTC−08:00).
