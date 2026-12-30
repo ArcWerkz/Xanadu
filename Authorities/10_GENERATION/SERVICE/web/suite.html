@@ -32,7 +32,7 @@ label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:7
  <section class="section"><div class="eyebrow">02 / Workflow</div><h2>Authoring stages</h2><div class="muted">Runtime Yōma → 3D review → material inspection → GLB export. AI-assisted skeletal generation remains optional.</div><div class="notice">The procedural route loads the same Yōma builders used by the game. It does not require the Python service. The separate AI-assisted reference route remains optional.</div></section>
 </aside>
 <section class="center">
- <div class="toolbar"><div class="tabs"><button class="tab active">3D Stage</button><button class="tab" id="texture-tab">Texture workspace</button><button class="tab" id="proxy-build" disabled>Build surface proxy</button></div><div class="tabs"><button id="add-sphere">+ Sphere</button><button id="add-box">+ Box</button><button id="add-cylinder">+ Cylinder</button><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="delete-primitive" disabled>Delete</button><span class="axis-scale"><label>X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label></span><span class="axis-scale"><label>Segments <input id="mesh-resolution" type="number" min="3" max="32" step="1" value="8"></label><span id="mesh-stats" class="field-hint">No primitive selected</span></span></div><span id="model-meta" class="muted">No generated rig</span></div>
+ <div class="toolbar"><div class="tabs"><button class="tab active">3D Stage</button><button class="tab" id="texture-tab">Texture workspace</button><button class="tab" id="proxy-build" disabled>Build surface proxy</button></div><div class="tabs"><button id="add-sphere">+ Sphere</button><button id="add-box">+ Box</button><button id="add-cylinder">+ Cylinder</button><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="vertex-edit" class="tab" title="Edit individual vertices" disabled>Vertex Edit</button><button id="smooth-mesh" disabled>Smooth</button><button id="delete-primitive" disabled>Delete</button><span class="axis-scale"><label>X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label></span><span class="axis-scale"><label>Segments <input id="mesh-resolution" type="number" min="3" max="32" step="1" value="8"></label><span id="mesh-stats" class="field-hint">No primitive selected</span></span></div><span id="model-meta" class="muted">No generated rig</span></div>
  <div class="viewport"><canvas id="scene"></canvas><div class="empty-view" id="empty"><div><strong>3D turntable</strong><span class="muted">Load an existing procedural Yōma or generate a rig from a reference.<br>Drag to orbit · scroll to zoom · right-drag to pan.</span></div></div><div class="view-hud">PERSPECTIVE · RIG BLOCKOUT</div><div class="view-bottom">X LEFT · Y UP · Z FORWARD</div></div>
  <div class="lower"><div><h3>GENERATED STRUCTURE</h3><div id="bone-list" class="bone-list"><span class="muted">Bone hierarchy will appear here.</span></div></div><div><h3>GENERATION NOTES</h3><div id="summary" class="summary">The generated anatomy summary and assumptions will appear here. Treat uncertain hidden anatomy as provisional.</div></div></div>
 </section>
@@ -60,6 +60,7 @@ import YOMA_GENERATOR from "../../CREATURE_LIBRARY/runtime/yoma/YOMA_GENERATOR.j
 import { getAllYomaDefinitions } from "../../CREATURE_LIBRARY/runtime/yoma/YOMA_ROSTER.js";
 const $=id=>document.getElementById(id);
 let renderer,scene,camera,controls,rigGroup,constructionGroup,transformControls,selectedPrimitive=null,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;
+let vertexEditMode=false,vertexHandleGroup=null,selectedVertexHandle=null,vertexHandleGeometry=null,vertexHandleMaterial=null;
 let primitiveSerial=0;
 const selectionRaycaster=new THREE.Raycaster(),selectionPointer=new THREE.Vector2();
 let interpretedProfile=null,referencePalette=null,profileBaseScales=new Map();
@@ -88,9 +89,20 @@ function init3D(){
  rigGroup=new THREE.Group();scene.add(rigGroup);
  constructionGroup=new THREE.Group();constructionGroup.name="PRIMITIVE_CONSTRUCTION";rigGroup.add(constructionGroup);
  transformControls=new TransformControls(camera,canvas);scene.add(transformControls.getHelper());
+ vertexHandleGroup=new THREE.Group();vertexHandleGroup.name="VERTEX_EDIT_HANDLES";scene.add(vertexHandleGroup);
+ vertexHandleGeometry=new THREE.SphereGeometry(.012,8,6);vertexHandleMaterial=new THREE.MeshBasicMaterial({color:0xffd36a,depthTest:false});
  transformControls.addEventListener("dragging-changed",event=>{controls.enabled=!event.value});
- transformControls.addEventListener("objectChange",()=>{if(selectedPrimitive){syncScaleFields();$("summary").textContent="Selected "+selectedPrimitive.name+" · position "+selectedPrimitive.position.toArray().map(v=>v.toFixed(2)).join(", ")+" · scale "+selectedPrimitive.scale.toArray().map(v=>v.toFixed(2)).join(", ")}});
- canvas.addEventListener("pointerup",event=>{if(transformControls.dragging)return;const rect=canvas.getBoundingClientRect();selectionPointer.x=((event.clientX-rect.left)/rect.width)*2-1;selectionPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;selectionRaycaster.setFromCamera(selectionPointer,camera);const hits=selectionRaycaster.intersectObjects(constructionGroup.children,false);if(hits.length)selectPrimitive(hits[0].object);});
+ transformControls.addEventListener("objectChange",()=>{
+  if(selectedVertexHandle&&selectedPrimitive){
+   const index=selectedVertexHandle.userData.vertexIndex,position=selectedPrimitive.geometry.getAttribute("position");
+   const local=selectedPrimitive.worldToLocal(selectedVertexHandle.position.clone());position.setXYZ(index,local.x,local.y,local.z);position.needsUpdate=true;
+   selectedPrimitive.geometry.computeVertexNormals();selectedPrimitive.geometry.computeBoundingBox();selectedPrimitive.geometry.computeBoundingSphere();updateMeshStats(selectedPrimitive);
+  }else if(selectedPrimitive){syncScaleFields();$("summary").textContent="Selected "+selectedPrimitive.name+" · position "+selectedPrimitive.position.toArray().map(v=>v.toFixed(2)).join(", ")+" · scale "+selectedPrimitive.scale.toArray().map(v=>v.toFixed(2)).join(", ")}
+ });
+ canvas.addEventListener("pointerup",event=>{if(transformControls.dragging)return;const rect=canvas.getBoundingClientRect();selectionPointer.x=((event.clientX-rect.left)/rect.width)*2-1;selectionPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;selectionRaycaster.setFromCamera(selectionPointer,camera);
+  if(vertexEditMode){const vertexHits=selectionRaycaster.intersectObjects(vertexHandleGroup.children,false);if(vertexHits.length){selectedVertexHandle=vertexHits[0].object;transformControls.attach(selectedVertexHandle);transformControls.setMode("translate");return;}}
+  const hits=selectionRaycaster.intersectObjects(constructionGroup.children,false);if(hits.length)selectPrimitive(hits[0].object);
+ });
  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};new ResizeObserver(resize).observe(host);
  const tick=()=>{requestAnimationFrame(tick);controls.update();renderer.render(scene,camera)};tick();
 }
@@ -104,12 +116,26 @@ function clearRigGroup(){
 function syncScaleFields(){
  ["x","y","z"].forEach((axis,index)=>{const input=$("scale-"+axis);input.disabled=!selectedPrimitive;if(selectedPrimitive)input.value=selectedPrimitive.scale.getComponent(index).toFixed(2)});
 }
+function clearVertexHandles(){
+ if(!vertexHandleGroup)return;vertexHandleGroup.clear();selectedVertexHandle=null;
+}
+function refreshVertexHandles(){
+ clearVertexHandles();if(!vertexEditMode||!selectedPrimitive)return;
+ const attr=selectedPrimitive.geometry.getAttribute("position");if(!attr)return;
+ selectedPrimitive.updateWorldMatrix(true,false);
+ for(let i=0;i<attr.count;i++){const handle=new THREE.Mesh(vertexHandleGeometry,vertexHandleMaterial);handle.position.copy(selectedPrimitive.localToWorld(new THREE.Vector3().fromBufferAttribute(attr,i)));handle.userData.vertexIndex=i;vertexHandleGroup.add(handle);}
+}
+function setVertexEditMode(enabled){
+ vertexEditMode=!!enabled;$("vertex-edit").classList.toggle("active",vertexEditMode);
+ if(vertexEditMode){if(!selectedPrimitive){vertexEditMode=false;$("vertex-edit").classList.remove("active");$("status").textContent="Select a construction primitive first.";return;}refreshVertexHandles();transformControls.detach();$("status").textContent="Vertex editing: select a yellow vertex handle, then drag its gizmo.";}
+ else{clearVertexHandles();if(selectedPrimitive)transformControls.attach(selectedPrimitive);$("status").textContent="Vertex editing closed.";}
+}
 function selectPrimitive(object){
  if(selectedPrimitive&&selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x000000);
- selectedPrimitive=object||null;
- if(selectedPrimitive){if(selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x244b55);transformControls.attach(selectedPrimitive);$("delete-primitive").disabled=false;$("summary").textContent="Selected "+selectedPrimitive.name+". Use the gizmo or enter independent X / Y / Z scale values.";}
- else{transformControls.detach();$("delete-primitive").disabled=true;}
- syncScaleFields();updateMeshStats(selectedPrimitive);updateMeshStats(selectedPrimitive);
+ selectedPrimitive=object||null;selectedVertexHandle=null;
+ if(selectedPrimitive){if(selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x244b55);if(!vertexEditMode)transformControls.attach(selectedPrimitive);$("delete-primitive").disabled=false;$("vertex-edit").disabled=false;$("smooth-mesh").disabled=false;$("summary").textContent="Selected "+selectedPrimitive.name+". Use the gizmo or edit its individual vertices.";}
+ else{transformControls.detach();clearVertexHandles();$("delete-primitive").disabled=true;$("vertex-edit").disabled=true;$("smooth-mesh").disabled=true;if(vertexEditMode){vertexEditMode=false;$("vertex-edit").classList.remove("active");}}
+ syncScaleFields();updateMeshStats(selectedPrimitive);if(vertexEditMode)refreshVertexHandles();
 }
 function buildPrimitiveGeometry(kind,segments){
  if(kind==="sphere")return new THREE.SphereGeometry(.22,segments,Math.max(3,Math.round(segments*.67)));
@@ -128,8 +154,18 @@ function rebuildSelectedPrimitiveGeometry(){
  const old=selectedPrimitive.geometry;
  selectedPrimitive.geometry=buildPrimitiveGeometry(selectedPrimitive.userData.primitiveKind,segments);
  selectedPrimitive.userData.meshSegments=segments;
- old.dispose();updateMeshStats(selectedPrimitive);
+ old.dispose();updateMeshStats(selectedPrimitive);if(vertexEditMode)refreshVertexHandles();
  $("status").textContent=selectedPrimitive.name+" geometry rebuilt at "+segments+" segments.";
+}
+function smoothSelectedPrimitive(){
+ if(!selectedPrimitive)return;const geometry=selectedPrimitive.geometry,index=geometry.index,position=geometry.getAttribute("position");
+ if(!index){$("status").textContent="Smoothing currently requires indexed geometry.";return;}
+ const neighbors=Array.from({length:position.count},()=>new Set());
+ for(let i=0;i<index.count;i+=3){const a=index.getX(i),b=index.getX(i+1),d=index.getX(i+2);neighbors[a].add(b);neighbors[a].add(d);neighbors[b].add(a);neighbors[b].add(d);neighbors[d].add(a);neighbors[d].add(b);}
+ const source=Array.from({length:position.count},(_,i)=>new THREE.Vector3().fromBufferAttribute(position,i));
+ for(let pass=0;pass<1;pass++){const next=source.map((point,i)=>{const list=[...neighbors[i]];if(!list.length)return point.clone();const avg=new THREE.Vector3();list.forEach(j=>avg.add(source[j]));avg.multiplyScalar(1/list.length);return point.clone().lerp(avg,.28)});next.forEach((p,i)=>position.setXYZ(i,p.x,p.y,p.z));for(let i=0;i<source.length;i++)source[i].copy(next[i]);}
+ position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();updateMeshStats(selectedPrimitive);if(vertexEditMode)refreshVertexHandles();
+ $("status").textContent="Applied one gentle Laplacian smoothing pass to "+selectedPrimitive.name+".";
 }
 function addPrimitive(kind){
  const material=new THREE.MeshStandardMaterial({color:kind==="sphere"?0x79b9bd:kind==="box"?0xb69a70:0x8799b5,roughness:.62,metalness:.04});
@@ -303,6 +339,8 @@ $("add-cylinder").addEventListener("click",()=>addPrimitive("cylinder"));
 $("tool-move").addEventListener("click",()=>setTransformMode("translate"));
 $("tool-rotate").addEventListener("click",()=>setTransformMode("rotate"));
 $("tool-scale").addEventListener("click",()=>setTransformMode("scale"));
+$("vertex-edit").addEventListener("click",()=>setVertexEditMode(!vertexEditMode));
+$("smooth-mesh").addEventListener("click",smoothSelectedPrimitive);
 $("delete-primitive").addEventListener("click",deleteSelectedPrimitive);
 $("mesh-resolution").addEventListener("change",rebuildSelectedPrimitiveGeometry);
 ["x","y","z"].forEach((axis,index)=>$("scale-"+axis).addEventListener("change",event=>{
