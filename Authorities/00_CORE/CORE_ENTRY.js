@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.202
+   Version: 1.9.203
 
    Responsibilities:
    - Register all runtime authorities.
@@ -10258,6 +10258,9 @@ console.info(
             worldAuthority: WORLD_AUTHORITY,
             gameStateAuthority: GAME_STATE_AUTHORITY,
             battleAuthority: BATTLE_AUTHORITY,
+            runtime,
+            geometryAuthority: GEOMETRY_AUTHORITY,
+            renderingAuthority: RENDERING_AUTHORITY,
             canvas: document.getElementById("world-canvas")
         });
 
