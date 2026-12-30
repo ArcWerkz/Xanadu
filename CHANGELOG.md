@@ -4,7 +4,7 @@
 - Added `source-index.json` with the seven verified branches, each branch's runtime commit, map-source branch and commit, MAPS availability, and XMAP archive inventory. The Performance runtime continues to use `Designer/map-suite`.
 - Added `.github/workflows/update-source-index.yml` to refresh the index from repository branch refs and recursive Git trees using the Actions token server-side. Truncated trees fail the workflow; no credentials are sent to the browser.
 - CORE_ENTRY advanced to **1.9.208**. XMAP discovery now consumes the source-index inventory and fetches archives from the immutable map-source commit, with an immutable jsDelivr fallback. The GitHub Contents API directory request and fallback were removed. Existing XMAP parsing, validation, identity/collision checks, registration, and legacy BMP/sidecar loading remain in place.
-- Updated CORE and World Branch Streaming documentation. Source-level checks completed; live published-page/browser verification and workflow execution remain pending.
+- Updated CORE and World Branch Streaming documentation. The source-index generation workflow and automated JavaScript/JSON checks completed successfully; repository CI passed for CORE_ENTRY. Live published-page/browser verification remains pending.
 
 ## 2026-12-30 — Complete Designer map-source propagation into Performance
 
