@@ -1,3 +1,9 @@
+## 2026-12-29 — False Wall canvas feedback
+
+- Added visible False Wall feedback for authored wall profiles and Smart Trace segments. Profile walls use the existing wall-highlight renderer; Smart Trace segments receive a highlighted line overlay.
+- This is a presentation correction only. It does not change Falsifier selection, object-owned properties, or map serialization. No Authority version changed.
+- Source inspection only; no browser visual/interaction test was performed.
+
 ## 2026-12-29 — Authored False Door candle requirements and runtime sequence handling
 
 - Dungeon Builder advanced from **1.7.14** to **1.7.15**. False Door deception records may now own `candleRequirements: { mode: "all" | "sequence", candles: ["p:x,z,center,,candle", ...] }`.
