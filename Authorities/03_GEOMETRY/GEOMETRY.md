@@ -64,11 +64,11 @@ Placement rotation updates only the existing placement slot/direction key. It pr
 Verification: both Designer inline scripts pass JavaScript syntax parsing; static checks cover cardinal/corner handle mapping, Preview Player dispatch, placement-key updates, and pointer ownership. No live browser Designer interaction test was performed.
 
 
-## Falsifier Tool — implemented authoring contract
+## Object-owned deceptive states — implemented authoring contract
 
-The Dungeon Map Designer now includes the Falsifier Tool as a one-tile black open-square cursor. Its dropdown selects False Wall, False Door, False Candle, Booby Trapped Chest, Booby Trapped Door, Magically Sealed Door, or Blocked Door. Door-edge segment rules are enforced during authoring and map validation: Blocked Door requires 1 or 3 consecutive red (locked) segments; Magically Sealed Door requires 1 or 3 consecutive green (unlocked) segments; False Door and Booby Trapped Door are lockpickable and require exactly 2 consecutive red or green segments. Clicking/painting an existing compatible base object applies the selected deceptive state without replacing its underlying placement or door edge. False Candle requires a centered candle placement; Booby Trapped Chest requires a chest placement; door states require an authored door edge; False Wall requires a wall profile. False Doors and False Candles are outlined in the designer preview.
+The Map Designer exposes deceptive state in the selected object's Properties panel; there is no separate Falsifier tool or target-selection workflow. Selection mode can inspect placed props, door edges, wall profiles, and Smart Trace segments. False Door properties manually link existing False Candle placements and select `all` or `sequence` mode. The door owns the requirement list, and each candle can be linked to no more than one door. State validation retains the existing placement-type and door-run constraints.
 
-The Designer stores each state as a deception=target|state mapdata record. Dungeon Builder parses and validates the state and returns normalized deceptions with the floor data. XMAP floor payload version remains unchanged; this is an additive mapdata record. DUNGEON_BUILDER version: **1.7.13**.
+Mapdata stores state as `deception=target|state` and door links as `candleRequirement=doorTarget|mode|candleTarget;candleTarget`. The Designer's mapdata/XMAP import and export preserve these records; Dungeon Builder **1.7.15** validates the link references and carries them into floor data. Runtime CORE consumes authored links rather than proximity or random association. Browser interaction and XMAP round-trip testing remain outstanding.
 
 
 ## Historical Falsifier design contract — superseded by implementation above
