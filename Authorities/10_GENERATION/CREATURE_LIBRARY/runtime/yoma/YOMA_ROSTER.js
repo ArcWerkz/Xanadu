@@ -126,7 +126,7 @@ const YOMA_ROSTER = deepFreeze({
     wisp_colony: {
         id: "wisp_colony",
         name: "Wisp Colony",
-        category: "Mass",
+        category: "Swarm",
         size: "Medium",
         combatCategory: "Swarm",
         combatStats: { hp: 4, damage: 3 },
@@ -141,7 +141,7 @@ const YOMA_ROSTER = deepFreeze({
     worm_swarm: {
         id: "worm_swarm",
         name: "Worm Swarm",
-        category: "Mass",
+        category: "Swarm",
         size: "Small",
         combatCategory: "Swarm",
         combatStats: { hp: 2, damage: 2 },
