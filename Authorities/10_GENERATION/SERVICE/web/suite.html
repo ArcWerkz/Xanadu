@@ -117,7 +117,7 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
  <div class="primitive-card" draggable="true" data-primitive="cylinder" title="Drag cylinder into the 3D scene"><span class="primitive-icon cylinder"></span><strong>Cylinder</strong></div>
  <div class="shelf-hint">Drag a shape into the viewport to place it. Select it to transform, edit, or sculpt.</div>
 </aside>
-<aside class="meta-shelf" aria-label="Recent meta objects"><div class="shelf-heading">Recent Meta</div><div id="meta-recent-list" class="meta-shelf-list"><div class="meta-shelf-empty">Your five most recent meta objects will appear here.</div></div><div class="shelf-hint">Select a recent shape to add another copy. Meta objects remain independently movable and sculptable.</div></aside>
+<aside class="meta-shelf" aria-label="Recent meta objects"><div class="shelf-heading">Meta Objects</div><button class="meta-shelf-card" id="meta-add-sphere" type="button">◉ Meta Sphere</button><button class="meta-shelf-card" id="meta-add-box" type="button">▣ Meta Box</button><button class="meta-shelf-card" id="meta-add-cylinder" type="button">▤ Meta Cylinder</button><div class="shelf-heading">Recent · 5</div><div id="meta-recent-list" class="meta-shelf-list"><div class="meta-shelf-empty">Your five most recent meta objects will appear here.</div></div><div class="shelf-hint">Select a recent shape to add another copy. Meta objects remain independently movable and sculptable.</div></aside>
 <aside class="authoring-sidebar" id="authoring-sidebar" aria-label="Creature source and materials">
  <div class="authoring-sidebar-head"><span>AUTHORING</span><button id="toggle-authoring-sidebar" type="button" aria-expanded="true" title="Collapse authoring panel">Collapse</button></div>
  <nav class="authoring-tabs" role="tablist" aria-label="Authoring panels"><button class="authoring-tab active" type="button" role="tab" aria-selected="true" data-authoring-tab="source-panel">Creature Source</button><button class="authoring-tab" type="button" role="tab" aria-selected="false" data-authoring-tab="texture-panel">Materials</button><button class="authoring-tab" type="button" role="tab" aria-selected="false" data-authoring-tab="uv-panel">UV Editor</button></nav>
@@ -194,6 +194,7 @@ let interpretedProfile=null,referencePalette=null,profileBaseScales=new Map();
 const activeTextures={};
 const mapProperties={0:"map",1:"normalMap",2:"roughnessMap",3:"metalnessMap",4:"aoMap"};
 function getTextureTarget(){
+ if(selectedMetaObject)return selectedMetaObject;
  if(selectedSculptMesh)return selectedSculptMesh;
  if(selectedPrimitive)return selectedPrimitive;
  if(rigGroup){return rigGroup.children.find(child=>child!==constructionGroup&&child!==fusionGroup)||null}
@@ -494,6 +495,31 @@ function smoothSelectedPrimitive(){
  position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();updateMeshStats(selectedPrimitive);refreshMeshWireframe(selectedPrimitive);if(vertexEditMode)refreshVertexHandles();
  $("status").textContent="Applied one gentle Laplacian smoothing pass to "+selectedPrimitive.name+".";
 }
+function renderRecentMetaShelf(){
+ const list=$("meta-recent-list");if(!list)return;
+ if(!recentMetaShapes.length){list.innerHTML='<div class="meta-shelf-empty">Your five most recent meta objects will appear here.</div>';return;}
+ list.innerHTML=recentMetaShapes.map((item,index)=>'<button class="meta-shelf-card" type="button" data-meta-recent="'+index+'">↻ '+item.kind.replace("meta-","").toUpperCase()+' · '+item.label+'</button>').join("");
+ list.querySelectorAll("[data-meta-recent]").forEach(button=>button.addEventListener("click",()=>{const item=recentMetaShapes[Number(button.dataset.metaRecent)];if(item)addMetaObject(item.kind)}));
+}
+function addMetaObject(kind){
+ if(!metaGroup)return null;
+ const resolution=36,color=kind==="meta-sphere"?0x78c5c5:kind==="meta-box"?0xb9a17a:0x879dc2;
+ const material=new THREE.MeshStandardMaterial({color,roughness:.48,metalness:.08});
+ const field=new MarchingCubes(resolution,material,true,false);field.name=kind.toUpperCase()+"_"+String(++metaSerial).padStart(3,"0");field.userData.isMetaObject=true;field.userData.metaKind=kind;
+ const add=(x,y,z,strength)=>field.addBall(x,y,z,strength,12);
+ if(kind==="meta-sphere")add(.5,.5,.5,1.25);
+ else if(kind==="meta-box")[[.35,.35,.35],[.65,.35,.35],[.35,.65,.35],[.65,.65,.35],[.35,.35,.65],[.65,.35,.65],[.35,.65,.65],[.65,.65,.65],[.5,.5,.5]].forEach(p=>add(p[0],p[1],p[2],.72));
+ else for(let i=0;i<5;i++)add(.5,.22+i*.14,.5,1.0);
+ field.update();field.geometry.computeVertexNormals();field.geometry.computeBoundingBox();field.geometry.computeBoundingSphere();if(!field.geometry.getAttribute("uv"))autoUnwrapMesh(field);
+ field.scale.setScalar(.48);field.position.set(((metaSerial-1)%4-1.5)*.55,.05,-Math.floor((metaSerial-1)/4)*.55);field.castShadow=true;metaGroup.add(field);
+ recentMetaShapes.unshift({kind,label:field.name});recentMetaShapes.splice(5);renderRecentMetaShelf();
+ if(selectedPrimitive)selectPrimitive(null);
+ selectedSculptMesh=null;selectedMetaObject=field;metaSculptMode=false;transformControls.attach(field);
+ $("meta-sculpt-mode").disabled=false;$("meta-sculpt-mode").classList.remove("meta-mode-active");$("delete-primitive").disabled=false;
+ ["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=false});
+ $("empty").style.display="none";$("export-glb").disabled=false;$("status").textContent="Added "+field.name+". Transform it directly or enter Meta Sculpt mode for brush editing.";
+ updateMeshStats(field);updateTextureTarget();return field;
+}
 function addPrimitive(kind,dropEvent=null){
  const material=new THREE.MeshStandardMaterial({color:kind==="sphere"?0x79b9bd:kind==="box"?0xb69a70:0x8799b5,roughness:.62,metalness:.04});
  const segments=Math.max(3,Math.min(32,Math.round(Number($("mesh-resolution").value)||8)));
@@ -716,6 +742,9 @@ $("load-procedural").addEventListener("click",()=>{try{showProceduralYoma($("yom
 $("load-procedural").addEventListener("click",()=>{$("horror-kappa").disabled=$("yoma-select").value!=="kappa";$("interpret-reference").disabled=!$("reference").files[0];$("apply-profile").disabled=!interpretedProfile});
 $("horror-kappa").addEventListener("click",()=>{try{applyHorrorKappa()}catch(error){$("status").textContent=error.message}});
 $("proxy-build").addEventListener("click",buildSurfaceProxy);
+$("meta-add-sphere").addEventListener("click",()=>addMetaObject("meta-sphere"));
+$("meta-add-box").addEventListener("click",()=>addMetaObject("meta-box"));
+$("meta-add-cylinder").addEventListener("click",()=>addMetaObject("meta-cylinder"));
 document.querySelectorAll(".primitive-card").forEach(card=>{card.addEventListener("dragstart",event=>{event.dataTransfer.effectAllowed="copy";event.dataTransfer.setData("application/x-xanadu-primitive",card.dataset.primitive);event.dataTransfer.setData("text/plain",card.dataset.primitive)});card.addEventListener("dragend",()=>document.querySelector(".viewport")?.classList.remove("drag-target"))});
 $("tool-move").addEventListener("click",()=>setTransformMode("translate"));
 $("tool-rotate").addEventListener("click",()=>setTransformMode("rotate"));
