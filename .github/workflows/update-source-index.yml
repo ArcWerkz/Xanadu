@@ -28,12 +28,13 @@ jobs:
           node <<'NODE'
           const fs = require("node:fs");
           const html = fs.readFileSync("index.html", "utf8");
-          const scripts = [...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+          const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
           if (scripts.length !== 1) throw new Error("Expected exactly one inline entry script.");
           fs.writeFileSync("/tmp/xanadu-entry.js", scripts[0][1]);
           NODE
           node --check /tmp/xanadu-entry.js
-          node --check Authorities/00_CORE/CORE_ENTRY.js
+          node -e 'JSON.parse(require("node:fs").readFileSync("source-index.json", "utf8"))'
+          node --input-type=module --check < Authorities/00_CORE/CORE_ENTRY.js
 
       - name: Generate branch, commit, and XMAP inventory index
         env:
