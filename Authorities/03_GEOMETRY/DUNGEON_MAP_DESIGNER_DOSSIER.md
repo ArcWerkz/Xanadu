@@ -1,3 +1,11 @@
+## 2026-12-30 — Fix optional backdrop validation in JSON sidecars
+
+- Corrected `validateLocalSidecar()` so it owns and validates its backdrop collection instead of referencing `backdropItems`, a local variable belonging to `parseLocalMapData()`.
+- Missing `backdrops` is now treated as an empty collection, so maps that never used the Backdrop tool do not fail during sidecar validation.
+- Present backdrop arrays retain the existing preset-derived geometry behavior and are checked for valid in-bounds coordinates, supported presets, finite height/depth ranges, and duplicate tiles.
+- The mapdata parser continues to supply its separately parsed backdrop records; no backdrop tool behavior or persisted mapdata format was removed.
+- Source-level verification only; browser BMP/sidecar and XMAP round-trip tests remain outstanding. No Authority version changed.
+
 ## 2026-12-30 — Repair designer module alignment and XMAP backdrop fidelity
 
 - Removed immutable historical-commit URLs from the Designer's runtime Room View, Map-Map Viewfinder, and Temporary Preview imports. These imports now resolve the sibling WORLD_INSTANCE.js and MAP_SNAPSHOT_CACHE.js modules from the published Designer directory, keeping runtime modules aligned with the active published branch instead of mixing branch code with pinned older implementations.
