@@ -505,10 +505,8 @@
                 <p>SELECT SOURCE BRANCH</p>
                 <select id="branch-name" aria-label="Git branch">
                     <option value="">Choose a branch…</option>
-                    <option value="main">main</option>
-                    <option value="Performance/garbage-collection">Performance/garbage-collection</option>
                 </select>
-                <button id="branch-start" type="button">LOAD</button>
+                <button id="branch-start" type="button" disabled>LOAD</button>
                 <p id="branch-status" role="status">Choose the branch to load.</p>
             </div>
         </section>
@@ -607,48 +605,58 @@
             const branchSelect = document.getElementById("branch-name");
             const branchStart = document.getElementById("branch-start");
             const branchStatus = document.getElementById("branch-status");
+            let sourceIndex = null;
 
             window.XANADU_BOOT = {
                 state: runtimeState,
 
                 async start(sourceBranch) {
                     const ref = String(sourceBranch || "").trim();
-                    if (!ref || !/^[A-Za-z0-9._/-]+$/.test(ref) || ref.includes("..")) {
-                        branchStatus.textContent = "Choose a valid branch first.";
+                    if (!ref || !sourceIndex || !sourceIndex.branches) {
+                        branchStatus.textContent = "The source index is unavailable. Reload and retry.";
+                        return;
+                    }
+
+                    const source = sourceIndex.branches[ref];
+                    if (!source) {
+                        branchStatus.textContent = "Branch is not present in the source index: " + ref;
+                        return;
+                    }
+                    if (!/^[a-f0-9]{40}$/i.test(String(source.commit || ""))) {
+                        branchStatus.textContent = "The source index has no valid immutable commit for " + ref + ".";
+                        return;
+                    }
+                    if (!/^[a-f0-9]{40}$/i.test(String(source.mapSourceCommit || ""))) {
+                        branchStatus.textContent = "The source index has no valid map-source commit for " + ref + ".";
+                        return;
+                    }
+                    if (!Array.isArray(source.xmapArchives) ||
+                        source.xmapArchives.some(name => typeof name !== "string" ||
+                            !/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+\.xmap$/.test(name))) {
+                        branchStatus.textContent = "The source index has an invalid XMAP inventory for " + ref + ".";
                         return;
                     }
 
                     branchStart.disabled = true;
                     branchSelect.disabled = true;
                     runtimeState.branchSelected = false;
-                    branchStatus.textContent = "RESOLVING " + ref;
+                    branchStatus.textContent = "LOADING " + ref;
                     runtimeState.sourceBranch = ref;
+                    runtimeState.sourceCommit = source.commit;
+                    runtimeState.mapSourceCommit = source.mapSourceCommit;
 
                     try {
-                        const commitResponse = await fetch(
-                            "https://api.github.com/repos/ArcWerkz/Xanadu/commits?sha=" +
-                                encodeURIComponent(ref) + "&per_page=1",
-                            { headers: { Accept: "application/vnd.github+json" } }
+                        const entryUrl = new URL(
+                            "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
+                            source.commit + "/Authorities/00_CORE/CORE_ENTRY.js"
                         );
-                        if (!commitResponse.ok) {
-                            throw new Error("Could not resolve branch " + ref + " (HTTP " + commitResponse.status + ").");
-                        }
+                        entryUrl.searchParams.set("xanaduRef", ref);
+                        entryUrl.searchParams.set("mapSource", source.mapSourceRef);
+                        entryUrl.searchParams.set("mapSourceCommit", source.mapSourceCommit);
+                        entryUrl.searchParams.set("xmapArchives", JSON.stringify(source.xmapArchives));
 
-                        const commits = await commitResponse.json();
-                        const commitSha = Array.isArray(commits) ? commits[0]?.sha : null;
-                        if (!/^[a-f0-9]{40}$/i.test(String(commitSha || ""))) {
-                            throw new Error("GitHub did not return a valid commit for branch " + ref + ".");
-                        }
-
-                        runtimeState.sourceCommit = commitSha;
-                        branchStatus.textContent = "LOADING " + ref + " (" + commitSha.slice(0, 7) + ")";
-                        const mapSourceRef = ref === "Performance/garbage-collection"
-                            ? "Designer/map-suite"
-                            : ref;
-                        const entryUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
-                            commitSha + "/Authorities/00_CORE/CORE_ENTRY.js?xanaduRef=" +
-                            encodeURIComponent(ref) + "&mapSource=" + encodeURIComponent(mapSourceRef);
-                        await import(entryUrl);
+                        branchStatus.textContent = "LOADING " + ref + " (" + source.commit.slice(0, 7) + ")";
+                        await import(entryUrl.href);
                         runtimeState.branchSelected = true;
                         branchScreen.classList.add("hidden");
                     } catch (error) {
@@ -724,27 +732,37 @@
                 window.XANADU_BOOT.start(branchSelect.value);
             });
 
-            fetch("https://api.github.com/repos/ArcWerkz/Xanadu/branches?per_page=100", {
-                headers: { Accept: "application/vnd.github+json" }
-            }).then(response => {
-                if (!response.ok) throw new Error("HTTP " + response.status);
-                return response.json();
-            }).then(branches => {
-                const knownBranches = new Set(
-                    Array.from(branchSelect.options).map(option => option.value).filter(Boolean)
-                );
-                for (const item of branches) {
-                    if (!item || typeof item.name !== "string" || knownBranches.has(item.name)) continue;
-                    const option = document.createElement("option");
-                    option.value = item.name;
-                    option.textContent = item.name;
-                    branchSelect.appendChild(option);
-                    knownBranches.add(item.name);
-                }
-                branchStatus.textContent = "Choose the branch to load.";
-            }).catch(() => {
-                branchStatus.textContent = "Branch list unavailable; choose one of the listed branches.";
-            });
+            fetch(new URL("source-index.json", window.location.href), { cache: "no-store" })
+                .then(response => {
+                    if (!response.ok) throw new Error("HTTP " + response.status);
+                    return response.json();
+                })
+                .then(index => {
+                    if (!index || index.schemaVersion !== 1 ||
+                        index.repository !== "ArcWerkz/Xanadu" ||
+                        !index.branches || typeof index.branches !== "object" ||
+                        Array.isArray(index.branches)) {
+                        throw new Error("Invalid source-index structure.");
+                    }
+                    const branchNames = Object.keys(index.branches).sort((a, b) => a.localeCompare(b));
+                    if (branchNames.length === 0) throw new Error("The source index contains no branches.");
+
+                    sourceIndex = index;
+                    branchSelect.replaceChildren(new Option("Choose a branch…", ""));
+                    for (const name of branchNames) {
+                        const option = document.createElement("option");
+                        option.value = name;
+                        option.textContent = name;
+                        branchSelect.appendChild(option);
+                    }
+                    branchStart.disabled = false;
+                    branchStatus.textContent = "Choose the branch to load.";
+                })
+                .catch(error => {
+                    branchStart.disabled = true;
+                    branchStatus.textContent = "Source index unavailable. " + (error?.message || String(error));
+                    console.error("[XANADU] Could not load source index:", error);
+                });
 
             window.addEventListener("error", (event) => {
                 if (runtimeState.initialized) return;
