@@ -639,7 +639,7 @@ function pickMetaCurveAnchor(event){
 }
 function sampleMetaCurveSurface(event){
  if(!metaCurveAnchor)return null;
- const hits=metaCurveViewportRay(event).intersectObject(metaCurveAnchor,false);
+ const hits=metaCurveViewportRay(event).intersectObject(metaCurveAnchor,true);
  if(!hits.length)return null;
  const hit=hits[0],point=metaCurveAnchor.worldToLocal(hit.point.clone()),normal=hit.face?.normal?.clone()||new THREE.Vector3(0,0,1);
  return {point:[point.x,point.y,point.z],normal:[normal.x,normal.y,normal.z]};
