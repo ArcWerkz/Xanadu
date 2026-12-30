@@ -300,15 +300,14 @@ function init3D(){
  sculptBrush=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),new THREE.MeshBasicMaterial({color:0x83cbd6,wireframe:true,transparent:true,opacity:.55,depthTest:false}));sculptBrush.visible=false;scene.add(sculptBrush);
  transformControls.addEventListener("dragging-changed",event=>{controls.enabled=!event.value});
  transformControls.addEventListener("objectChange",()=>{
-  if(selectedVertexHandle&&selectedPrimitive){
-   const indices=selectedVertexHandle.userData.vertexIndices||[selectedVertexHandle.userData.vertexIndex],position=selectedPrimitive.geometry.getAttribute("position");
-   const world=selectedPrimitive.worldToLocal(selectedVertexHandle.position.clone());
-   const center=selectedVertexHandle.userData.editCenter;
-   const delta=world.sub(center);
+  const editTarget=getVertexEditTarget();
+  if(selectedVertexHandle&&editTarget){
+   const indices=selectedVertexHandle.userData.vertexIndices||[selectedVertexHandle.userData.vertexIndex],position=editTarget.geometry.getAttribute("position");
+   const world=editTarget.worldToLocal(selectedVertexHandle.position.clone()),delta=world.sub(selectedVertexHandle.userData.editCenter);
    indices.forEach(index=>{const point=new THREE.Vector3().fromBufferAttribute(position,index).add(delta);position.setXYZ(index,point.x,point.y,point.z)});
-   selectedVertexHandle.userData.editCenter=selectedPrimitive.worldToLocal(selectedVertexHandle.position.clone());
-   position.needsUpdate=true;selectedPrimitive.geometry.computeVertexNormals();selectedPrimitive.geometry.computeBoundingBox();selectedPrimitive.geometry.computeBoundingSphere();refreshMeshWireframe(selectedPrimitive);updateMeshStats(selectedPrimitive);refreshMeshWireframe(selectedPrimitive);
-  }else if(selectedPrimitive){syncScaleFields();$("summary").textContent="Selected "+selectedPrimitive.name+" · position "+selectedPrimitive.position.toArray().map(v=>v.toFixed(2)).join(", ")+" · scale "+selectedPrimitive.scale.toArray().map(v=>v.toFixed(2)).join(", ")}
+   selectedVertexHandle.userData.editCenter=editTarget.worldToLocal(selectedVertexHandle.position.clone());
+   position.needsUpdate=true;editTarget.geometry.computeVertexNormals();editTarget.geometry.computeBoundingBox();editTarget.geometry.computeBoundingSphere();refreshMeshWireframe(editTarget);updateMeshStats(editTarget);
+  }else if(selectedPrimitive||selectedMetaObject||selectedSculptMesh){const target=selectedMetaObject||selectedSculptMesh||selectedPrimitive;if(selectedPrimitive)syncScaleFields();$("summary").textContent="Selected "+target.name+" · position "+target.position.toArray().map(v=>v.toFixed(2)).join(", ")+" · scale "+target.scale.toArray().map(v=>v.toFixed(2)).join(", ")}
  });
  host.addEventListener("dragover",event=>{const types=Array.from(event.dataTransfer?.types||[]);if(types.includes("application/x-xanadu-primitive")){event.preventDefault();event.dataTransfer.dropEffect="copy";host.classList.add("drag-target")}});
  host.addEventListener("dragleave",event=>{if(!host.contains(event.relatedTarget))host.classList.remove("drag-target")});
@@ -317,7 +316,7 @@ function init3D(){
  canvas.addEventListener("pointermove",event=>{if(!sculptMode||!getActiveSculptTarget())return;updateSculptBrush(event);if(sculpting)sculptAtPointer(event,false)});
  canvas.addEventListener("pointerup",event=>{if(sculpting){sculpting=false;controls.enabled=true;sculptLastPoint=null;try{canvas.releasePointerCapture(event.pointerId)}catch(error){}return;}if(transformControls.dragging)return;const rect=canvas.getBoundingClientRect();selectionPointer.x=((event.clientX-rect.left)/rect.width)*2-1;selectionPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;selectionRaycaster.setFromCamera(selectionPointer,camera);
   if(vertexEditMode){const vertexTarget=getVertexEditTarget(),vertexHits=selectionRaycaster.intersectObjects(vertexHandleGroup.children,false);if(vertexTarget&&vertexHits.length){selectedVertexHandle=vertexHits[0].object;selectedVertexHandle.userData.editCenter=vertexTarget.worldToLocal(selectedVertexHandle.position.clone());transformControls.attach(selectedVertexHandle);transformControls.setMode("translate");return;}}
-  const metaHits=metaGroup?selectionRaycaster.intersectObjects(metaGroup.children,false):[];if(metaHits.length){selectPrimitive(null);selectedSculptMesh=null;selectedMetaObject=metaHits[0].object;transformControls.attach(selectedMetaObject);$("delete-primitive").disabled=false;$("meta-sculpt-mode").disabled=false;["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=false});$("status").textContent="Meta object selected. Transform it, edit its vertices, or enter Meta Sculpt mode.";updateMeshStats(selectedMetaObject);return;}
+  const metaHits=metaGroup?selectionRaycaster.intersectObjects(metaGroup.children,false):[];if(metaHits.length){selectPrimitive(null);selectedSculptMesh=null;selectedMetaObject=metaHits[0].object;transformControls.attach(selectedMetaObject);$("delete-primitive").disabled=false;$("meta-sculpt-mode").disabled=false;$("vertex-edit").disabled=false;$("edge-edit").disabled=false;$("face-edit").disabled=false;$("smooth-mesh").disabled=false;["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=false});$("status").textContent="Meta object selected. Transform it, edit its vertices, or enter Meta Sculpt mode.";updateMeshStats(selectedMetaObject);if(vertexEditMode)refreshVertexHandles();updateTextureTarget();return;}
   const fusedHits=fusionGroup?selectionRaycaster.intersectObjects(fusionGroup.children,false):[];if(fusedHits.length){selectPrimitive(null);selectedMetaObject=null;selectedSculptMesh=fusedHits[0].object;transformControls.attach(selectedSculptMesh);$("status").textContent="Fused surface selected for sculpting. Choose Push, Pull or Clay.";["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=false});return;}const hits=selectionRaycaster.intersectObjects(constructionGroup.children,false);if(hits.length){selectedSculptMesh=null;selectPrimitive(hits[0].object);}
  });
  const resize=()=>{const rect=host.getBoundingClientRect(),w=Math.max(1,Math.round(rect.width)),h=Math.max(1,Math.round(rect.height));camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(w,h,false)};
@@ -339,13 +338,17 @@ function syncScaleFields(){
 function clearVertexHandles(){
  if(!vertexHandleGroup)return;vertexHandleGroup.clear();selectedVertexHandle=null;
 }
+function getVertexEditTarget(){return selectedMetaObject||selectedSculptMesh||selectedPrimitive||null}
 function refreshVertexHandles(){
- clearVertexHandles();if(!vertexEditMode||!selectedPrimitive)return;
- const attr=selectedPrimitive.geometry.getAttribute("position"),index=selectedPrimitive.geometry.index;if(!attr)return;
- selectedPrimitive.updateWorldMatrix(true,false);
- const addHandle=(indices,point)=>{const handle=new THREE.Mesh(vertexHandleGeometry,vertexHandleMaterial);handle.position.copy(selectedPrimitive.localToWorld(point));handle.userData.vertexIndices=indices;handle.userData.editCenter=point.clone();vertexHandleGroup.add(handle)};
- if(meshEditMode==="vertex"){for(let i=0;i<attr.count;i++)addHandle([i],new THREE.Vector3().fromBufferAttribute(attr,i));}
- else if(meshEditMode==="edge"){
+ clearVertexHandles();const target=getVertexEditTarget();if(!vertexEditMode||!target)return;
+ const attr=target.geometry.getAttribute("position"),index=target.geometry.index;if(!attr)return;
+ target.updateWorldMatrix(true,false);
+ const addHandle=(indices,point)=>{const handle=new THREE.Mesh(vertexHandleGeometry,vertexHandleMaterial);handle.position.copy(target.localToWorld(point));handle.userData.vertexIndices=indices;handle.userData.editCenter=point.clone();handle.renderOrder=20;handle.scale.setScalar(1.4);vertexHandleGroup.add(handle)};
+ if(meshEditMode==="vertex"){
+  const unique=new Map();
+  for(let i=0;i<attr.count;i++){const point=new THREE.Vector3().fromBufferAttribute(attr,i),key=[point.x,point.y,point.z].map(v=>v.toFixed(5)).join(":");if(!unique.has(key))unique.set(key,{point,indices:[]});unique.get(key).indices.push(i)}
+  unique.forEach(item=>addHandle(item.indices,item.point));
+ }else if(meshEditMode==="edge"){
   const edges=new Map(),count=index?index.count:attr.count;
   for(let i=0;i<count;i+=3){const tri=[0,1,2].map(j=>index?index.getX(i+j):i+j);[[tri[0],tri[1]],[tri[1],tri[2]],[tri[2],tri[0]]].forEach(pair=>{const key=pair.slice().sort((a,b)=>a-b).join(":");if(!edges.has(key))edges.set(key,pair)})}
   edges.forEach(pair=>{const a=new THREE.Vector3().fromBufferAttribute(attr,pair[0]),b=new THREE.Vector3().fromBufferAttribute(attr,pair[1]);addHandle(pair,a.add(b).multiplyScalar(.5))});
@@ -357,8 +360,8 @@ function refreshVertexHandles(){
 function setVertexEditMode(mode){
  meshEditMode=mode;vertexEditMode=!!mode;
  ["vertex","edge","face"].forEach(name=>$(""+name+"-edit").classList.toggle("active",name===mode));
- if(vertexEditMode){if(!selectedPrimitive){vertexEditMode=false;["vertex","edge","face"].forEach(name=>$(""+name+"-edit").classList.remove("active"));$("status").textContent="Select a construction primitive first.";return;}refreshVertexHandles();transformControls.detach();$("status").textContent=mode.toUpperCase()+" editing: select a yellow handle and drag to move the selected "+mode+".";}
- else{clearVertexHandles();if(selectedPrimitive)transformControls.attach(selectedPrimitive);$("status").textContent="Mesh element editing closed.";}
+ if(vertexEditMode){if(!getVertexEditTarget()){vertexEditMode=false;["vertex","edge","face"].forEach(name=>$(""+name+"-edit").classList.remove("active"));$("status").textContent="Select a mesh or meta object first.";return;}refreshVertexHandles();transformControls.detach();$("status").textContent=mode.toUpperCase()+" editing: yellow points cover the selected surface; drag a point to move it.";}
+ else{clearVertexHandles();const target=getVertexEditTarget();if(target)transformControls.attach(target);$("status").textContent="Mesh element editing closed.";}
 }
 
 function getActiveSculptTarget(){return metaSculptMode?selectedMetaObject:selectedSculptMesh}
