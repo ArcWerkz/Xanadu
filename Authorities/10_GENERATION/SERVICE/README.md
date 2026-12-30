@@ -62,11 +62,54 @@ This path currently covers the 13 registered Yōma builders, including the two T
 
 ## Creature Workshop (alpha)
 
-The root page is now a Substance Painter-inspired authoring workspace with a reference-image input, design brief, interactive Three.js rig turntable, generated bone list, a first-pass rig-derived surface proxy blockout, and rig JSON export.
+The GitHub Pages workshop is a browser-based 3D creature authoring environment built around a Three.js turntable viewport. It supports loading existing procedural Yōma, inspecting and extending a creature with editable geometry, and exporting authoring results.
 
-**GitHub Pages note:** Pages serves the static workshop UI only; it does not run the FastAPI generation endpoints. When opening this UI from a `github.io` URL, set **Generation service URL** to the origin of a separately running instance of this Python service. Configure that service with `GENERATOR_CORS_ORIGINS` including the exact GitHub Pages origin (for example, `https://arcwerkz.github.io`) before using image or dossier generation. The browser then posts generation requests to that API origin. No backend URL is assumed or hard-coded. Upload a PNG, JPEG, or WebP reference (maximum 8 MB) to `POST /api/generation/bones/image`; the service sends the image and design notes to the configured vision-capable model and validates the returned skeleton using the same hierarchy rules as text generation. Text-only briefs are submitted through the existing dossier upload endpoint.
+### Workspace layout
 
-Generation first produces a skeletal blockout. The **Build surface proxy** control converts the rig segments into overlapping capsule and joint surfaces for silhouette review; this is a segmented proxy, not a watertight sculpt or retopologized production mesh. Texture-map slots currently accept local file selections and show filenames only; they do not yet upload, preview pixels, bake, paint, or transfer UV-space maps. The proxy exporter writes the current segmented blockout as a binary GLB. Its primitive parts have UV coordinates, and the workshop reports mesh-part and UV coverage counts. This is not a packed UV atlas: surface fusion, retopology, atlas packing, map transfer/baking, and editable material layers remain later stages. The generated rig is a provisional structural interpretation of the visible reference, and hidden anatomy must be reviewed.
+The workspace uses compact, draggable tool modules inspired by desktop creative applications. The Creature Source and Material / Texture modules are collapsible and can be repositioned with the other toolboxes. Tool modules reorder by dragging their grip; the toolbox row wraps and flexes to available width. Source and texture modules also have native resize handles, subject to their CSS layout bounds.
+
+- **Creature Source** — choose an available runtime Yōma builder and load its procedural creature into the viewport.
+- **Primitives** — add sphere, box, and cylinder construction meshes.
+- **Transform** — select and move, rotate, or scale the selected object; X, Y, and Z scale values can be edited independently.
+- **Mesh** — change primitive resolution, inspect vertex and face counts, edit vertices, edges, or faces, smooth indexed geometry, subdivide, and build a surface proxy when a rig is available.
+- **Sculpt** — use Push, Pull, and Clay brush modes on the selected primitive. Brush radius and strength are adjustable.
+- **Surface** — combine construction primitives into a separate Marching Cubes fused surface. The source primitives remain available for further editing.
+- **Material / Texture** — assign local base-color, normal, roughness, metallic, and ambient-occlusion map files to the current target.
+- **File controls** — export rig JSON or a binary GLB, or start a new authoring session.
+
+### Primitive and mesh workflow
+
+1. Load a procedural creature or add a construction primitive.
+2. Select a primitive in the viewport.
+3. Use Transform to position, rotate, and scale it.
+4. Set the side/resolution value when creating a primitive. Changing resolution with a primitive selected rebuilds that primitive's geometry while retaining its transform and material.
+5. Use vertex, edge, or face edit mode to move the corresponding handles. Edge and face handles move their associated source vertices.
+6. Apply Smooth or one subdivision step to refine supported geometry. Subdivision is capped at three levels.
+7. Use Push, Pull, or Clay to displace the selected mesh with a soft brush falloff.
+8. Optionally fuse construction volumes into a separate generated surface. Clear the fused result to rebuild it from the still-editable source primitives.
+9. Export the current authoring scene as GLB.
+
+Mesh statistics are read from the selected geometry's actual position and index buffers. Geometry edits update normals, bounds, and displayed counts.
+
+### Current implementation notes and limits
+
+- Primitive geometry and fused surfaces are separate scene objects. Fusion does not destroy or replace the source primitives.
+- Marching Cubes currently approximates each source primitive as a rounded metaball volume; it is not an exact signed-distance union.
+- Vertex, edge, and face editing are direct geometry-position edits. Edge/face operations are local handle-based translations, not a complete polygon-modeling or edge-loop system.
+- Box geometry can contain duplicated face-corner vertices, so editing a displayed vertex handle may affect only that face's copy.
+- Smoothing requires indexed geometry. It is a simple Laplacian pass, not a production smoothing or remeshing system.
+- Subdivision is limited to three levels to keep the prototype manageable.
+- Push, Pull, and Clay directly displace mesh vertices. Clay is normal-based surface displacement, not volumetric clay accumulation or voxel remeshing.
+- Texture-map controls accept local files and apply the selected map to the current material target. They are not a texture-painting, baking, UV-atlas, or map-transfer pipeline.
+- GLB export includes the current scene geometry, including construction primitives and any generated fused surface. Review the exported asset in a separate viewer before treating it as production-ready.
+- Toolbox order and panel sizing are session UI state; they are not saved as a project layout.
+- The workshop source has been checked for matching DOM IDs and event wiring. Browser/runtime verification of all tools and export paths remains necessary; this document does not claim that such testing has passed.
+
+### Browser Pages deployment and generation API
+
+GitHub Pages serves the static workshop UI only; it does not run the FastAPI generation endpoints. When opening this UI from a `github.io` URL, set **Generation service URL** to the origin of a separately running instance of this Python service. Configure that service with `GENERATOR_CORS_ORIGINS` including the exact GitHub Pages origin (for example, `https://arcwerkz.github.io`) before using image or dossier generation. The browser then posts generation requests to that API origin. No backend URL is assumed or hard-coded.
+
+The reference-to-skeleton workflow remains separate from browser-only procedural creature loading and 3D authoring. Upload a PNG, JPEG, or WebP reference (maximum 8 MB) to `POST /api/generation/bones/image`; the service sends the image and design notes to the configured vision-capable model and validates the returned skeleton using the same hierarchy rules as text generation. Text-only briefs are submitted through the existing dossier upload endpoint.
 
 ## Submit a dossier
 
@@ -113,9 +156,9 @@ The preview is a technical projection of the generated skeleton, not a diffusion
 
 ## Current boundary
 
-Implemented in this stage: browser creature workshop, image and dossier input, Gemini-compatible vision/text interpretation, skeletal validation, interactive 3D rig turntable, PNG front/side preview, rig JSON export, segmented surface proxy generation, proxy UV inspection, and binary GLB export.
+Implemented in this stage: browser creature workshop; runtime procedural Yōma loading; editable sphere, box, and cylinder primitives; transform gizmos and independent XYZ scale controls; configurable primitive resolution and mesh statistics; vertex, edge, and face handle editing; basic smoothing and subdivision; Push, Pull, and Clay sculpt brushes; separate Marching Cubes fused-surface generation; rig JSON and binary GLB export; collapsible, draggable tool modules; and resizable Creature Source and Material / Texture panels. The separate generation service supports image and dossier input, Gemini-compatible vision/text interpretation, skeletal validation, front/side bone previews, and rig JSON output. The rig-derived surface proxy remains a segmented blockout.
 
-Not implemented yet: physical anatomy construction, marching-cubes surface extraction, diffusion texture generation, texture painting and UV map transfer/baking, unified/watertight proxy geometry, production UV-atlas packing, asset approval/catalogue integration, authentication, or production deployment. Keep the service local/private until authentication and deployment hardening are added.
+Not implemented or not yet production-ready: true volumetric sculpting/remeshing, exact SDF fusion, robust polygon/edge-loop modeling, UV atlas packing, texture painting, map baking/transfer, diffusion texture generation, unified production topology, asset approval/catalogue integration, authentication, and production deployment. The workshop's source wiring has been statically checked, but full browser interaction and export verification remain outstanding. Keep the service local/private until authentication and deployment hardening are added.
 
 
 ## Browser IDE companion
