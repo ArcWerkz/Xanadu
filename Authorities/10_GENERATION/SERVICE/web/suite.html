@@ -26,7 +26,13 @@ label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:7
 <body>
 <header><div class="brand">XANADU <small>CREATURE WORKSHOP · ALPHA</small></div><div class="top-actions"><button id="download" disabled>Export rig JSON</button><button id="export-glb" disabled>Export GLB</button><button id="reset">New session</button></div></header>
 <main>
-
+<aside class="primitive-shelf" aria-label="Primitive shelf">
+ <div class="shelf-heading">Primitives</div>
+ <div class="primitive-card" draggable="true" data-primitive="sphere" title="Drag sphere into the 3D scene"><span class="primitive-icon sphere"></span><strong>Sphere</strong></div>
+ <div class="primitive-card" draggable="true" data-primitive="box" title="Drag box into the 3D scene"><span class="primitive-icon box"></span><strong>Box</strong></div>
+ <div class="primitive-card" draggable="true" data-primitive="cylinder" title="Drag cylinder into the 3D scene"><span class="primitive-icon cylinder"></span><strong>Cylinder</strong></div>
+ <div class="shelf-hint">Drag a shape into the viewport to place it. Select it to transform, edit, or sculpt.</div>
+</aside>
 <section class="center">
  <div class="toolbar">
   <div class="tabs">
