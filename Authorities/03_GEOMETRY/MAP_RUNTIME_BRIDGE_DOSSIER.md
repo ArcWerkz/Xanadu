@@ -1,3 +1,15 @@
+## Designer MAPS folder access and production boundary
+
+The Designer branch remains the sole authorship authority for authored map files. CORE's internal Dungeon Builder parser remains the production parser. CORE_ENTRY **1.9.202** accepts an independent `mapSource` module URL query parameter; `mapSource=Designer/map-suite` points catalogue, XMAP directory discovery, manifests, BMP files, and sidecars at the Designer branch's `Authorities/03_GEOMETRY/MAPS/` folder while the game code continues loading from its configured runtime branch. With no override, the map source follows the runtime source ref. This is read-only source selection, not a new map-loading route.
+
+The bridge now includes a repository source dropdown for Designer and Performance MAPS folders. It lists XMAP and BMP files through the GitHub Contents API and reads selected source files and their supported sidecars for validation and isolated preview. Local XMAP and BMP imports remain available. The bridge does not write to either branch or alter authored map files.
+
+The requested in-game Task / Asset / Art Inspector is a larger developer utility than the current World Investigator. The current investigator is only its initial object-inspection foundation; asset browsing, task/job monitoring, art/material inspection, and source-file operations have not yet been implemented. Do not describe that broader tool as complete.
+
+### Verification status
+
+CORE source URL construction and bridge repository-source wiring have been updated at source level. Browser verification is still required for GitHub Contents API access, branch names containing slashes, raw file delivery, sidecar pairing, XMAP parsing, and runtime startup using the Designer map source. The bridge and source override have not been live-tested.
+ 
 # Map Runtime Bridge and World Investigator Dossier
 
 ## Ownership
