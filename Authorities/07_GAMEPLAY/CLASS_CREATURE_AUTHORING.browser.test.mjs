@@ -13,11 +13,11 @@ test("class and creature authoring supports add, validate and catalogue export/i
  try{
   const page=await browser.newPage({acceptDownloads:true});const errors=[];page.on("pageerror",e=>errors.push(e.message));
   await page.goto("http://127.0.0.1:"+address.port+"/Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.html");
-  await page.getByLabel("Unique ID").first().fill("snow_fox");await page.getByLabel("Name").fill("Snow Fox");await page.getByLabel("Description").fill("Arctic fox.");
+  await page.locator("#creature-id").fill("snow_fox");await page.locator("#creature-name").fill("Snow Fox");await page.locator("#creature-description").fill("Arctic fox.");
   await page.getByLabel("Companion eligible").selectOption("true");await page.getByRole("button",{name:"ADD CREATURE"}).click();
   await page.getByRole("button",{name:/02 · CUSTOM CLASS AUTHORING/}).click();
-  await page.getByLabel("Unique ID").nth(1).fill("pathfinder");await page.getByLabel("Class name").fill("Pathfinder");await page.getByLabel("Description / class concept").fill("A field specialist.");
-  await page.getByLabel("Class ability Skill IDs").fill("mark");await page.getByLabel("Disciplines (one per line: id | name | skill_id,skill_id)").fill("tracking | Tracking | poach");await page.getByLabel("Companion-eligible species IDs").fill("snow_fox");
+  await page.locator("#class-id").fill("pathfinder");await page.locator("#class-name").fill("Pathfinder");await page.locator("#class-description").fill("A field specialist.");
+  await page.locator("#class-abilities").fill("mark");await page.locator("#class-disciplines").fill("tracking | Tracking | poach");await page.locator("#class-companions").fill("snow_fox");
   await page.getByRole("button",{name:"ADD CLASS"}).click();
   await page.getByText("Custom class definition saved (authoring-only).").waitFor();
   const download=page.waitForEvent("download");await page.getByRole("button",{name:"EXPORT CATALOGUE"}).click();const file=await download;const path=await file.path();const data=JSON.parse(await readFile(path,"utf8"));
