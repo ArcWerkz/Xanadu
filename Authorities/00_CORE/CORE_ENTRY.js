@@ -23,7 +23,7 @@ const XANADU_SOURCE_REF = new URL(import.meta.url).searchParams.get("xanaduRef")
 const MAP_SOURCE_REF = (() => {
     const requested = new URL(import.meta.url).searchParams.get("mapSource");
     return typeof requested === "string" && /^[A-Za-z0-9._/-]+$/.test(requested)
-        ? requested.replace(/^\\/+|\\/+$/g, "")
+        ? requested.replace(/^\/+|\/+$/g, "")
         : XANADU_SOURCE_REF;
 })();
 const MAPS_RAW_BASE = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/refs/heads/" +
