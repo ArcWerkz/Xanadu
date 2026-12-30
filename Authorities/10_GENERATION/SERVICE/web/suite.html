@@ -1075,7 +1075,7 @@ async function buildSolidMeshUnion(){
   button.disabled=false;button.textContent="Solid Union";
  }
 }
-function buildMarchingCubesFusion(){
+async function buildMarchingCubesFusion(){
  const button=$("fuse-volumes");if(button.disabled)return;
  const sources=[...constructionGroup.children,...(metaGroup?.children||[]),...metaCurveFeatureMeshes].filter(object=>object.isMesh);
  if(!sources.length){$("status").textContent="Add closed source meshes before running Organic Fuse.";return;}
@@ -1168,7 +1168,7 @@ function buildMarchingCubesFusion(){
   const outPos=outputGeometry.getAttribute("position"),outIndex=outputGeometry.index.array;let outputVolume=0;for(let t=0;t<outIndex.length;t+=3){const a=new THREE.Vector3().fromBufferAttribute(outPos,outIndex[t]),b=new THREE.Vector3().fromBufferAttribute(outPos,outIndex[t+1]),c=new THREE.Vector3().fromBufferAttribute(outPos,outIndex[t+2]);outputVolume+=a.dot(new THREE.Vector3().crossVectors(b,c))/6;}if(outputVolume<0){for(let t=0;t<outIndex.length;t+=3){const swap=outIndex[t+1];outIndex[t+1]=outIndex[t+2];outIndex[t+2]=swap;}outputGeometry.index.needsUpdate=true;}
   outputGeometry.computeVertexNormals();outputGeometry.computeBoundingBox();outputGeometry.computeBoundingSphere();
   const topology=inspectFusionTopology(outputGeometry),closed=topology.boundary===0&&topology.nonManifold===0&&topology.winding===0;
-  if(!closed)throw new Error("Generated surface failed the closed-edge check ("+topology.boundary+" boundary and "+topology.nonManifold+" non-manifold edges). Source meshes were left visible and the previous result was preserved.");
+  if(!closed)throw new Error("Generated surface failed the closed-edge check ("+topology.boundary+" boundary, "+topology.nonManifold+" non-manifold, "+topology.winding+" winding-conflict edges). Source meshes were left visible and the previous result was preserved.");
   field.geometry.dispose();field.geometry=outputGeometry;outputGeometry=null;
   autoUnwrapMesh(field);
   field.userData.isIndexedSolidSurface=true;field.userData.fusionTopology={...topology,resolution,blendDistance,method:"three-mesh-bvh signed distance + smooth minimum"};
