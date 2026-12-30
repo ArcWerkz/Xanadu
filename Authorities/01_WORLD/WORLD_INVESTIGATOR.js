@@ -50,6 +50,29 @@ function semanticObject(mesh, root) {
     return candidate;
 }
 
+function collectMapMapConnections(mapMap, objectId, objectName) {
+    if (!mapMap || typeof mapMap !== "object") return [];
+    const matches = [], visited = new WeakSet();
+    let inspected = 0;
+    function walk(value, path) {
+        if (!value || typeof value !== "object" || visited.has(value) || inspected >= 2500) return;
+        visited.add(value); inspected++;
+        if (Array.isArray(value)) {
+            value.forEach((item, index) => walk(item, path + "[" + index + "]"));
+            return;
+        }
+        const keys = Object.keys(value);
+        const explicitId = value.id || value.objectId || value.targetId || value.sourceId;
+        const hasConnection = keys.some(key => /event|script|trigger|portal|interaction|action|connection|destination|target/i.test(key));
+        if (hasConnection && (explicitId === objectId || explicitId === objectName || keys.some(key => value[key] === objectId || value[key] === objectName))) {
+            matches.push({ path, record: value });
+        }
+        for (const key of keys) walk(value[key], path ? path + "." + key : key);
+    }
+    walk(mapMap, "mapMap");
+    return matches.slice(0, 80);
+}
+
 function createPanel() {
     const existing = document.getElementById(PANEL_ID);
     if (existing) return existing;
@@ -101,6 +124,7 @@ export function installWorldInvestigator({ worldAuthority, gameStateAuthority = 
             authoredPlacementsAtObjectTile: placements, authoredTransitionsAtObjectTile: transitions,
             scriptedOrInteractionFields: Object.fromEntries(eventKeys.map(key => [key, userData[key]])),
             mapMapZoneMetadata: userData.mapMapEventType ? { eventType: userData.mapMapEventType } : null,
+            mapMapExplicitConnections: collectMapMapConnections(mapData?.mapMap, observationId, object.name),
             relationshipCoverage: "Parent/child and explicit metadata links are shown. Connections not represented in runtime object metadata or current map data are not inferred."
         };
     }
