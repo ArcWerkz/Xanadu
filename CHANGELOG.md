@@ -1,3 +1,12 @@
+## 2026-12-30 — Make runtime MAPS source explicit and force-selectable
+
+- CORE_ENTRY advanced to **1.9.209** on `Performance/garbage-collection`.
+- Added startup and map-selection diagnostics identifying the runtime branch, Designer map-source branch, immutable map-source commit, exact `Authorities/03_GEOMETRY/MAPS/` directory, catalogue URL, archive inventory, requested/selected map ID, map type, and selected XMAP URL.
+- Added map-source metadata to the runtime map ledger (`sourceBranch`, `sourceCommit`, `sourceDirectory`).
+- Map catalogue, XMAP archive, dungeon manifest, BMP, and legacy sidecar fetches now use `cache: "no-store"`, forcing explicit requests to the pinned immutable map-source URL. No branch-local fallback or map copying was introduced.
+- Existing `?map=<map-id>` startup selection is documented and validated against the registered map inventory. `mapsize-test.xmap` floor IDs are `dungeon-map-floor-001` through `dungeon-map-floor-007` (004 preview; 005–007 battle maps).
+- Updated CORE and World Branch Streaming dossiers. Static source verification only; browser network and rendered-world verification remain outstanding.
+
 ## 2026-12-30 — Remove browser GitHub REST API dependencies from source loading
 
 - Root `index.html` now loads the generated `source-index.json` instead of calling the GitHub Branches and Commits APIs. The selector is populated from exact branch keys and runtime modules remain pinned to the recorded immutable commit SHA.
