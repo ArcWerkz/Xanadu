@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xanadu · Map Runtime Bridge</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#0b0d10;color:#e6e3dc}
+*{box-sizing:border-box}body{margin:0;padding:18px;max-width:1120px;margin-inline:auto}
+h1{font-size:20px;font-weight:600;letter-spacing:.06em;margin:0 0 5px}
+p{color:#aaa;font-size:13px;line-height:1.5;margin:0 0 16px}
+main{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:14px}
+section{background:#14181c;border:1px solid #383d42;border-radius:7px;padding:13px;min-width:0}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:#d3b778;margin:0 0 12px}
+label{display:block;font-size:12px;color:#c8c8c2;margin:12px 0 5px}
+input,select,button{width:100%;background:#20262b;border:1px solid #50575d;color:#eee;border-radius:4px;padding:9px;font:inherit;font-size:13px}
+button{cursor:pointer;margin-top:12px;background:#39352c;border-color:#867451}
+button:disabled{opacity:.45;cursor:default}
+#previewFrame{position:relative;width:100%;aspect-ratio:16/9;background:#050607;border:1px solid #444;overflow:hidden}
+#previewCanvas{width:100%;height:100%;display:block}
+#empty{position:absolute;inset:0;display:grid;place-items:center;color:#777;font-size:13px;text-align:center;padding:20px;pointer-events:none}
+#status{font-size:12px;color:#d4b878;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px;min-height:38px}
+#details{font:11px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#bfc5c8;max-height:180px;overflow:auto;margin-top:10px}
+.note{font-size:11px;color:#888;margin-top:10px}
+@media(max-width:720px){body{padding:10px}main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1>MAP RUNTIME BRIDGE</h1>
+<p>Import and validate an authored XMAP or legacy BMP/sidecar, then preview it through the existing World Instance renderer. This tool does not edit or rewrite source map files.</p>
+<main>
+<section>
+<h2>Import source</h2>
+<label for="xmapFile">XMAP archive</label>
+<input id="xmapFile" type="file" accept=".xmap,application/zip">
+<label for="bmpFile">Legacy BMP map</label>
+<input id="bmpFile" type="file" accept=".bmp,image/bmp">
+<label for="sidecarFile">Optional legacy sidecar (.mapdata or .objects.json)</label>
+<input id="sidecarFile" type="file" accept=".mapdata,.json,text/plain,application/json">
+<label for="floorSelect">XMAP floor</label>
+<select id="floorSelect" disabled><option value="0">No XMAP loaded</option></select>
+<button id="importButton" type="button">Import and validate</button>
+<button id="previewButton" type="button" disabled>Build runtime preview</button>
+<button id="clearButton" type="button">Clear preview</button>
+<div id="status">No map imported.</div>
+<div id="details"></div>
+<div class="note">Preview is temporary. Closing or re-importing disposes the isolated World Instance.</div>
+</section>
+<section>
+<h2>Runtime preview</h2>
+<div id="previewFrame"><canvas id="previewCanvas" width="960" height="540"></canvas><div id="empty">Import a map, then build its runtime preview.</div></div>
+<div class="note">Rendered with the existing World Instance / Three.js pipeline. No alternate renderer or map format is used.</div>
+</section>
+</main>
+<script type="module">
+import { createWorldInstance } from "../01_WORLD/WORLD_INSTANCE.js";
+import { parseXmapBuffer, parseMapBitmap, parseMapDataText, parseMapObjectData } from "./DUNGEON_BUILDER.js";
+
+const xmapInput=document.getElementById("xmapFile");
+const bmpInput=document.getElementById("bmpFile");
+const sidecarInput=document.getElementById("sidecarFile");
+const floorSelect=document.getElementById("floorSelect");
+const importButton=document.getElementById("importButton");
+const previewButton=document.getElementById("previewButton");
+const clearButton=document.getElementById("clearButton");
+const status=document.getElementById("status");
+const details=document.getElementById("details");
+const canvas=document.getElementById("previewCanvas");
+const empty=document.getElementById("empty");
+let imported=null, previewInstance=null, generation=0;
+
+function setStatus(message){status.textContent=message;}
+function disposePreview(){
+  generation++;
+  if(previewInstance){previewInstance.shutdown();previewInstance=null;}
+  canvas.style.visibility="hidden";empty.style.display="grid";
+}
+function fileId(name){return name.replace(/\.[^.]+$/,"").replace(/[^A-Za-z0-9_-]/g,"_")||"imported_map";}
+function normalizeMap(floor,id){
+  return {
+    format:"XANADU_DUNGEON_MAP_V1",id,width:floor.width,height:floor.height,
+    tiles:Array.from(floor.tiles||[]),voids:Array.from(floor.voids||[]),edges:Array.from(floor.edges||[]),
+    placements:Array.from(floor.placements||[]),walls:Array.from(floor.walls||[]),
+    transitions:Array.from(floor.transitions||[]),deceptions:Array.from(floor.deceptions||[]),
+    backdrops:Array.from(floor.backdrops||[]),voidSettings:floor.voidSettings||{voidDepth:2,voidEdgeThickness:0.04,voidMaterial:"black"},
+    wallHeight:floor.wallHeight??3,mapMap:floor.mapMap||null
+  };
+}
+function defaultPlayer(map){
+  if(map.previewPosition)return map.previewPosition;
+  if(map.startPosition)return map.startPosition;
+  const occupied=new Set(map.placements.filter(item=>item.slot==="center").map(item=>item.x+","+item.z));
+  const tile=map.tiles.find(item=>!occupied.has(item.x+","+item.z));
+  if(!tile)throw new Error("No unoccupied walkable tile is available for a temporary preview player.");
+  return {x:tile.x,z:tile.z,direction:0};
+}
+async function importSource(){
+  disposePreview();imported=null;previewButton.disabled=true;details.textContent="";
+  const xmap=xmapInput.files[0],bmp=bmpInput.files[0];
+  if(Boolean(xmap)===Boolean(bmp))throw new Error("Choose exactly one source: an XMAP archive or a legacy BMP.");
+  if(xmap){
+    const archive=await parseXmapBuffer(await xmap.arrayBuffer());
+    imported={kind:"xmap",id:archive.id,floors:archive.floors,archive};
+    floorSelect.innerHTML="";
+    archive.floors.forEach((floor,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=(index+1)+". "+floor.id+" · "+floor.role;floorSelect.appendChild(option);});
+    floorSelect.disabled=false;
+    setStatus("Validated XMAP · "+archive.id+" · "+archive.floorCount+" floor(s).");
+    details.textContent=JSON.stringify({format:archive.format,id:archive.id,floorCount:archive.floorCount,architecturalProfile:archive.architecturalProfile,archiveEntries:archive.xmapArchiveEntries.map(entry=>entry.name)},null,2);
+  }else{
+    const bitmap=parseMapBitmap(await bmp.arrayBuffer());
+    let sidecar={placements:[],walls:[],deceptions:[],transitions:[],backdrops:[],voidSettings:{voidDepth:2,voidEdgeThickness:0.04,voidMaterial:"black"},wallHeight:3};
+    const sidecarFile=sidecarInput.files[0];
+    if(sidecarFile){
+      const text=await sidecarFile.text();
+      sidecar=sidecarFile.name.endsWith(".mapdata")
+        ?parseMapDataText(text,bitmap.tiles,bitmap.edges)
+        :parseMapObjectData(JSON.parse(text),bitmap.width,bitmap.height,bitmap.tiles,bitmap.edges);
+    }
+    const floor={...bitmap,...sidecar,id:fileId(bmp.name),role:sidecar.role||"dungeon"};
+    imported={kind:"legacy",id:floor.id,floors:[floor]};
+    floorSelect.innerHTML='<option value="0">'+floor.id+'</option>';floorSelect.disabled=true;
+    setStatus("Validated legacy BMP"+(sidecarFile?" + "+sidecarFile.name:" (no sidecar)")+".");
+    details.textContent=JSON.stringify({format:bitmap.format,id:floor.id,width:floor.width,height:floor.height,tiles:floor.tiles.length,edges:floor.edges.length,placements:(floor.placements||[]).length,walls:(floor.walls||[]).length,transitions:(floor.transitions||[]).length,sidecar:sidecarFile?.name||null},null,2);
+  }
+  previewButton.disabled=false;
+}
+async function buildPreview(){
+  if(!imported)throw new Error("Import a map before building a preview.");
+  disposePreview();const token=generation;
+  const floor=imported.floors[Number(floorSelect.value)||0];
+  const map=normalizeMap(floor,floor.id||imported.id);
+  const position=defaultPlayer(map);
+  canvas.style.visibility="visible";empty.style.display="none";
+  previewInstance=createWorldInstance({canvas,mapData:map,previewOnly:true,previewWidth:960,previewHeight:540,playerPosition:position});
+  previewInstance.setPlayerPosition(position);
+  previewInstance.renderer.setSize(960,540,false);
+  previewInstance.renderSnapshot();
+  setStatus("Runtime preview ready · "+map.id+" · "+map.width+"×"+map.height+" · "+map.tiles.length+" walkable tiles.");
+}
+importButton.addEventListener("click",async()=>{importButton.disabled=true;try{await importSource();}catch(error){setStatus("Import failed: "+(error?.message||String(error)));previewButton.disabled=true;}finally{importButton.disabled=false;}});
+previewButton.addEventListener("click",async()=>{previewButton.disabled=true;try{await buildPreview();}catch(error){setStatus("Preview failed: "+(error?.message||String(error)));disposePreview();}finally{previewButton.disabled=!imported;}});
+clearButton.addEventListener("click",()=>{disposePreview();setStatus(imported?"Preview cleared. Imported source remains available.":"No map imported.");});
+floorSelect.addEventListener("change",()=>{if(imported)buildPreview().catch(error=>setStatus("Preview failed: "+error.message));});
+window.addEventListener("beforeunload",disposePreview);
+canvas.style.visibility="hidden";
+</script>
+</body>
+</html>
