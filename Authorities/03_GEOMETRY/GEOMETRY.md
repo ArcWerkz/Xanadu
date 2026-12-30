@@ -1,3 +1,9 @@
+## XMAP reader edge-context compatibility repair
+
+- DUNGEON_BUILDER **1.7.15** now passes the decoded BMP edge channel into `parseMapDataText` while decoding each XMAP floor. Door deception validation therefore evaluates the authored red/green edge run instead of validating against an empty edge list.
+- This repairs the `Lockpickable doors require exactly 2 consecutive red or green segments` failure when an XMAP floor contains a valid False Door or Booby Trapped Door. The Designer archive and its authored mapdata are unchanged.
+- XMAP floor validation remains strict; malformed door targets still fail validation. No map-format version changed.
+
 ## Dungeon Map Designer Settings panel repair
 
 - The Settings sidebar is an explicit workspace overlay controlled by its `aria-hidden` state; opening, closing, and Escape dismissal now share one state setter so visibility and the button's expanded state cannot drift apart.
@@ -42,7 +48,7 @@ Verification: both Designer inline scripts pass JavaScript syntax parsing; stati
 
 The Dungeon Map Designer now includes the Falsifier Tool as a one-tile black open-square cursor. Its dropdown selects False Wall, False Door, False Candle, Booby Trapped Chest, Booby Trapped Door, Magically Sealed Door, or Blocked Door. Door-edge segment rules are enforced during authoring and map validation: Blocked Door requires 1 or 3 consecutive red (locked) segments; Magically Sealed Door requires 1 or 3 consecutive green (unlocked) segments; False Door and Booby Trapped Door are lockpickable and require exactly 2 consecutive red or green segments. Clicking/painting an existing compatible base object applies the selected deceptive state without replacing its underlying placement or door edge. False Candle requires a centered candle placement; Booby Trapped Chest requires a chest placement; door states require an authored door edge; False Wall requires a wall profile. False Doors and False Candles are outlined in the designer preview.
 
-The Designer stores each state as a deception=target|state mapdata record. Dungeon Builder parses and validates the state and returns normalized deceptions with the floor data. XMAP floor payload version remains unchanged; this is an additive mapdata record. DUNGEON_BUILDER version: **1.7.13**.
+The Designer stores each state as a deception=target|state mapdata record. Dungeon Builder parses and validates the state and returns normalized deceptions with the floor data. XMAP floor payload version remains unchanged; this is an additive mapdata record. DUNGEON_BUILDER version: **1.7.15**.
 
 
 ## Historical Falsifier design contract — superseded by implementation above
