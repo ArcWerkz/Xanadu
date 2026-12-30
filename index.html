@@ -625,14 +625,28 @@
                     runtimeState.sourceBranch = ref;
 
                     try {
-                        runtimeState.sourceCommit = null;
-                        branchStatus.textContent = "LOADING " + ref;
+                        const commitResponse = await fetch(
+                            "https://api.github.com/repos/ArcWerkz/Xanadu/commits?sha=" +
+                                encodeURIComponent(ref) + "&per_page=1",
+                            { headers: { Accept: "application/vnd.github+json" } }
+                        );
+                        if (!commitResponse.ok) {
+                            throw new Error("Could not resolve branch " + ref + " (HTTP " + commitResponse.status + ").");
+                        }
+
+                        const commits = await commitResponse.json();
+                        const commitSha = Array.isArray(commits) ? commits[0]?.sha : null;
+                        if (!/^[a-f0-9]{40}$/i.test(String(commitSha || ""))) {
+                            throw new Error("GitHub did not return a valid commit for branch " + ref + ".");
+                        }
+
+                        runtimeState.sourceCommit = commitSha;
+                        branchStatus.textContent = "LOADING " + ref + " (" + commitSha.slice(0, 7) + ")";
                         const mapSourceRef = ref === "Performance/garbage-collection"
                             ? "Designer/map-suite"
                             : ref;
-                        const branchPath = ref.split("/").map(encodeURIComponent).join("/");
-                        const entryUrl = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/refs/heads/" +
-                            branchPath + "/Authorities/00_CORE/CORE_ENTRY.js?xanaduRef=" +
+                        const entryUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
+                            commitSha + "/Authorities/00_CORE/CORE_ENTRY.js?xanaduRef=" +
                             encodeURIComponent(ref) + "&mapSource=" + encodeURIComponent(mapSourceRef);
                         await import(entryUrl);
                         runtimeState.branchSelected = true;
