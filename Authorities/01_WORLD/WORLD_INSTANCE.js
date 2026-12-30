@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.50
+   Version: 1.7.51
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -391,7 +391,9 @@ export function createWorldInstance(options = {}) {
     };
     const backdropBuckets = new Map();
     for (const item of mapData?.backdrops || []) {
-        if (!item || !Number.isInteger(item.x) || !Number.isInteger(item.z) || !backdropDefinitions[item.preset] || !Number.isFinite(item.height) || !Number.isFinite(item.depth)) throw new TypeError("[XANADU] World Instance received invalid presentational backdrop data.");
+        if (!item || !Number.isInteger(item.x) || !Number.isInteger(item.z) || !Number.isFinite(item.height) || !Number.isFinite(item.depth)) throw new TypeError("[XANADU] World Instance received invalid presentational backdrop data.");
+        const definition = backdropDefinitions[item.preset];
+        if (!definition || item.geometry === null) { console.warn("[XANADU] Optional backdrop geometry is null; skipping scenery instance.", { preset: item.preset, x: item.x, z: item.z }); continue; }
         if (!backdropBuckets.has(item.preset)) backdropBuckets.set(item.preset, []);
         backdropBuckets.get(item.preset).push(item);
     }
