@@ -2,7 +2,7 @@
 
 DUNGEON_BUILDER **1.7.16** now supplies both decoded BMP tiles and edges to XMAP mapdata validation. It also canonicalizes interior north/west edge references to the equivalent south/east bitmap edge, matching the BMP edge-channel storage convention.
 
-The XMAP reader has a deliberately narrow recovery path for invalid door-deception overlays. If a door deception references a missing edge, the wrong edge type, or an edge run of the wrong length, the reader skips that deception only and retains the underlying authored door edge and all other valid floor data. The floor carries a structured `INVALID_DOOR_DECEPTION_SKIPPED` warning. CORE_ENTRY **1.9.205** emits each warning during XMAP directory discovery with archive and floor identity. Direct `parseMapDataText` / `parseMapObjectData` use remains strict by default, and XMAP encoding remains strict. No Designer-authored file is modified and no map-format version changed.
+The XMAP reader has a deliberately narrow recovery path for invalid door-deception overlays. If a door deception references a missing edge, the wrong edge type, or an edge run of the wrong length, the reader skips that deception only and leaves the underlying authored map data unchanged and retains all other valid floor data. The floor carries a structured `INVALID_DOOR_DECEPTION_SKIPPED` warning. CORE_ENTRY **1.9.205** emits each warning during XMAP directory discovery with archive and floor identity. Direct `parseMapDataText` / `parseMapObjectData` use remains strict by default, and XMAP encoding remains strict. No Designer-authored file is modified and no map-format version changed.
 
 ### Verification
 
