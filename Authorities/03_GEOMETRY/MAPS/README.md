@@ -346,3 +346,38 @@ Smart Trace keeps wall segments as independent authored records. Each record con
 \n\n## Backdrop Paint records\n\nThe optional `backdrop=x|z|preset|height|depth` mapdata record stores a presentational scenery anchor. Presets: `village`, `mountains`, `forest`, `ruins`, and `clutter`. Height is vertical offset; depth is world Z offset. The underlying terrain remains unchanged. Dungeon Builder validates and carries backdrop records to World Instance, which batches each preset into an isolated InstancedMesh group with no gameplay/collision registration.\n
 
 Backdrop Paint is stored per floor in mapdata records and preserved by XMAP import/export. Dungeon Builder **1.7.12** validates the preset, tile coordinate, height offset, and depth offset; World Instance renders the records as presentational InstancedMesh groups only.
+
+# Development sandbox ownership and runtime bridge
+
+The map-authoring and runtime-validation pipelines are deliberately separated:
+
+- **`Designer/map-suite` is the map construction sandbox.** The Dungeon Map Designer is the authoring authority. Authored maps and their source assets are stored under this `MAPS/` directory. Editor behavior, map construction, XMAP packaging, and authoring-side validation belong here.
+- **`Performance/garbage-collection` is the runtime and performance sandbox.** It owns the experimental map-runtime bridge/import helper and the in-game debug/investigation tooling. It consumes the formats produced here; it must not become a second map authoring authority or introduce a competing map format or renderer.
+- **`main` is the integration destination.** Only changes that have passed the appropriate authoring, compatibility, runtime, and performance checks should be integrated.
+
+## Bridge and import contract
+
+The runtime bridge must consume the existing XMAP archive and supported legacy BMP plus sidecar formats. It must validate the imported data against the existing Geometry and World contracts, then pass the decoded map data through the established World Instance construction path. The bridge is an adapter and diagnostic harness, not an alternate renderer or a new persistence format. Its preview is temporary and must not rewrite or silently normalize the authored source file.
+
+The bridge's small preview pane should render the selected/imported map using the same runtime World Instance used by gameplay. Import failures must be reported without discarding the source file or mutating the authored map.
+
+## In-game world investigator
+
+The Performance sandbox's investigator is a runtime diagnostic tool, separate from the authoring UI. While active, selecting a visible world object should highlight that object and populate two linked views:
+
+1. **Object details:** stable object ID, object/type metadata, transform and placement information, relevant game-state values, and available runtime observation/interaction data.
+2. **World relationships:** parent/child and spatial relationships, related map records, and registered scripted-event or interaction connections. Unknown or unavailable relationships must be identified as such rather than inferred.
+
+The investigator must be observational by default: selecting or highlighting an object must not trigger its gameplay action, alter its state, or write to map data. Any future mutating debug action must be explicit and separately identified.
+
+The World Instance's existing observation-target IDs, metadata, and highlight support are reusable foundations, but registered observation targets are not a complete inventory of all rendered world objects. Full object picking and relationship inspection therefore require a deliberate runtime-facing diagnostic interface; the bridge must not pretend observation-target coverage is universal.
+
+## Verification and integration gates
+
+- Authoring gate: save and reopen the same XMAP without losing floors, placements, walls, transitions, or extended map data.
+- Bridge gate: import XMAP and legacy BMP/sidecar fixtures, validate them, and preview them through the runtime World Instance.
+- Investigator gate: pick and highlight ordinary world objects as well as registered observation targets; verify object details and relationship/event views against runtime records.
+- Performance gate: measure load, preview, selection, and teardown behavior, including disposal of temporary runtime resources.
+- Integration gate: only after the above checks pass should bridge/runtime changes be proposed for `main`.
+
+The Designer branch remains the source of authored map assets. Runtime adapter code and runtime diagnostics belong to the Performance sandbox until explicitly integrated.
