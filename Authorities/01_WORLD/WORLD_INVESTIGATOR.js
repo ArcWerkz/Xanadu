@@ -133,7 +133,8 @@ export function installWorldInvestigator({ worldAuthority, gameStateAuthority = 
         const summary = objectSummary(object), bounds = new THREE.Box3().setFromObject(object);
         summary.gameStateSnapshot = gameStateAuthority?.getState?.() || null;
         if (!bounds.isEmpty()) {
-            highlight = new THREE.Box3Helper(bounds, 0xe6b85c);\n            highlight.userData.xanaduInvestigatorHelper = true;
+            highlight = new THREE.Box3Helper(bounds, 0xe6b85c);
+            highlight.userData.xanaduInvestigatorHelper = true;
             highlight.material.transparent = true; highlight.material.opacity = 0.95;
             highlight.material.depthTest = false; highlight.material.depthWrite = false; highlight.renderOrder = 10000;
             instance.getWorldRoot().add(highlight);
