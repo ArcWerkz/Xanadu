@@ -2,7 +2,7 @@
 
 - Backdrop records now receive simple preset-derived geometry descriptors for Village, Mountains, Forest, Ruins, and Clutter. The descriptors are reconstructed from the existing preset IDs, so the XANADU_MAPDATA_V1 record format remains unchanged.
 - Missing/unknown optional backdrop geometry now emits a warning and resolves to `null`; World Instance skips only that scenery instance. Invalid coordinates, offsets, and duplicate backdrop tiles remain hard validation errors.
-- Fixed XMAP decode to carry parsed backdrop records into the staged floor, preventing backdrop paint from being silently lost during XMAP open.
+- Confirmed the current XMAP decoder already carries parsed backdrop records into the staged floor; no XMAP restoration change was needed in this pass.
 - Dungeon Builder advanced to **1.7.17**; World Instance advanced to **1.7.51**. Verification in this pass is source-level; browser load/render and XMAP round-trip tests remain outstanding.
 
 ## 2026-12-29 — Object-owned deceptive states and authored candle links
