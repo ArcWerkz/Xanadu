@@ -258,8 +258,8 @@ The general Sculpt toolbox is distinct from the head Meta Curves workspace. It e
 The curve profile is a surface-normal displacement approximation driven by distance to the drawn path. It is not yet a topology-aware edge loop, true material seam, or non-destructive modifier. The head Meta Curves tool remains a separate feature-geometry workflow.
 
 
-### Fusion precision and topology validation
-- The Fusion control now exposes a Precision slider from 32–128. Higher values increase Marching Cubes grid detail and generation cost.
-- Blend controls the metaball influence used to join nearby source volumes.
-- Fusion welds generated vertices and checks indexed edge incidence. A result is labelled closed only when every edge is shared by exactly two triangles; boundary and non-manifold edge counts are reported otherwise.
-- Important limitation: this remains a blended volume/metaball approximation based on source-object bounds, not a triangle-accurate signed-distance union or Blender Shrinkwrap equivalent. Precision improves sampling detail but does not restore exact box/cylinder contours. The topology check is necessary but is not a complete geometric/manifold proof.
+### Fusion modes and topology validation
+- **Solid Union** uses `three-bvh-csg` 0.0.19 with a Three.js peer requirement of `>=0.179.0`, compatible with the workshop's Three.js 0.180.0. It evaluates the actual source mesh geometry after world transforms; it no longer substitutes bounding spheres. The module is loaded on demand from esm.sh so the core viewport does not depend on the Boolean engine loading at startup.
+- Solid Union requires each input mesh to pass a closed two-manifold edge-incidence check. It combines the inputs with Boolean addition, welds the output, restores normals and UVs, and validates the output before replacing an existing fused surface. A failed operation leaves the previous fused output and editable source meshes intact.
+- The CSG library itself describes its implementation as experimental and warns that numerical corner cases can still produce non-manifold results. The workshop's closed-edge check does not detect every self-intersection, flipped region, or geometric defect; passing it is not a mathematical guarantee of a flawless solid.
+- **Organic Fuse** remains a separate Marching Cubes/metaball approximation. Its Precision slider controls grid sampling and Blend controls metaball influence. It is useful for soft organic transitions but does not preserve exact source contours or provide triangle-accurate shrinkwrap fidelity.
