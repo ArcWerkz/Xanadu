@@ -1,3 +1,8 @@
+## 2026-12-29 — Render False Wall state in Designer
+
+- Added a visible canvas highlight for False Wall wall profiles and Smart Trace segments using the existing wall rendering primitives.
+- No map-data or Authority version change. Browser visual testing was not performed.
+
 ## 2026-12-29 — Add authored False Door candle requirements
 
 - Dungeon Builder advanced from **1.7.14** to **1.7.15**.
