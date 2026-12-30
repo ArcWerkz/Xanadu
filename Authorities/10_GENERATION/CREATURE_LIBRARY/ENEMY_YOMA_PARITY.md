@@ -21,8 +21,8 @@ A source file may currently contain more than one domain. This register cross-re
 | `yurei` | `YOMA_ROSTER.yurei.description`; Yōma dossier roster | `YOMA_ROSTER.yurei` (Unit, Small, 5 HP, 2 damage; Pester, Swipe) | `buildYureiModel`; builder registered as `yurei` |
 | `oni` | `YOMA_ROSTER.oni.description`; Yōma dossier roster | `YOMA_ROSTER.oni` (Unit, Medium, 7 HP, 3 damage; Devour, Roar, Gnash) | `buildOniModel`; builder registered as `oni` |
 | `undead_pikeman` | `YOMA_ROSTER.undead_pikeman.description`; Yōma dossier roster | `YOMA_ROSTER.undead_pikeman` (Unit, Medium, 7 HP, 3 damage; Devour, Swipe) | `buildUndeadPikemanModel`; builder registered as `undead_pikeman` |
-| `wisp_colony` | `YOMA_ROSTER.wisp_colony.description`; Yōma dossier roster | `YOMA_ROSTER.wisp_colony` (legacy category Mass; combat category Swarm; Medium, 4 HP, 3 damage; Swipe) | `buildWispColonyModel`; builder registered as `wisp_colony` |
-| `worm_swarm` | `YOMA_ROSTER.worm_swarm.description`; Yōma dossier roster | `YOMA_ROSTER.worm_swarm` (legacy category Mass; combat category Swarm; Small, 2 HP, 2 damage; Split, Devour) | `buildWormSwarmModel`; builder registered as `worm_swarm` |
+| `wisp_colony` | `YOMA_ROSTER.wisp_colony.description`; Yōma dossier roster | `YOMA_ROSTER.wisp_colony` (Swarm, Medium, 4 HP, 3 damage; Swipe) | `buildWispColonyModel`; builder registered as `wisp_colony` |
+| `worm_swarm` | `YOMA_ROSTER.worm_swarm.description`; Yōma dossier roster | `YOMA_ROSTER.worm_swarm` (Swarm, Small, 2 HP, 2 damage; Split, Devour) | `buildWormSwarmModel`; builder registered as `worm_swarm` |
 | `tsuchigumo` | `YOMA_ROSTER.tsuchigumo.description`; Yōma dossier roster | `YOMA_ROSTER.tsuchigumo` (Stalker, X-Large, 15 HP, 5 damage; Swipe, Gnash, Pester) | `buildTsuchigumoModel`; builder registered as `tsuchigumo` |
 | `tracker` | `YOMA_ROSTER.tracker.description`; Yōma dossier roster | `YOMA_ROSTER.tracker` (Stalker, Medium, 8 HP, 4 damage; Snipe, Gnash, Swipe, Pester) | `buildTrackerModel`; builder registered as `tracker` |
 | `jorogumo` | `YOMA_ROSTER.jorogumo.description`; Yōma dossier roster | `YOMA_ROSTER.jorogumo` (Boss, X-Large, 17 HP, 7 damage; Devour, Swipe, Roar; 1 randomized skill slot) | `buildJorogumoModel`; builder registered as `jorogumo` |
@@ -39,7 +39,8 @@ A source file may currently contain more than one domain. This register cross-re
 
 ## Parity issues to resolve
 
-1. **Mass vs Swarm terminology:** Wisp Colony and Worm Swarm use legacy `category: "Mass"` while `combatCategory: "Swarm"`. The dossier's combat taxonomy calls this category Swarm. Preserve the distinction in the parity record; do not rename either field until all consumers are checked.
+1. **Swarm classification corrected:** Wisp Colony and Worm Swarm are both Swarm types. Their roster `category` and `combatCategory` now agree as `"Swarm"`; no separate Mass classification is intended.
+
 2. **Description-to-model validation:** Builder presence alone does not prove the model implements every authored visual cue. Review each builder against its roster description and record matches, omissions, and deliberate stylization.
 3. **Lore provenance:** The short visual descriptions in the roster are useful design briefs, but should not be mistaken for complete folklore or narrative biographies. Keep missing lore explicitly unknown.
 4. **Randomized Boss abilities:** Jorōgumo's and Tengu's randomized slots are Logic. They should not alter their canonical visual identity or become Procedural inputs.
