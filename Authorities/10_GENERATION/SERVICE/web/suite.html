@@ -406,7 +406,7 @@ function setGeneralCurveMode(enabled){
  const target=getGeneralCurveTarget();if(enabled&&!target){$("status").textContent="Select a mesh or meta object before drawing a deformation curve.";return;}
  generalCurveMode=!!enabled;generalCurveDrawing=false;generalCurveCurrent=null;
  $("sculpt-curve-toggle").classList.toggle("meta-mode-active",generalCurveMode);$("sculpt-curve-toggle").textContent=generalCurveMode?"Curve Guide: Drawing":"Curve Guide: Off";
- if(generalCurveMode){if(sculptMode)setSculptMode(null);transformControls.detach();$("status").textContent="Draw a curve directly on "+target.name+". Choose Raised, Pinch, Crease or Seam, then Apply Curve.";}else $("status").textContent="Curve guide paused.";
+ if(generalCurveMode){if(sculptMode)setSculptMode(null);transformControls.detach();$("status").textContent="Draw a curve directly on "+target.name+". Choose Raised, Pinch, Crease or Seam, then Apply Curve.";}else{transformControls.attach(target);$("status").textContent="Curve guide paused."; }
 }
 function generalCurveHit(event){
  const target=getGeneralCurveTarget();if(!target)return null;const rect=$("scene").getBoundingClientRect();
