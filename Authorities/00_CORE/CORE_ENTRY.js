@@ -10421,7 +10421,7 @@ console.info(
                     flushPendingEnemyRewards();
                     BATTLE_AUTHORITY.resetBattle();
                     pendingDoorUnlock = null;
-                    pendingDeceptivePrompt = null;extinguishedFalseCandles.clear();falseDoorRequirementLedger.clear();falseDoorSwitches.clear();falseCandleDoorLinks.clear();falseDoorWorldIds.clear();falseDoorKeyById.clear();mapPersistenceLedger.clear();hostileMapPersistenceLedger.clear();
+                    pendingDeceptivePrompt = null;extinguishedFalseCandles.clear();falseDoorRequirementLedger.clear();falseDoorSwitches.clear();falseDoorSequenceModes.clear();falseCandleDoorLinks.clear();falseDoorWorldIds.clear();falseDoorKeyById.clear();mapPersistenceLedger.clear();hostileMapPersistenceLedger.clear();
                     INTERFACE_AUTHORITY.setDoorPrompt(null);
                     INTERFACE_AUTHORITY.closeDoorKeyInventory();
                     INTERFACE_AUTHORITY.setTalkEncounter(null);
