@@ -7,3 +7,4 @@
 - Added card preview, structural validation, editable JSON export/import, and gzip-compressed `.xchar` export/import.
 - Documented the card schema and current runtime integration limits in `CHARACTER_BUILDER_DOSSIER.md`.
 - Static source review only; browser and runtime verification remain outstanding.
+- Corrected generated class-ID behavior so it continues tracking class-name edits until the identifier is manually changed.
