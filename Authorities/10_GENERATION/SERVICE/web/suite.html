@@ -113,7 +113,7 @@ function showProceduralYoma(id){
  rigGroup.add(model);
  currentSkeleton=null;currentProceduralId=id;proxyBuilt=false;
  $("download").disabled=true;$("proxy-build").disabled=true;$("export-glb").disabled=false;
- $("empty").style.display="none";$("interpret-reference").disabled=!$("reference").files[0]||id!=="kappa";$("apply-profile").disabled=!interpretedProfile;
+ $("empty").style.display="none";$("interpret-reference").disabled=!$("reference").files[0];$("apply-profile").disabled=!interpretedProfile;
  Object.entries(activeTextures).forEach(([slot,texture])=>{try{applyTextureToModel(slot,texture)}catch(_){}});
  const meshes=[];model.traverse(object=>{if(object.isMesh)meshes.push(object)});
  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
@@ -130,7 +130,7 @@ function showProceduralYoma(id){
 
 function setProfileValue(key,value){const input=$("profile-"+key);input.value=Math.max(Number(input.min),Math.min(Number(input.max),value)).toFixed(2);$("profile-"+key+"-value").textContent=Number(input.value).toFixed(2)+"×";interpretedProfile={...(interpretedProfile||{}),[key]:Number(input.value)}}
 function interpretReferenceImage(){
- const file=$("reference").files[0],image=$("reference-preview");if(!file||!image.complete||!image.naturalWidth)throw new Error("Choose a loaded reference image first.");if(currentProceduralId!=="kappa")throw new Error("Load the runtime Kappa first.");
+ const file=$("reference").files[0],image=$("reference-preview");if(!file||!image.complete||!image.naturalWidth)throw new Error("Choose a loaded reference image first.");if(currentProceduralId!=="kappa"){showProceduralYoma("kappa");$("horror-kappa").disabled=false;}
  const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d",{willReadFrequently:true});canvas.width=128;canvas.height=128;const s=Math.min(128/image.naturalWidth,128/image.naturalHeight),w=Math.max(1,Math.round(image.naturalWidth*s)),h=Math.max(1,Math.round(image.naturalHeight*s)),ox=(128-w)>>1,oy=(128-h)>>1;ctx.fillStyle="#777";ctx.fillRect(0,0,128,128);ctx.drawImage(image,ox,oy,w,h);const d=ctx.getImageData(0,0,128,128).data;
  const edge=[];for(let x=0;x<128;x+=4)for(const y of [0,124]){let q=(y*128+x)*4;edge.push([d[q],d[q+1],d[q+2]])}for(let y=4;y<124;y+=4)for(const x of [0,124]){let q=(y*128+x)*4;edge.push([d[q],d[q+1],d[q+2]])}const bg=edge.reduce((a,v)=>a.map((n,i)=>n+v[i]/edge.length),[0,0,0]);
  let minX=127,minY=127,maxX=0,maxY=0,count=0,sum=[0,0,0];for(let y=4;y<124;y++)for(let x=4;x<124;x++){let q=(y*128+x)*4,r=d[q],g=d[q+1],b=d[q+2];if(Math.hypot(r-bg[0],g-bg[1],b-bg[2])>38){minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);count++;sum[0]+=r;sum[1]+=g;sum[2]+=b}}
@@ -226,11 +226,11 @@ function buildSurfaceProxy(){
 const yomaDefinitions=getAllYomaDefinitions().filter(definition=>YOMA_GENERATOR.hasGenerator(definition.id));
 $("yoma-select").innerHTML=yomaDefinitions.map(definition=>'<option value="'+definition.id+'">'+definition.name+' · '+definition.category+'</option>').join("");
 $("load-procedural").addEventListener("click",()=>{try{showProceduralYoma($("yoma-select").value)}catch(error){$("status").textContent=error.message}});
-$("load-procedural").addEventListener("click",()=>{$("horror-kappa").disabled=$("yoma-select").value!=="kappa";$("interpret-reference").disabled=!$("reference").files[0]||$("yoma-select").value!=="kappa";$("apply-profile").disabled=!interpretedProfile});
+$("load-procedural").addEventListener("click",()=>{$("horror-kappa").disabled=$("yoma-select").value!=="kappa";$("interpret-reference").disabled=!$("reference").files[0];$("apply-profile").disabled=!interpretedProfile});
 $("horror-kappa").addEventListener("click",()=>{try{applyHorrorKappa()}catch(error){$("status").textContent=error.message}});
 $("proxy-build").addEventListener("click",buildSurfaceProxy);
-$("reference").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const img=$("reference-preview"),u=URL.createObjectURL(file);img.onload=()=>URL.revokeObjectURL(u);img.src=u;img.style.display="block";interpretedProfile=null;$("interpret-reference").disabled=!currentProceduralId||currentProceduralId!=="kappa";$("apply-profile").disabled=true;$("reference-readout").textContent="Reference loaded. Load Kappa, then interpret.";$("status").textContent="Reference loaded: "+file.name+". It will shape the procedural model, not become a texture."});
-$("interpret-reference").addEventListener("click",()=>{try{interpretReferenceImage()}catch(e){$("status").textContent=e.message}});
+$("reference").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const img=$("reference-preview"),u=URL.createObjectURL(file);img.onload=()=>URL.revokeObjectURL(u);img.src=u;img.style.display="block";interpretedProfile=null;$("interpret-reference").disabled=false;$("apply-profile").disabled=true;$("reference-readout").textContent="Reference loaded. Load Kappa, then interpret.";$("status").textContent="Reference loaded: "+file.name+". It will shape the procedural model, not become a texture."});
+$("interpret-reference").addEventListener("click",()=>{try{interpretReferenceImage()}catch(e){$("status").textContent="Reference interpretation failed: "+(e?.message||e)}});
 $("apply-profile").addEventListener("click",()=>{try{applyInterpretedProfile()}catch(e){$("status").textContent=e.message}});
 document.querySelectorAll(".profile-control input").forEach(input=>input.addEventListener("input",()=>{const key=input.id.replace("profile-","");$("profile-"+key+"-value").textContent=Number(input.value).toFixed(2)+"×";interpretedProfile={...(interpretedProfile||{}),[key]:Number(input.value)}}));
 $("generate").addEventListener("click",async()=>{
