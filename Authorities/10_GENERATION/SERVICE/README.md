@@ -256,3 +256,10 @@ The general Sculpt toolbox is distinct from the head Meta Curves workspace. It e
 - Curve guides can be accumulated, undone, or cleared before applying. Applying commits the displacement to the selected mesh.
 
 The curve profile is a surface-normal displacement approximation driven by distance to the drawn path. It is not yet a topology-aware edge loop, true material seam, or non-destructive modifier. The head Meta Curves tool remains a separate feature-geometry workflow.
+
+
+### Fusion precision and topology validation
+- The Fusion control now exposes a Precision slider from 32–128. Higher values increase Marching Cubes grid detail and generation cost.
+- Blend controls the metaball influence used to join nearby source volumes.
+- Fusion welds generated vertices and checks indexed edge incidence. A result is labelled closed only when every edge is shared by exactly two triangles; boundary and non-manifold edge counts are reported otherwise.
+- Important limitation: this remains a blended volume/metaball approximation based on source-object bounds, not a triangle-accurate signed-distance union or Blender Shrinkwrap equivalent. Precision improves sampling detail but does not restore exact box/cylinder contours. The topology check is necessary but is not a complete geometric/manifold proof.
