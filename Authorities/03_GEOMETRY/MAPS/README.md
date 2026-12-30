@@ -35,11 +35,9 @@ The same shared handle continues to edit Player Position, Battle Player, Preview
 The Designer's two inline scripts pass syntax parsing. Pointer behavior has source-level checks only; no live browser interaction test was performed.
 
 
-## Falsifier Tool and deceptive map states — implemented
+## Object-owned deceptive states and candle links — implemented
 
-The Dungeon Map Designer provides a one-tile black open-square Falsifier Tool and a dropdown for False Wall, False Door, False Candle, Booby Trapped Chest, Booby Trapped Door, and Magically Sealed Door. The tool applies the chosen state to a compatible existing object/edge/wall profile. The authored base object remains in the map data; the additional state is stored independently.
-
-XMAP mapdata stores each state as deception=target|state; JSON object sidecars may provide a deceptions array of {target,state} records. Dungeon Builder validates and carries the states into each floor's decoded map data. Runtime World and CORE resolve the state. DUNGEON_BUILDER version: **1.7.12**.
+The Map Designer exposes deceptive state in the selected object's Properties panel; there is no separate Falsifier Select tool. False Door properties let the designer manually select linked False Candle placements and choose `all` (any order) or `sequence` (authored order). Each candle can be linked to at most one door. Mapdata/XMAP preserves links as `candleRequirement=doorTarget|mode|candleTarget;candleTarget` records. Dungeon Builder **1.7.15** validates and carries the records into floor data; CORE consumes them without proximity-based or randomized association. Unlinked candles retain their standalone chest/Stalker event behavior. Selection movement and erasure preserve or remove associated deception state with its owning object/geometry. Browser interaction and XMAP round-trip testing remain outstanding.
 
 
 ## Historical Falsifier design contract — superseded by implementation above
