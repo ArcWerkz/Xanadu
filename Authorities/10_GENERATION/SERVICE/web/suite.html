@@ -32,7 +32,7 @@ label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:7
  <section class="section"><div class="eyebrow">02 / Workflow</div><h2>Authoring stages</h2><div class="muted">Runtime Yōma → 3D review → material inspection → GLB export. AI-assisted skeletal generation remains optional.</div><div class="notice">The procedural route loads the same Yōma builders used by the game. It does not require the Python service. The separate AI-assisted reference route remains optional.</div></section>
 </aside>
 <section class="center">
- <div class="toolbar"><div class="tabs"><button class="tab active">3D Stage</button><button class="tab" id="texture-tab">Texture workspace</button><button class="tab" id="proxy-build" disabled>Build surface proxy</button></div><div class="tabs"><button id="add-sphere">+ Sphere</button><button id="add-box">+ Box</button><button id="add-cylinder">+ Cylinder</button><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="vertex-edit" class="tab" title="Move individual vertices" disabled>Vertex</button><button id="edge-edit" class="tab" title="Move selected edges" disabled>Edge</button><button id="face-edit" class="tab" title="Move selected faces" disabled>Face</button><button id="smooth-mesh" disabled>Smooth</button><button id="delete-primitive" disabled>Delete</button><span class="axis-scale"><label>X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label></span><span class="axis-scale"><label>Segments <input id="mesh-resolution" type="number" min="3" max="32" step="1" value="8"></label><span id="mesh-stats" class="field-hint">No primitive selected</span></span></div><span id="model-meta" class="muted">No generated rig</span></div>
+ <div class="toolbar"><div class="tabs"><button class="tab active">3D Stage</button><button class="tab" id="texture-tab">Texture workspace</button><button class="tab" id="proxy-build" disabled>Build surface proxy</button></div><div class="tabs"><button id="add-sphere">+ Sphere</button><button id="add-box">+ Box</button><button id="add-cylinder">+ Cylinder</button><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="vertex-edit" class="tab" title="Move individual vertices" disabled>Vertex</button><button id="edge-edit" class="tab" title="Move selected edges" disabled>Edge</button><button id="face-edit" class="tab" title="Move selected faces" disabled>Face</button><button id="subdivide-mesh" disabled>Subdivide +</button><span id="subdivision-level" class="field-hint">Level 0</span><button id="smooth-mesh" disabled>Smooth</button><button id="delete-primitive" disabled>Delete</button><span class="axis-scale"><label>X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label></span><span class="axis-scale"><label>Segments <input id="mesh-resolution" type="number" min="3" max="32" step="1" value="8"></label><span id="mesh-stats" class="field-hint">No primitive selected</span></span></div><span id="model-meta" class="muted">No generated rig</span></div>
  <div class="viewport"><canvas id="scene"></canvas><div class="empty-view" id="empty"><div><strong>3D turntable</strong><span class="muted">Load an existing procedural Yōma or generate a rig from a reference.<br>Drag to orbit · scroll to zoom · right-drag to pan.</span></div></div><div class="view-hud">PERSPECTIVE · RIG BLOCKOUT</div><div class="view-bottom">X LEFT · Y UP · Z FORWARD</div></div>
  <div class="lower"><div><h3>GENERATED STRUCTURE</h3><div id="bone-list" class="bone-list"><span class="muted">Bone hierarchy will appear here.</span></div></div><div><h3>GENERATION NOTES</h3><div id="summary" class="summary">The generated anatomy summary and assumptions will appear here. Treat uncertain hidden anatomy as provisional.</div></div></div>
 </section>
@@ -56,12 +56,13 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { TransformControls } from "three/addons/controls/TransformControls.js";
+import { SubdivisionModifier } from "three/addons/modifiers/SubdivisionModifier.js";
 import YOMA_GENERATOR from "../../CREATURE_LIBRARY/runtime/yoma/YOMA_GENERATOR.js";
 import { getAllYomaDefinitions } from "../../CREATURE_LIBRARY/runtime/yoma/YOMA_ROSTER.js";
 const $=id=>document.getElementById(id);
 let renderer,scene,camera,controls,rigGroup,constructionGroup,transformControls,selectedPrimitive=null,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;
 let vertexEditMode=false,meshEditMode="vertex",vertexHandleGroup=null,selectedVertexHandle=null,vertexHandleGeometry=null,vertexHandleMaterial=null;
-let primitiveSerial=0;
+let primitiveSerial=0;\nconst MAX_SUBDIVISION_LEVEL=3;
 const selectionRaycaster=new THREE.Raycaster(),selectionPointer=new THREE.Vector2();
 let interpretedProfile=null,referencePalette=null,profileBaseScales=new Map();
 const activeTextures={};
@@ -148,7 +149,7 @@ function setVertexEditMode(mode){
 function selectPrimitive(object){
  if(selectedPrimitive&&selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x000000);
  selectedPrimitive=object||null;selectedVertexHandle=null;
- if(selectedPrimitive){if(selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x244b55);if(!vertexEditMode)transformControls.attach(selectedPrimitive);$("delete-primitive").disabled=false;$("vertex-edit").disabled=false;$("edge-edit").disabled=false;$("face-edit").disabled=false;$("smooth-mesh").disabled=false;$("summary").textContent="Selected "+selectedPrimitive.name+". Use the gizmo or edit its individual vertices.";}
+ if(selectedPrimitive){if(selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x244b55);if(!vertexEditMode)transformControls.attach(selectedPrimitive);$("delete-primitive").disabled=false;$("vertex-edit").disabled=false;$("edge-edit").disabled=false;$("face-edit").disabled=false;$("smooth-mesh").disabled=false;$("subdivide-mesh").disabled=(selectedPrimitive.userData.subdivisionLevel||0)>=MAX_SUBDIVISION_LEVEL;$("subdivision-level").textContent="Level "+(selectedPrimitive.userData.subdivisionLevel||0);$("summary").textContent="Selected "+selectedPrimitive.name+". Use the gizmo or edit its individual vertices.";}
  else{transformControls.detach();clearVertexHandles();$("delete-primitive").disabled=true;$("vertex-edit").disabled=true;$("edge-edit").disabled=true;$("face-edit").disabled=true;$("smooth-mesh").disabled=true;if(vertexEditMode){vertexEditMode=false;$("vertex-edit").classList.remove("active");}}
  syncScaleFields();updateMeshStats(selectedPrimitive);if(vertexEditMode)refreshVertexHandles();
 }
@@ -171,6 +172,24 @@ function rebuildSelectedPrimitiveGeometry(){
  selectedPrimitive.userData.meshSegments=segments;
  old.dispose();updateMeshStats(selectedPrimitive);if(vertexEditMode)refreshVertexHandles();
  $("status").textContent=selectedPrimitive.name+" geometry rebuilt at "+segments+" segments.";
+}
+function subdivideSelectedPrimitive(){
+ if(!selectedPrimitive)return;
+ const level=selectedPrimitive.userData.subdivisionLevel||0;
+ if(level>=MAX_SUBDIVISION_LEVEL){$("status").textContent="Subdivision limit reached (3).";return;}
+ if(vertexEditMode)setVertexEditMode(null);
+ try{
+  const modifier=new SubdivisionModifier(1);
+  const old=selectedPrimitive.geometry;
+  const next=modifier.modify(old);
+  if(!next?.getAttribute("position"))throw new Error("Subdivision did not return valid geometry.");
+  selectedPrimitive.geometry=next;old.dispose();
+  selectedPrimitive.userData.subdivisionLevel=level+1;
+  selectedPrimitive.geometry.computeVertexNormals();selectedPrimitive.geometry.computeBoundingBox();selectedPrimitive.geometry.computeBoundingSphere();
+  updateMeshStats(selectedPrimitive);$("subdivision-level").textContent="Level "+(level+1);
+  $("subdivide-mesh").disabled=level+1>=MAX_SUBDIVISION_LEVEL;
+  $("status").textContent=selectedPrimitive.name+" subdivided to level "+(level+1)+".";
+ }catch(error){$("status").textContent="Subdivision failed: "+error.message}
 }
 function smoothSelectedPrimitive(){
  if(!selectedPrimitive)return;const geometry=selectedPrimitive.geometry,index=geometry.index,position=geometry.getAttribute("position");
@@ -357,7 +376,7 @@ $("tool-scale").addEventListener("click",()=>setTransformMode("scale"));
 $("vertex-edit").addEventListener("click",()=>setVertexEditMode(vertexEditMode&&meshEditMode==="vertex"?null:"vertex"));
 $("edge-edit").addEventListener("click",()=>setVertexEditMode(vertexEditMode&&meshEditMode==="edge"?null:"edge"));
 $("face-edit").addEventListener("click",()=>setVertexEditMode(vertexEditMode&&meshEditMode==="face"?null:"face"));
-$("smooth-mesh").addEventListener("click",smoothSelectedPrimitive);
+$("smooth-mesh").addEventListener("click",smoothSelectedPrimitive);\n$("subdivide-mesh").addEventListener("click",subdivideSelectedPrimitive);
 $("delete-primitive").addEventListener("click",deleteSelectedPrimitive);
 $("mesh-resolution").addEventListener("change",rebuildSelectedPrimitiveGeometry);
 ["x","y","z"].forEach((axis,index)=>$("scale-"+axis).addEventListener("change",event=>{
