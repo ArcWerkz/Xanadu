@@ -51,7 +51,7 @@ console.info("[XANADU] Explicit MAPS source selected.", {
     mapSourceCommit: MAP_SOURCE_COMMIT,
     mapDirectory: "Authorities/03_GEOMETRY/MAPS/",
     mapBaseUrl: MAPS_RAW_BASE,
-    requestedMapId: new URL(import.meta.url).searchParams.get("map") || null,
+    requestedMapId: new URLSearchParams(window.location.search).get("map") || null,
     xmapArchives: XMAP_ARCHIVE_FILES
 });
 
