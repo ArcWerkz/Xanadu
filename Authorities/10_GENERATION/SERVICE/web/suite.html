@@ -142,7 +142,7 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
  <div class="toolbar">
   <div class="tabs">
    <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Transform" title="Drag to rearrange">⠿</span><span class="toolbox-label">Transform</span><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="delete-primitive" disabled>Delete</button><label class="axis-scale">X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label><label class="axis-scale">Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label><label class="axis-scale">Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label></div>
-   <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Mesh" title="Drag to rearrange">⠿</span><span class="toolbox-label">Mesh</span><label class="axis-scale">Sides <input id="mesh-resolution" type="number" min="3" max="32" step="1" value="8" style="width:42px"></label><span id="mesh-stats" class="field-hint">No selection</span><button id="vertex-edit" class="tab" disabled>Vertex</button><button id="edge-edit" class="tab" disabled>Edge</button><button id="face-edit" class="tab" disabled>Face</button><button id="subdivide-mesh" disabled>Subdivide +</button><button id="proxy-build" disabled>Build proxy</button><span id="subdivision-level" class="field-hint">Level 0</span><button id="smooth-mesh" disabled>Smooth</button></div>
+   <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Mesh" title="Drag to rearrange">⠿</span><span class="toolbox-label">Mesh</span><button id="wireframe-selected" class="tab" disabled title="Toggle wireframe on selected primitive">Wire Selected</button><button id="wireframe-all" class="tab" title="Toggle wireframe on all visible rig meshes">Wire All</button><label class="axis-scale">Sides <input id="mesh-resolution" type="number" min="3" max="32" step="1" value="8" style="width:42px"></label><span id="mesh-stats" class="field-hint">No selection</span><button id="vertex-edit" class="tab" disabled>Vertex</button><button id="edge-edit" class="tab" disabled>Edge</button><button id="face-edit" class="tab" disabled>Face</button><button id="subdivide-mesh" disabled>Subdivide +</button><button id="proxy-build" disabled>Build proxy</button><span id="subdivision-level" class="field-hint">Level 0</span><button id="smooth-mesh" disabled>Smooth</button></div>
    <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Sculpt" title="Drag to rearrange">⠿</span><span class="toolbox-label">Sculpt</span><button id="sculpt-push" class="tab" disabled>Push</button><button id="sculpt-pull" class="tab" disabled>Pull</button><button id="sculpt-clay" class="tab" disabled>Clay</button><label class="axis-scale">Radius <input id="sculpt-radius" type="number" min="0.03" max="1.5" step="0.01" value="0.28" style="width:42px"></label><label class="axis-scale">Force <input id="sculpt-strength" type="number" min="0.01" max="1" step="0.01" value="0.18" style="width:42px"></label></div>
    <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Surface" title="Drag to rearrange">⠿</span><span class="toolbox-label">Surface</span><button id="fuse-volumes" disabled>Fuse</button><label class="axis-scale">Resolution <input id="fusion-resolution" type="number" min="16" max="64" step="4" value="32" style="width:42px"></label><button id="clear-fusion" disabled>Clear</button></div>
   </div><span id="model-meta" class="muted">No generated rig</span>
@@ -168,7 +168,7 @@ import { MarchingCubes } from "three/addons/objects/MarchingCubes.js";
 let YOMA_GENERATOR=null;
 let getAllYomaDefinitions=null;
 const $=id=>document.getElementById(id);
-let renderer,scene,camera,controls,rigGroup,constructionGroup,fusionGroup=null,transformControls,selectedPrimitive=null,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;
+let renderer,scene,camera,controls,rigGroup,constructionGroup,fusionGroup=null,transformControls,selectedPrimitive=null,wireframeAllEnabled=false,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;
 let vertexEditMode=false,meshEditMode="vertex",vertexHandleGroup=null,selectedVertexHandle=null,vertexHandleGeometry=null,vertexHandleMaterial=null;
 let primitiveSerial=0,sculptMode=null,sculpting=false,sculptLastPoint=null,sculptBrush=null;
 const MAX_SUBDIVISION_LEVEL=3;
@@ -220,7 +220,7 @@ function init3D(){
    const delta=world.sub(center);
    indices.forEach(index=>{const point=new THREE.Vector3().fromBufferAttribute(position,index).add(delta);position.setXYZ(index,point.x,point.y,point.z)});
    selectedVertexHandle.userData.editCenter=selectedPrimitive.worldToLocal(selectedVertexHandle.position.clone());
-   position.needsUpdate=true;selectedPrimitive.geometry.computeVertexNormals();selectedPrimitive.geometry.computeBoundingBox();selectedPrimitive.geometry.computeBoundingSphere();updateMeshStats(selectedPrimitive);
+   position.needsUpdate=true;selectedPrimitive.geometry.computeVertexNormals();selectedPrimitive.geometry.computeBoundingBox();selectedPrimitive.geometry.computeBoundingSphere();refreshMeshWireframe(selectedPrimitive);updateMeshStats(selectedPrimitive);refreshMeshWireframe(selectedPrimitive);
   }else if(selectedPrimitive){syncScaleFields();$("summary").textContent="Selected "+selectedPrimitive.name+" · position "+selectedPrimitive.position.toArray().map(v=>v.toFixed(2)).join(", ")+" · scale "+selectedPrimitive.scale.toArray().map(v=>v.toFixed(2)).join(", ")}
  });
  host.addEventListener("dragover",event=>{const types=Array.from(event.dataTransfer?.types||[]);if(types.includes("application/x-xanadu-primitive")){event.preventDefault();event.dataTransfer.dropEffect="copy";host.classList.add("drag-target")}});
@@ -317,7 +317,7 @@ function sculptAtPointer(event,first){
   }
   point.add(delta);position.setXYZ(i,point.x,point.y,point.z);
  }
- position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();updateMeshStats(mesh);
+ position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();updateMeshStats(mesh);refreshMeshWireframe(mesh);
  sculptLastPoint=hit.point.clone();
 }
 
@@ -333,6 +333,20 @@ function buildPrimitiveGeometry(kind,segments){
  if(kind==="box")return new THREE.BoxGeometry(.38,.38,.38,segments,segments,segments);
  return new THREE.CylinderGeometry(.18,.18,.42,segments,segments);
 }
+function refreshMeshWireframe(mesh){
+ if(!mesh?.isMesh)return;
+ const old=mesh.children.find(child=>child.userData?.isWireframeOverlay);
+ const visible=old?old.visible:!!mesh.userData.wireframeVisible;
+ if(old){mesh.remove(old);old.geometry.dispose();old.material.dispose()}
+ if(!visible)return;
+ const geometry=new THREE.WireframeGeometry(mesh.geometry);
+ const material=new THREE.LineBasicMaterial({color:0x8de2ec,transparent:true,opacity:.82,depthTest:true,depthWrite:false});
+ const overlay=new THREE.LineSegments(geometry,material);overlay.name='UV_GUIDE_WIREFRAME';overlay.userData.isWireframeOverlay=true;overlay.renderOrder=2;mesh.add(overlay);
+}
+function setMeshWireframe(mesh,visible){if(!mesh?.isMesh)return;mesh.userData.wireframeVisible=!!visible;refreshMeshWireframe(mesh)}
+function eachRigMesh(callback){if(!rigGroup)return;rigGroup.traverse(object=>{if(object.isMesh&&!object.userData.isWireframeOverlay)callback(object)})}
+function setAllWireframes(visible){eachRigMesh(mesh=>setMeshWireframe(mesh,visible));wireframeAllEnabled=!!visible;const button=$('wireframe-all');button.classList.toggle('active',wireframeAllEnabled);button.textContent=wireframeAllEnabled?'Wire All: On':'Wire All: Off';$('status').textContent=wireframeAllEnabled?'Wireframe guides enabled on all rig meshes.':'Wireframe guides hidden on all rig meshes.'}
+function toggleSelectedWireframe(){if(!selectedPrimitive)return;setMeshWireframe(selectedPrimitive,!selectedPrimitive.userData.wireframeVisible);$('wireframe-selected').classList.toggle('active',!!selectedPrimitive.userData.wireframeVisible);$('wireframe-selected').textContent=selectedPrimitive.userData.wireframeVisible?'Wire Selected: On':'Wire Selected';}
 function updateMeshStats(mesh){
  const positions=mesh?.geometry?.getAttribute("position")?.count||0;
  const faces=mesh?.geometry?.index?(mesh.geometry.index.count/3):(positions/3);
@@ -345,7 +359,7 @@ function rebuildSelectedPrimitiveGeometry(){
  const old=selectedPrimitive.geometry;
  selectedPrimitive.geometry=buildPrimitiveGeometry(selectedPrimitive.userData.primitiveKind,segments);
  selectedPrimitive.userData.meshSegments=segments;
- old.dispose();updateMeshStats(selectedPrimitive);if(vertexEditMode)refreshVertexHandles();
+ old.dispose();refreshMeshWireframe(selectedPrimitive);updateMeshStats(selectedPrimitive);refreshMeshWireframe(selectedPrimitive);if(vertexEditMode)refreshVertexHandles();
  $("status").textContent=selectedPrimitive.name+" geometry rebuilt at "+segments+" segments.";
 }
 function subdivideGeometryOnce(source){
@@ -378,7 +392,7 @@ function subdivideSelectedPrimitive(){
   if(!next?.getAttribute("position"))throw new Error("Subdivision did not return valid geometry.");
   selectedPrimitive.geometry=next;old.dispose();
   selectedPrimitive.userData.subdivisionLevel=level+1;
-  selectedPrimitive.geometry.computeVertexNormals();selectedPrimitive.geometry.computeBoundingBox();selectedPrimitive.geometry.computeBoundingSphere();
+  selectedPrimitive.geometry.computeVertexNormals();selectedPrimitive.geometry.computeBoundingBox();selectedPrimitive.geometry.computeBoundingSphere();refreshMeshWireframe(selectedPrimitive);
   updateMeshStats(selectedPrimitive);$("subdivision-level").textContent="Level "+(level+1);
   $("subdivide-mesh").disabled=level+1>=MAX_SUBDIVISION_LEVEL;
   $("status").textContent=selectedPrimitive.name+" subdivided to level "+(level+1)+".";
@@ -391,7 +405,7 @@ function smoothSelectedPrimitive(){
  for(let i=0;i<index.count;i+=3){const a=index.getX(i),b=index.getX(i+1),d=index.getX(i+2);neighbors[a].add(b);neighbors[a].add(d);neighbors[b].add(a);neighbors[b].add(d);neighbors[d].add(a);neighbors[d].add(b);}
  const source=Array.from({length:position.count},(_,i)=>new THREE.Vector3().fromBufferAttribute(position,i));
  for(let pass=0;pass<1;pass++){const next=source.map((point,i)=>{const list=[...neighbors[i]];if(!list.length)return point.clone();const avg=new THREE.Vector3();list.forEach(j=>avg.add(source[j]));avg.multiplyScalar(1/list.length);return point.clone().lerp(avg,.28)});next.forEach((p,i)=>position.setXYZ(i,p.x,p.y,p.z));for(let i=0;i<source.length;i++)source[i].copy(next[i]);}
- position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();updateMeshStats(selectedPrimitive);if(vertexEditMode)refreshVertexHandles();
+ position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();updateMeshStats(selectedPrimitive);refreshMeshWireframe(selectedPrimitive);if(vertexEditMode)refreshVertexHandles();
  $("status").textContent="Applied one gentle Laplacian smoothing pass to "+selectedPrimitive.name+".";
 }
 function addPrimitive(kind,dropEvent=null){
@@ -400,7 +414,7 @@ function addPrimitive(kind,dropEvent=null){
  const geometry=buildPrimitiveGeometry(kind,segments);
  const mesh=new THREE.Mesh(geometry,material);mesh.name=kind.toUpperCase()+"_"+String(++primitiveSerial).padStart(3,"0");
  if(dropEvent&&renderer&&camera){const rect=$("scene").getBoundingClientRect(),pointer=new THREE.Vector2(((dropEvent.clientX-rect.left)/rect.width)*2-1,-((dropEvent.clientY-rect.top)/rect.height)*2+1);const ray=new THREE.Raycaster();ray.setFromCamera(pointer,camera);const ground=new THREE.Plane(new THREE.Vector3(0,1,0),0),point=new THREE.Vector3();if(ray.ray.intersectPlane(ground,point))mesh.position.copy(constructionGroup.worldToLocal(point));else mesh.position.set(0,0,0)}else mesh.position.set(((primitiveSerial-1)%4-1.5)*.48,.0,-Math.floor((primitiveSerial-1)/4)*.48);
- mesh.castShadow=true;mesh.userData.isConstructionPrimitive=true;mesh.userData.primitiveKind=kind;mesh.userData.meshSegments=segments;constructionGroup.add(mesh);$("fuse-volumes").disabled=false;selectPrimitive(mesh);
+ mesh.castShadow=true;mesh.userData.isConstructionPrimitive=true;mesh.userData.primitiveKind=kind;mesh.userData.meshSegments=segments;constructionGroup.add(mesh);if(wireframeAllEnabled)setMeshWireframe(mesh,true);$("fuse-volumes").disabled=false;selectPrimitive(mesh);
  $("export-glb").disabled=false;$("empty").style.display="none";
  $("model-meta").textContent=constructionGroup.children.length+" construction primitives";
  $("summary").textContent="Primitive blockout: "+constructionGroup.children.length+" editable volume(s). Select a primitive to manipulate it.";
@@ -660,6 +674,8 @@ $("texture-panel").addEventListener("toggle",updateTextureTarget);
 
 // Fruity Loops-style modular toolbar: drag a grip to reorder blocks.
 // Flex sizing makes every docked block expand or compress to share the row.
+$('wireframe-selected').addEventListener('click',toggleSelectedWireframe);
+$('wireframe-all').addEventListener('click',()=>setAllWireframes(!wireframeAllEnabled));
 function initToolboxDock(){
  const dock=document.querySelector(".toolbar>.tabs");
  if(!dock)return;
