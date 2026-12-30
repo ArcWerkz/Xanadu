@@ -1,3 +1,15 @@
+## Authored False Door candle requirements — current runtime contract
+
+
+
+False Door sidecar records may include `candleRequirements` with `mode` set to `all` or `sequence` and `candles` containing the full placement target key for each linked False Candle. The door owns the list; each candle may be linked to at most one door. `all` requires every linked candle in any order. `sequence` requires the authored order and visibly relights all linked candles after an incorrect activation. Unlinked candles retain their chest/Stalker event behavior. The Builder validates the references and CORE consumes them directly; proximity-based and randomized association is no longer used.
+
+
+
+**Authoring limitation:** the Map Designer UI and its JSON/mapdata/XMAP serialization have not yet been updated to edit or preserve `candleRequirements`. This runtime contract is not yet fully authorable through the Designer.
+
+
+
 # Map authorship and runtime interchange
 
 **Authorship authority:** the Dungeon Map Designer on `Designer/map-suite` owns creation, editing, and publication of authored map files in this folder. The game consumes these files; it does not become an alternate authoring surface and must not rewrite Designer source files.
