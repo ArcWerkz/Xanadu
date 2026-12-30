@@ -1,8 +1,44 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-30T13:31:48.715Z",
+  "generatedAt": "2026-12-30T23:18:58.290Z",
   "branches": {
+    "ACTOR/combat-creature-generator": {
+      "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
+      "mapSourceRef": "ACTOR/combat-creature-generator",
+      "mapSourceCommit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
+      "mapSourceAvailable": false,
+      "xmapArchives": [],
+      "legacyBmpMaps": []
+    },
+    "ACTOR/combat-creature-generator-v2": {
+      "commit": "ad7d832c73c8abb79184e10238d6cbc8efbb9e3c",
+      "mapSourceRef": "ACTOR/combat-creature-generator-v2",
+      "mapSourceCommit": "ad7d832c73c8abb79184e10238d6cbc8efbb9e3c",
+      "mapSourceAvailable": true,
+      "xmapArchives": [
+        "prison-tester1-map.xmap"
+      ],
+      "legacyBmpMaps": [
+        "dungeon-map-floor-1.bmp",
+        "dungeon-map-floor-2.bmp",
+        "dungeon-test-floor-001.bmp",
+        "dungeon-test-floor-002.bmp",
+        "dungeon-test-floor-003.bmp",
+        "dungeon-test-floor-3.bmp",
+        "dungeon-test1-floor-1.bmp",
+        "dungeon-test1-floor-2.bmp",
+        "prison-tower1-floor-001.bmp",
+        "prison-tower1-floor-002.bmp",
+        "prison-tower1-floor-003.bmp",
+        "prison-tower2-floor-001.bmp",
+        "prison-tower2-floor-002.bmp",
+        "prison-tower2-floor-003.bmp",
+        "prison-tower2-floor-004.bmp",
+        "test-001.bmp",
+        "test-002.bmp"
+      ]
+    },
     "Data/Hero": {
       "commit": "2c519ad7ec6060a1081eab5c119cb62f7cbc9c24",
       "mapSourceRef": "Data/Hero",
@@ -32,14 +68,15 @@
       ]
     },
     "Designer/map-suite": {
-      "commit": "ae417bc07efe044a92886e03970071a3892f0897",
+      "commit": "99f5a2b9c8c32e3d91c0b67c1e31b124b953db06",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "ae417bc07efe044a92886e03970071a3892f0897",
+      "mapSourceCommit": "99f5a2b9c8c32e3d91c0b67c1e31b124b953db06",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "backdrop-test.xmap",
         "dungeon-map.xmap",
         "mapsize-test.xmap",
+        "mapsize-text.xmap",
         "prison-tester1-map.xmap"
       ],
       "legacyBmpMaps": [
@@ -63,14 +100,15 @@
       ]
     },
     "Performance/garbage-collection": {
-      "commit": "7220c0ea721b6a59c8dd505da1abca94a7e6814a",
+      "commit": "8dcdbdb88a21c7cb2281326057c79cda99ec71a7",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "ae417bc07efe044a92886e03970071a3892f0897",
+      "mapSourceCommit": "99f5a2b9c8c32e3d91c0b67c1e31b124b953db06",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "backdrop-test.xmap",
         "dungeon-map.xmap",
         "mapsize-test.xmap",
+        "mapsize-text.xmap",
         "prison-tester1-map.xmap"
       ],
       "legacyBmpMaps": [
@@ -120,14 +158,6 @@
         "test-001.bmp",
         "test-002.bmp"
       ]
-    },
-    "feature/combat-runtime-prototype": {
-      "commit": "989e8f7f41f74c6bbac21393aa9b752ff28e29df",
-      "mapSourceRef": "feature/combat-runtime-prototype",
-      "mapSourceCommit": "989e8f7f41f74c6bbac21393aa9b752ff28e29df",
-      "mapSourceAvailable": false,
-      "xmapArchives": [],
-      "legacyBmpMaps": []
     },
     "feature/dungeon-direction-handles": {
       "commit": "1afdea9d262e47a9bb83633b02b76b1e0d80305c",
