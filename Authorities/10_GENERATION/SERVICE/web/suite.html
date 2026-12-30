@@ -148,8 +148,8 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
      <label>U offset <input id="uv-offset-u" type="number" step="0.01" value="0"></label>
      <label>V offset <input id="uv-offset-v" type="number" step="0.01" value="0"></label>
     </div>
-    <div class="row"><button id="uv-extract" type="button">Extract / Refresh</button><button id="uv-apply" type="button" disabled>Apply UV edit</button><button id="uv-reset" type="button" disabled>Reset UVs</button></div>
-    <div class="field-hint" id="uv-status">Extract the selected mesh's existing UV coordinates. UV editing applies scale and offset to the existing layout.</div>
+    <div class="row"><button id="uv-extract" type="button">Extract / Refresh</button><button id="uv-unwrap" type="button">Auto unwrap + seam</button></div><div class="row"><button id="uv-apply" type="button" disabled>Apply UV edit</button><button id="uv-reset" type="button" disabled>Reset UVs</button></div>
+    <div class="field-hint" id="uv-status">Auto unwrap creates a simple spherical layout with a continuous back seam. It is a practical starter unwrap, not manual seam painting.</div>
    </div>
   </details>
 </aside>
@@ -159,7 +159,7 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
    <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Transform" title="Drag to rearrange">⠿</span><span class="toolbox-label">Transform</span><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="delete-primitive" disabled>Delete</button><label class="axis-scale">X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label><label class="axis-scale">Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label><label class="axis-scale">Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label></div>
    <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Mesh" title="Drag to rearrange">⠿</span><span class="toolbox-label">Mesh</span><button id="wireframe-selected" class="tab" disabled title="Toggle wireframe on selected primitive">Wire Selected</button><button id="wireframe-all" class="tab" title="Toggle wireframe on all visible rig meshes">Wire All</button><label class="axis-scale">Sides <input id="mesh-resolution" type="number" min="3" max="32" step="1" value="8" style="width:42px"></label><span id="mesh-stats" class="field-hint">No selection</span><button id="vertex-edit" class="tab" disabled>Vertex</button><button id="edge-edit" class="tab" disabled>Edge</button><button id="face-edit" class="tab" disabled>Face</button><button id="subdivide-mesh" disabled>Subdivide +</button><button id="proxy-build" disabled>Build proxy</button><span id="subdivision-level" class="field-hint">Level 0</span><button id="smooth-mesh" disabled>Smooth</button></div>
    <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Sculpt" title="Drag to rearrange">⠿</span><span class="toolbox-label">Sculpt</span><button id="sculpt-push" class="tab" disabled>Push</button><button id="sculpt-pull" class="tab" disabled>Pull</button><button id="sculpt-clay" class="tab" disabled>Clay</button><label class="axis-scale">Radius <input id="sculpt-radius" type="number" min="0.03" max="1.5" step="0.01" value="0.28" style="width:42px"></label><label class="axis-scale">Force <input id="sculpt-strength" type="number" min="0.01" max="1" step="0.01" value="0.18" style="width:42px"></label></div>
-   <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Surface" title="Drag to rearrange">⠿</span><span class="toolbox-label">Surface</span><button id="fuse-volumes" disabled>Fuse</button><label class="axis-scale">Resolution <input id="fusion-resolution" type="number" min="16" max="64" step="4" value="32" style="width:42px"></label><button id="clear-fusion" disabled>Clear</button></div>
+   <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Surface" title="Drag to rearrange">⠿</span><span class="toolbox-label">Surface</span><button id="fuse-volumes" disabled>Fuse</button><label class="axis-scale">Resolution <input id="fusion-resolution" type="number" min="24" max="96" step="4" value="48" style="width:42px"></label><label class="axis-scale">Tightness <input id="fusion-tightness" type="number" min="0.25" max="1.5" step="0.05" value="0.65" style="width:42px" title="Lower values hug source primitives more tightly"></label><button id="clear-fusion" disabled>Clear</button></div>
   </div><span id="model-meta" class="muted">No generated rig</span>
  </div><div class="viewport"><canvas id="scene" aria-label="Interactive perspective 3D viewport"></canvas><div class="viewport-tools"><button id="turntable-toggle" type="button" aria-pressed="false" title="Toggle automatic turntable rotation">Turntable: Off</button></div><div class="empty-view" id="empty"><div><strong>3D turntable</strong><span class="muted">Load an existing procedural Yōma or generate a rig from a reference.<br>Drag to orbit · scroll to zoom · right-drag to pan.</span></div></div><div class="view-hud">PERSPECTIVE · RIG BLOCKOUT</div><div class="view-bottom">X LEFT · Y UP · Z FORWARD</div></div>
  <div class="lower"><div><h3>GENERATED STRUCTURE</h3><div id="bone-list" class="bone-list"><span class="muted">Bone hierarchy will appear here.</span></div></div><div><h3>GENERATION NOTES</h3><div id="summary" class="summary">The generated anatomy summary and assumptions will appear here. Treat uncertain hidden anatomy as provisional.</div></div></div>
@@ -223,6 +223,31 @@ function drawUVPreview(){
  $('uv-target').textContent='Target: '+(getTextureTarget()?.name||'loaded creature')+' · '+triangles+' UV triangles';
  $('uv-status').textContent=triangles?'UV layout extracted. '+missing+' mesh(es) without UV coordinates omitted.':'No UV coordinates found on this target. Generate/unwrap UVs before editing.';
  $('uv-apply').disabled=!triangles;$('uv-reset').disabled=!triangles;
+}
+function autoUnwrapMesh(mesh){
+ const source=mesh.geometry;if(!source?.getAttribute("position"))return false;
+ const geometry=source.index?source.toNonIndexed():source.clone();
+ const position=geometry.getAttribute("position"),uv=new THREE.BufferAttribute(new Float32Array(position.count*2),2);
+ geometry.computeBoundingBox();const box=geometry.boundingBox,center=box.getCenter(new THREE.Vector3());
+ for(let i=0;i<position.count;i++){
+  const p=new THREE.Vector3().fromBufferAttribute(position,i).sub(center);
+  const u=(Math.atan2(p.z,p.x)/(Math.PI*2)+1)%1;
+  const radial=Math.sqrt(p.x*p.x+p.y*p.y+p.z*p.z)||1e-8;
+  const v=.5+Math.asin(THREE.MathUtils.clamp(p.y/radial,-1,1))/Math.PI;
+  uv.setXY(i,u,v);
+ }
+ for(let i=0;i<position.count;i+=3){
+  const values=[uv.getX(i),uv.getX(i+1),uv.getX(i+2)],lo=Math.min(...values),hi=Math.max(...values);
+  if(hi-lo>.5)for(let k=0;k<3;k++)if(values[k]<.5)uv.setX(i+k,values[k]+1);
+ }
+ geometry.setAttribute("uv",uv);geometry.computeVertexNormals();geometry.computeBoundingSphere();
+ mesh.geometry=geometry;source.dispose();mesh.userData.uvOriginal=Float32Array.from(uv.array);return true;
+}
+function autoUnwrapSelected(){
+ const meshes=getUVTargetMeshes();let done=0;
+ meshes.forEach(mesh=>{if(autoUnwrapMesh(mesh))done++});
+ if(done){$("uv-scale-u").value="1";$("uv-scale-v").value="1";$("uv-offset-u").value="0";$("uv-offset-v").value="0";$("uv-status").textContent="Created a spherical unwrap and one back seam on "+done+" mesh(es). Inspect the result before texturing.";drawUVPreview()}
+ else $("uv-status").textContent="Select a mesh with position geometry before unwrapping.";
 }
 function extractUVs(){drawUVPreview()}
 function applyUVTransform(reset=false){
@@ -602,7 +627,8 @@ function buildMarchingCubesFusion(){
  const bounds=new THREE.Box3();sources.forEach(object=>bounds.expandByObject(object));
  const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
  const span=Math.max(size.x,size.y,size.z,.2)*1.18;
- const resolution=Math.max(16,Math.min(64,Math.round(Number($("fusion-resolution").value)||32)));
+ const resolution=Math.max(24,Math.min(96,Math.round(Number($("fusion-resolution").value)||48)));
+ const tightness=THREE.MathUtils.clamp(Number($("fusion-tightness").value)||.65,.25,1.5);$("fusion-tightness").value=tightness; $("fusion-resolution").value=resolution;
  $("fusion-resolution").value=resolution;
  const material=new THREE.MeshStandardMaterial({color:0x91aaa0,roughness:.72,metalness:.03});
  const field=new MarchingCubes(resolution,material,true,false);
@@ -614,10 +640,10 @@ function buildMarchingCubesFusion(){
   const worldScale=new THREE.Vector3();object.getWorldScale(worldScale);
   if(!object.geometry.boundingSphere)object.geometry.computeBoundingSphere();
   const radius=object.geometry.boundingSphere.radius*Math.max(worldScale.x,worldScale.y,worldScale.z);
-  const strength=Math.max(.015,Math.pow(radius/span,2)*(field.isolation+subtract)*1.08);
+  const strength=Math.max(.015,Math.pow(radius/span,2)*(field.isolation+subtract)*tightness);
   field.addBall(THREE.MathUtils.clamp(local.x,0,1),THREE.MathUtils.clamp(local.y,0,1),THREE.MathUtils.clamp(local.z,0,1),strength,subtract);
  });
- field.update();field.geometry.computeVertexNormals();field.geometry.computeBoundingBox();fusionGroup.add(field);
+ field.update();field.geometry.computeVertexNormals();field.geometry.computeBoundingBox();if(!field.geometry.getAttribute("uv"))autoUnwrapMesh(field);fusionGroup.add(field);
  proxyBuilt=true;$("clear-fusion").disabled=false;$("fuse-volumes").disabled=false;
  const faces=field.count,vertices=faces*3;
  $("model-meta").textContent=sources.length+" source volumes · fused surface";
@@ -731,6 +757,7 @@ document.querySelectorAll("[data-map]").forEach(input=>input.addEventListener("c
 $("texture-panel").addEventListener("toggle",updateTextureTarget);
  document.querySelectorAll("[data-authoring-tab]").forEach(tab=>tab.addEventListener("click",()=>{const target=tab.dataset.authoringTab;document.querySelectorAll("[data-authoring-tab]").forEach(item=>{const active=item===tab;item.classList.toggle("active",active);item.setAttribute("aria-selected",String(active))});["source-panel","texture-panel","uv-panel"].forEach(id=>{const panel=$(id),active=id===target;panel.hidden=!active;panel.open=active});if(target==="uv-panel")extractUVs();if(target==="texture-panel")updateTextureTarget()}));
  $("uv-extract").addEventListener("click",extractUVs);
+ $("uv-unwrap").addEventListener("click",autoUnwrapSelected);
  $("uv-apply").addEventListener("click",()=>applyUVTransform(false));
  $("uv-reset").addEventListener("click",()=>applyUVTransform(true));
 
