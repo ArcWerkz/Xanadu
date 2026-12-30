@@ -179,8 +179,12 @@ export function validateCard(card) {
       if(safeCompanion.notes!==undefined&&typeof safeCompanion.notes!=="string") add("identityClassBuild.companion.notes","Companion notes must be text.");
     } else add("identityClassBuild.companion.source","Enabled Companion must be canonical or a custom definition draft.");
   }
+  const compiler=card.compiler;
+  if(!compiler||typeof compiler!=="object"||compiler.runtimeReady!==false) add("compiler.runtimeReady","Character-card source must remain marked as not runtime-ready.");
   const art=card.presentationArt||{};
   if(art.portrait!==null && art.portrait!==undefined && typeof art.portrait!=="string") add("presentationArt.portrait","Portrait must be a data URL string or null.");
+  if(art.notes!==undefined&&typeof art.notes!=="string") add("presentationArt.notes","Presentation notes must be text.");
+  if(art.portraitPosition!==undefined&&!["center","top","bottom","left","right"].includes(art.portraitPosition)) add("presentationArt.portraitPosition","Unknown portrait focal position.");
   if(typeof art.accent!=="string"||!/^#[0-9a-f]{6}$/i.test(art.accent)) add("presentationArt.accent","Accent must be a six-digit hex color.");
   return errors;
 }
