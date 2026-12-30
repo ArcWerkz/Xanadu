@@ -344,7 +344,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
                 (entry.state === "magicallySealedDoor" && (edge?.type !== "unlocked" || ![1,3].includes(runWidth))) ||
                 (["falseDoor","boobyTrappedDoor"].includes(entry.state) && (!["locked","unlocked"].includes(edge?.type) || runWidth !== 2));
             if (invalidDoorState && options.recoverInvalidDoorDeceptions === true) {
-                warnings.push(Object.freeze({ code: "INVALID_DOOR_DECEPTION_SKIPPED", severity: "warning", index, target, state: entry.state, edgeType: edge?.type || null, actualSegments: runWidth, message: "Skipped an invalid " + entry.state + " overlay; the underlying authored door edge remains available." }));
+                warnings.push(Object.freeze({ code: "INVALID_DOOR_DECEPTION_SKIPPED", severity: "warning", index, target, state: entry.state, edgeType: edge?.type || null, actualSegments: edge ? runWidth : 0, message: "Skipped an invalid " + entry.state + " overlay; the underlying authored map data was left unchanged." }));
                 return null;
             }
             if (entry.state === "blockedDoor" && invalidDoorState) throw new TypeError("[XANADU] Blocked doors require exactly 1 red segment or 3 consecutive red segments.");
