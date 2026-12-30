@@ -354,7 +354,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
             const seenCandles = new Set();
             for (const candleTarget of requirements.candles) {
                 if (typeof candleTarget !== "string" || !candleTarget.startsWith("p:") || seenCandles.has(candleTarget)) throw new TypeError("[XANADU] False Door candle requirements contain an invalid or duplicate candle target.");
-                if (!deceptions.some(candidate => candidate.state === "falseCandle" && candidate.target === candleTarget)) throw new TypeError("[XANADU] False Door candle requirements must reference an authored False Candle.");
+                
                 seenCandles.add(candleTarget);
             }
             candleRequirements = Object.freeze({ mode: requirements.mode, candles: Object.freeze([...requirements.candles]) });
@@ -363,8 +363,10 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
     });
     if (new Set(deceptions.map(entry=>entry.target)).size !== deceptions.length) throw new Error("[XANADU] Duplicate deceptive object target.");
     const candleOwners = new Map();
+    const falseCandleTargets = new Set(deceptions.filter(entry => entry.state === "falseCandle").map(entry => entry.target));
     for (const door of deceptions.filter(entry => entry.state === "falseDoor" && entry.candleRequirements)) {
         for (const candleTarget of door.candleRequirements.candles) {
+            if (!falseCandleTargets.has(candleTarget)) throw new TypeError("[XANADU] False Door candle requirements must reference an authored False Candle.");
             if (candleOwners.has(candleTarget)) throw new Error("[XANADU] Each False Candle may be linked to only one False Door.");
             candleOwners.set(candleTarget, door.target);
         }
