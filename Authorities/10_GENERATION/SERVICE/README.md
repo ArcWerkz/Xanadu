@@ -148,7 +148,7 @@ Mesh statistics are read from the selected geometry's actual position and index 
 - Texture-map controls accept local files and apply the selected map to the current material target. They are not a texture-painting, baking, UV-atlas, or map-transfer pipeline.
 - The UV panel visualizes existing UV attributes and edits their scale/offset. It does not generate missing UVs, unwrap meshes, pack islands, or edit individual UV vertices/seams yet.
 - GLB export includes the current scene geometry, including construction primitives and any generated fused surface. Review the exported asset in a separate viewer before treating it as production-ready.
-- Toolbox order and panel sizing are session UI state; they are not saved as a project layout.
+- The workshop now uses a bounded freeform workspace grid. The primitive shelf, meta shelf, authoring sidebar, and viewport are movable modules; nested authoring, generation, and component panels can be floated, resized, reordered, or sub-docked into another module. Drag a module header to move it, use Float to detach it, and Lock to prevent accidental movement. The four editor tool groups are collected in the openable/closable Editor Rack; the System Layer Tray is independently movable and resizable. Docking uses grid reflow rather than fixed preset layouts. Layout persistence across reloads is not yet implemented.
 - The workshop source has been checked for matching DOM IDs and event wiring. Browser/runtime verification of all tools and export paths remains necessary; this document does not claim that such testing has passed.
 
 ### Browser Pages deployment and generation API
