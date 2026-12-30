@@ -1,3 +1,11 @@
+## 2026-12-30 — Make Map Runtime Bridge read Designer files directly
+
+- Updated Authorities/03_GEOMETRY/MAP_RUNTIME_BRIDGE.html to resolve the selected branch to an immutable commit before refreshing the MAPS file list. Map and sidecar reads now use that exact commit.
+- Removed the bridge's catalogue.json dependency for direct XMAP/BMP import. XMAP archives are parsed directly; BMP imports auto-detect matching .mapdata, then .objects.json, and remain usable without an optional sidecar.
+- Corrected XMAP/BMP extension matching and BMP basename extraction.
+- Kept parsing in the canonical Performance Dungeon Builder and preview construction in the existing isolated World Instance. The utility remains read-only and does not alter production map loading.
+- Source-level verification only; live browser/API/WebGL testing remains outstanding.
+
 ## 2026-12-30 — Register unlisted legacy BMP maps from the pinned MAPS inventory
 
 - CORE_ENTRY advanced to **1.9.210** on `Performance/garbage-collection`.
