@@ -1,3 +1,7 @@
+## Designer-authored deceptive states and candle links
+
+False Door candle requirements are edited from the selected door's Object state properties in the Map Designer. The designer manually selects the False Candle placements and chooses `all` or `sequence`; each candle can be linked to at most one door. XMAP/mapdata preserves the link list using `candleRequirement` records, which the Builder validates and CORE evaluates. Selection movement and erasure keep door/wall deception records attached to their owning geometry. Browser interaction and XMAP round-trip verification remain outstanding.
+
 ## Authored False Door candle requirements — current runtime contract
 
 
