@@ -11,7 +11,8 @@ Lore contains identity, folklore, narrative role, personality, ecology, visual m
 Primary source material:
 - `runtime/yoma/Yoma.md` — enemy Yōma dossier, Talkers, Hound context, world behavior and creature lore.
 - `runtime/charm-yoma/CharmYomas.md` — summoned Charm Yōma identities, roles and known characterization gaps.
-- `runtime/dog/Dog.md` — Dog's identity, relationship to the Player, forms and narrative/companion framing.
+- `runtime/dog/Dog.md` — Dog's identity, relationship to the Player, forms and Partner framing.
+- `runtime/yoma/Yoma.md` — Hound's Yōma identity and its defining act of protecting a child.
 
 Lore is descriptive. It does not itself authorize a stat, chance, skill, trigger, or runtime effect.
 
@@ -48,13 +49,12 @@ Procedural appearance may be informed by lore, but it must not invent or mutate 
 |---|---|---|---|
 | Enemy Yōma | `runtime/yoma/Yoma.md` | `runtime/yoma/YOMA_ROSTER.js`; encounter, manifestation, instance and battle authorities | `runtime/yoma/YOMA_GENERATOR.js`; generation pipeline docs |
 | Charm Yōma | `runtime/charm-yoma/CharmYomas.md` | `CHARM_YOMA_PROFILE.js`; Charm authority and participant adapter | Generation pipeline docs; individual visual specifications still need to be authored |
-| Dog | `runtime/dog/Dog.md` | `runtime/dog/DOG_COMBAT_AUTHORITY.js` | Generation pipeline docs; Dog-specific procedural specification still needs to be authored |
-| Hunter's Hound | `runtime/yoma/Yoma.md` and `runtime/dog/Dog.md` (distinct identity) | Hound rules in the Yōma/companion gameplay authorities and dossier | No dedicated Hound procedural specification identified in this inventory |
+| **Partners (shared classification)** | Dog: `runtime/dog/Dog.md` — a loyal girl stricken with Lycanthropy. Hound: `runtime/yoma/Yoma.md` — a Yōma who risked his life to save a child and nearly died. | Dog: `runtime/dog/DOG_COMBAT_AUTHORITY.js`. Hound: its own Yōma/companion gameplay rules in the source authorities. Keep their mechanics and identities distinct. | Generation pipeline docs provide the shared authoring route; Dog- and Hound-specific visual specifications still need to be authored. |
 | Talkers (Nurikabe, Yamauba/Old Hag) | `runtime/yoma/Yoma.md` | Map-authored Talker behavior described in dossier; do not treat as ordinary combat roster entries | No dedicated Talker procedural specification identified in this inventory |
 
 ## Known boundaries and discrepancies to preserve
 
-- **Dog vs Hunter's Hound:** separate actors and control models. Dog is the bound Dosa Yōma companion with Forms/GP; Hunter's Hound is Hunter-controlled, has wolf/human forms and its own HP/MP. Do not merge their profiles.
+- **Partners — Dog and Hound:** classify them together as **Partners**, not as ordinary Companions or Disciplines. “Partner” describes their exceptional relationship/role in the world; it does not imply they are the same kind of being or share one gameplay profile. Dog is a loyal girl stricken with Lycanthropy. Hound is a Yōma who risked his life to save a child and nearly died for it. Preserve their distinct identities, origins, forms, control models and mechanics.
 - **Enemy Yōma vs Charm Yōma:** Charm summons are a separate catalogue and use their own profile/authority. Shared species terminology does not make the two rosters interchangeable.
 - **Talkers:** Nurikabe and Yamauba are Talkers, not ordinary combat enemies. Their combat stats/category remain unspecified where the dossier says so.
 - **Unspecified Charm profiles:** Prodigy Child, Sad Flute, Cursed Pot and Spectre have no assigned physical size in the current dossier/profile; do not invent derived stats or procedural scale from missing values.
@@ -64,7 +64,7 @@ Procedural appearance may be informed by lore, but it must not invent or mutate 
 
 ## Record format for future cross-referencing
 
-Each creature should eventually have one stable creature ID and three separately maintained records:
+Each creature should eventually have one stable creature ID and three separately maintained records. Partners share a classification/grouping, but Dog and Hound retain separate creature IDs and records:
 
 - **Lore record:** name/aliases, source tradition, narrative role, temperament, habitat, silhouette cues, motifs, explicit unknowns.
 - **Logic record:** canonical ID, category, size, stats, skills/effects, triggers, lifecycle, runtime authority and tests.
