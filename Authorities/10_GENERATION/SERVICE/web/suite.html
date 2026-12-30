@@ -32,7 +32,7 @@ label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:7
  <section class="section"><div class="eyebrow">02 / Workflow</div><h2>Authoring stages</h2><div class="muted">Runtime Yōma → 3D review → material inspection → GLB export. AI-assisted skeletal generation remains optional.</div><div class="notice">The procedural route loads the same Yōma builders used by the game. It does not require the Python service. The separate AI-assisted reference route remains optional.</div></section>
 </aside>
 <section class="center">
- <div class="toolbar"><div class="tabs"><button class="tab active">3D Stage</button><button class="tab" id="texture-tab">Texture workspace</button><button class="tab" id="proxy-build" disabled>Build surface proxy</button></div><div class="tabs"><button id="add-sphere">+ Sphere</button><button id="add-box">+ Box</button><button id="add-cylinder">+ Cylinder</button><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="delete-primitive" disabled>Delete</button><span class="axis-scale"><label>X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label></span></div><span id="model-meta" class="muted">No generated rig</span></div>
+ <div class="toolbar"><div class="tabs"><button class="tab active">3D Stage</button><button class="tab" id="texture-tab">Texture workspace</button><button class="tab" id="proxy-build" disabled>Build surface proxy</button></div><div class="tabs"><button id="add-sphere">+ Sphere</button><button id="add-box">+ Box</button><button id="add-cylinder">+ Cylinder</button><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="delete-primitive" disabled>Delete</button><span class="axis-scale"><label>X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label></span><span class="axis-scale"><label>Segments <input id="mesh-resolution" type="number" min="3" max="32" step="1" value="8"></label><span id="mesh-stats" class="field-hint">No primitive selected</span></span></div><span id="model-meta" class="muted">No generated rig</span></div>
  <div class="viewport"><canvas id="scene"></canvas><div class="empty-view" id="empty"><div><strong>3D turntable</strong><span class="muted">Load an existing procedural Yōma or generate a rig from a reference.<br>Drag to orbit · scroll to zoom · right-drag to pan.</span></div></div><div class="view-hud">PERSPECTIVE · RIG BLOCKOUT</div><div class="view-bottom">X LEFT · Y UP · Z FORWARD</div></div>
  <div class="lower"><div><h3>GENERATED STRUCTURE</h3><div id="bone-list" class="bone-list"><span class="muted">Bone hierarchy will appear here.</span></div></div><div><h3>GENERATION NOTES</h3><div id="summary" class="summary">The generated anatomy summary and assumptions will appear here. Treat uncertain hidden anatomy as provisional.</div></div></div>
 </section>
@@ -109,21 +109,39 @@ function selectPrimitive(object){
  selectedPrimitive=object||null;
  if(selectedPrimitive){if(selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x244b55);transformControls.attach(selectedPrimitive);$("delete-primitive").disabled=false;$("summary").textContent="Selected "+selectedPrimitive.name+". Use the gizmo or enter independent X / Y / Z scale values.";}
  else{transformControls.detach();$("delete-primitive").disabled=true;}
- syncScaleFields();
+ syncScaleFields();updateMeshStats(selectedPrimitive);updateMeshStats(selectedPrimitive);
+}
+function buildPrimitiveGeometry(kind,segments){
+ if(kind==="sphere")return new THREE.SphereGeometry(.22,segments,Math.max(3,Math.round(segments*.67)));
+ if(kind==="box")return new THREE.BoxGeometry(.38,.38,.38,segments,segments,segments);
+ return new THREE.CylinderGeometry(.18,.18,.42,segments,segments);
+}
+function updateMeshStats(mesh){
+ const positions=mesh?.geometry?.getAttribute("position")?.count||0;
+ const faces=mesh?.geometry?.index?(mesh.geometry.index.count/3):(positions/3);
+ $("mesh-stats").textContent=mesh?Math.round(positions)+" vertices · "+Math.round(faces)+" faces":"No primitive selected";
+}
+function rebuildSelectedPrimitiveGeometry(){
+ if(!selectedPrimitive)return;
+ const segments=Math.max(3,Math.min(32,Math.round(Number($("mesh-resolution").value)||8)));
+ $("mesh-resolution").value=segments;
+ const old=selectedPrimitive.geometry;
+ selectedPrimitive.geometry=buildPrimitiveGeometry(selectedPrimitive.userData.primitiveKind,segments);
+ selectedPrimitive.userData.meshSegments=segments;
+ old.dispose();updateMeshStats(selectedPrimitive);
+ $("status").textContent=selectedPrimitive.name+" geometry rebuilt at "+segments+" segments.";
 }
 function addPrimitive(kind){
  const material=new THREE.MeshStandardMaterial({color:kind==="sphere"?0x79b9bd:kind==="box"?0xb69a70:0x8799b5,roughness:.62,metalness:.04});
- let geometry;
- if(kind==="sphere")geometry=new THREE.SphereGeometry(.22,24,16);
- else if(kind==="box")geometry=new THREE.BoxGeometry(.38,.38,.38);
- else geometry=new THREE.CylinderGeometry(.18,.18,.42,24);
+ const segments=Math.max(3,Math.min(32,Math.round(Number($("mesh-resolution").value)||8)));
+ const geometry=buildPrimitiveGeometry(kind,segments);
  const mesh=new THREE.Mesh(geometry,material);mesh.name=kind.toUpperCase()+"_"+String(++primitiveSerial).padStart(3,"0");
  mesh.position.set(((primitiveSerial-1)%4-1.5)*.48,.0,-Math.floor((primitiveSerial-1)/4)*.48);
- mesh.castShadow=true;mesh.userData.isConstructionPrimitive=true;constructionGroup.add(mesh);selectPrimitive(mesh);
+ mesh.castShadow=true;mesh.userData.isConstructionPrimitive=true;mesh.userData.primitiveKind=kind;mesh.userData.meshSegments=segments;constructionGroup.add(mesh);selectPrimitive(mesh);
  $("export-glb").disabled=false;$("empty").style.display="none";
  $("model-meta").textContent=constructionGroup.children.length+" construction primitives";
  $("summary").textContent="Primitive blockout: "+constructionGroup.children.length+" editable volume(s). Select a primitive to manipulate it.";
- $("status").textContent="Added "+mesh.name+". Drag the gizmo to position it; use the toolbar to change transform mode.";
+ $("status").textContent="Added "+mesh.name+" at "+segments+" segments.";
 }
 function setTransformMode(mode){
  if(!transformControls)return;transformControls.setMode(mode);
@@ -286,6 +304,7 @@ $("tool-move").addEventListener("click",()=>setTransformMode("translate"));
 $("tool-rotate").addEventListener("click",()=>setTransformMode("rotate"));
 $("tool-scale").addEventListener("click",()=>setTransformMode("scale"));
 $("delete-primitive").addEventListener("click",deleteSelectedPrimitive);
+$("mesh-resolution").addEventListener("change",rebuildSelectedPrimitiveGeometry);
 ["x","y","z"].forEach((axis,index)=>$("scale-"+axis).addEventListener("change",event=>{
  if(!selectedPrimitive)return;const value=Number(event.target.value);if(!Number.isFinite(value)||value<=0){syncScaleFields();return;}
  selectedPrimitive.scale.setComponent(index,Math.max(.01,Math.min(20,value)));
