@@ -56,3 +56,9 @@ Selection does not call gameplay interaction handlers, mutate map data, or persi
 - Existing Designer copy: both inline scripts passed syntax compilation after the previously documented malformed Falsifier separator repair.
 - No browser or in-game interaction test has been run in this implementation pass.
 - No Authority or map-format version was changed. CORE_ENTRY advanced to **1.9.201** to record the investigator installation.
+
+## In-game Developer Workbench boundary
+
+The optional in-game Developer Workbench is separate from the map runtime bridge. It reads the runtime's registered map assets and Material Authority profiles, reports existing subsystem/persistence status, and inspects selected World objects' geometry and material/texture properties. It does not import maps, author maps, save assets, or replace the internal Dungeon Builder parser. The runtime does not currently expose a general-purpose task/job queue, so the Task Monitor reports existing subsystem state without manufacturing queue entries.
+
+The external bridge remains an optional developer utility for repository/local map selection, canonical parsing, and isolated preview. The production game continues to use its internal parser and normal map-loading path.
