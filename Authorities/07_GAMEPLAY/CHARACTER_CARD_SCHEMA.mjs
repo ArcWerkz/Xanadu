@@ -115,6 +115,7 @@ export function validateCard(card) {
   const errors=[];
   const add=(path,message)=>errors.push({path,message});
   if (!card || typeof card!=="object" || Array.isArray(card)) return [{path:"$",message:"Character card must be an object."}];
+  if(typeof card.id!=="string"||!card.id.trim()) add("id","Character card ID is required.");
   if(card.schema!==SCHEMA_ID) add("schema","Unsupported character-card schema.");
   if(card.schemaVersion!==SCHEMA_VERSION) add("schemaVersion","Unsupported schema version; import through a compatible migration before editing.");
   const lore=card.lore;
