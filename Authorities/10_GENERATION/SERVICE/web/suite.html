@@ -508,7 +508,7 @@ function sculptAtPointer(event,first){
  // Treat coincident vertices as one sculpt vertex. Flat-shaded and non-indexed
  // primitives duplicate positions at face seams; moving those copies separately
  // opens cracks even though they occupy the same point before the stroke.
- const groups=new Map(),vertexGroup=new Int32Array(position.count);
+ const groups=new Map(),vertexGroup=new Array(position.count);
  const keyFor=i=>[position.getX(i),position.getY(i),position.getZ(i)].map(v=>Math.round(v*1e6)).join(",");
  for(let i=0;i<position.count;i++){
   const key=keyFor(i);let group=groups.get(key);
@@ -518,10 +518,8 @@ function sculptAtPointer(event,first){
  const uniqueGroups=[...groups.values()];
  uniqueGroups.forEach(group=>{
   group.point.multiplyScalar(1/group.indices.length);
-  if(geometry.index){
-   const normal=geometry.getAttribute("normal");
-   if(normal)group.indices.forEach(i=>group.normal.add(new THREE.Vector3().fromBufferAttribute(normal,i)));
-  }
+  const normal=geometry.getAttribute("normal");
+  if(normal)group.indices.forEach(i=>group.normal.add(new THREE.Vector3().fromBufferAttribute(normal,i)));
  });
  if(sculptMode==="smooth"){
   const index=geometry.index,count=index?index.count:position.count,at=i=>index?index.getX(i):i;
