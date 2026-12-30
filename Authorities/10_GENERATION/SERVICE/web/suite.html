@@ -697,7 +697,7 @@ function storeMetaObject(object){
 function placeStoredMeta(index,slot){
  const object=storedMetaObjects[index];if(!object||!metaGroup)return;
  const previous=bodySlots[slot];if(previous){previous.position.copy(previous.userData.assemblyPosition||new THREE.Vector3());previous.userData.bodySlot=null;}
- storedMetaObjects.splice(index,1);object.visible=true;object.userData.storedMeta=false;object.userData.bodySlot=slot;object.userData.assemblyPosition=slotAssemblyOffsets[slot].clone();object.position.copy(object.userData.assemblyPosition);metaGroup.add(object);bodySlots[slot]=object;
+ storedMetaObjects.splice(index,1);object.visible=true;object.userData.storedMeta=false;object.userData.bodySlot=slot;object.userData.assemblyPosition=slotAssemblyOffsets[slot].clone();object.position.copy(object.userData.assemblyPosition);metaGroup.add(object);$("solid-union").disabled=false;$("fuse-volumes").disabled=false;bodySlots[slot]=object;
  if(dissectionMode)object.position.add(slotOffsets[slot]);
  renderStoredMetaShelf();updateBodySlotLabels();selectPrimitive(null);selectedMetaObject=object;transformControls.attach(object);$("meta-sculpt-mode").disabled=false;
  $("status").textContent=object.name+" placed in "+slot+". X/Z mirroring can be toggled independently.";
@@ -718,7 +718,7 @@ function addMetaObject(kind){
  else if(kind==="meta-box")[[.35,.35,.35],[.65,.35,.35],[.35,.65,.35],[.65,.65,.35],[.35,.35,.65],[.65,.35,.65],[.35,.65,.65],[.65,.65,.65],[.5,.5,.5]].forEach(p=>add(p[0],p[1],p[2],.72));
  else for(let i=0;i<5;i++)add(.5,.22+i*.14,.5,1.0);
  field.update();field.geometry.computeVertexNormals();field.geometry.computeBoundingBox();field.geometry.computeBoundingSphere();if(!field.geometry.getAttribute("uv"))autoUnwrapMesh(field);
- field.scale.setScalar(.48);field.position.set(((metaSerial-1)%4-1.5)*.55,.05,-Math.floor((metaSerial-1)/4)*.55);field.castShadow=true;metaGroup.add(field);
+ field.scale.setScalar(.48);field.position.set(((metaSerial-1)%4-1.5)*.55,.05,-Math.floor((metaSerial-1)/4)*.55);field.castShadow=true;metaGroup.add(field);$("solid-union").disabled=false;$("fuse-volumes").disabled=false;
  recentMetaShapes.unshift({kind,label:field.name});recentMetaShapes.splice(5);renderRecentMetaShelf();
  if(selectedPrimitive)selectPrimitive(null);
  selectedSculptMesh=null;if(sculptMode)setSculptMode(null);selectedMetaObject=field;metaSculptMode=false;transformControls.attach(field);
@@ -846,7 +846,7 @@ function buildMetaCurveMesh(){
   const field=buildMetaCurveClayField(metaCurve3DStrokes,88,false);
   field.name="META_CURVE_CLAY_"+String(++metaSerial).padStart(3,"0");field.userData.isMetaObject=true;field.userData.isMetaCurve=true;field.userData.metaKind="meta-curve-clay";field.castShadow=true;field.receiveShadow=true;
   if(!field.geometry.getAttribute("uv"))autoUnwrapMesh(field);
-  metaGroup.add(field);selectedMetaObject=field;transformControls.attach(field);$("meta-sculpt-mode").disabled=false;$("delete-primitive").disabled=false;$("export-glb").disabled=false;updateMeshStats(field);updateTextureTarget();$("curve-status").textContent="Built "+field.name+" as one fused clay surface from "+metaCurve3DStrokes.length+" editable strokes. Strokes remain available for rebuilding.";return;
+  metaGroup.add(field);$("solid-union").disabled=false;$("fuse-volumes").disabled=false;selectedMetaObject=field;transformControls.attach(field);$("meta-sculpt-mode").disabled=false;$("delete-primitive").disabled=false;$("export-glb").disabled=false;updateMeshStats(field);updateTextureTarget();$("curve-status").textContent="Built "+field.name+" as one fused clay surface from "+metaCurve3DStrokes.length+" editable strokes. Strokes remain available for rebuilding.";return;
  }
  if(metaCurveSurfaceStrokes.length){buildAnchoredMetaCurveMesh();return}
  if(!metaGroup||!metaCurveStrokes.length){$("curve-status").textContent="Draw at least one stroke or add a shape first.";return}
@@ -861,7 +861,7 @@ function buildMetaCurveMesh(){
   points.forEach(p=>stamp(p[0],p[1]));
  });
  field.update();field.geometry.computeVertexNormals();field.geometry.computeBoundingBox();field.geometry.computeBoundingSphere();if(!field.geometry.getAttribute("uv"))autoUnwrapMesh(field);
- field.castShadow=true;metaGroup.add(field);if(selectedPrimitive)selectPrimitive(null);selectedSculptMesh=null;if(sculptMode)setSculptMode(null);selectedMetaObject=field;metaSculptMode=false;transformControls.attach(field);
+ field.castShadow=true;metaGroup.add(field);$("solid-union").disabled=false;$("fuse-volumes").disabled=false;if(selectedPrimitive)selectPrimitive(null);selectedSculptMesh=null;if(sculptMode)setSculptMode(null);selectedMetaObject=field;metaSculptMode=false;transformControls.attach(field);
  $("meta-sculpt-mode").disabled=false;$("meta-sculpt-mode").classList.remove("meta-mode-active");$("delete-primitive").disabled=false;["push","pull","clay","smooth"].forEach(name=>{$("sculpt-"+name).disabled=false});$("clay-layer-add").disabled=false;$("sculpt-curve-toggle").disabled=false;
  $("empty").style.display="none";$("export-glb").disabled=false;updateMeshStats(field);updateTextureTarget();
  $("curve-status").textContent="Built "+field.name+" as one Marching Cubes mesh from "+metaCurveStrokes.length+" curve/shape elements. Select, transform, sculpt, fuse, UV edit, or export it.";
