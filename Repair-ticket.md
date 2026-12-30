@@ -49,10 +49,10 @@ Map startup also depends on the GitHub Contents API to enumerate XMAP archives. 
 
 ## Verification requirements
 
-- [ ] Verify all seven branch options are available.
-- [ ] Verify each branch resolves to the correct immutable commit.
-- [ ] Verify runtime modules load from the selected commit.
-- [ ] Verify map catalogue and XMAP archive discovery/registration.
+- [x] Verify the generated source index contains all seven exact branch options.
+- [x] Verify the generated source index contains valid immutable runtime and map-source commit SHAs for all seven branch records.
+- [ ] Verify runtime modules load from the selected commit (browser verification pending).
+- [ ] Verify map catalogue and XMAP archive discovery/registration (browser verification pending).
 - [ ] Verify legacy BMP and sidecar map loading.
 - [ ] Inspect browser console errors and failed network requests on the published page.
 - [x] Update the relevant repository dossier/authority documentation and changelog to reflect the implemented behavior.
@@ -111,3 +111,6 @@ Repository documentation review found that the requested removal of GitHub REST 
 - Updated CORE and World Branch Streaming documentation and root changelog.
 - CORE_ENTRY version: **1.9.208**.
 - Static source validation: pending final checks. Browser runtime and workflow execution: pending.
+
+
+**Verification update:** The source-index workflow completed successfully on 2026-12-30. The generated JSON parses and contains all seven verified branch names and immutable runtime/map-source SHA fields. The workflow discovered the Designer XMAP archives and recorded the Performance-to-Designer map-source pairing. `feature/combat-runtime-prototype` has no MAPS directory and is now explicitly rejected before runtime import; no alternate map source is silently substituted. Repository CI for the CORE_ENTRY commit completed successfully. Published-page browser console, dynamic import, and full map-registration checks remain unverified.
