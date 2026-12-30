@@ -1,3 +1,9 @@
+## 2026-12-29 — Repair Performance map designer syntax baseline
+
+- Fixed the literal backslash-n token between the Falsifier Apply and Clear event-handler registrations in the older Performance branch copy.
+- Both inline scripts pass isolated JavaScript syntax compilation. This is a syntax repair only; the file remains an older Designer copy, not a replacement for the current `Designer/map-suite` authoring authority.
+- Updated the Performance Designer dossier. No runtime Authority or map-format versions changed. Browser interaction remains unverified.
+
 ## 2026-12-29 — Add official Dungeon Map Designer dossier
 
 - Created `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER_DOSSIER.md` as the Designer's maintained implementation record, including current workspace/settings/file-menu contracts, interchange boundaries, implementation history, and an explicit verification ledger.
