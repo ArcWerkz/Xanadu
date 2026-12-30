@@ -243,3 +243,15 @@ The IDE keeps secondary instructions contextual: hover a control or move keyboar
 ### Five-pane creature assembly and dissection workspace
 
 The main viewport includes Assembly and Dissect display states with five component drop targets: Head, Torso, Left Arm, Right Arm, and Legs. Meta objects can be stored from the viewport on the Meta shelf and dragged back into a component slot. X and Z mirror toggles control sculpt-brush symmetry across those local axes; disabling X allows independently detailed left/right accents. The five slots are an initial authoring organization and do not impose a high-density sculpt or complex limb-rig requirement.
+
+
+## General surface sculpting
+
+The general Sculpt toolbox is distinct from the head Meta Curves workspace. It edits the selected mesh surface directly.
+
+- **Layered Clay** applies additive clay displacement in successive passes. **New Layer +** starts a named pass counter for the selected target; this is currently a workflow marker, not a non-destructive layer stack with independent visibility or blending.
+- **Smooth Brush** blends indexed mesh vertices locally while dragging. Non-indexed meshes still need topology/index preparation for this brush to smooth reliably.
+- **Curve Guide** draws a visible path directly on the selected surface. Choose **Raised**, **Pinch**, **Crease**, or **Seam**, then apply the profile to deform the target geometry. Curve width uses the sculpt radius and depth uses sculpt strength.
+- Curve guides can be accumulated, undone, or cleared before applying. Applying commits the displacement to the selected mesh.
+
+The curve profile is a surface-normal displacement approximation driven by distance to the drawn path. It is not yet a topology-aware edge loop, true material seam, or non-destructive modifier. The head Meta Curves tool remains a separate feature-geometry workflow.
