@@ -98,6 +98,11 @@ The Maps README is the detailed interchange/runtime companion. In particular, it
 - Static checks passed for panel placement, visibility state, close routing, disclosure styling, and preservation of control IDs. Live browser interaction remains unverified.
 - Updated alongside this dossier: Geometry.md and CHANGELOG.md.
 
+### 2026-12-29 — Repair Performance copy syntax baseline
+- Replaced the literal backslash-n token between the Falsifier Apply and Clear event-handler registrations with a real source newline.
+- Both inline scripts now pass isolated JavaScript syntax compilation. This is a syntax-only repair; the older Performance copy remains behind the Designer branch in feature coverage and is not the authoring baseline.
+- No runtime Authority or map-format version changed. No browser interaction test was performed.
+
 ## 8. Verification ledger and known limitations
 
 | Area | Current evidence |
