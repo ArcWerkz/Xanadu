@@ -93,7 +93,7 @@ function createPanel() {
     return panel;
 }
 
-export function installWorldInvestigator({ worldAuthority, gameStateAuthority = null, canvas = document.getElementById("world-canvas") } = {}) {
+export function installWorldInvestigator({ worldAuthority, gameStateAuthority = null, battleAuthority = null, canvas = document.getElementById("world-canvas") } = {}) {
     if (!worldAuthority || typeof worldAuthority.getWorld !== "function") throw new TypeError("[XANADU] World Investigator requires World Authority.");
     if (!canvas) throw new Error("[XANADU] World Investigator could not find the world canvas.");
     const panel = createPanel(), toggle = document.getElementById("xanadu-world-investigator-toggle"), status = panel.querySelector("#xanadu-wi-status");
@@ -132,6 +132,7 @@ export function installWorldInvestigator({ worldAuthority, gameStateAuthority = 
         clearHighlight(); selected = object;
         const summary = objectSummary(object), bounds = new THREE.Box3().setFromObject(object);
         summary.gameStateSnapshot = gameStateAuthority?.getState?.() || null;
+        summary.battleStateSnapshot = battleAuthority?.getState?.() || null;
         if (!bounds.isEmpty()) {
             highlight = new THREE.Box3Helper(bounds, 0xe6b85c);
             highlight.userData.xanaduInvestigatorHelper = true;
