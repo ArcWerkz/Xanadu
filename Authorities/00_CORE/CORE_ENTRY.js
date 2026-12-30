@@ -26,7 +26,7 @@ const MAP_SOURCE_REF = (() => {
         ? requested.replace(/^\\/+|\\/+$/g, "")
         : XANADU_SOURCE_REF;
 })();
-const MAPS_RAW_BASE = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" +
+const MAPS_RAW_BASE = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/refs/heads/" +
     MAP_SOURCE_REF + "/Authorities/03_GEOMETRY/MAPS/";
 
 import "./BOOTSTRAP.js";
@@ -1267,7 +1267,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         for (const item of directoryItems.filter(file => file.type === "file" && typeof file.name === "string" && file.name.endsWith(".xmap"))) {
             const archiveId = item.name.slice(0, -5);
             if (!/^[A-Za-z0-9_-]+$/.test(archiveId)) continue;
-            const archiveUrl = item.download_url || "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" + MAP_SOURCE_REF + "/Authorities/03_GEOMETRY/MAPS/" + item.name;
+            const archiveUrl = item.download_url || "https://raw.githubusercontent.com/ArcWerkz/Xanadu/refs/heads/" + MAP_SOURCE_REF + "/Authorities/03_GEOMETRY/MAPS/" + item.name;
             let archiveBuffer = null;
             let rawFailure = null;
             try {
