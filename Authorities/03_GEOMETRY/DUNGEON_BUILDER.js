@@ -335,7 +335,8 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
         if(["falseDoor","boobyTrappedDoor","magicallySealedDoor","blockedDoor"].includes(entry.state)){
             if(!target.startsWith("e:")||parts.length!==3||!Number.isInteger(Number(parts[0]))||!Number.isInteger(Number(parts[1]))||Number(parts[0])<0||Number(parts[1])<0||Number(parts[0])>=mapWidth||Number(parts[1])>=mapHeight||!["N","E","S","W"].includes(parts[2]))throw new TypeError("[XANADU] Door deceptive states must target an in-bounds door edge.");
             const side=parts[2],x=Number(parts[0]),z=Number(parts[1]);
-            const edge=mapEdges.find(item=>item.x===x&&item.z===z&&({north:"N",east:"E",south:"S",west:"W"}[item.direction]===side));
+            const canonicalEdge = side === "W" && x > 0 ? { x: x - 1, z, direction: "east" } : side === "N" && z > 0 ? { x, z: z - 1, direction: "south" } : { x, z, direction: ({ N: "north", E: "east", S: "south", W: "west" })[side] };
+            const edge=mapEdges.find(item=>item.x===canonicalEdge.x&&item.z===canonicalEdge.z&&item.direction===canonicalEdge.direction);
             const horizontal=side==="N"||side==="S",line=horizontal?(side==="N"?z:z+1):(side==="W"?x:x+1),index=horizontal?x:z;
             const sameRun=mapEdges.filter(item=>{const dir=String(item.direction||"").toLowerCase(),isHorizontal=dir==="north"||dir==="south",fixed=dir==="north"?item.z:dir==="south"?item.z+1:dir==="west"?item.x:item.x+1;return item.type===edge?.type&&isHorizontal===horizontal&&fixed===line;}).map(item=>horizontal?item.x:item.z).sort((a,b)=>a-b);
             let left=index,right=index;while(sameRun.includes(left-1))left--;while(sameRun.includes(right+1))right++;const runWidth=right-left+1;
