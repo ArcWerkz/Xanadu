@@ -19,6 +19,7 @@ label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:7
 <main>
 <aside class="left">
  <section class="section"><div class="eyebrow">01 / Reference</div><h2>Creature input</h2><div class="filebox"><label for="reference">Reference image</label><input id="reference" type="file" accept="image/png,image/jpeg,image/webp"><img id="reference-preview" alt="Creature reference preview"><div class="field-hint">PNG, JPEG or WebP · max 8 MB. First image is the visual source.</div></div>
+ <label for="api-base">Generation service URL</label><input id="api-base" type="text" inputmode="url" placeholder="https://your-running-generator-service"><div class="field-hint">Leave blank when this page is served by the Python service itself. GitHub Pages needs a separate running API service.</div>
  <label for="name">Creature name</label><input id="name" type="text" maxlength="120" placeholder="e.g. Kappa">
  <label for="brief">Lore / design brief</label><textarea id="brief" placeholder="Describe silhouette, anatomy, materials, proportions, appendages, pose, and anything the image does not show."></textarea>
  <div class="row"><div><label for="bones">Rig detail (max bones)</label><input id="bones" type="number" min="1" max="256" value="64"></div><div><label for="preset">Starting point</label><input id="preset" type="text" value="Image + brief" readonly></div></div>
@@ -125,11 +126,15 @@ $("reference").addEventListener("change",e=>{const file=e.target.files[0];if(!fi
 $("generate").addEventListener("click",async()=>{
  const file=$("reference").files[0],brief=$("brief").value.trim(),name=$("name").value.trim(),maxBones=$("bones").value;
  if(!file&&brief.length<40){$("status").textContent="Add a reference image or provide at least 40 characters of design brief.";return}
+ const configuredBase=$("api-base").value.trim().replace(/\/+$/,"");
+ const pageIsStatic=location.hostname.endsWith("github.io");
+ if(pageIsStatic&&!configuredBase){$("status").textContent="Generation needs the Python API service. GitHub Pages only serves this interface; enter the running service URL above, then retry.";return}
+ const apiBase=configuredBase||location.origin;
  const data=new FormData();if(name)data.append("creature_name",name);data.append("max_bones",maxBones);data.append("structural_notes",brief||"Use the reference image as the primary visual source.");
  let endpoint="/api/generation/bones/image";
  if(file)data.append("reference_image",file);else{endpoint="/api/generation/bones/upload";data.append("dossier",new Blob([brief],{type:"text/plain"}),"creature-brief.txt")}
  const button=$("generate");button.disabled=true;$("status").textContent="Interpreting reference and building skeletal blockout…";
- try{const response=await fetch(endpoint,{method:"POST",body:data});const payload=await response.json();if(!response.ok)throw new Error(payload.detail||"Generation failed");showSkeleton(payload.skeleton);$("status").textContent="Rig generated. Inspect the silhouette and adjust the brief before regenerating."}
+ try{const response=await fetch(apiBase+endpoint,{method:"POST",body:data});const payload=await response.json();if(!response.ok)throw new Error(payload.detail||("Generation service returned HTTP "+response.status));showSkeleton(payload.skeleton);$("status").textContent="Rig generated. Inspect the silhouette and adjust the brief before regenerating."}
  catch(error){$("status").textContent=error.message}
  finally{button.disabled=false}
 });
