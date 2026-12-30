@@ -609,10 +609,10 @@ function metaCurveViewportRay(event){
 }
 function pickMetaCurveAnchor(event){
  const excluded=new Set([constructionGroup,metaGroup,fusionGroup].filter(Boolean));
- const candidates=[];rigGroup?.traverse(object=>{if(object.isMesh&&!object.userData.isWireframeOverlay){let parent=object,skip=false;while(parent&&parent!==rigGroup){if(excluded.has(parent)){skip=true;break}parent=parent.parent}if(!skip)candidates.push(object)}});
+ const candidates=[];rigGroup?.traverse(object=>{if(object.isMesh&&!object.userData.isWireframeOverlay&&!object.userData.isAnchoredFaceCurve){let parent=object,skip=false;while(parent&&parent!==rigGroup){if(excluded.has(parent)){skip=true;break}parent=parent.parent}if(!skip)candidates.push(object)}});
  const hits=metaCurveViewportRay(event).intersectObjects(candidates,false);
  if(!hits.length){$("status").textContent="No head surface hit. Click directly on the creature head mesh.";return false}
- metaCurveAnchor=hits[0].object;metaCurveAnchorPickMode=false;metaCurveSurfaceStrokes.length=0;metaCurveFeatureMeshes.splice(0);
+ metaCurveAnchor=hits[0].object;metaCurveAnchorPickMode=false;metaCurveSurfaceStrokes.length=0;
  updateMetaCurveAnchorUI();$("status").textContent="Head anchor set to "+(metaCurveAnchor.name||"mesh")+". Choose Draw on head to trace facial forms.";return true;
 }
 function sampleMetaCurveSurface(event){
