@@ -39,13 +39,21 @@ Start the service:
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
 ```
 
-Open the authoring page at:
+Open the Creature Workshop at:
 
 `http://127.0.0.1:8001/`
+
+The original bone-only form remains available at `http://127.0.0.1:8001/bones`.
 
 Health check: `http://127.0.0.1:8001/health`
 
 Interactive API documentation: `http://127.0.0.1:8001/docs`
+
+## Creature Workshop (alpha)
+
+The root page is now a Substance Painter-inspired authoring workspace with a reference-image input, design brief, interactive Three.js rig turntable, generated bone list, and rig JSON export. Upload a PNG, JPEG, or WebP reference (maximum 8 MB) to `POST /api/generation/bones/image`; the service sends the image and design notes to the configured vision-capable model and validates the returned skeleton using the same hierarchy rules as text generation. Text-only briefs are submitted through the existing dossier upload endpoint.
+
+This stage generates a skeletal blockout, not a finished 3D surface. Texture-map slots currently accept local image previews only; they do not yet bake, paint, or transfer UV-space maps. Surface construction, UV authoring, map transfer/baking, editable material layers, and GLB export remain later stages. The generated rig is a provisional structural interpretation of the visible reference, and hidden anatomy must be reviewed.
 
 ## Submit a dossier
 
@@ -92,9 +100,9 @@ The preview is a technical projection of the generated skeleton, not a diffusion
 
 ## Current boundary
 
-Implemented in this stage: browser dossier submission, JSON API, Gemini configuration, LLM interpretation, skeletal validation, PNG front/side preview, and saved JSON/PNG outputs.
+Implemented in this stage: browser creature workshop, image and dossier input, Gemini-compatible vision/text interpretation, skeletal validation, interactive 3D rig turntable, PNG front/side preview, and rig JSON export.
 
-Not implemented yet: physical anatomy construction, marching-cubes surface extraction, diffusion texture generation, GLB export, asset approval/catalogue integration, authentication, or production deployment. Keep the service local/private until authentication and deployment hardening are added.
+Not implemented yet: physical anatomy construction, marching-cubes surface extraction, diffusion texture generation, texture painting and UV map transfer/baking, GLB export, asset approval/catalogue integration, authentication, or production deployment. Keep the service local/private until authentication and deployment hardening are added.
 
 
 ## Browser IDE companion
