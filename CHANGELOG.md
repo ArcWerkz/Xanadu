@@ -1,3 +1,11 @@
+## 2026-12-30 — Make selected map-source branch authoritative for runtime retrieval
+
+- CORE_ENTRY advanced to **1.9.211** on `Performance/garbage-collection`.
+- Runtime map bytes continue to be fetched from the exact immutable commit selected by the launcher's `mapSource` record; the runtime-code branch is not used as a map fallback.
+- Removed the legacy `catalogue.json` hard dependency from XMAP startup. The selected branch's source-index XMAP inventory now remains sufficient to fetch, parse, and register XMAP floors even when optional legacy catalogue metadata is unavailable or malformed.
+- Kept legacy BMP catalogue metadata where valid and retained source-index BMP discovery for uncatalogued legacy maps.
+- Static verification of source routing and archive inventory; live browser fetch and rendered-world verification remain outstanding.
+
 ## 2026-12-30 — Make Map Runtime Bridge read Designer files directly
 
 - Updated Authorities/03_GEOMETRY/MAP_RUNTIME_BRIDGE.html to resolve the selected branch to an immutable commit before refreshing the MAPS file list. Map and sidecar reads now use that exact commit.
