@@ -58,7 +58,8 @@ import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import YOMA_GENERATOR from "../../CREATURE_LIBRARY/runtime/yoma/YOMA_GENERATOR.js";
 import { getAllYomaDefinitions } from "../../CREATURE_LIBRARY/runtime/yoma/YOMA_ROSTER.js";
 const $=id=>document.getElementById(id);
-let renderer,scene,camera,controls,rigGroup,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;\nlet interpretedProfile=null,referencePalette=null;
+let renderer,scene,camera,controls,rigGroup,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;
+let interpretedProfile=null,referencePalette=null;
 const activeTextures={};
 const mapProperties={0:"map",1:"normalMap",2:"roughnessMap",3:"metalnessMap",4:"aoMap"};
 function applyTextureToModel(slot,texture){
