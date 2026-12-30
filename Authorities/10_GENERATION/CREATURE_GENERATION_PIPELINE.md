@@ -2,7 +2,7 @@
 
 ## Status
 
-The authoring prototype now has two related paths under `SERVICE/`: a browser-only Three.js workshop for loading existing procedural Yōma and constructing/editing geometry, and a separate Python API for dossier/reference interpretation into validated skeletal hierarchies. The browser workshop includes primitive transforms, basic mesh editing, subdivision, Push/Pull/Clay sculpting, metaball-style Marching Cubes fusion, and GLB export. These are prototype authoring tools, not a completed production anatomy/retopology/texture pipeline.
+The authoring prototype now has two related paths under `SERVICE/`: a browser-only Three.js workshop for loading existing procedural Yōma and constructing/editing geometry, and a separate Python API for dossier/reference interpretation into validated skeletal hierarchies. The browser workshop includes primitive transforms, basic mesh editing, subdivision, Push/Pull/Clay sculpting, mesh-based Boolean Solid Union, separate metaball-style Organic Fuse, and GLB export. These are prototype authoring tools, not a completed production anatomy/retopology/texture pipeline.
 
 ## Purpose
 
@@ -35,9 +35,9 @@ The service validates unique IDs, parent references, exactly one root, non-zero 
 
 Input: an approved bone definition and anatomical specification, or an existing procedural Yōma loaded as a starting point.
 
-The current browser workshop provides head display inspection modes (wireframe, wire-over-mesh, checkerboard, white matte, and black gloss) and a manual blockout path: add sphere, box, and cylinder primitives; select and transform them; adjust primitive resolution; edit vertex/edge/face handles; smooth or subdivide supported meshes; and sculpt with Push, Pull, and Clay brushes. Multiple construction primitives can be combined into a separate Marching Cubes surface while retaining the editable source objects.
+The current browser workshop provides head display inspection modes (wireframe, wire-over-mesh, checkerboard, white matte, and black gloss) and a manual blockout path: add sphere, box, and cylinder primitives; select and transform them; adjust primitive resolution; edit vertex/edge/face handles; smooth or subdivide supported meshes; and sculpt with Push, Pull, and Clay brushes. Multiple closed construction meshes can be combined with Solid Union using their actual transformed triangle geometry; Organic Fuse remains available separately for blended metaball surface extraction. Both operations retain the editable source objects.
 
-The current fusion is a metaball approximation of primitive volumes, not an exact signed-distance union. Its output is welded by position into an indexed mesh with shared vertex references, regenerated normals, and UVs; fusion resolution is 24–128 (default 72). This gives sculpting a connected vertex/edge adjacency structure rather than triangle-corner duplicates. Separate source volumes still need to overlap to form one physically connected shell. Sculpting is direct vertex displacement, not volumetric remeshing. Edge/face operations are handle-based local edits, not full polygon-modeling tools. The rig-derived surface proxy is a segmented blockout. This stage is therefore a working authoring prototype rather than production anatomy construction.
+Solid Union performs triangle-mesh Boolean addition on the actual source geometries and their world transforms. Inputs and output are welded by position and checked for closed two-manifold edge incidence before the result can replace the previous fused surface. Organic Fuse remains a metaball approximation of source volumes, with a 32–128 sampling-resolution control and Blend influence setting; it does not preserve exact contours. The Boolean library is experimental and edge-incidence validation does not detect every self-intersection or numerical defect. Sculpting is direct vertex displacement, not volumetric remeshing. Edge/face operations are handle-based local edits, not full polygon-modeling tools. The rig-derived surface proxy is a segmented blockout. This stage is therefore a working authoring prototype rather than production anatomy construction.
 
 Output: an editable Three.js scene that can be exported as binary GLB, including construction primitives and any generated fused surface. Production-quality watertight anatomy, robust topology, and retopology remain future work.
 
@@ -45,7 +45,7 @@ Output: an editable Three.js scene that can be exported as binary GLB, including
 
 Input: the anatomical surface and approved appearance details from the dossier.
 
-The workshop currently exposes local file slots for base-color, normal, roughness, metallic, and ambient-occlusion maps and can assign maps to the selected material target. These controls do not yet provide texture painting, UV atlas packing, baking, or high-resolution map transfer. Marching Cubes currently generates a fused geometry surface from approximate primitive volumes; it does not generate texture maps.
+The workshop currently exposes local file slots for base-color, normal, roughness, metallic, and ambient-occlusion maps and can assign maps to the selected material target. These controls do not yet provide texture painting, UV atlas packing, baking, or high-resolution map transfer. Solid Union and Organic Fuse generate geometry surfaces; neither operation generates texture maps.
 
 The planned skin/texture process still requires mesh cleanup, production UV preparation, texture synthesis or authoring, and map baking/projection. Surface extraction, topology cleanup, UV preparation, and texture synthesis remain distinct operations.
 
