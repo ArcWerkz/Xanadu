@@ -94,6 +94,16 @@ The Mesh toolbar includes **Head Display** inspection modes. The selected mode i
 
 These are viewport inspection modes; they do not rewrite source textures or bake new maps. Checkerboard display is a material preview, not a UV validation or distortion analysis tool. The current implementation applies the selected mode to scene meshes and retains cloned original materials for restoration during the session.
 
+### Interactive 3D Meta Curves workspace
+- The Meta Curves tab remains in the Authoring sidebar and now hosts its own independent Three.js 3D viewport.
+- Generate egg head creates a real tapered egg-shaped mesh in that viewport.
+- Draw Curve and Straight Stroke raycast onto the egg surface; strokes are built from sampled 3D surface points.
+- Erase Stroke removes the nearest stroke near the clicked surface location. Undo Stroke and Clear 2D operate on the 3D stroke set (legacy control IDs remain for compatibility).
+- Camera presets: Front, Back, Left, Right, Top, Bottom (orthographic), and Perspective.
+- XYZ world-axis buttons align the view to world X, Y, or Z. OrbitControls supports free orbit, pan, and zoom.
+- The 3D workspace is independent of the main creature viewport. Built curve meshes are created in the main scene's Meta Objects group for selection, sculpting, UV editing, and export.
+- The egg is a construction anchor, not a deforming head rig. Curves are sampled onto its surface at draw time and do not automatically follow later egg reshaping.
+
 ### Meta Curve workflow
 
 1. Open **Authoring → Meta Curves**.
