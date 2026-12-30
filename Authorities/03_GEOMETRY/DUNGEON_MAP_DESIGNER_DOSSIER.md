@@ -177,3 +177,9 @@ World Instance advanced from **1.7.47** to **1.7.48**. The XMAP and Map-Map payl
 - Existing imported records are preserved; no map-format field or migration was added. World Instance independently derives runtime footprint colliders and keeps those tiles passable to the Player.
 - The Designer's Map-Map Trap / Trigger Zones remain a separate per-event-instance tile-footprint feature; their gameplay event effects are not implemented by this pass.
 - Static source checks only. Live pointer interaction, legacy-overlap handling, actor placement, and stair/portal traversal remain unverified in a browser.
+
+### 2026-12-29 — Repair blocking inline JavaScript syntax errors
+- Corrected a literal `\\n` token embedded between the Falsifier Apply and Clear event-listener statements; it was parsed as invalid JavaScript rather than a line break.
+- Removed a duplicated fragment of the raw-BMP import handler that remained after the handler's `finally` block and introduced a second unmatched `catch`.
+- Both inline JavaScript blocks now pass isolated JavaScript syntax compilation. This restores the possibility of the main editor initialization and event wiring executing; it does not establish that every tool action works correctly.
+- Live browser verification remains outstanding. No Authority version, map-format version, dependencies, or map-data contracts changed.
