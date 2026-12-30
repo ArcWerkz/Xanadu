@@ -1154,7 +1154,7 @@ async function loadFusionWasmKernel(){
  })().catch(error=>{fusionWasmKernelPromise=null;throw error;});
  return fusionWasmKernelPromise;
 }
-async function buildMarchingCubesFusion(){
+async async function buildMarchingCubesFusion(){
  const button=$("fuse-volumes");if(button.disabled)return;
  const sources=[...constructionGroup.children,...(metaGroup?.children||[]),...metaCurveFeatureMeshes].filter(object=>object.isMesh);
  if(!sources.length){$("status").textContent="Add closed source meshes before running Organic Fuse.";return;}
@@ -1185,17 +1185,9 @@ async function buildMarchingCubesFusion(){
    }
    if(Math.abs(signedVolume)<1e-10)throw new Error("Source "+(object.name||("mesh "+(i+1)))+" has near-zero enclosed volume and cannot produce a reliable signed distance.");
    if(signedVolume<0){for(let t=0;t<index.length;t+=3){const swap=index[t+1];index[t+1]=index[t+2];index[t+2]=swap;}geometry.index.needsUpdate=true;}
-   const tree=new MeshBVH(geometry),bvhIndex=geometry.index.array;
-   const faceNormals=new Float32Array(bvhIndex.length);
-   for(let t=0;t<bvhIndex.length;t+=3){
-    const a=new THREE.Vector3().fromBufferAttribute(position,bvhIndex[t]);
-    const b=new THREE.Vector3().fromBufferAttribute(position,bvhIndex[t+1]);
-    const c=new THREE.Vector3().fromBufferAttribute(position,bvhIndex[t+2]);
-    const n=new THREE.Vector3().crossVectors(b.sub(a),c.sub(a)).normalize(),o=t;
-    faceNormals[o]=n.x;faceNormals[o+1]=n.y;faceNormals[o+2]=n.z;
-   }
+   const tree=new MeshBVH(geometry);
    geometry.computeBoundingBox();bounds.union(geometry.boundingBox);
-   bvhSources.push({geometry,tree,faceNormals,bounds:geometry.boundingBox.clone(),target:{point:new THREE.Vector3(),distance:0,faceIndex:0},name:object.name||("mesh "+(i+1))});
+   bvhSources.push({geometry,tree,bounds:geometry.boundingBox.clone(),target:{point:new THREE.Vector3(),distance:0,faceIndex:0},name:object.name||("mesh "+(i+1))});
   }
   const blendDistance=THREE.MathUtils.clamp(Number($("fusion-tightness").value)||0,0,1.5);
   $("fusion-tightness").value=blendDistance.toFixed(2);
@@ -1213,8 +1205,9 @@ async function buildMarchingCubesFusion(){
   field.position.copy(rigGroup.worldToLocal(center.clone()));field.scale.setScalar(span*.5);field.isolation=0;field.reset();
   $("status").textContent="Organic Fuse: initializing WASM distance-field combiner…";
   const wasmKernel=await loadFusionWasmKernel();
-  const samplePoint=new THREE.Vector3(),delta=new THREE.Vector3();
+  const samplePoint=new THREE.Vector3(),rayDirection=new THREE.Vector3(1,.371,.217).normalize(),ray=new THREE.Ray(samplePoint,rayDirection);
   const size=field.size,half=field.halfsize,planeVoxels=(size-2)*(size-2),sourceCount=bvhSources.length;
+  const rayHits=[];
   const inputBytes=planeVoxels*sourceCount*4,outputBytes=planeVoxels*4,totalBytes=inputBytes+outputBytes;
   const requiredPages=Math.ceil(totalBytes/65536);
   if(wasmKernel.memory.buffer.byteLength/65536<requiredPages)wasmKernel.memory.grow(requiredPages-wasmKernel.memory.buffer.byteLength/65536);
@@ -1234,10 +1227,16 @@ async function buildMarchingCubesFusion(){
       const hit=source.tree.closestPointToPoint(samplePoint,source.target);
       let signedDistance=span;
       if(hit){
-       const face=Math.max(0,Math.min(source.faceNormals.length/3-1,source.target.faceIndex))*3;
-       delta.subVectors(samplePoint,source.target.point);
-       const side=delta.x*source.faceNormals[face]+delta.y*source.faceNormals[face+1]+delta.z*source.faceNormals[face+2];
-       signedDistance=(side<0?-1:1)*source.target.distance;
+       ray.origin.copy(samplePoint);ray.direction.copy(rayDirection);
+       rayHits.length=0;
+       const intersections=source.tree.raycast(ray,THREE.DoubleSide,0,span*2);
+       let crossingCount=0,lastDistance=-Infinity;
+       intersections.sort((a,b)=>a.distance-b.distance);
+       const epsilon=Math.max(span*1e-7,1e-9);
+       for(const intersection of intersections){
+        if(intersection.distance>epsilon&&intersection.distance-lastDistance>epsilon){crossingCount++;lastDistance=intersection.distance;}
+       }
+       signedDistance=(crossingCount%2===1?-1:1)*source.target.distance;
       }
       wasmInput[base+sourceIndex]=signedDistance;
      }
