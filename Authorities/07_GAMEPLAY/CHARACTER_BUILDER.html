@@ -93,7 +93,9 @@ function renderSkillOptions(){
  const cls=CLASS_CATALOGUE[classId];
  $("discipline-list").innerHTML=Object.values(cls.disciplines).map(d=>'<span class="pill">'+d.name+'</span>').join("")||'<span class="pill">No Discipline catalogue</span>';
  const classIds=[...cls.classAbilities,...cls.combatActions];
- $("class-skill-summary").textContent=classIds.map(id=>SKILL_CATALOGUE[id]?.[0]||id).join(" · ")||"No class abilities registered.";
+ const labels=classIds.map(id=>SKILL_CATALOGUE[id]?.[0]||id);
+ if(cls.playerCommands?.length) labels.push("Player Action Command: "+cls.playerCommands.map(id=>SKILL_CATALOGUE[id]?.[0]||id).join(", "));
+ $("class-skill-summary").textContent=labels.join(" · ")||"No class abilities registered.";
  renderSkills();
 }
 function renderSkills(){
