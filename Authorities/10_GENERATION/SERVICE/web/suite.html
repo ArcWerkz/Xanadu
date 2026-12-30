@@ -1036,7 +1036,7 @@ async function buildSolidMeshUnion(){
    const weldedSource=mergeVertices(geometry,1e-5);geometry.dispose();geometry=weldedSource;
    const sourceTopology=inspectFusionTopology(geometry);
    if(sourceTopology.boundary||sourceTopology.nonManifold)throw new Error("Source "+(object.name||("mesh "+(i+1)))+" is not a closed two-manifold ("+sourceTopology.boundary+" boundary, "+sourceTopology.nonManifold+" non-manifold edges). Repair or replace it before Solid Union.");
-   geometry.applyMatrix4(object.matrixWorld);geometry.deleteAttribute("normal");geometry.deleteAttribute("uv");geometry.deleteAttribute("color");geometry.clearGroups();geometry.setDrawRange(0,Infinity);
+   geometry.applyMatrix4(object.matrixWorld);geometry.deleteAttribute("normal");geometry.deleteAttribute("uv");geometry.deleteAttribute("color");geometry.clearGroups();geometry.setDrawRange(0,Infinity);geometry.computeVertexNormals();
    const brush=new Brush(geometry,new THREE.MeshStandardMaterial());brush.matrix.identity();brush.matrixWorld.identity();brush.matrixAutoUpdate=false;brush.updateMatrixWorld(true);
    if(!workingBrush)workingBrush=brush;
    else{
@@ -1054,7 +1054,7 @@ async function buildSolidMeshUnion(){
   let finite=true;for(let i=0;i<positions.count;i++){if(!Number.isFinite(positions.getX(i)+positions.getY(i)+positions.getZ(i))){finite=false;break;}}
   if(!finite||!positions.count||!output.index)throw new Error("Union output contains invalid or incomplete vertex data.");
   if(topology.boundary||topology.nonManifold)throw new Error("Union output failed the closed-edge check ("+topology.boundary+" boundary, "+topology.nonManifold+" non-manifold edges). The previous surface was kept.");
-  const material=new THREE.MeshStandardMaterial({color:0x91aaa0,roughness:.72,metalness:.03});
+  const material=new THREE.MeshStandardMaterial({color:0x91aaa0,roughness:.72,metalness:.03,side:THREE.DoubleSide});
   const mesh=new THREE.Mesh(output,material);mesh.name="SOLID_BOOLEAN_UNION";mesh.userData.isFusedSculptSurface=true;mesh.userData.isIndexedSolidSurface=true;mesh.userData.fusionMode="mesh-boolean-addition";mesh.userData.fusionTopology={...topology,sourceCount:sources.length};
   if(!fusionGroup){fusionGroup=new THREE.Group();fusionGroup.name="FUSED_SURFACE";rigGroup.add(fusionGroup);}
   for(const child of [...fusionGroup.children]){fusionGroup.remove(child);child.geometry?.dispose();if(Array.isArray(child.material))child.material.forEach(m=>m.dispose());else child.material?.dispose();}
