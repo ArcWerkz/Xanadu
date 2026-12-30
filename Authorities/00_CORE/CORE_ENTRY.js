@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.201
+   Version: 1.9.202
 
    Responsibilities:
    - Register all runtime authorities.
@@ -20,6 +20,14 @@
    ========================================================= */
 
 const XANADU_SOURCE_REF = new URL(import.meta.url).searchParams.get("xanaduRef") || "main";
+const MAP_SOURCE_REF = (() => {
+    const requested = new URL(import.meta.url).searchParams.get("mapSource");
+    return typeof requested === "string" && /^[A-Za-z0-9._/-]+$/.test(requested)
+        ? requested.replace(/^\\/+|\\/+$/g, "")
+        : XANADU_SOURCE_REF;
+})();
+const MAPS_RAW_BASE = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" +
+    MAP_SOURCE_REF + "/Authorities/03_GEOMETRY/MAPS/";
 
 import "./BOOTSTRAP.js";
 
@@ -1203,7 +1211,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         throw new Error("[XANADU] Runtime asset registration is unavailable.");
     }
 
-    const catalogueUrl = new URL("../03_GEOMETRY/MAPS/catalogue.json", import.meta.url);
+    const catalogueUrl = new URL("catalogue.json", MAPS_RAW_BASE);
     const catalogueResponse = await fetch(catalogueUrl);
     if (!catalogueResponse.ok) {
         throw new Error(
@@ -1236,12 +1244,12 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         mapIds.add(record.id);
         return Object.freeze({
             id: record.id,
-            bmp: new URL("../03_GEOMETRY/MAPS/" + record.id + ".bmp", import.meta.url).href,
+            bmp: new URL(record.id + ".bmp", MAPS_RAW_BASE).href,
             objects: record.sidecarFormat === "objects" || record.sidecarFormat === "auto"
-                ? new URL("../03_GEOMETRY/MAPS/" + record.id + ".objects.json", import.meta.url).href
+                ? new URL(record.id + ".objects.json", MAPS_RAW_BASE).href
                 : null,
             mapdata: record.sidecarFormat === "mapdata" || record.sidecarFormat === "auto"
-                ? new URL("../03_GEOMETRY/MAPS/" + record.id + ".mapdata", import.meta.url).href
+                ? new URL(record.id + ".mapdata", MAPS_RAW_BASE).href
                 : null,
             sidecarFormat: record.sidecarFormat,
             dungeonId: record.dungeonId,
@@ -1252,14 +1260,14 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
 
     const discoveredDungeonIds = [];
     const discoveredArchives = new Map();
-    const mapsDirectoryApi = "https://api.github.com/repos/ArcWerkz/Xanadu/contents/Authorities/03_GEOMETRY/MAPS?ref=" + encodeURIComponent(XANADU_SOURCE_REF);
+    const mapsDirectoryApi = "https://api.github.com/repos/ArcWerkz/Xanadu/contents/Authorities/03_GEOMETRY/MAPS?ref=" + encodeURIComponent(MAP_SOURCE_REF);
     const directoryResponse = await fetch(mapsDirectoryApi, { headers: { Accept: "application/vnd.github+json" } });
     if (directoryResponse.ok) {
         const directoryItems = await directoryResponse.json();
         for (const item of directoryItems.filter(file => file.type === "file" && typeof file.name === "string" && file.name.endsWith(".xmap"))) {
             const archiveId = item.name.slice(0, -5);
             if (!/^[A-Za-z0-9_-]+$/.test(archiveId)) continue;
-            const archiveUrl = item.download_url || "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" + XANADU_SOURCE_REF + "/Authorities/03_GEOMETRY/MAPS/" + item.name;
+            const archiveUrl = item.download_url || "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" + MAP_SOURCE_REF + "/Authorities/03_GEOMETRY/MAPS/" + item.name;
             let archiveBuffer = null;
             let rawFailure = null;
             try {
@@ -1390,7 +1398,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
             if (selectedEntry.sidecarFormat !== "xmap") {
                 throw new Error('[XANADU] Map "' + mapId + '" belongs to an XMAP dungeon but its catalogue entry is not marked xmap.');
             }
-            const archiveUrl = new URL("../03_GEOMETRY/MAPS/" + manifest.xmap, import.meta.url);
+            const archiveUrl = new URL(manifest.xmap, MAPS_RAW_BASE);
             const archiveResponse = await fetch(archiveUrl);
             if (!archiveResponse.ok) {
                 throw new Error('[XANADU] XMAP archive "' + manifest.xmap + '" could not be loaded (HTTP ' + archiveResponse.status + ").");
@@ -1427,7 +1435,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     }
 
     if (!decoded) {
-        const mapUrl = new URL("../03_GEOMETRY/MAPS/" + mapId + ".bmp", import.meta.url);
+        const mapUrl = new URL(mapId + ".bmp", MAPS_RAW_BASE);
         const mapResponse = await fetch(mapUrl);
         if (!mapResponse.ok) {
             throw new Error(
@@ -1443,8 +1451,8 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         }
         sourceUrl = mapUrl.href;
         const sidecarFormat = dungeonMembership?.floor.sidecarFormat || selectedEntry.sidecarFormat;
-        const mapdataUrl = new URL("../03_GEOMETRY/MAPS/" + mapId + ".mapdata", import.meta.url);
-        const objectUrl = new URL("../03_GEOMETRY/MAPS/" + mapId + ".objects.json", import.meta.url);
+        const mapdataUrl = new URL(mapId + ".mapdata", MAPS_RAW_BASE);
+        const objectUrl = new URL(mapId + ".objects.json", MAPS_RAW_BASE);
         const mapdataResponse = sidecarFormat === "objects" || sidecarFormat === "none"
             ? { ok: false, status: 404 }
             : await fetch(mapdataUrl);
