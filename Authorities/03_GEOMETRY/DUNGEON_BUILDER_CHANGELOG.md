@@ -1,3 +1,10 @@
+## 2026-12-29 — Add authored False Door candle requirements
+
+- Dungeon Builder advanced from **1.7.14** to **1.7.15**.
+- False Door records may own an explicit ordered candle-target list and `all` or `sequence` mode. The parser validates target existence, duplicate references, and one-door-per-candle ownership.
+- CORE now consumes authored links rather than proximity/random association. Sequence mode resets and relights every linked candle on out-of-order activation; all mode accepts any order.
+- The Designer authoring UI and serialization path have not yet been updated to expose or preserve these new fields. No browser/gameplay test was run.
+
 ## 2026-12-29 — Add World candle relight foundation
 
 - World Instance advanced from **1.7.49** to **1.7.50** with `relightCandle(id)`, restoring the visible flame and light of an extinguished candle.
