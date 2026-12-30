@@ -176,7 +176,7 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
  <div class="toolbar">
   <div class="tabs">
    <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Transform" title="Drag to rearrange">⠿</span><span class="toolbox-label">Transform</span><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="delete-primitive" disabled>Delete</button><label class="axis-scale">X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label><label class="axis-scale">Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label><label class="axis-scale">Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled style="width:42px"></label></div>
-   <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Mesh" title="Drag to rearrange">⠿</span><span class="toolbox-label">Mesh</span><button id="wireframe-selected" class="tab" disabled title="Toggle wireframe on selected primitive">Wire Selected</button><button id="wireframe-all" class="tab" title="Toggle wireframe on all visible rig meshes">Wire All</button><label class="axis-scale">Sides <input id="mesh-resolution" type="number" min="3" max="32" step="1" value="8" style="width:42px"></label><span id="mesh-stats" class="field-hint">No selection</span><button id="vertex-edit" class="tab" disabled>Vertex</button><button id="edge-edit" class="tab" disabled>Edge</button><button id="face-edit" class="tab" disabled>Face</button><button id="subdivide-mesh" disabled>Subdivide +</button><button id="proxy-build" disabled>Build proxy</button><span id="subdivision-level" class="field-hint">Level 0</span><button id="smooth-mesh" disabled>Smooth</button></div>
+   <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Mesh" title="Drag to rearrange">⠿</span><span class="toolbox-label">Mesh</span><button id="wireframe-selected" class="tab" disabled title="Toggle wireframe on selected primitive">Wire Selected</button><button id="wireframe-all" class="tab" title="Toggle wireframe on all visible rig meshes">Wire All</button><label class="axis-scale">Head Display <select id="head-display-mode" aria-label="Head display mode" style="width:118px"><option value="normal">Default</option><option value="wireframe">Wireframe</option><option value="wire-over-mesh">Wire-over-mesh</option><option value="checkerboard">Checkerboard</option><option value="white-matte">White Matte</option><option value="black-gloss">Black Gloss</option></select></label><label class="axis-scale">Sides <input id="mesh-resolution" type="number" min="3" max="32" step="1" value="8" style="width:42px"></label><span id="mesh-stats" class="field-hint">No selection</span><button id="vertex-edit" class="tab" disabled>Vertex</button><button id="edge-edit" class="tab" disabled>Edge</button><button id="face-edit" class="tab" disabled>Face</button><button id="subdivide-mesh" disabled>Subdivide +</button><button id="proxy-build" disabled>Build proxy</button><span id="subdivision-level" class="field-hint">Level 0</span><button id="smooth-mesh" disabled>Smooth</button></div>
    <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Sculpt" title="Drag to rearrange">⠿</span><span class="toolbox-label">Sculpt</span><button id="sculpt-push" class="tab" disabled>Push</button><button id="sculpt-pull" class="tab" disabled>Pull</button><button id="sculpt-clay" class="tab" disabled>Clay</button><button id="meta-sculpt-mode" class="tab" disabled title="Enter dedicated meta-object sculpt mode">Meta Sculpt</button><div class="symmetry-controls"><span class="toolbox-label">Sym</span><button id="sym-x" type="button" aria-pressed="false">X</button><button id="sym-y" type="button" aria-pressed="false">Y</button><button id="sym-z" type="button" aria-pressed="false">Z</button></div><label class="axis-scale">Radius <input id="sculpt-radius" type="number" min="0.03" max="1.5" step="0.01" value="0.28" style="width:42px"></label><label class="axis-scale">Force <input id="sculpt-strength" type="number" min="0.01" max="1" step="0.01" value="0.18" style="width:42px"></label></div>
    <div class="toolbox"><span class="toolbox-grip" draggable="true" role="button" tabindex="0" aria-label="Drag to rearrange Surface" title="Drag to rearrange">⠿</span><span class="toolbox-label">Surface</span><button id="fuse-volumes" disabled>Fuse</button><label class="axis-scale">Resolution <input id="fusion-resolution" type="number" min="24" max="96" step="4" value="48" style="width:42px"></label><label class="axis-scale">Tightness <input id="fusion-tightness" type="number" min="0.25" max="1.5" step="0.05" value="0.65" style="width:42px" title="Lower values hug source primitives more tightly"></label><button id="clear-fusion" disabled>Clear</button></div>
   </div><span id="model-meta" class="muted">No generated rig</span>
@@ -466,6 +466,40 @@ function buildPrimitiveGeometry(kind,segments){
  if(kind==="sphere")return new THREE.SphereGeometry(.22,segments,Math.max(3,Math.round(segments*.67)));
  if(kind==="box")return new THREE.BoxGeometry(.38,.38,.38,segments,segments,segments);
  return new THREE.CylinderGeometry(.18,.18,.42,segments,segments);
+}
+let headDisplayMode="normal";
+let checkerTexture=null;
+function getCheckerTexture(){
+ if(checkerTexture)return checkerTexture;
+ const canvas=document.createElement("canvas");canvas.width=128;canvas.height=128;
+ const ctx=canvas.getContext("2d"),cell=16;
+ for(let y=0;y<8;y++)for(let x=0;x<8;x++){ctx.fillStyle=(x+y)%2===0?"#d9d9d9":"#343a40";ctx.fillRect(x*cell,y*cell,cell,cell)}
+ checkerTexture=new THREE.CanvasTexture(canvas);checkerTexture.colorSpace=THREE.SRGBColorSpace;checkerTexture.wrapS=checkerTexture.wrapT=THREE.RepeatWrapping;checkerTexture.repeat.set(2,2);return checkerTexture;
+}
+function setHeadDisplayMode(mode){
+ headDisplayMode=mode;
+ eachRigMesh(mesh=>{
+  if(!mesh.userData.headDisplayOriginalMaterial)mesh.userData.headDisplayOriginalMaterial=Array.isArray(mesh.material)?mesh.material.map(m=>m?.clone()):mesh.material?.clone();
+  const originals=mesh.userData.headDisplayOriginalMaterial;
+  if(mesh.userData.wireframeVisible){mesh.userData.wireframeVisible=false;refreshMeshWireframe(mesh)}
+  if(mode==="normal"){
+   mesh.material=Array.isArray(originals)?originals.map(m=>m?.clone()):originals?.clone();
+  }else if(mode==="wireframe"){
+   const base=Array.isArray(originals)?originals[0]:originals;
+   const mat=base?.clone()||new THREE.MeshBasicMaterial();mat.wireframe=true;mat.color.set(0xd8e5eb);mat.transparent=false;mesh.material=mat;
+  }else if(mode==="checkerboard"){
+   const mat=new THREE.MeshStandardMaterial({map:getCheckerTexture(),color:0xffffff,roughness:.82,metalness:0});mesh.material=Array.isArray(mesh.material)?mesh.material.map(()=>mat.clone()):mat;
+  }else if(mode==="white-matte"){
+   const mat=new THREE.MeshStandardMaterial({color:0xf0f0f0,roughness:1,metalness:0});mesh.material=Array.isArray(mesh.material)?mesh.material.map(()=>mat.clone()):mat;
+  }else if(mode==="black-gloss"){
+   const mat=new THREE.MeshPhysicalMaterial({color:0x080a0d,roughness:.075,metalness:.18,clearcoat:1,clearcoatRoughness:.04});mesh.material=Array.isArray(mesh.material)?mesh.material.map(()=>mat.clone()):mat;
+  }else if(mode==="wire-over-mesh"){
+   mesh.material=Array.isArray(originals)?originals.map(m=>m?.clone()):originals?.clone();
+   mesh.userData.wireframeVisible=true;refreshMeshWireframe(mesh);
+  }
+ });
+ $("head-display-mode").value=mode;
+ $("status").textContent="Head display mode: "+({normal:"Default materials",wireframe:"Wireframe", "wire-over-mesh":"Wire-over-mesh",checkerboard:"Checkerboard","white-matte":"White Matte","black-gloss":"Black Gloss"}[mode]||mode)+".";
 }
 function refreshMeshWireframe(mesh){
  if(!mesh?.isMesh)return;
@@ -923,6 +957,7 @@ $("load-procedural").addEventListener("click",()=>{try{showProceduralYoma($("yom
 $("load-procedural").addEventListener("click",()=>{$("horror-kappa").disabled=$("yoma-select").value!=="kappa";$("interpret-reference").disabled=!$("reference").files[0];$("apply-profile").disabled=!interpretedProfile});
 $("horror-kappa").addEventListener("click",()=>{try{applyHorrorKappa()}catch(error){$("status").textContent=error.message}});
 $("proxy-build").addEventListener("click",buildSurfaceProxy);
+$("head-display-mode").addEventListener("change",event=>setHeadDisplayMode(event.target.value));
 installMetaCurveDrawing();
 $("curve-generate-head").addEventListener("click",()=>{try{generateMetaCurveHeadAnchor()}catch(error){$("curve-status").textContent="Head generation failed: "+error.message}});$("curve-pick-anchor").addEventListener("click",()=>{metaCurveAnchorPickMode=true;metaCurveSurfaceDrawMode=false;updateMetaCurveAnchorUI();$("status").textContent="Click the creature head in the viewport to set the facial curve anchor."});
 $("curve-draw-surface").addEventListener("click",()=>{if(!metaCurveAnchor)return;metaCurveSurfaceDrawMode=!metaCurveSurfaceDrawMode;updateMetaCurveAnchorUI();$("status").textContent=metaCurveSurfaceDrawMode?"Draw directly on the anchored head surface.":"Surface drawing paused."});
