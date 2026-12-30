@@ -1,6 +1,10 @@
+## XMAP reader recovery diagnostics — CORE_ENTRY 1.9.205
+
+CORE logs structured warnings returned by the Performance-side Dungeon Builder when an XMAP floor contains an invalid door-deception overlay that can be safely omitted without discarding the floor. Each warning includes the archive filename, floor ID, target, deception state, observed edge type, and observed segment count. The ordinary door edge and other valid floor data remain loaded. This is diagnostic reporting for the narrow XMAP recovery path; it does not weaken direct mapdata validation or change Designer-authored files.
+
 ## Independent authored-map source selection
 
-CORE_ENTRY **1.9.204** separates the code/runtime source branch from the authored map source branch. The optional CORE module URL parameter `mapSource` selects the repository branch used for `Authorities/03_GEOMETRY/MAPS/` catalogue, XMAP discovery, BMP files, manifests, and sidecars. For example, `mapSource=Designer/map-suite` makes the running game read the Designer branch's MAPS folder while CORE and the other runtime modules continue to load from their configured code branch. When omitted, map source defaults to the runtime source ref.
+CORE_ENTRY **1.9.205** separates the code/runtime source branch from the authored map source branch. The optional CORE module URL parameter `mapSource` selects the repository branch used for `Authorities/03_GEOMETRY/MAPS/` catalogue, XMAP discovery, BMP files, manifests, and sidecars. For example, `mapSource=Designer/map-suite` makes the running game read the Designer branch's MAPS folder while CORE and the other runtime modules continue to load from their configured code branch. When omitted, map source defaults to the runtime source ref.
 
 The selected files are read-only inputs. CORE continues to parse them through the internal Dungeon Builder functions and follows the ordinary map ledger / map selection / world construction path. The Map Runtime Bridge is not involved in production loading and is not a required dependency. The map-source branch normalization strips leading/trailing slashes with valid JavaScript regular expressions. Source-level wiring only; live cross-branch fetch, CORS, catalogue parsing, and gameplay load have not yet been browser-verified.
 
