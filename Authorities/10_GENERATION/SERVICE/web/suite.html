@@ -59,7 +59,7 @@ import YOMA_GENERATOR from "../../CREATURE_LIBRARY/runtime/yoma/YOMA_GENERATOR.j
 import { getAllYomaDefinitions } from "../../CREATURE_LIBRARY/runtime/yoma/YOMA_ROSTER.js";
 const $=id=>document.getElementById(id);
 let renderer,scene,camera,controls,rigGroup,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;
-let interpretedProfile=null,referencePalette=null;
+let interpretedProfile=null,referencePalette=null,profileBaseScales=new Map();
 const activeTextures={};
 const mapProperties={0:"map",1:"normalMap",2:"roughnessMap",3:"metalnessMap",4:"aoMap"};
 function applyTextureToModel(slot,texture){
@@ -111,7 +111,8 @@ function showProceduralYoma(id){
  const model=cloneProceduralTemplate(template);
  clearRigGroup();
  rigGroup.add(model);
- currentSkeleton=null;currentProceduralId=id;proxyBuilt=false;
+ currentSkeleton=null;currentProceduralId=id;proxyBuilt=false;profileBaseScales.clear();
+ model.traverse(object=>{if(object.name)profileBaseScales.set(object,object.scale.clone())});
  $("download").disabled=true;$("proxy-build").disabled=true;$("export-glb").disabled=false;
  $("empty").style.display="none";$("interpret-reference").disabled=!$("reference").files[0];$("apply-profile").disabled=!interpretedProfile;
  Object.entries(activeTextures).forEach(([slot,texture])=>{try{applyTextureToModel(slot,texture)}catch(_){}});
@@ -137,18 +138,25 @@ function interpretReferenceImage(){
  if(count<80){minX=ox;maxX=ox+w-1;minY=oy;maxY=oy+h-1;count=0;sum=[0,0,0];for(let y=minY;y<=maxY;y++)for(let x=minX;x<=maxX;x++){let q=(y*128+x)*4;count++;sum[0]+=d[q];sum[1]+=d[q+1];sum[2]+=d[q+2]}}
  const bw=(maxX-minX+1)/128,bh=(maxY-minY+1)/128,aspect=bw/Math.max(bh,.01);referencePalette=sum.map(v=>Math.round(v/count));
  setProfileValue("mass",Math.max(.7,Math.min(1.6,.88+aspect*.34)));setProfileValue("shell",Math.max(.7,Math.min(1.6,.82+bw*.62)));setProfileValue("head",Math.max(.7,Math.min(1.6,1.28-bh*.38)));setProfileValue("limbs",Math.max(.7,Math.min(1.6,.72+bh*.48)));
- interpretedProfile={mass:Number($("profile-mass").value),shell:Number($("profile-shell").value),head:Number($("profile-head").value),limbs:Number($("profile-limbs").value)};$("reference-readout").textContent="Estimated subject bounds "+Math.round(bw*100)+"% W × "+Math.round(bh*100)+"% H · sampled RGB("+referencePalette.join(", ")+"). Background contrast estimate; verify visually."; $("apply-profile").disabled=false;$("status").textContent="Reference interpreted locally. Adjust profile values, then apply.";
+ interpretedProfile={mass:Number($("profile-mass").value),shell:Number($("profile-shell").value),head:Number($("profile-head").value),limbs:Number($("profile-limbs").value)};applyInterpretedProfile();$("apply-profile").disabled=false;$("reference-readout").textContent="Estimated subject bounds "+Math.round(bw*100)+"% W × "+Math.round(bh*100)+"% H · sampled RGB("+referencePalette.join(", ")+"). Background contrast estimate; verify visually."; $("apply-profile").disabled=false;$("status").textContent="Reference interpreted locally. Adjust profile values, then apply.";
 }
 function applyInterpretedProfile(){
- if(currentProceduralId!=="kappa"||!interpretedProfile)throw new Error("Interpret a reference with Kappa loaded first.");const model=rigGroup.children[0];if(model.userData.referenceProfileApplied)throw new Error("Reload canonical Kappa before applying another profile.");const p=interpretedProfile;
- const scale=(name,x,y,z)=>{const o=model.getObjectByName(name);if(o)o.scale.multiply(new THREE.Vector3(x,y,z))};
- ["BLOATED_BELLY","LOWER_BODY","UPPER_TORSO"].forEach(n=>scale(n,p.mass,p.mass*.96,p.mass));scale("TURTLE_SHELL",p.shell,p.shell*.92,p.shell);scale("HEAD",p.head,p.head,p.head);
+ if(currentProceduralId!=="kappa"||!interpretedProfile)throw new Error("Load Kappa and interpret a reference first.");
+ const model=rigGroup.children[0];if(!model)throw new Error("Kappa model is not loaded.");
+ const p=interpretedProfile;
+ const scale=(name,x,y,z)=>{const o=model.getObjectByName(name),base=o&&profileBaseScales.get(o);if(o&&base)o.scale.set(base.x*x,base.y*y,base.z*z)};
+ ["BLOATED_BELLY","LOWER_BODY","UPPER_TORSO"].forEach(n=>scale(n,p.mass,p.mass*.96,p.mass));
+ scale("TURTLE_SHELL",p.shell,p.shell*.92,p.shell);
+ scale("HEAD",p.head,p.head,p.head);
  ["LEFT_UPPER_ARM","RIGHT_UPPER_ARM","LEFT_FOREARM","RIGHT_FOREARM","LEFT_THIGH","RIGHT_THIGH","LEFT_SHIN","RIGHT_SHIN"].forEach(n=>scale(n,p.limbs,p.limbs,p.limbs));
- if(referencePalette){const color=new THREE.Color(referencePalette[0]/255,referencePalette[1]/255,referencePalette[2]/255);model.traverse(o=>{if(o.isMesh&&/skin|belly/i.test(o.name||"")&&o.material?.color){o.material.color.lerp(color,.24);o.material.needsUpdate=true}})}
- model.userData.referenceProfileApplied=true;model.userData.referenceProfile={...p,palette:referencePalette};const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),span=Math.max(size.x,size.y,size.z,.5);camera.position.set(span*1.8,span*1.35,span*2.3);controls.target.copy(center);controls.update();
- $("model-meta").textContent="Kappa · reference-shaped variant";$("summary").textContent="Reference profile changed the existing Kappa builder's body mass, shell, head and limb proportions. Sampled subject color subtly influences skin/belly. Local 2D silhouette/palette heuristic only; no semantic anatomical recognition. Canonical roster and combat data remain unchanged.";$("status").textContent="Reference-driven geometry applied. Export GLB to preserve the variant.";
+ if(referencePalette){const color=new THREE.Color(referencePalette[0]/255,referencePalette[1]/255,referencePalette[2]/255);model.traverse(o=>{if(o.isMesh&&/skin|belly/i.test(o.name||"")&&o.material?.color){const base=o.userData.profileBaseColor||(o.userData.profileBaseColor=o.material.color.clone());o.material.color.copy(base).lerp(color,.24);o.material.needsUpdate=true}})}
+ model.userData.referenceProfile={...p,palette:referencePalette};
+ const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+ controls.target.copy(center);controls.update();
+ $("model-meta").textContent="Kappa · live reference-shaped variant";
+ $("summary").textContent="Live profile controls modify the existing Kappa geometry. Reference analysis is a local silhouette/palette heuristic, not semantic 3D reconstruction.";
+ $("status").textContent="Kappa geometry updated from the current profile.";
 }
-
 function applyHorrorKappa(){
  if(currentProceduralId!=="kappa")throw new Error("Load the canonical Kappa first.");
  const model=rigGroup.children[0];if(!model)throw new Error("Kappa model is not loaded.");if(model.userData.horrorKappaApplied)throw new Error("Horror treatment is already applied. Reload the canonical Kappa to start over.");
@@ -232,7 +240,7 @@ $("proxy-build").addEventListener("click",buildSurfaceProxy);
 $("reference").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const img=$("reference-preview"),u=URL.createObjectURL(file);img.onload=()=>URL.revokeObjectURL(u);img.src=u;img.style.display="block";interpretedProfile=null;$("interpret-reference").disabled=false;$("apply-profile").disabled=true;$("reference-readout").textContent="Reference loaded. Load Kappa, then interpret.";$("status").textContent="Reference loaded: "+file.name+". It will shape the procedural model, not become a texture."});
 $("interpret-reference").addEventListener("click",()=>{try{interpretReferenceImage()}catch(e){$("status").textContent="Reference interpretation failed: "+(e?.message||e)}});
 $("apply-profile").addEventListener("click",()=>{try{applyInterpretedProfile()}catch(e){$("status").textContent=e.message}});
-document.querySelectorAll(".profile-control input").forEach(input=>input.addEventListener("input",()=>{const key=input.id.replace("profile-","");$("profile-"+key+"-value").textContent=Number(input.value).toFixed(2)+"×";interpretedProfile={...(interpretedProfile||{}),[key]:Number(input.value)}}));
+document.querySelectorAll(".profile-control input").forEach(input=>input.addEventListener("input",()=>{const key=input.id.replace("profile-","");$("profile-"+key+"-value").textContent=Number(input.value).toFixed(2)+"×";interpretedProfile={...(interpretedProfile||{}),[key]:Number(input.value)};if(currentProceduralId==="kappa"){try{applyInterpretedProfile()}catch(error){$("status").textContent="Profile update failed: "+error.message}}}));
 $("generate").addEventListener("click",async()=>{
  const file=$("reference").files[0],brief=$("brief").value.trim(),name=$("name").value.trim(),maxBones=$("bones").value;
  if(!file&&brief.length<40){$("status").textContent="Add a reference image or provide at least 40 characters of design brief.";return}
