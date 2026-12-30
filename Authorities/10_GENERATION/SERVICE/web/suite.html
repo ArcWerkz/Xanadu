@@ -32,7 +32,7 @@ label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:7
  <section class="section"><div class="eyebrow">02 / Workflow</div><h2>Authoring stages</h2><div class="muted">Runtime Yōma → 3D review → material inspection → GLB export. AI-assisted skeletal generation remains optional.</div><div class="notice">The procedural route loads the same Yōma builders used by the game. It does not require the Python service. The separate AI-assisted reference route remains optional.</div></section>
 </aside>
 <section class="center">
- <div class="toolbar"><div class="tabs"><button class="tab active">3D Stage</button><button class="tab" id="texture-tab">Texture workspace</button><button class="tab" id="proxy-build" disabled>Build surface proxy</button></div><div class="tabs"><button id="add-sphere">+ Sphere</button><button id="add-box">+ Box</button><button id="add-cylinder">+ Cylinder</button><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="vertex-edit" class="tab" title="Move individual vertices" disabled>Vertex</button><button id="edge-edit" class="tab" title="Move selected edges" disabled>Edge</button><button id="face-edit" class="tab" title="Move selected faces" disabled>Face</button><button id="subdivide-mesh" disabled>Subdivide +</button><span id="subdivision-level" class="field-hint">Level 0</span><button id="smooth-mesh" disabled>Smooth</button><button id="fuse-volumes" disabled>Fuse volumes</button><label class="axis-scale">Fusion <input id="fusion-resolution" type="number" min="16" max="64" step="4" value="32" style="width:52px"></label><button id="clear-fusion" disabled>Clear fusion</button><button id="delete-primitive" disabled>Delete</button><span class="axis-scale"><label>X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label></span><span class="axis-scale"><label>Segments <input id="mesh-resolution" type="number" min="3" max="32" step="1" value="8"></label><span id="mesh-stats" class="field-hint">No primitive selected</span></span></div><span id="model-meta" class="muted">No generated rig</span></div>
+ <div class="toolbar"><div class="tabs"><button class="tab active">3D Stage</button><button class="tab" id="texture-tab">Texture workspace</button><button class="tab" id="proxy-build" disabled>Build surface proxy</button></div><div class="tabs"><button id="add-sphere">+ Sphere</button><button id="add-box">+ Box</button><button id="add-cylinder">+ Cylinder</button><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="vertex-edit" class="tab" title="Move individual vertices" disabled>Vertex</button><button id="edge-edit" class="tab" title="Move selected edges" disabled>Edge</button><button id="face-edit" class="tab" title="Move selected faces" disabled>Face</button><button id="subdivide-mesh" disabled>Subdivide +</button><span id="subdivision-level" class="field-hint">Level 0</span><button id="smooth-mesh" disabled>Smooth</button><button id="sculpt-push" class="tab" disabled>Push</button><button id="sculpt-pull" class="tab" disabled>Pull</button><button id="sculpt-clay" class="tab" disabled>Clay</button><label class="axis-scale">Brush <input id="sculpt-radius" type="number" min="0.03" max="1.5" step="0.01" value="0.28" style="width:52px"></label><label class="axis-scale">Strength <input id="sculpt-strength" type="number" min="0.01" max="1" step="0.01" value="0.18" style="width:52px"></label><button id="fuse-volumes" disabled>Fuse volumes</button><label class="axis-scale">Fusion <input id="fusion-resolution" type="number" min="16" max="64" step="4" value="32" style="width:52px"></label><button id="clear-fusion" disabled>Clear fusion</button><button id="delete-primitive" disabled>Delete</button><span class="axis-scale"><label>X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label></span><span class="axis-scale"><label>Segments <input id="mesh-resolution" type="number" min="3" max="32" step="1" value="8"></label><span id="mesh-stats" class="field-hint">No primitive selected</span></span></div><span id="model-meta" class="muted">No generated rig</span></div>
  <div class="viewport"><canvas id="scene"></canvas><div class="empty-view" id="empty"><div><strong>3D turntable</strong><span class="muted">Load an existing procedural Yōma or generate a rig from a reference.<br>Drag to orbit · scroll to zoom · right-drag to pan.</span></div></div><div class="view-hud">PERSPECTIVE · RIG BLOCKOUT</div><div class="view-bottom">X LEFT · Y UP · Z FORWARD</div></div>
  <div class="lower"><div><h3>GENERATED STRUCTURE</h3><div id="bone-list" class="bone-list"><span class="muted">Bone hierarchy will appear here.</span></div></div><div><h3>GENERATION NOTES</h3><div id="summary" class="summary">The generated anatomy summary and assumptions will appear here. Treat uncertain hidden anatomy as provisional.</div></div></div>
 </section>
@@ -63,7 +63,7 @@ import { getAllYomaDefinitions } from "../../CREATURE_LIBRARY/runtime/yoma/YOMA_
 const $=id=>document.getElementById(id);
 let renderer,scene,camera,controls,rigGroup,constructionGroup,fusionGroup=null,transformControls,selectedPrimitive=null,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;
 let vertexEditMode=false,meshEditMode="vertex",vertexHandleGroup=null,selectedVertexHandle=null,vertexHandleGeometry=null,vertexHandleMaterial=null;
-let primitiveSerial=0;
+let primitiveSerial=0,sculptMode=null,sculpting=false,sculptLastPoint=null,sculptBrush=null;
 const MAX_SUBDIVISION_LEVEL=3;
 const selectionRaycaster=new THREE.Raycaster(),selectionPointer=new THREE.Vector2();
 let interpretedProfile=null,referencePalette=null,profileBaseScales=new Map();
@@ -94,6 +94,7 @@ function init3D(){
  transformControls=new TransformControls(camera,canvas);scene.add(transformControls.getHelper());
  vertexHandleGroup=new THREE.Group();vertexHandleGroup.name="VERTEX_EDIT_HANDLES";scene.add(vertexHandleGroup);
  vertexHandleGeometry=new THREE.SphereGeometry(.012,8,6);vertexHandleMaterial=new THREE.MeshBasicMaterial({color:0xffd36a,depthTest:false});
+ sculptBrush=new THREE.Mesh(new THREE.SphereGeometry(1,20,12),new THREE.MeshBasicMaterial({color:0x83cbd6,wireframe:true,transparent:true,opacity:.55,depthTest:false}));sculptBrush.visible=false;scene.add(sculptBrush);
  transformControls.addEventListener("dragging-changed",event=>{controls.enabled=!event.value});
  transformControls.addEventListener("objectChange",()=>{
   if(selectedVertexHandle&&selectedPrimitive){
@@ -106,7 +107,9 @@ function init3D(){
    position.needsUpdate=true;selectedPrimitive.geometry.computeVertexNormals();selectedPrimitive.geometry.computeBoundingBox();selectedPrimitive.geometry.computeBoundingSphere();updateMeshStats(selectedPrimitive);
   }else if(selectedPrimitive){syncScaleFields();$("summary").textContent="Selected "+selectedPrimitive.name+" · position "+selectedPrimitive.position.toArray().map(v=>v.toFixed(2)).join(", ")+" · scale "+selectedPrimitive.scale.toArray().map(v=>v.toFixed(2)).join(", ")}
  });
- canvas.addEventListener("pointerup",event=>{if(transformControls.dragging)return;const rect=canvas.getBoundingClientRect();selectionPointer.x=((event.clientX-rect.left)/rect.width)*2-1;selectionPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;selectionRaycaster.setFromCamera(selectionPointer,camera);
+ canvas.addEventListener("pointerdown",event=>{if(!sculptMode||!selectedPrimitive)return;sculpting=true;controls.enabled=false;canvas.setPointerCapture(event.pointerId);sculptAtPointer(event,true)});
+ canvas.addEventListener("pointermove",event=>{if(!sculptMode||!selectedPrimitive)return;updateSculptBrush(event);if(sculpting)sculptAtPointer(event,false)});
+ canvas.addEventListener("pointerup",event=>{if(sculpting){sculpting=false;controls.enabled=true;sculptLastPoint=null;try{canvas.releasePointerCapture(event.pointerId)}catch(error){}return;}if(transformControls.dragging)return;const rect=canvas.getBoundingClientRect();selectionPointer.x=((event.clientX-rect.left)/rect.width)*2-1;selectionPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;selectionRaycaster.setFromCamera(selectionPointer,camera);
   if(vertexEditMode){const vertexHits=selectionRaycaster.intersectObjects(vertexHandleGroup.children,false);if(vertexHits.length){selectedVertexHandle=vertexHits[0].object;selectedVertexHandle.userData.editCenter=selectedPrimitive.worldToLocal(selectedVertexHandle.position.clone());transformControls.attach(selectedVertexHandle);transformControls.setMode("translate");return;}}
   const hits=selectionRaycaster.intersectObjects(constructionGroup.children,false);if(hits.length)selectPrimitive(hits[0].object);
  });
@@ -149,11 +152,60 @@ function setVertexEditMode(mode){
  if(vertexEditMode){if(!selectedPrimitive){vertexEditMode=false;["vertex","edge","face"].forEach(name=>$(""+name+"-edit").classList.remove("active"));$("status").textContent="Select a construction primitive first.";return;}refreshVertexHandles();transformControls.detach();$("status").textContent=mode.toUpperCase()+" editing: select a yellow handle and drag to move the selected "+mode+".";}
  else{clearVertexHandles();if(selectedPrimitive)transformControls.attach(selectedPrimitive);$("status").textContent="Mesh element editing closed.";}
 }
+
+function setSculptMode(mode){
+ sculptMode=mode;sculpting=false;sculptLastPoint=null;
+ ["push","pull","clay"].forEach(name=>$("sculpt-"+name).classList.toggle("active",name===mode));
+ if(mode){
+  if(!selectedPrimitive){sculptMode=null;["push","pull","clay"].forEach(name=>$("sculpt-"+name).classList.remove("active"));$("status").textContent="Select a construction mesh before sculpting.";return;}
+  if(mode==="clay"&&(selectedPrimitive.userData.subdivisionLevel||0)<1){sculptMode=null;["push","pull","clay"].forEach(name=>$("sculpt-"+name).classList.remove("active"));$("status").textContent="Clay requires a subdivided mesh. Subdivide the selected object first.";return;}
+  vertexEditMode=false;clearVertexHandles();transformControls.detach();sculptBrush.visible=true;
+  $("status").textContent=mode.toUpperCase()+" sculpt active. Drag across the selected surface; select the tool again to exit.";
+ }else{sculptBrush.visible=false;if(selectedPrimitive)transformControls.attach(selectedPrimitive);$("status").textContent="Sculpt mode closed.";}
+}
+function sculptHit(event){
+ const rect=$("scene").getBoundingClientRect();
+ selectionPointer.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
+ selectionRaycaster.setFromCamera(selectionPointer,camera);
+ const hits=selectionRaycaster.intersectObject(selectedPrimitive,false);return hits[0]||null;
+}
+function updateSculptBrush(event){
+ if(!sculptMode||!selectedPrimitive)return;
+ const hit=sculptHit(event);if(!hit){sculptBrush.visible=false;return;}
+ sculptBrush.visible=true;sculptBrush.position.copy(hit.point);
+ const radius=Math.max(.03,Math.min(1.5,Number($("sculpt-radius").value)||.28));sculptBrush.scale.setScalar(radius);
+}
+function sculptAtPointer(event,first){
+ const hit=sculptHit(event);if(!hit)return;updateSculptBrush(event);
+ const mesh=selectedPrimitive,geometry=mesh.geometry,position=geometry.getAttribute("position");if(!position)return;
+ const localHit=mesh.worldToLocal(hit.point.clone());
+ const radius=Math.max(.03,Math.min(1.5,Number($("sculpt-radius").value)||.28));
+ const strength=Math.max(.01,Math.min(1,Number($("sculpt-strength").value)||.18));
+ const amount=strength*(first?1:Math.max(.25,Math.min(1,hit.point.distanceTo(sculptLastPoint||hit.point)/radius)));
+ const normalAttr=geometry.getAttribute("normal"),origin=new THREE.Vector3();
+ for(let i=0;i<position.count;i++){
+  const point=new THREE.Vector3().fromBufferAttribute(position,i),distance=point.distanceTo(localHit);
+  if(distance>radius*1.65)continue;
+  const t=Math.max(0,1-distance/(radius*1.65)),soft=t*t*(3-2*t),core=Math.exp(-Math.pow(distance/(radius*.48),2));
+  const elastic=soft*(.72+.28*core);let delta;
+  if(sculptMode==="push"||sculptMode==="pull"){
+   const direction=point.clone().sub(origin).normalize().multiplyScalar(sculptMode==="push"?-1:1);
+   delta=direction.multiplyScalar(strength*elastic*amount*.075);
+  }else{
+   const normal=normalAttr?new THREE.Vector3().fromBufferAttribute(normalAttr,i):hit.face.normal.clone();
+   delta=normal.normalize().multiplyScalar(strength*elastic*amount*.11);
+  }
+  point.add(delta);position.setXYZ(i,point.x,point.y,point.z);
+ }
+ position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();updateMeshStats(mesh);
+ sculptLastPoint=hit.point.clone();
+}
+
 function selectPrimitive(object){
  if(selectedPrimitive&&selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x000000);
  selectedPrimitive=object||null;selectedVertexHandle=null;
- if(selectedPrimitive){if(selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x244b55);if(!vertexEditMode)transformControls.attach(selectedPrimitive);$("delete-primitive").disabled=false;$("vertex-edit").disabled=false;$("edge-edit").disabled=false;$("face-edit").disabled=false;$("smooth-mesh").disabled=false;$("subdivide-mesh").disabled=(selectedPrimitive.userData.subdivisionLevel||0)>=MAX_SUBDIVISION_LEVEL;$("subdivision-level").textContent="Level "+(selectedPrimitive.userData.subdivisionLevel||0);$("summary").textContent="Selected "+selectedPrimitive.name+". Use the gizmo or edit its individual vertices.";}
- else{transformControls.detach();clearVertexHandles();$("delete-primitive").disabled=true;$("vertex-edit").disabled=true;$("edge-edit").disabled=true;$("face-edit").disabled=true;$("smooth-mesh").disabled=true;if(vertexEditMode){vertexEditMode=false;$("vertex-edit").classList.remove("active");}}
+ if(selectedPrimitive){if(selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x244b55);if(!vertexEditMode)transformControls.attach(selectedPrimitive);$("delete-primitive").disabled=false;$("vertex-edit").disabled=false;$("edge-edit").disabled=false;$("face-edit").disabled=false;$("smooth-mesh").disabled=false;["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=false});$("subdivide-mesh").disabled=(selectedPrimitive.userData.subdivisionLevel||0)>=MAX_SUBDIVISION_LEVEL;$("subdivision-level").textContent="Level "+(selectedPrimitive.userData.subdivisionLevel||0);$("summary").textContent="Selected "+selectedPrimitive.name+". Use the gizmo or edit its individual vertices.";}
+ else{transformControls.detach();clearVertexHandles();$("delete-primitive").disabled=true;$("vertex-edit").disabled=true;$("edge-edit").disabled=true;$("face-edit").disabled=true;$("smooth-mesh").disabled=true;["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=true});if(sculptMode)setSculptMode(null);if(vertexEditMode){vertexEditMode=false;$("vertex-edit").classList.remove("active");}}
  syncScaleFields();updateMeshStats(selectedPrimitive);if(vertexEditMode)refreshVertexHandles();
 }
 function buildPrimitiveGeometry(kind,segments){
@@ -418,6 +470,7 @@ $("vertex-edit").addEventListener("click",()=>setVertexEditMode(vertexEditMode&&
 $("edge-edit").addEventListener("click",()=>setVertexEditMode(vertexEditMode&&meshEditMode==="edge"?null:"edge"));
 $("face-edit").addEventListener("click",()=>setVertexEditMode(vertexEditMode&&meshEditMode==="face"?null:"face"));
 $("smooth-mesh").addEventListener("click",smoothSelectedPrimitive);
+["push","pull","clay"].forEach(name=>$("sculpt-"+name).addEventListener("click",()=>setSculptMode(sculptMode===name?null:name)));
 $("fuse-volumes").addEventListener("click",buildMarchingCubesFusion);
 $("clear-fusion").addEventListener("click",clearMarchingCubesFusion);
 $("subdivide-mesh").addEventListener("click",subdivideSelectedPrimitive);
