@@ -1,4 +1,4 @@
-name: Character Card Prototype Tests
+name: Character and Creature Authoring Prototype Tests
 
 on:
   push:
