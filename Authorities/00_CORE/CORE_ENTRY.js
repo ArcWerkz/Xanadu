@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.208
+   Version: 1.9.209
 
    Responsibilities:
    - Register all runtime authorities.
@@ -44,6 +44,16 @@ const XMAP_ARCHIVE_FILES = (() => {
 })();
 const MAPS_RAW_BASE = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" +
     MAP_SOURCE_COMMIT + "/Authorities/03_GEOMETRY/MAPS/";
+
+console.info("[XANADU] Explicit MAPS source selected.", {
+    runtimeBranch: XANADU_SOURCE_REF,
+    mapSourceBranch: MAP_SOURCE_REF,
+    mapSourceCommit: MAP_SOURCE_COMMIT,
+    mapDirectory: "Authorities/03_GEOMETRY/MAPS/",
+    mapBaseUrl: MAPS_RAW_BASE,
+    requestedMapId: new URL(import.meta.url).searchParams.get("map") || null,
+    xmapArchives: XMAP_ARCHIVE_FILES
+});
 
 import "./BOOTSTRAP.js";
 
@@ -1228,7 +1238,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     }
 
     const catalogueUrl = new URL("catalogue.json", MAPS_RAW_BASE);
-    const catalogueResponse = await fetch(catalogueUrl);
+    const catalogueResponse = await fetch(catalogueUrl, { cache: "no-store" });
     if (!catalogueResponse.ok) {
         throw new Error(
             "[XANADU] Map catalogue could not be loaded (HTTP " +
@@ -1281,7 +1291,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         let archiveBuffer = null;
         let rawFailure = null;
         try {
-            const archiveResponse = await fetch(archiveUrl);
+            const archiveResponse = await fetch(archiveUrl, { cache: "no-store" });
             if (archiveResponse.ok) archiveBuffer = await archiveResponse.arrayBuffer();
             else rawFailure = "HTTP " + archiveResponse.status;
         } catch (error) {
@@ -1294,7 +1304,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
             const cdnUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
                 MAP_SOURCE_COMMIT + "/Authorities/03_GEOMETRY/MAPS/" +
                 encodeURIComponent(archiveName);
-            const cdnResponse = await fetch(cdnUrl);
+            const cdnResponse = await fetch(cdnUrl, { cache: "no-store" });
             if (cdnResponse.ok) archiveBuffer = await cdnResponse.arrayBuffer();
             else {
                 throw new Error('[XANADU] Discovered XMAP "' + archiveName +
@@ -1345,6 +1355,9 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
 
     const mapLedger = Object.freeze({
         source: catalogueUrl.href,
+        sourceBranch: MAP_SOURCE_REF,
+        sourceCommit: MAP_SOURCE_COMMIT,
+        sourceDirectory: "Authorities/03_GEOMETRY/MAPS/", 
         dungeons: Object.freeze(dungeonIds.sort((a, b) => a.localeCompare(b))),
         discoveredAt: new Date().toISOString(),
         entries: Object.freeze(entries),
@@ -1366,6 +1379,18 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     }
 
     const selectedEntry = entries.find(entry => entry.id === mapId);
+    console.info("[XANADU] Runtime map selected from verified MAPS inventory.", {
+        runtimeBranch: XANADU_SOURCE_REF,
+        mapSourceBranch: MAP_SOURCE_REF,
+        mapSourceCommit: MAP_SOURCE_COMMIT,
+        mapCatalogueUrl: catalogueUrl.href,
+        requestedMapId: requestedMapId || null,
+        selectedMapId: mapId,
+        selectedMapType: selectedEntry.sidecarFormat,
+        selectedArchiveUrl: selectedEntry.archiveUrl || null,
+        registeredMapCount: mapLedger.maps.length,
+        registeredMaps: mapLedger.maps
+    });
     let dungeonMembership = null;
     let decoded;
     let placements = Object.freeze([]);
@@ -1396,7 +1421,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
             selectedEntry.dungeonId + ".dungeon",
             MAPS_RAW_BASE
         );
-        const manifestResponse = await fetch(manifestUrl);
+        const manifestResponse = await fetch(manifestUrl, { cache: "no-store" });
         if (!manifestResponse.ok) {
             throw new Error(
                 '[XANADU] Dungeon manifest "' + selectedEntry.dungeonId +
@@ -1450,7 +1475,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
 
     if (!decoded) {
         const mapUrl = new URL(mapId + ".bmp", MAPS_RAW_BASE);
-        const mapResponse = await fetch(mapUrl);
+        const mapResponse = await fetch(mapUrl, { cache: "no-store" });
         if (!mapResponse.ok) {
             throw new Error(
                 '[XANADU] Selected world map "' + mapId +
@@ -1469,12 +1494,12 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         const objectUrl = new URL(mapId + ".objects.json", MAPS_RAW_BASE);
         const mapdataResponse = sidecarFormat === "objects" || sidecarFormat === "none"
             ? { ok: false, status: 404 }
-            : await fetch(mapdataUrl);
+            : await fetch(mapdataUrl, { cache: "no-store" });
         const objectResponse = sidecarFormat === "mapdata" || sidecarFormat === "none"
             ? null
             : mapdataResponse.ok
                 ? null
-                : await fetch(objectUrl);
+                : await fetch(objectUrl, { cache: "no-store" });
         if (sidecarFormat === "mapdata" && !mapdataResponse.ok) {
             throw new Error('[XANADU] Map catalogue requires mapdata sidecar for "' + mapId + '" (HTTP ' + mapdataResponse.status + ").");
         }
