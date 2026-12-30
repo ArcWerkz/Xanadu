@@ -1,3 +1,9 @@
+## 2026-12-29 — Repair Map Authoring Suite JavaScript startup
+
+- Fixed two blocking syntax defects in the Designer's main inline script: a literal `\n` token between Falsifier event handlers, and a duplicated tail of the raw-BMP import handler containing a second unmatched `catch`.
+- Both inline JavaScript blocks now pass isolated syntax compilation. Browser interaction and individual authoring-tool behavior still require live verification.
+- Updated the Dungeon Map Designer dossier. No runtime Authority or map-format versions changed.
+
 ## 2026-12-29 — Reserve authored transition footprints
 
 - Confirmed that existing CORE transition routing was already implemented: Area Transition contact, facing-sensitive UP/DN stair activation, adjacent-floor pairing, destination resolution, movement locking, world replacement, and rollback remain unchanged.
