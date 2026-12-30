@@ -377,7 +377,7 @@ function makeMarkerPalette(){
   }
 }
 makeMarkerPalette();
-function makeSelectionPalette(){const root=document.getElementById("selectionPalette");const b=document.createElement("button");b.className="tool";b.type="button";b.dataset.tip="Select placed objects, room markers, doors, walls, stairs, and portals. Click to inspect; drag to move; right-click to delete; drag the red rotation handle or double-click to rotate torches and pillars. Hold Alt while dragging a light handle so ordinary clicks select the object.";b.innerHTML='<span class="swatch" style="background:#d8dce0;border-color:#fff"></span><span>Select objects</span>';activateTool(b,"select","select");root.appendChild(b);}
+function makeSelectionPalette(){const root=document.getElementById("selectionPalette");const b=document.createElement("button");b.className="tool";b.type="button";b.dataset.tip="Select placed props, room markers, backdrop anchors, Player Position markers, doors, walls, stairs, and portals. Click to inspect; drag to move; right-click to delete; drag the red rotation handle or double-click to rotate torches and pillars. Hold Alt while dragging a light handle so ordinary clicks select the object.";b.innerHTML='<span class="swatch" style="background:#d8dce0;border-color:#fff"></span><span>Select objects</span>';activateTool(b,"select","select");root.appendChild(b);}
 makeSelectionPalette();
 function makeObjectPalette(){
   const root=document.getElementById("objectPalette");
