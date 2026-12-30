@@ -167,10 +167,12 @@ export function installWorldInvestigator({ worldAuthority, gameStateAuthority = 
         status.textContent = active ? "Active · click a world object" : "Inactive · F8 to toggle";
         if (!active) clearHighlight();
     }
+    const blockWorldClick = event => { if (active && event.button === 0) { event.preventDefault(); event.stopImmediatePropagation(); } };
     const keyHandler = event => { if (event.key === "F8" && !event.repeat) { event.preventDefault(); setActive(!active); } };
     const closeHandler = () => setActive(false);
     const toggleHandler = () => setActive(!active);
     canvas.addEventListener("pointerdown", pick, true);
+    canvas.addEventListener("click", blockWorldClick, true);
     window.addEventListener("keydown", keyHandler);
     panel.addEventListener("xanadu-investigator-close", closeHandler);
     toggle.addEventListener("click", toggleHandler);
@@ -178,7 +180,7 @@ export function installWorldInvestigator({ worldAuthority, gameStateAuthority = 
         activate: () => setActive(true), deactivate: () => setActive(false), toggle: () => setActive(!active),
         getStatus: () => Object.freeze({ active, selectedId: selected?.userData?.xanaduObservationId || selected?.name || null }),
         shutdown() {
-            setActive(false); clearHighlight(); canvas.removeEventListener("pointerdown", pick, true);
+            setActive(false); clearHighlight(); canvas.removeEventListener("pointerdown", pick, true); canvas.removeEventListener("click", blockWorldClick, true);
             window.removeEventListener("keydown", keyHandler); panel.removeEventListener("xanadu-investigator-close", closeHandler);
             panel.remove(); toggle.removeEventListener("click", toggleHandler); toggle.remove(); document.getElementById(STYLE_ID)?.remove();
         }
