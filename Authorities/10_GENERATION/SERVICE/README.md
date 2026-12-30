@@ -53,7 +53,7 @@ Interactive API documentation: `http://127.0.0.1:8001/docs`
 
 The root page is now a Substance Painter-inspired authoring workspace with a reference-image input, design brief, interactive Three.js rig turntable, generated bone list, and rig JSON export. Upload a PNG, JPEG, or WebP reference (maximum 8 MB) to `POST /api/generation/bones/image`; the service sends the image and design notes to the configured vision-capable model and validates the returned skeleton using the same hierarchy rules as text generation. Text-only briefs are submitted through the existing dossier upload endpoint.
 
-This stage generates a skeletal blockout, not a finished 3D surface. Texture-map slots currently accept local image previews only; they do not yet bake, paint, or transfer UV-space maps. Surface construction, UV authoring, map transfer/baking, editable material layers, and GLB export remain later stages. The generated rig is a provisional structural interpretation of the visible reference, and hidden anatomy must be reviewed.
+This stage generates a skeletal blockout, not a finished 3D surface. Texture-map slots currently accept local file selections and show filenames only; they do not yet upload, preview pixels, bake, paint, or transfer UV-space maps. Surface construction, UV authoring, map transfer/baking, editable material layers, and GLB export remain later stages. The generated rig is a provisional structural interpretation of the visible reference, and hidden anatomy must be reviewed.
 
 ## Submit a dossier
 
