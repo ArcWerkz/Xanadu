@@ -1,3 +1,9 @@
+## 2026-12-30 — Make optional backdrop loading non-blocking
+
+- Missing or non-array sidecar backdrop data falls back to an empty collection. Invalid and duplicate backdrop records are skipped; unknown preset geometry resolves to null.
+- World Instance skips malformed optional backdrop records with a warning instead of throwing, preserving map loading and all valid backdrop rendering.
+- Existing backdrop editing tools, persisted records, and valid preset visuals are retained. Browser runtime tests remain outstanding; no Authority version changed.
+
 ## 2026-12-30 — Fix backdrop sidecar validator scope error
 
 - Fixed `validateLocalSidecar()` referencing undeclared `backdropItems`. The validator now reads `data.backdrops` locally and defaults an absent field to an empty collection.
