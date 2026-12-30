@@ -164,7 +164,6 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { TransformControls } from "three/addons/controls/TransformControls.js";
-import { SubdivisionModifier } from "three/addons/modifiers/SubdivisionModifier.js";
 import { MarchingCubes } from "three/addons/objects/MarchingCubes.js";
 let YOMA_GENERATOR=null;
 let getAllYomaDefinitions=null;
@@ -349,15 +348,33 @@ function rebuildSelectedPrimitiveGeometry(){
  old.dispose();updateMeshStats(selectedPrimitive);if(vertexEditMode)refreshVertexHandles();
  $("status").textContent=selectedPrimitive.name+" geometry rebuilt at "+segments+" segments.";
 }
+function subdivideGeometryOnce(source){
+ const input=source.index?source.toNonIndexed():source;
+ const output=new THREE.BufferGeometry();
+ const attributes=Object.entries(input.attributes);
+ const generated=Object.fromEntries(attributes.map(([name])=>[name,[]]));
+ const read=(attr,index)=>Array.from({length:attr.itemSize},(_,k)=>attr.array[index*attr.itemSize+k]);
+ const midpoint=(a,b)=>a.map((value,k)=>(value+b[k])*.5);
+ const position=input.getAttribute('position');
+ for(let i=0;i<position.count;i+=3){
+  const values=Object.fromEntries(attributes.map(([name,attr])=>{
+   const a=read(attr,i),b=read(attr,i+1),c=read(attr,i+2);
+   return [name,[a,b,c,midpoint(a,b),midpoint(b,c),midpoint(c,a)]];
+  }));
+  for(const vertex of [0,3,5,3,1,4,5,4,2,3,4,5])for(const [name] of attributes)generated[name].push(...values[name][vertex]);
+ }
+ for(const [name,attr] of attributes)output.setAttribute(name,new THREE.BufferAttribute(new Float32Array(generated[name]),attr.itemSize,attr.normalized));
+ if(input!==source)input.dispose();
+ output.computeVertexNormals();output.computeBoundingBox();output.computeBoundingSphere();return output;
+}
 function subdivideSelectedPrimitive(){
  if(!selectedPrimitive)return;
  const level=selectedPrimitive.userData.subdivisionLevel||0;
  if(level>=MAX_SUBDIVISION_LEVEL){$("status").textContent="Subdivision limit reached (3).";return;}
  if(vertexEditMode)setVertexEditMode(null);
  try{
-  const modifier=new SubdivisionModifier(1);
-  const old=selectedPrimitive.geometry;
-  const next=modifier.modify(old);
+   const old=selectedPrimitive.geometry;
+   const next=subdivideGeometryOnce(old);
   if(!next?.getAttribute("position"))throw new Error("Subdivision did not return valid geometry.");
   selectedPrimitive.geometry=next;old.dispose();
   selectedPrimitive.userData.subdivisionLevel=level+1;
