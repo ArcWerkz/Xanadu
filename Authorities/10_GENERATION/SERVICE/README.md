@@ -71,7 +71,7 @@ The workspace uses compact, draggable tool modules inspired by desktop creative 
 - **Creature Source** — choose an available runtime Yōma builder and load its procedural creature into the viewport.
 - **Primitives** — add sphere, box, and cylinder staging meshes; these remain construction props for the fusion workflow.
 - **Meta Objects** — add independent Meta Sphere, Meta Box, and Meta Cylinder surfaces.
-- **Meta Curves** — use an independent 3D egg-head viewport with perspective orbit and front/back/left/right/top/bottom orthographic presets plus XYZ world-axis controls. Enable **Draw on head** to trace directly onto the egg surface; curve strokes can be undone, cleared, and built into a Meta Mesh. The viewport starts compact and can be resized vertically from its lower edge. The legacy creature-mesh anchor workflow remains available separately. Surface stroke centerlines are offset outward along the hit normal. The egg workspace renders both a bright always-visible centerline and a thicker tube preview; preview groups are fully disposed and rebuilt safely as strokes change, and the preview remains visible after building the main-workspace Meta Mesh.
+- **Meta Curves** — use an independent 3D egg-head viewport with perspective orbit and front/back/left/right/top/bottom orthographic presets plus XYZ world-axis controls. Enable **Draw on head** to lay down additive clay directly on the egg. Strokes fuse into a continuous metaball/Marching Cubes surface as they touch or overlap, with **Clay width** setting each new stroke's deposited volume. The live preview shows the blended volume while drawing; Build creates one sculptable Meta Mesh in the main workspace and preserves editable stroke paths for rebuilding. The viewport starts compact and can be resized vertically from its lower edge. The legacy creature-mesh anchor workflow remains available separately.
 - **Transform** — select and move, rotate, or scale construction primitives and meta objects; X, Y, and Z scale values can be edited independently.
 - **Mesh** — toggle wireframe guides; inspect vertex and face counts; edit vertices, edges, or faces across the selected mesh surface; vertex handles retain compact visible nodes with larger transparent pick targets for easier selection, and the active point highlights while its transform gizmo is attached; smooth indexed geometry, subdivide, and build a surface proxy when a rig is available.
 - **Sculpt** — use Push, Pull, and Clay brush modes on the fused surface. Select a meta object and enter **Meta Sculpt** to use the same cursor brush directly on that object. Brush radius and strength are adjustable. Strokes use evenly spaced interpolated brush stamps, so fast drags remain continuous and deformation is less dependent on pointer-event frequency; the soft falloff accumulates smoothly along the stroke.
@@ -106,14 +106,11 @@ These are viewport inspection modes; they do not rewrite source textures or bake
 
 ### Meta Curve workflow
 
-1. Open **Authoring → Meta Curves**.
-2. Select **Pick head anchor**, then click the head mesh in the 3D viewport.
-3. Select **Draw on head** and draw directly over the visible surface. The pointer raycasts against the chosen head mesh and records points in its local coordinate space.
-4. Adjust tube radius, undo or clear surface strokes, then choose **Build single Meta Mesh**.
-5. The tool creates one combined tube mesh parented to the anchor head. It follows the anchor's object transforms and can be selected, transformed, sculpted, UV-edited, fused, and exported.
-6. The original 2D profile canvas remains available for curves and shape stamps that are not surface-attached.
-
-Surface strokes are smoothed and converted into rounded tube geometry. The current anchor attachment follows the head mesh's rigid object transform; it does not yet bind each curve point to skinning weights or deform automatically when the underlying head vertices are sculpted or animated. For best results, finish the head's major shape before laying down facial curves. The anchor must be a mesh in the loaded creature model, not a construction primitive or a fused surface.
+1. Open **Authoring → Meta Curves** and generate the egg head.
+2. Enable **Draw on head** and lay down strokes directly on the 3D surface. Touching and overlapping strokes fuse automatically in the live clay preview.
+3. Adjust **Clay width** to set the volume of subsequently drawn strokes. Undo or clear strokes as needed.
+4. Choose **Build single Meta Mesh** to create one continuous additive clay surface in the main workspace. Select it to transform, sculpt, UV-edit, fuse, or export it. The original 3D stroke paths remain in the Meta Curves workspace for rebuilding.
+5. The separate **Pick head anchor** workflow remains available for rounded tube-like features attached to an existing creature head. The original 2D profile canvas remains available for non-surface-attached curves and shape stamps.
 
 ### Primitive and mesh workflow
 
@@ -142,7 +139,7 @@ Mesh statistics are read from the selected geometry's actual position and index 
 - Smoothing requires indexed geometry. It is a simple Laplacian pass, not a production smoothing or remeshing system.
 - Subdivision is limited to three levels to keep the prototype manageable.
 - Wireframe guides are generated from the current mesh topology and are viewport overlays; they do not modify source geometry or export as UV data. They are useful topology references, but are not UV islands, seams, or a generated UV layout.
-- Push, Pull, and Clay directly displace mesh vertices. Clay is normal-based surface displacement, not volumetric clay accumulation or voxel remeshing.
+- Push, Pull, and the main-workspace Clay brush directly displace mesh vertices. Meta Curves' standalone 3D egg workflow is different: it accumulates overlapping metaball deposits into a blended Marching Cubes surface. This is a practical volumetric-clay approximation, not an exact signed-distance sculpting or adaptive voxel-remeshing system.
 - Texture-map controls accept local files and apply the selected map to the current material target. They are not a texture-painting, baking, UV-atlas, or map-transfer pipeline.
 - The UV panel visualizes existing UV attributes and edits their scale/offset. It does not generate missing UVs, unwrap meshes, pack islands, or edit individual UV vertices/seams yet.
 - GLB export includes the current scene geometry, including construction primitives and any generated fused surface. Review the exported asset in a separate viewer before treating it as production-ready.
