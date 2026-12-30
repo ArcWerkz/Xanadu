@@ -110,6 +110,13 @@ The Maps README is the detailed interchange/runtime companion. In particular, it
 - Recorded that existing World Instance observation-target metadata/highlighting is reusable but does not cover every rendered object. Full picking requires an explicit runtime diagnostic interface.
 - No runtime implementation or browser verification is claimed by this documentation pass.
 
+### 2026-12-29 — Audit of the Performance sandbox Designer copy
+- Compared the Performance copy with the current Designer source. The Performance file is 1,520 lines / approximately 243 KB; the Designer source is 2,031 lines / approximately 287 KB. The Performance copy is missing later editor capabilities and is not a safe wholesale replacement for the Designer branch.
+- Confirmed a blocking syntax defect in the Performance copy: a literal backslash-n token between the Falsifier Apply and Clear event-handler registrations. Its first inline script fails isolated JavaScript syntax compilation; its second inline script parses.
+- The Performance World Instance already exposes `getWorldRoot()`, `getObservationTargets()`, `getObservationTarget(id)`, and `highlightObservationTarget(id)`. These APIs provide a foundation for diagnostics, but observation targets alone do not provide general picking or a complete inventory of rendered objects.
+- The bridge should therefore be a separate Performance-side utility, reusing the older copy only for compatible import/interchange logic. It must not replace the current Designer or create a parallel renderer. Full in-game picking, object metadata, relationship traversal, and scripted-event connections require explicit runtime diagnostic interfaces and verification.
+- No Performance runtime code was changed in this audit. No browser test was performed.
+
 ## 8. Verification ledger and known limitations
 
 | Area | Current evidence |
