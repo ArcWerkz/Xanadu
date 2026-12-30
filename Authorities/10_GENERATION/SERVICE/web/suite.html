@@ -356,6 +356,7 @@ function init3D(){
  const tick=()=>{requestAnimationFrame(tick);controls.update();renderer.render(scene,camera)};tick();
 }
 function clearRigGroup(){
+ if(fusionGroup?.userData.sourceVisibility instanceof Map){fusionGroup.userData.sourceVisibility.forEach((visible,source)=>{if(source)source.visible=visible;});fusionGroup.userData.sourceVisibility=null;}
  metaCurveAnchor=null;metaCurveAnchorPickMode=false;metaCurveSurfaceDrawMode=false;metaCurveSurfaceDrawing=false;metaCurveSurfaceCurrent=null;metaCurveSurfaceStrokes.length=0;metaCurveFeatureMeshes.length=0;updateMetaCurveAnchorUI();
  transformControls.detach();selectedMetaObject=null;metaSculptMode=false;$("meta-sculpt-mode").disabled=true;$("meta-sculpt-mode").classList.remove("meta-mode-active");
  if(selectedPrimitive){selectedPrimitive=null;$("delete-primitive").disabled=true;}
@@ -1105,12 +1106,12 @@ function buildMarchingCubesFusion(){
    }
    if(Math.abs(signedVolume)<1e-10)throw new Error("Source "+(object.name||("mesh "+(i+1)))+" has near-zero enclosed volume and cannot produce a reliable signed distance.");
    if(signedVolume<0){for(let t=0;t<index.length;t+=3){const swap=index[t+1];index[t+1]=index[t+2];index[t+2]=swap;}geometry.index.needsUpdate=true;}
-   const tree=new MeshBVH(geometry);
-   const faceNormals=new Float32Array(index.length);
-   for(let t=0;t<index.length;t+=3){
-    const a=new THREE.Vector3().fromBufferAttribute(position,index[t]);
-    const b=new THREE.Vector3().fromBufferAttribute(position,index[t+1]);
-    const c=new THREE.Vector3().fromBufferAttribute(position,index[t+2]);
+   const tree=new MeshBVH(geometry),bvhIndex=geometry.index.array;
+   const faceNormals=new Float32Array(bvhIndex.length);
+   for(let t=0;t<bvhIndex.length;t+=3){
+    const a=new THREE.Vector3().fromBufferAttribute(position,bvhIndex[t]);
+    const b=new THREE.Vector3().fromBufferAttribute(position,bvhIndex[t+1]);
+    const c=new THREE.Vector3().fromBufferAttribute(position,bvhIndex[t+2]);
     const n=new THREE.Vector3().crossVectors(b.sub(a),c.sub(a)).normalize(),o=t;
     faceNormals[o]=n.x;faceNormals[o+1]=n.y;faceNormals[o+2]=n.z;
    }
