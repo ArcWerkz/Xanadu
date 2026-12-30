@@ -1,3 +1,10 @@
+## 2026-12-29 — Recover invalid XMAP door overlays without discarding floors
+
+- DUNGEON_BUILDER advanced to **1.7.16**. XMAP parsing now passes decoded tile and edge data into validation and canonicalizes interior north/west door references to their equivalent south/east BMP edge representation.
+- Added narrow XMAP-only recovery for invalid door-deception overlays. A malformed overlay is skipped with a structured floor warning while its underlying door edge and other valid floor records remain available. Direct mapdata/object-sidecar parsing and XMAP encoding remain strict by default.
+- CORE_ENTRY advanced to **1.9.205** and logs recovery warnings with archive and floor identity. Designer-authored archives were not modified.
+- Verified the actual Designer `prison-tester1-map.xmap`: all six floors decode; the invalid single-segment False Door is warned and skipped; the valid west-facing Magically Sealed Door is retained. Full module syntax and strict-mode regression checks pass. Browser startup and gameplay remain unverified.
+
 ## 2026-12-29 — XMAP reader edge-context compatibility repair
 
 - DUNGEON_BUILDER advanced to **1.7.15**. `parseXmapBuffer` now passes each decoded floor's BMP edge records into `parseMapDataText`, allowing False Door / Booby Trapped Door validation to inspect the actual authored red/green edge run.
