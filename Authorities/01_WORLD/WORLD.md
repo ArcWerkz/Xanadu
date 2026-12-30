@@ -1,3 +1,9 @@
+## Performance-sandbox World Investigator
+
+`WORLD_INVESTIGATOR.js` is a diagnostic utility installed by CORE after the runtime has started. It uses the existing World Instance scene, camera, and canvas for raycast picking. While active, it highlights selected visible objects and reports their stable observation ID or object name, transform, geometry/material information, userData, current Gameplay State snapshot, parent/child object tree, registered observation metadata, authored placement/transition records at the selected tile, and explicit event/interaction metadata exposed by Map-Map records. Selection is observational: it does not invoke the selected object's gameplay action or mutate authored map data. F8 or the visible WORLD DEBUG toggle activates/deactivates the overlay.
+
+The utility's relationship view reports only relationships present in the live object tree or explicit runtime/map metadata; it does not invent hidden script connections. The current implementation is source-level only. Live browser picking, object highlighting, UI behavior, and event-link coverage remain unverified. No World Instance or World Authority version was changed by this utility.
+
 ## Backdrop Paint and instanced presentational scenery — World Instance 1.7.37
 
 - World Instance renders authored Backdrop Paint anchors in a dedicated `XANADU_PRESENTATIONAL_BACKDROP` group. Village, Mountains, Forest, Ruins, and Junk / Clutter presets are batched into one `THREE.InstancedMesh` per preset.
