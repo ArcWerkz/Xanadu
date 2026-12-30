@@ -10,7 +10,7 @@ import {
 } from "./04_MATERIAL/MATERIAL_RESOURCES.js";
 
 const AUTHORITY_ID = "GEOMETRY";
-const AUTHORITY_VERSION = "1.6.10";
+const AUTHORITY_VERSION = "1.6.11";
 
 const state = {
     status: "uninitialized",
@@ -262,7 +262,10 @@ async function loadMap(mapId, options = {}) {
         throw new Error("[XANADU] Geometry Builder is unavailable.");
     }
 
-    const mapUrl = new URL(`./MAPS/${mapId}.bmp`, import.meta.url);
+    const mapsBase = options.mapSourceBase
+        ? new URL(options.mapSourceBase.endsWith("/") ? options.mapSourceBase : options.mapSourceBase + "/")
+        : new URL("./MAPS/", import.meta.url);
+    const mapUrl = new URL(`${mapId}.bmp`, mapsBase);
     const response = await fetch(mapUrl);
     if (!response.ok) {
         throw new Error(`[XANADU] Map "${mapId}" could not be loaded (HTTP ${response.status}).`);
@@ -273,11 +276,11 @@ async function loadMap(mapId, options = {}) {
     if (!["auto", "mapdata", "objects"].includes(sidecarFormat)) {
         throw new TypeError("[XANADU] Map sidecar format must be auto, mapdata, or objects.");
     }
-    const mapdataUrl = new URL(`./MAPS/${mapId}.mapdata`, import.meta.url);
+    const mapdataUrl = new URL(`${mapId}.mapdata`, mapsBase);
     const mapdataResponse = sidecarFormat === "objects"
         ? { ok: false, status: 404 }
         : await fetch(mapdataUrl);
-    const objectUrl = new URL(`./MAPS/${mapId}.objects.json`, import.meta.url);
+    const objectUrl = new URL(`${mapId}.objects.json`, mapsBase);
     const objectResponse = mapdataResponse.ok ? null : await fetch(objectUrl);
     if (sidecarFormat === "mapdata" && !mapdataResponse.ok) {
         throw new Error(`[XANADU] Manifest requires mapdata sidecar for "${mapId}", but it could not be loaded (HTTP ${mapdataResponse.status}).`);
@@ -332,7 +335,7 @@ async function loadMap(mapId, options = {}) {
     });
 }
 
-async function loadDungeon(dungeonId) {
+async function loadDungeon(dungeonId, options = {}) {
     if (typeof dungeonId !== "string" || !/^[A-Za-z0-9_-]+$/.test(dungeonId)) {
         throw new TypeError("[XANADU] Dungeon ID may contain only letters, numbers, underscores, and hyphens.");
     }
@@ -340,26 +343,34 @@ async function loadDungeon(dungeonId) {
         throw new Error("[XANADU] Geometry Builder is unavailable.");
     }
 
-    const archiveUrl = new URL(`./MAPS/${dungeonId}.xmap`, import.meta.url);
-    const directArchiveResponse = await fetch(archiveUrl);
-    let manifest, discoveredArchive = null;
-    if (directArchiveResponse.ok) {
-        discoveredArchive = await state.builder.parseXmapBuffer(await directArchiveResponse.arrayBuffer());
-        if (discoveredArchive.id !== dungeonId) throw new Error("[XANADU] XMAP archive ID does not match its filename.");
+    const mapsBase = options.mapSourceBase
+        ? new URL(options.mapSourceBase.endsWith("/") ? options.mapSourceBase : options.mapSourceBase + "/")
+        : new URL("./MAPS/", import.meta.url);
+    let manifest, discoveredArchive = options.xmapArchive || null;
+    let archiveUrl = new URL(`${dungeonId}.xmap`, mapsBase);
+    if (discoveredArchive) {
+        if (discoveredArchive.id !== dungeonId) throw new Error("[XANADU] Registered XMAP archive ID does not match the requested dungeon ID.");
         manifest = Object.freeze({ id: discoveredArchive.id, floorCount: discoveredArchive.floorCount, xmap: dungeonId + ".xmap" });
-    } else if (directArchiveResponse.status === 404) {
-        const manifestUrl = new URL(`./MAPS/${dungeonId}.dungeon`, import.meta.url);
-        const response = await fetch(manifestUrl);
-        if (!response.ok) throw new Error(`[XANADU] Dungeon "${dungeonId}" could not be loaded (HTTP ${response.status}).`);
-        manifest = state.builder.parseDungeonManifestText(await response.text());
-        if (manifest.id !== dungeonId) throw new Error("[XANADU] Dungeon manifest ID does not match its filename.");
     } else {
-        throw new Error(`[XANADU] XMAP archive "${dungeonId}" could not be loaded (HTTP ${directArchiveResponse.status}).`);
+        const directArchiveResponse = await fetch(archiveUrl);
+        if (directArchiveResponse.ok) {
+            discoveredArchive = await state.builder.parseXmapBuffer(await directArchiveResponse.arrayBuffer());
+            if (discoveredArchive.id !== dungeonId) throw new Error("[XANADU] XMAP archive ID does not match its filename.");
+            manifest = Object.freeze({ id: discoveredArchive.id, floorCount: discoveredArchive.floorCount, xmap: dungeonId + ".xmap" });
+        } else if (directArchiveResponse.status === 404) {
+            const manifestUrl = new URL(`${dungeonId}.dungeon`, mapsBase);
+            const response = await fetch(manifestUrl);
+            if (!response.ok) throw new Error(`[XANADU] Dungeon "${dungeonId}" could not be loaded from the configured map source (HTTP ${response.status}).`);
+            manifest = state.builder.parseDungeonManifestText(await response.text());
+            if (manifest.id !== dungeonId) throw new Error("[XANADU] Dungeon manifest ID does not match its filename.");
+        } else {
+            throw new Error(`[XANADU] XMAP archive "${dungeonId}" could not be loaded from the configured map source (HTTP ${directArchiveResponse.status}).`);
+        }
     }
-    const manifestUrl = new URL(`./MAPS/${dungeonId}.dungeon`, import.meta.url);
+    const manifestUrl = new URL(`${dungeonId}.dungeon`, mapsBase);
 
     if (manifest.xmap) {
-        const archiveUrl = new URL(`./MAPS/${manifest.xmap}`, import.meta.url);
+        archiveUrl = new URL(manifest.xmap, mapsBase);
         const archive = discoveredArchive || await (async () => {
             const archiveResponse = await fetch(archiveUrl);
             if (!archiveResponse.ok) throw new Error(`[XANADU] XMAP archive "${manifest.xmap}" could not be loaded (HTTP ${archiveResponse.status}).`);
@@ -406,7 +417,8 @@ async function loadDungeon(dungeonId) {
 
     let floors = await Promise.all(manifest.floors.map(async floor => {
         const map = await loadMap(floor.mapId, {
-            sidecarFormat: floor.sidecarFormat
+            sidecarFormat: floor.sidecarFormat,
+            mapSourceBase: mapsBase.href
         });
         return Object.freeze({
             ...map,
