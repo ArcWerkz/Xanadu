@@ -206,6 +206,7 @@ import { MarchingCubes } from "three/addons/objects/MarchingCubes.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 let manifoldWasmPromise=null;
 let meshBVHModule=null;
+let fusionWasmKernelPromise=null;
 let YOMA_GENERATOR=null;
 let getAllYomaDefinitions=null;
 const $=id=>document.getElementById(id);
@@ -1107,6 +1108,52 @@ async function buildSolidMeshUnion(){
   button.disabled=false;button.textContent="Solid Union";
  }
 }
+async function loadFusionWasmKernel(){
+ if(!fusionWasmKernelPromise)fusionWasmKernelPromise=(async()=>{
+  const wabtModule=await import("https://esm.sh/wabt@1.0.37");
+  const wabt=await (wabtModule.default||wabtModule)();
+  const wat=`(module
+   (memory (export "memory") 1)
+   (func (export "combine") (param $ptr i32) (param $vox i32) (param $src i32) (param $blend f32)
+    (local $i i32) (local $j i32) (local $base i32)
+    (local $a f32) (local $b f32) (local $d f32) (local $h f32)
+    (local.set $i (i32.const 0))
+    (block $done
+     (loop $voxel
+      (br_if $done (i32.ge_u (local.get $i) (local.get $vox)))
+      (local.set $base (i32.mul (i32.mul (local.get $i) (local.get $src)) (i32.const 4)))
+      (local.set $a (f32.load (i32.add (local.get $ptr) (local.get $base))))
+      (local.set $j (i32.const 1))
+      (block $sourcesDone
+       (loop $source
+        (br_if $sourcesDone (i32.ge_u (local.get $j) (local.get $src)))
+        (local.set $b (f32.load (i32.add (i32.add (local.get $ptr) (local.get $base)) (i32.mul (local.get $j) (i32.const 4)))))
+        (if (f32.gt (local.get $blend) (f32.const 0))
+         (then
+          (local.set $d (f32.abs (f32.sub (local.get $a) (local.get $b))))
+          (local.set $h (f32.div (f32.max (f32.sub (local.get $blend) (local.get $d)) (f32.const 0)) (local.get $blend)))
+          (local.set $a (f32.sub (f32.min (local.get $a) (local.get $b)) (f32.mul (f32.mul (local.get $h) (local.get $h)) (f32.mul (local.get $blend) (f32.const 0.25)))))
+         )
+         (else (local.set $a (f32.min (local.get $a) (local.get $b))))
+        )
+        (local.set $j (i32.add (local.get $j) (i32.const 1)))
+        (br $source)
+       )
+      )
+      (f32.store (i32.add (i32.add (local.get $ptr) (i32.mul (local.get $vox) (i32.mul (local.get $src) (i32.const 4)))) (i32.mul (local.get $i) (i32.const 4))) (local.get $a))
+      (local.set $i (i32.add (local.get $i) (i32.const 1)))
+      (br $voxel)
+     )
+    )
+   )
+  )`;
+  const parsed=wabt.parseWat("xanadu-fusion.wat",wat);const binary=parsed.toBinary({});parsed.destroy();
+  const result=await WebAssembly.instantiate(binary.buffer);
+  const {memory,combine}=result.instance.exports;
+  return {memory,combine};
+ })().catch(error=>{fusionWasmKernelPromise=null;throw error;});
+ return fusionWasmKernelPromise;
+}
 async function buildMarchingCubesFusion(){
  const button=$("fuse-volumes");if(button.disabled)return;
  const sources=[...constructionGroup.children,...(metaGroup?.children||[]),...metaCurveFeatureMeshes].filter(object=>object.isMesh);
@@ -1164,34 +1211,42 @@ async function buildMarchingCubesFusion(){
   field=new MarchingCubes(resolution,material,false,false,maxPolyCount);
   field.name="BVH_SIGNED_DISTANCE_FUSION";field.userData.isFusedSculptSurface=true;
   field.position.copy(rigGroup.worldToLocal(center.clone()));field.scale.setScalar(span*.5);field.isolation=0;field.reset();
+  $("status").textContent="Organic Fuse: initializing WASM distance-field combiner…";
+  const wasmKernel=await loadFusionWasmKernel();
   const samplePoint=new THREE.Vector3(),delta=new THREE.Vector3();
-  const smoothMin=(a,b,k)=>{
-   if(k<=1e-8)return Math.min(a,b);
-   const h=Math.max(k-Math.abs(a-b),0)/k;
-   return Math.min(a,b)-h*h*k*.25;
-  };
-  const size=field.size,half=field.halfsize;
+  const size=field.size,half=field.halfsize,planeVoxels=(size-2)*(size-2),sourceCount=bvhSources.length;
+  const inputBytes=planeVoxels*sourceCount*4,outputBytes=planeVoxels*4,totalBytes=inputBytes+outputBytes;
+  const requiredPages=Math.ceil(totalBytes/65536);
+  if(wasmKernel.memory.buffer.byteLength/65536<requiredPages)wasmKernel.memory.grow(requiredPages-wasmKernel.memory.buffer.byteLength/65536);
+  const wasmInput=new Float32Array(wasmKernel.memory.buffer,0,planeVoxels*sourceCount);
+  const wasmOutputOffset=inputBytes;
   for(let z=1;z<size-1;z++){
-   if(z%2===0){$("status").textContent="Organic Fuse: sampling mesh distance field "+Math.round(z/(size-2)*100)+"%…";await new Promise(resolve=>requestAnimationFrame(resolve));}
+   if(z%2===0){$("status").textContent="Organic Fuse: BVH sampling "+Math.round(z/(size-2)*100)+"% · WASM blending…";await new Promise(resolve=>requestAnimationFrame(resolve));}
    const wz=center.z+((z-half)/half)*(span*.5);
+   let voxel=0;
    for(let y=1;y<size-1;y++){
     const wy=center.y+((y-half)/half)*(span*.5);
-    for(let x=1;x<size-1;x++){
+    for(let x=1;x<size-1;x++,voxel++){
      samplePoint.set(center.x+((x-half)/half)*(span*.5),wy,wz);
-     let unionDistance=Infinity;
-     for(const source of bvhSources){
-      if(unionDistance!==Infinity){const boxDistance=source.bounds.distanceToPoint(samplePoint);if(boxDistance>0&&boxDistance>Math.max(0,unionDistance+blendDistance))continue;}
+     const base=voxel*sourceCount;
+     for(let sourceIndex=0;sourceIndex<sourceCount;sourceIndex++){
+      const source=bvhSources[sourceIndex];
       const hit=source.tree.closestPointToPoint(samplePoint,source.target);
-      if(!hit)continue;
-      const face=Math.max(0,Math.min(source.faceNormals.length/3-1,source.target.faceIndex))*3;
-      delta.subVectors(samplePoint,source.target.point);
-      const side=delta.x*source.faceNormals[face]+delta.y*source.faceNormals[face+1]+delta.z*source.faceNormals[face+2];
-      const signedDistance=(side<0?-1:1)*source.target.distance;
-      unionDistance=unionDistance===Infinity?signedDistance:smoothMin(unionDistance,signedDistance,blendDistance);
+      let signedDistance=span;
+      if(hit){
+       const face=Math.max(0,Math.min(source.faceNormals.length/3-1,source.target.faceIndex))*3;
+       delta.subVectors(samplePoint,source.target.point);
+       const side=delta.x*source.faceNormals[face]+delta.y*source.faceNormals[face+1]+delta.z*source.faceNormals[face+2];
+       signedDistance=(side<0?-1:1)*source.target.distance;
+      }
+      wasmInput[base+sourceIndex]=signedDistance;
      }
-     field.field[z*field.size2+y*size+x]=unionDistance===Infinity?span:-unionDistance;
     }
    }
+   wasmKernel.combine(0,planeVoxels,sourceCount,blendDistance);
+   const wasmOutput=new Float32Array(wasmKernel.memory.buffer,wasmOutputOffset,planeVoxels);
+   voxel=0;
+   for(let y=1;y<size-1;y++)for(let x=1;x<size-1;x++,voxel++)field.field[z*field.size2+y*size+x]=-wasmOutput[voxel];
   }
   field.update();
   if(field.count<3)throw new Error("No surface was generated. Check source mesh winding and bounds.");
@@ -1205,7 +1260,7 @@ async function buildMarchingCubesFusion(){
   if(!closed)throw new Error("Generated surface failed the closed-edge check ("+topology.boundary+" boundary, "+topology.nonManifold+" non-manifold, "+topology.winding+" winding-conflict edges). Source meshes were left visible and the previous result was preserved.");
   field.geometry.dispose();field.geometry=outputGeometry;outputGeometry=null;
   autoUnwrapMesh(field);
-  field.userData.isIndexedSolidSurface=true;field.userData.fusionTopology={...topology,resolution,blendDistance,method:"three-mesh-bvh signed distance + smooth minimum"};
+  field.userData.isIndexedSolidSurface=true;field.userData.fusionTopology={...topology,resolution,blendDistance,method:"three-mesh-bvh signed distance + WASM smooth-min kernel"};
   let nextGroup=fusionGroup;
   if(!nextGroup){nextGroup=new THREE.Group();nextGroup.name="FUSED_SURFACE";rigGroup.add(nextGroup);}
   const sourceVisibility=nextGroup.userData.sourceVisibility instanceof Map?nextGroup.userData.sourceVisibility:new Map();
@@ -1217,8 +1272,8 @@ async function buildMarchingCubesFusion(){
   $("clay-layer-add").disabled=false;$("sculpt-curve-toggle").disabled=false;proxyBuilt=true;$("clear-fusion").disabled=false;
   const vertices=field.geometry.getAttribute("position").count,faces=field.geometry.index?field.geometry.index.count/3:vertices/3;
   $("model-meta").textContent=sources.length+" source meshes · closed BVH fused surface";
-  $("summary").textContent="Organic Fuse sampled the actual source triangles using three-mesh-bvh, combined their signed distance fields with a "+blendDistance.toFixed(2)+" world-unit smooth transition, and generated "+vertices+" shared vertices / "+Math.round(faces)+" triangles at grid precision "+resolution+". The result passed the closed-edge check (0 boundary and 0 non-manifold edges). Source meshes remain editable and are hidden until Clear.";
-  $("status").textContent="Organic Fuse complete: mesh-derived surface passed the closed-edge check. Blend distance and grid precision are independent controls.";
+  $("summary").textContent="Organic Fuse sampled the actual source triangles using three-mesh-bvh and combined their signed distance fields in a WebAssembly smooth-min kernel with a "+blendDistance.toFixed(2)+" world-unit smooth transition, and generated "+vertices+" shared vertices / "+Math.round(faces)+" triangles at grid precision "+resolution+". The result passed the closed-edge check (0 boundary and 0 non-manifold edges). Source meshes remain editable and are hidden until Clear.";
+  $("status").textContent="Organic Fuse complete: BVH mesh sampling and WASM field blending produced a surface that passed the closed-edge check. Blend distance and grid precision are independent controls.";
  }catch(error){
   console.error("Organic Fuse failed",error);
   if(field?.parent!==fusionGroup&&field?.geometry)field.geometry.dispose();
