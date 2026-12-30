@@ -648,18 +648,18 @@ function moveSelectedStructure(event){
   const p=pointerCell(event);
   if(selectDrag.kind==="edge"){
     const oldKey=selectDrag.key,nextKey=edgeKey(p.x,p.y,p.side),value=edges.get(oldKey);if(!value||nextKey===oldKey||edges.has(nextKey))return;
-    const oldTarget="e:"+oldKey,nextTarget="e:"+nextKey,record=deceptions.get(oldTarget);snapshot();edges.delete(oldKey);edges.set(nextKey,value);deceptions.delete(oldTarget);if(record)deceptions.set(nextTarget,record);
+    const oldTarget="e:"+oldKey,nextTarget="e:"+nextKey,record=deceptions.get(oldTarget);edges.delete(oldKey);edges.set(nextKey,value);deceptions.delete(oldTarget);if(record)deceptions.set(nextTarget,record);
     selectDrag.key=nextKey;falsifierSelection={...falsifierSelection,key:nextKey,target:nextTarget,label:(value==="locked"?"Locked":"Unlocked")+" door edge at "+p.x+", "+p.y+" ("+p.side+")"};render();return;
   }
   if(selectDrag.kind==="wall"){
     const oldKey=selectDrag.key,nextKey=p.x+","+p.y,value=walls.get(oldKey);if(!value||value.kind==="segment"||nextKey===oldKey||walls.has(nextKey))return;
-    const oldTarget="w:"+oldKey,nextTarget="w:"+nextKey,record=deceptions.get(oldTarget);snapshot();walls.delete(oldKey);walls.set(nextKey,value);deceptions.delete(oldTarget);if(record)deceptions.set(nextTarget,record);
+    const oldTarget="w:"+oldKey,nextTarget="w:"+nextKey,record=deceptions.get(oldTarget);walls.delete(oldKey);walls.set(nextKey,value);deceptions.delete(oldTarget);if(record)deceptions.set(nextTarget,record);
     selectDrag.key=nextKey;falsifierSelection={...falsifierSelection,key:nextKey,target:nextTarget,label:"Wall profile at "+nextKey};render();return;
   }
   if(selectDrag.kind==="wallSegment"){
     const wall=walls.get(selectDrag.key);if(!wall||wall.kind!=="segment")return;const dx=p.x-selectDrag.startCell.x,dz=p.y-selectDrag.startCell.y;if(!dx&&!dz)return;
     const next={...wall,x1:wall.x1+dx,z1:wall.z1+dz,x2:wall.x2+dx,z2:wall.z2+dz};if([next.x1,next.x2].some(x=>x<-.5||x>width-.5)||[next.z1,next.z2].some(z=>z<-.5||z>height-.5))return;
-    const oldTarget="ws:"+[wall.x1,wall.z1,wall.x2,wall.z2].join(","),nextTarget="ws:"+[next.x1,next.z1,next.x2,next.z2].join(","),record=deceptions.get(oldTarget);snapshot();walls.set(selectDrag.key,next);deceptions.delete(oldTarget);if(record)deceptions.set(nextTarget,record);
+    const oldTarget="ws:"+[wall.x1,wall.z1,wall.x2,wall.z2].join(","),nextTarget="ws:"+[next.x1,next.z1,next.x2,next.z2].join(","),record=deceptions.get(oldTarget);walls.set(selectDrag.key,next);deceptions.delete(oldTarget);if(record)deceptions.set(nextTarget,record);
     selectDrag.startCell={x:p.x,z:p.y};falsifierSelection={...falsifierSelection,target:nextTarget,label:"Smart Trace wall segment"};render();
   }
 }
