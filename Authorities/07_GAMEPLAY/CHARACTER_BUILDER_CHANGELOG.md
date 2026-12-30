@@ -18,4 +18,5 @@
 - Added descriptive custom Companion drafts without executable mechanics.
 - Added strict schema validation, JSON and gzip `.xchar` import/export, and schema regression tests.
 - Added `CHARACTER_CARD_SCHEMA.mjs` and `CHARACTER_CARD_SCHEMA.test.mjs`.
+- Added a dedicated Data/Hero CI workflow; run **7** passed all 9 schema tests and the Chromium JSON / gzip .xchar round-trip test.
 - Runtime integration remains unimplemented; `runtimeReady` remains false.
