@@ -1,3 +1,10 @@
+## 2026-12-30 — Align Designer modules and restore XMAP backdrops
+
+- Updated the Designer's runtime World Instance and Map Snapshot Cache dynamic imports to resolve sibling modules from the published Designer directory rather than fixed historical commits. This prevents the Designer from mixing current parser/editor code with stale runtime implementations.
+- Fixed XMAP floor reconstruction to retain parsed backdrop records. Backdrop records were serialized and parsed correctly but dropped from the decoded floor object; BMP plus sidecar loading already retained them.
+- Optional/unknown backdrop geometry remains nullable and warning-only; malformed coordinates and duplicate backdrop tiles remain validation errors.
+- Source inspection only; browser module loading, rendering, and XMAP round-trip tests remain outstanding.
+
 ## 2026-12-29 — Move deceptive state editing into object properties
 
 - Replaced the Falsifier-labelled property section with object-owned state controls in the Properties panel. Selection mode now targets placed props/room markers, backdrop anchors, Player Position / Battle Player / Preview Player markers, transitions, door-edge runs, and wall profiles/segments.
