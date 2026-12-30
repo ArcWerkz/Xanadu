@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.7.14";
+const DUNGEON_BUILDER_VERSION = "1.7.15";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -347,9 +347,28 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
             else if(target.startsWith("ws:")){const coords=target.slice(3).split(",").map(Number);if(coords.length!==4||!coords.every(Number.isFinite)||!walls.some(wall=>wall.kind==="segment"&&[wall.x1,wall.z1,wall.x2,wall.z2].every((value,i)=>Math.abs(value-coords[i])<0.0001)))throw new TypeError("[XANADU] False Wall must target an authored Smart Trace segment.");}
             else throw new TypeError("[XANADU] Invalid False Wall target.");
         }
-        return Object.freeze({ target, state: entry.state });
+        let candleRequirements = null;
+        if (entry.state === "falseDoor" && entry.candleRequirements != null) {
+            const requirements = entry.candleRequirements;
+            if (!requirements || !["all", "sequence"].includes(requirements.mode) || !Array.isArray(requirements.candles) || requirements.candles.length === 0) throw new TypeError("[XANADU] False Door candle requirements must declare mode 'all' or 'sequence' and at least one candle target.");
+            const seenCandles = new Set();
+            for (const candleTarget of requirements.candles) {
+                if (typeof candleTarget !== "string" || !candleTarget.startsWith("p:") || seenCandles.has(candleTarget)) throw new TypeError("[XANADU] False Door candle requirements contain an invalid or duplicate candle target.");
+                if (!deceptions.some(candidate => candidate.state === "falseCandle" && candidate.target === candleTarget)) throw new TypeError("[XANADU] False Door candle requirements must reference an authored False Candle.");
+                seenCandles.add(candleTarget);
+            }
+            candleRequirements = Object.freeze({ mode: requirements.mode, candles: Object.freeze([...requirements.candles]) });
+        } else if (entry.candleRequirements != null) throw new TypeError("[XANADU] Candle requirements are valid only on False Door states.");
+        return Object.freeze({ target, state: entry.state, ...(candleRequirements ? { candleRequirements } : {}) });
     });
     if (new Set(deceptions.map(entry=>entry.target)).size !== deceptions.length) throw new Error("[XANADU] Duplicate deceptive object target.");
+    const candleOwners = new Map();
+    for (const door of deceptions.filter(entry => entry.state === "falseDoor" && entry.candleRequirements)) {
+        for (const candleTarget of door.candleRequirements.candles) {
+            if (candleOwners.has(candleTarget)) throw new Error("[XANADU] Each False Candle may be linked to only one False Door.");
+            candleOwners.set(candleTarget, door.target);
+        }
+    }
     const transitions = data.transitions == null ? [] : data.transitions;
     if (!Array.isArray(transitions)) {
         throw new TypeError("[XANADU] Dungeon transitions must be an array when provided.");
