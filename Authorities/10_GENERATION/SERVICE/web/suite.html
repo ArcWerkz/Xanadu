@@ -148,7 +148,8 @@ function applyInterpretedProfile(){
  model.userData.referenceProfileApplied=true;model.userData.referenceProfile={...p,palette:referencePalette};const box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),span=Math.max(size.x,size.y,size.z,.5);camera.position.set(span*1.8,span*1.35,span*2.3);controls.target.copy(center);controls.update();
  $("model-meta").textContent="Kappa · reference-shaped variant";$("summary").textContent="Reference profile changed the existing Kappa builder's body mass, shell, head and limb proportions. Sampled subject color subtly influences skin/belly. Local 2D silhouette/palette heuristic only; no semantic anatomical recognition. Canonical roster and combat data remain unchanged.";$("status").textContent="Reference-driven geometry applied. Export GLB to preserve the variant.";
 }
-\nfunction applyHorrorKappa(){
+
+function applyHorrorKappa(){
  if(currentProceduralId!=="kappa")throw new Error("Load the canonical Kappa first.");
  const model=rigGroup.children[0];if(!model)throw new Error("Kappa model is not loaded.");if(model.userData.horrorKappaApplied)throw new Error("Horror treatment is already applied. Reload the canonical Kappa to start over.");
  const darkSkin=new THREE.MeshPhysicalMaterial({color:0x263b2a,roughness:.2,metalness:.02,clearcoat:.9,clearcoatRoughness:.12});
