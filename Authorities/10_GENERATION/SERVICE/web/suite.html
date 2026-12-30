@@ -112,7 +112,7 @@ function init3D(){
 }
 function clearRigGroup(){
  if(selectedPrimitive){transformControls.detach();selectedPrimitive=null;$("delete-primitive").disabled=true;}
- clearVertexHandles();vertexEditMode=false;$("vertex-edit").classList.remove("active");$("vertex-edit").disabled=true;$("smooth-mesh").disabled=true;
+ clearVertexHandles();vertexEditMode=false;$("vertex-edit").classList.remove("active");$("edge-edit").classList.remove("active");$("face-edit").classList.remove("active");$("vertex-edit").disabled=true;$("edge-edit").disabled=true;$("face-edit").disabled=true;$("smooth-mesh").disabled=true;
  for(const child of [...rigGroup.children]){if(child===constructionGroup)continue;child.traverse(object=>{
   if(object.geometry)object.geometry.dispose();
   if(object.material){const materials=Array.isArray(object.material)?object.material:[object.material];materials.forEach(material=>material.dispose())}
