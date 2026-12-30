@@ -433,3 +433,8 @@ This is read-only diagnostics. It does not replace the internal map parser, chan
 ### Map-source URL audit correction
 
 The selected MAP_SOURCE_REF now governs the dungeon manifest (.dungeon) fetch as well as the catalogue, BMP/sidecar, XMAP manifest, and XMAP archive fetches. The prior relative import.meta.url manifest path would have bypassed the selected Designer MAPS source; it has been replaced with a URL resolved against MAPS_RAW_BASE. CORE_ENTRY remains 1.9.203.
+
+
+### XMAP archive filename and identity contract
+
+XMAP discovery accepts descriptive filenames made of two or more alphanumeric segments separated by hyphens and ending in `.xmap` (for example, `mapsize-test.xmap` or `prison-tester1-map.xmap`). The filename is an archive label and is not required to equal the dungeon ID stored in `dungeon.json`. CORE parses the archive and uses its validated internal payload ID as the authoritative dungeon identity. A second archive declaring the same internal ID is rejected; floor IDs continue through the normal map-ledger collision checks.
