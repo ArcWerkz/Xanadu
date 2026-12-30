@@ -9,7 +9,7 @@
 ## 2026-12-29 — False Wall canvas feedback
 
 - Added visible False Wall feedback for authored wall profiles and Smart Trace segments. Profile walls use the existing wall-highlight renderer; Smart Trace segments receive a highlighted line overlay.
-- This is a presentation correction only. It does not change Falsifier selection, object-owned properties, or map serialization. No Authority version changed.
+- This is a presentation correction only; the same pass later integrated deceptive state editing into the selected-object Properties panel. No Authority version changed.
 - Source inspection only; no browser visual/interaction test was performed.
 
 ## 2026-12-29 — Authored False Door candle requirements and runtime sequence handling
@@ -17,7 +17,7 @@
 - Dungeon Builder advanced from **1.7.14** to **1.7.15**. False Door deception records may now own `candleRequirements: { mode: "all" | "sequence", candles: ["p:x,z,center,,candle", ...] }`.
 - Builder validates that linked targets are authored False Candles, rejects duplicate candle references within a door, and rejects a candle linked to more than one door.
 - CORE now consumes explicit door-owned links; proximity association and random requirement selection are removed. `all` mode accepts any activation order. `sequence` mode requires the listed order; an out-of-order activation clears the linked progress and visibly relights all linked candles.
-- Runtime links are still data-only until the Designer exposes authoring controls and preserves the new property through its JSON, mapdata, and XMAP workflows. The Falsifier UI has not yet been replaced, and general object-owned property editing/selection remains outstanding.
+- The Designer now exposes door-owned candle links in Object state properties and preserves them through mapdata/XMAP export and import. Selection mode supports placement, door-edge, wall-profile, and Smart Trace selection; movement and erasure carry or remove the associated state. Broader inspection/editing of every specialized object property remains outstanding.
 - World Instance **1.7.50** and World Authority **1.16.5** provide the relight operation used by sequence reset.
 - Source inspection only; no browser or gameplay test was performed.
 
