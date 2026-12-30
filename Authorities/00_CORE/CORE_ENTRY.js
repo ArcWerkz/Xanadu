@@ -1270,15 +1270,18 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     }
 
     const mapIds = new Set();
-    const entries = catalogueMaps.filter(record =>
-        record &&
-        typeof record.id === "string" &&
-        /^[A-Za-z0-9_-]+$/.test(record.id) &&
-        !mapIds.has(record.id) &&
-        ["auto", "mapdata", "objects", "none"].includes(record.sidecarFormat) &&
-        (record.dungeonId === null || typeof record.dungeonId === "string")
-    ).map(record => {
+    const entries = catalogueMaps.filter(record => {
+        if (
+            !record ||
+            typeof record.id !== "string" ||
+            !/^[A-Za-z0-9_-]+$/.test(record.id) ||
+            mapIds.has(record.id) ||
+            !["auto", "mapdata", "objects", "none"].includes(record.sidecarFormat) ||
+            !(record.dungeonId === null || typeof record.dungeonId === "string")
+        ) return false;
         mapIds.add(record.id);
+        return true;
+    }).map(record => {
         return Object.freeze({
             id: record.id,
             bmp: new URL(record.id + ".bmp", MAPS_RAW_BASE).href,
