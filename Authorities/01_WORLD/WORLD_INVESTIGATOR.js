@@ -179,7 +179,7 @@ export function installWorldInvestigator({ worldAuthority, gameStateAuthority = 
     
     function assetRecords() {
         const keys = ["mapLedger", "mapCatalogue", "worldMap", "xmapArchives"];
-        return keys.map(key => {
+        const records = keys.map(key => {
             let value = null, error = null;
             try { value = runtime?.getAsset?.(key) ?? null; } catch (e) { error = e.message; }
             if (value == null) return { key, value: null, error: error || "Not registered" };
@@ -191,6 +191,12 @@ export function installWorldInvestigator({ worldAuthority, gameStateAuthority = 
             if (key === "worldMap") Object.assign(summary, { id: value.id, format: value.format, width: value.width, height: value.height, tiles: value.tiles?.length, placements: value.placements?.length, transitions: value.transitions?.length, sourceUrl: value.sourceUrl || value.bmpSource || null });
             return { key, value, summary };
         });
+        let materialAuthority = null;
+        try { materialAuthority = geometryAuthority?.getMaterialAuthority?.() || geometryAuthority?.getSystems?.().materialAuthority || null; } catch {}
+        const materialStatus = materialAuthority?.getStatus?.() || null;
+        const materialProfiles = materialAuthority?.getProfiles?.() || [];
+        records.push({ key: "materialProfiles", summary: { type: "Material Authority registry", count: materialProfiles.length, profiles: materialProfiles.map(profile => ({ id: profile.id, name: profile.name, category: profile.category })) , status: materialStatus } });
+        return records;
     }
     function refreshAssets() {
         assetList.replaceChildren();
