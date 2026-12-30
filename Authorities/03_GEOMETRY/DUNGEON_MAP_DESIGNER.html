@@ -177,6 +177,7 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
             <option value="sequence">Sequence · authored order</option>
           </select>
         </label>
+        <p id="falseDoorSequenceHelp" class="propertyNote">In Sequence mode, select candles in the required activation order. Uncheck and recheck to change their order.</p>
         <div id="falseDoorCandleList" class="propertyNote">Select the candles that unlock this door.</div>
       </div>
       <div class="panelActions">
@@ -477,6 +478,7 @@ function renderObjectProperties(){
   const showCandleSettings=!!selection&&selection.kind==="edge"&&state==="falseDoor";
   if(candlePanel)candlePanel.hidden=!showCandleSettings;
   if(modeSelect){modeSelect.value=requirements.mode||"all";modeSelect.disabled=!showCandleSettings;}
+  const sequenceHelp=document.getElementById("falseDoorSequenceHelp");if(sequenceHelp)sequenceHelp.hidden=requirements.mode!=="sequence"||!showCandleSettings;
   if(candleList){
     candleList.replaceChildren();
     const candles=[...deceptions.entries()].filter(([target,value])=>deceptionState(value)==="falseCandle"&&target.startsWith("p:"));
@@ -486,7 +488,8 @@ function renderObjectProperties(){
       const owner=[...deceptions.entries()].find(([otherTarget,value])=>otherTarget!==selection?.target&&value?.candleRequirements?.candles?.includes(target));
       check.type="checkbox";check.checked=(requirements.candles||[]).includes(target);check.disabled=!showCandleSettings||!!owner;
       check.addEventListener("change",()=>{if(!selection||!showCandleSettings||owner)return;snapshot();const current=deceptions.get(selection.target)||{state:"falseDoor"};const next=new Set(current.candleRequirements?.candles||[]);if(check.checked)next.add(target);else next.delete(target);deceptions.set(selection.target,next.size?{state:"falseDoor",candleRequirements:{mode:modeSelect.value,candles:[...next]}}:"falseDoor");render();});
-      labelNode.append(check,document.createTextNode(" Candle · "+key.replaceAll(",",", ")+(owner?" · linked to another door":"")));candleList.appendChild(labelNode);
+      const sequenceIndex=(requirements.candles||[]).indexOf(target),orderLabel=requirements.mode==="sequence"&&sequenceIndex>=0?(sequenceIndex+1)+". ":"";
+      labelNode.append(check,document.createTextNode(" "+orderLabel+"Candle · "+key.replaceAll(",",", ")+(owner?" · linked to another door":"")));candleList.appendChild(labelNode);
     }
   }
 }
