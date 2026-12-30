@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-30T13:11:59.979Z",
+  "generatedAt": "2026-12-30T13:31:48.715Z",
   "branches": {
     "Data/Hero": {
       "commit": "2c519ad7ec6060a1081eab5c119cb62f7cbc9c24",
@@ -32,9 +32,9 @@
       ]
     },
     "Designer/map-suite": {
-      "commit": "a273c65a64df99ac8bf913ee029d287350632b8d",
+      "commit": "ae417bc07efe044a92886e03970071a3892f0897",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "a273c65a64df99ac8bf913ee029d287350632b8d",
+      "mapSourceCommit": "ae417bc07efe044a92886e03970071a3892f0897",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "backdrop-test.xmap",
@@ -63,9 +63,9 @@
       ]
     },
     "Performance/garbage-collection": {
-      "commit": "b93999976f088490d3749209200d041bd8d51c18",
+      "commit": "7220c0ea721b6a59c8dd505da1abca94a7e6814a",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "a273c65a64df99ac8bf913ee029d287350632b8d",
+      "mapSourceCommit": "ae417bc07efe044a92886e03970071a3892f0897",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "backdrop-test.xmap",
