@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.7.15";
+const DUNGEON_BUILDER_VERSION = "1.7.16";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -181,6 +181,14 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
     if (data.walls != null && !Array.isArray(data.walls)) throw new TypeError("[XANADU] Dungeon object sidecar walls must be an array.");
     if (data.backdrops != null && !Array.isArray(data.backdrops)) throw new TypeError("[XANADU] Dungeon object sidecar backdrops must be an array.");
     const wallProfiles = new Set(["slash", "backslash", "leftBracket", "rightBracket"]);
+    const roomBounds = (Array.isArray(data.roomBounds) ? data.roomBounds : []).map((room, index) => {
+        if (!room || ![room.x1, room.z1, room.x2, room.z2].every(Number.isInteger) || room.x1 < 0 || room.z1 < 0 || room.x2 < 0 || room.z2 < 0 || room.x1 >= mapWidth || room.x2 >= mapWidth || room.z1 >= mapHeight || room.z2 >= mapHeight || room.x1 === room.x2 || room.z1 === room.z2) throw new Error(`[XANADU] Invalid room bounding box at entry ${index}.`);
+        return Object.freeze({ x1: Math.min(room.x1, room.x2), z1: Math.min(room.z1, room.z2), x2: Math.max(room.x1, room.x2), z2: Math.max(room.z1, room.z2) });
+    });
+    for (let index = 0; index < roomBounds.length; index++) for (let other = index + 1; other < roomBounds.length; other++) {
+        const a = roomBounds[index], b = roomBounds[other];
+        if (a.x1 <= b.x2 && a.x2 >= b.x1 && a.z1 <= b.z2 && a.z2 >= b.z1) throw new Error("[XANADU] Authored room bounding boxes cannot overlap.");
+    }
     const walls = (Array.isArray(data.walls) ? data.walls : []).map((wall, index) => {
         if (wall?.kind === "segment") {
             const coordinates = [wall.x1, wall.z1, wall.x2, wall.z2];
@@ -429,6 +437,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
     return Object.freeze({
         placements: Object.freeze(placements),
         walls: Object.freeze(walls),
+        roomBounds: Object.freeze(roomBounds),
         deceptions: Object.freeze(deceptions),
         backdrops: Object.freeze(normalizedBackdrops),
         startPosition,
@@ -782,7 +791,7 @@ function parseMapDataText(text, mapTiles = null, mapEdges = []) {
     if (typeof text !== "string") throw new TypeError("[XANADU] Map data must be plain text.");
     const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#"));
     if (lines.shift() !== "XANADU_MAPDATA_V1") throw new TypeError("[XANADU] Unsupported mapdata header.");
-    const values = new Map(), placements = [], transitions = [], walls = [], deceptions = [], candleRequirementItems = [], backdrops = [];
+    const values = new Map(), placements = [], transitions = [], walls = [], roomBounds = [], deceptions = [], candleRequirementItems = [], backdrops = [];
     let startPosition = null, battlePosition = null, previewPosition = null, role = "dungeon", roleSeen = false, battleFloorSize = "free", battleFloorSizeSeen = false, battleFloorType = "battleRoom", battleFloorTypeSeen = false;
     for (const line of lines) {
         const split = line.indexOf("=");
@@ -833,6 +842,10 @@ function parseMapDataText(text, mapTiles = null, mapEdges = []) {
             const parts = value.split("|");
             if (parts.length !== 3) throw new Error("[XANADU] Wall record requires x|z|profile.");
             walls.push({ x: Number(parts[0]), z: Number(parts[1]), profile: parts[2] });
+        } else if (key === "roomBounds") {
+            const parts = value.split("|");
+            if (parts.length !== 4) throw new Error("[XANADU] Room bounding box record requires x1|z1|x2|z2.");
+            roomBounds.push({ x1: Number(parts[0]), z1: Number(parts[1]), x2: Number(parts[2]), z2: Number(parts[3]) });
         } else if (key === "wallSegment") {
             const parts = value.split("|");
             if (parts.length !== 4) throw new Error("[XANADU] Wall segment record requires x1|z1|x2|z2 finite map-boundary coordinates.");
@@ -868,7 +881,7 @@ function parseMapDataText(text, mapTiles = null, mapEdges = []) {
     }
     const legacy = parseMapObjectData({
         format: "XANADU_DUNGEON_OBJECTS_V1", width, height,
-        placements, walls, deceptions, backdrops, startPosition,
+        placements, walls, roomBounds, deceptions, backdrops, startPosition,
         voidSettings: {
             voidDepth: values.has("voidDepth") ? Number(values.get("voidDepth")) : undefined,
             voidEdgeThickness: values.has("voidEdgeThickness") ? Number(values.get("voidEdgeThickness")) : undefined,
@@ -923,7 +936,7 @@ function parseMapDataText(text, mapTiles = null, mapEdges = []) {
     }
     return Object.freeze({
         format: "XANADU_MAPDATA_V1", width, height, role, battleFloorSize, battleFloorType, battlePosition: battlePosition ? Object.freeze(battlePosition) : null, previewPosition: previewPosition ? Object.freeze(previewPosition) : null,
-        placements: legacy.placements, walls: legacy.walls, deceptions: legacy.deceptions, backdrops: legacy.backdrops, startPosition: legacy.startPosition,
+        placements: legacy.placements, walls: legacy.walls, roomBounds: legacy.roomBounds, deceptions: legacy.deceptions, backdrops: legacy.backdrops, startPosition: legacy.startPosition,
         transitions: Object.freeze(transitions),
         voidSettings: legacy.voidSettings,
         wallHeight: legacy.wallHeight
