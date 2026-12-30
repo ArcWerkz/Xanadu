@@ -522,15 +522,25 @@ $("texture-tab").addEventListener("click",()=>{$("texture-panel").open=!$("textu
 function initToolboxDock(){
  const dock=document.querySelector(".toolbar>.tabs");
  if(!dock)return;
+ // Bring both floating authoring panels into the same dock row as the tool modules.
+ [ $("source-panel"), $("texture-panel") ].forEach(panel=>{
+  if(!panel)return;
+  panel.classList.add("dock-panel");
+  dock.appendChild(panel);
+  const grip=document.createElement("span");
+  grip.className="dock-panel-grip";grip.textContent="⠿";grip.draggable=true;grip.tabIndex=0;grip.setAttribute("role","button");
+  grip.setAttribute("aria-label","Drag to rearrange "+(panel.id==="source-panel"?"Creature Source":"Material and Texture"));
+  panel.querySelector("summary").prepend(grip);
+ });
  let dragged=null;
- const blocks=[...dock.querySelectorAll(".toolbox")];
+ const blocks=[...dock.querySelectorAll(".toolbox,.dock-panel")];
  blocks.forEach(block=>{
-  const grip=block.querySelector(".toolbox-grip");
+  const grip=block.querySelector(".toolbox-grip,.dock-panel-grip");
   if(!grip)return;
   grip.addEventListener("dragstart",event=>{
    dragged=block;block.classList.add("dragging");
    event.dataTransfer.effectAllowed="move";
-   event.dataTransfer.setData("text/plain",block.querySelector(".toolbox-label")?.textContent||"toolbox");
+   event.dataTransfer.setData("text/plain",block.querySelector(".toolbox-label")?.textContent||block.id||"toolbox");
   });
   grip.addEventListener("dragend",()=>{
    block.classList.remove("dragging");
@@ -543,7 +553,7 @@ function initToolboxDock(){
    const sibling=event.key==="ArrowLeft"?block.previousElementSibling:block.nextElementSibling;
    if(sibling?.matches(".toolbox,.dock-panel")){
     if(event.key==="ArrowLeft")dock.insertBefore(block,sibling);else dock.insertBefore(sibling,block);
-    block.querySelector(".toolbox-grip").focus();
+    grip.focus();
    }
   });
  });
