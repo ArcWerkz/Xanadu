@@ -1,3 +1,17 @@
+# Performance sandbox map source
+
+The production game parser remains the internal Dungeon Builder parser. It supports XMAP archives and legacy BMP with `.mapdata` / `.objects.json` sidecars. CORE can read the Designer branch's MAPS folder directly without making the optional bridge part of gameplay loading.
+
+Set the CORE module URL query parameter `mapSource=Designer/map-suite` to use the Designer branch's published MAPS folder while keeping the runtime code on the current branch. Without this parameter, map source defaults to the runtime code branch. This source selection is read-only.
+
+The [Map Runtime Bridge](../MAP_RUNTIME_BRIDGE.html) is an optional developer utility. It can browse the Designer or Performance MAPS folder, import and validate a selected XMAP/BMP source, and preview it through the existing World Instance renderer. It does not author, commit, save, or rewrite maps.
+
+The in-game World Investigator is the initial diagnostic foundation. The broader developer Asset / Task / Art Inspector is a separate tool direction and must not replace the production map parser or the game's normal map-loading flow.
+
+See [Map Runtime Bridge and World Investigator Dossier](../MAP_RUNTIME_BRIDGE_DOSSIER.md).
+
+---
+
 # Performance sandbox runtime bridge
 
 The Performance branch contains a separate [Map Runtime Bridge](../MAP_RUNTIME_BRIDGE.html) at `Authorities/03_GEOMETRY/MAP_RUNTIME_BRIDGE.html`. It imports existing XMAP archives and legacy BMP plus `.mapdata` / `.objects.json` sidecars using the canonical Dungeon Builder parsers, then previews the selected floor through an isolated instance of the existing World Instance renderer. It does not author, save, or rewrite map assets. Authored map construction and source storage remain owned by `Designer/map-suite`; this branch is for import compatibility, runtime validation, diagnostics, and performance testing.
