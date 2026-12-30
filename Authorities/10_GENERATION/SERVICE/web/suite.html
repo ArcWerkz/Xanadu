@@ -313,11 +313,12 @@ function init3D(){
  host.addEventListener("dragover",event=>{const types=Array.from(event.dataTransfer?.types||[]);if(types.includes("application/x-xanadu-primitive")){event.preventDefault();event.dataTransfer.dropEffect="copy";host.classList.add("drag-target")}});
  host.addEventListener("dragleave",event=>{if(!host.contains(event.relatedTarget))host.classList.remove("drag-target")});
  host.addEventListener("drop",event=>{const kind=event.dataTransfer?.getData("application/x-xanadu-primitive");if(!["sphere","box","cylinder"].includes(kind))return;event.preventDefault();host.classList.remove("drag-target");addPrimitive(kind,event)});
- canvas.addEventListener("pointerdown",event=>{if(!sculptMode||!selectedSculptMesh)return;sculpting=true;controls.enabled=false;canvas.setPointerCapture(event.pointerId);sculptAtPointer(event,true)});
- canvas.addEventListener("pointermove",event=>{if(!sculptMode||!selectedPrimitive)return;updateSculptBrush(event);if(sculpting)sculptAtPointer(event,false)});
+ canvas.addEventListener("pointerdown",event=>{if(!sculptMode||!getActiveSculptTarget())return;sculpting=true;controls.enabled=false;canvas.setPointerCapture(event.pointerId);sculptAtPointer(event,true)});
+ canvas.addEventListener("pointermove",event=>{if(!sculptMode||!getActiveSculptTarget())return;updateSculptBrush(event);if(sculpting)sculptAtPointer(event,false)});
  canvas.addEventListener("pointerup",event=>{if(sculpting){sculpting=false;controls.enabled=true;sculptLastPoint=null;try{canvas.releasePointerCapture(event.pointerId)}catch(error){}return;}if(transformControls.dragging)return;const rect=canvas.getBoundingClientRect();selectionPointer.x=((event.clientX-rect.left)/rect.width)*2-1;selectionPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;selectionRaycaster.setFromCamera(selectionPointer,camera);
-  if(vertexEditMode){const vertexHits=selectionRaycaster.intersectObjects(vertexHandleGroup.children,false);if(vertexHits.length){selectedVertexHandle=vertexHits[0].object;selectedVertexHandle.userData.editCenter=selectedPrimitive.worldToLocal(selectedVertexHandle.position.clone());transformControls.attach(selectedVertexHandle);transformControls.setMode("translate");return;}}
-  const fusedHits=fusionGroup?selectionRaycaster.intersectObjects(fusionGroup.children,false):[];if(fusedHits.length){selectedSculptMesh=fusedHits[0].object;selectPrimitive(null);$("status").textContent="Fused surface selected for sculpting. Choose Push, Pull or Clay.";["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=false});return;}const hits=selectionRaycaster.intersectObjects(constructionGroup.children,false);if(hits.length){selectedSculptMesh=null;selectPrimitive(hits[0].object);}
+  if(vertexEditMode){const vertexTarget=getVertexEditTarget(),vertexHits=selectionRaycaster.intersectObjects(vertexHandleGroup.children,false);if(vertexTarget&&vertexHits.length){selectedVertexHandle=vertexHits[0].object;selectedVertexHandle.userData.editCenter=vertexTarget.worldToLocal(selectedVertexHandle.position.clone());transformControls.attach(selectedVertexHandle);transformControls.setMode("translate");return;}}
+  const metaHits=metaGroup?selectionRaycaster.intersectObjects(metaGroup.children,false):[];if(metaHits.length){selectPrimitive(null);selectedSculptMesh=null;selectedMetaObject=metaHits[0].object;transformControls.attach(selectedMetaObject);$("delete-primitive").disabled=false;$("meta-sculpt-mode").disabled=false;["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=false});$("status").textContent="Meta object selected. Transform it, edit its vertices, or enter Meta Sculpt mode.";updateMeshStats(selectedMetaObject);return;}
+  const fusedHits=fusionGroup?selectionRaycaster.intersectObjects(fusionGroup.children,false):[];if(fusedHits.length){selectPrimitive(null);selectedMetaObject=null;selectedSculptMesh=fusedHits[0].object;transformControls.attach(selectedSculptMesh);$("status").textContent="Fused surface selected for sculpting. Choose Push, Pull or Clay.";["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=false});return;}const hits=selectionRaycaster.intersectObjects(constructionGroup.children,false);if(hits.length){selectedSculptMesh=null;selectPrimitive(hits[0].object);}
  });
  const resize=()=>{const rect=host.getBoundingClientRect(),w=Math.max(1,Math.round(rect.width)),h=Math.max(1,Math.round(rect.height));camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(w,h,false)};
  const viewportObserver=new ResizeObserver(resize);viewportObserver.observe(host);window.addEventListener("resize",resize);resize();
@@ -360,38 +361,42 @@ function setVertexEditMode(mode){
  else{clearVertexHandles();if(selectedPrimitive)transformControls.attach(selectedPrimitive);$("status").textContent="Mesh element editing closed.";}
 }
 
+function getActiveSculptTarget(){return metaSculptMode?selectedMetaObject:selectedSculptMesh}
 function setSculptMode(mode){
  sculptMode=mode;sculpting=false;sculptLastPoint=null;
  ["push","pull","clay"].forEach(name=>$("sculpt-"+name).classList.toggle("active",name===mode));
  if(mode){
-  if(!selectedSculptMesh){sculptMode=null;["push","pull","clay"].forEach(name=>$("sculpt-"+name).classList.remove("active"));$("status").textContent="Fuse the staging primitives first, then select the fused surface to sculpt.";return;}
-  if(mode==="clay"&&selectedSculptMesh.geometry.getAttribute("position").count<1500){$("status").textContent="Clay works best at higher Fusion Resolution. Increase resolution and Fuse again.";}
+  const target=getActiveSculptTarget();
+  if(!target){sculptMode=null;["push","pull","clay"].forEach(name=>$("sculpt-"+name).classList.remove("active"));$("status").textContent="Select a fused surface, or select a meta object and enter Meta Sculpt mode.";return;}
+  if(mode==="clay"&&target.geometry.getAttribute("position").count<1500)$("status").textContent="Clay works best with a higher mesh resolution.";
   vertexEditMode=false;clearVertexHandles();transformControls.detach();sculptBrush.visible=true;
-  $("status").textContent=mode.toUpperCase()+" sculpt active. Drag across the selected surface; select the tool again to exit.";
- }else{sculptBrush.visible=false;if(selectedPrimitive)transformControls.attach(selectedPrimitive);$("status").textContent="Sculpt mode closed.";}
+  $("status").textContent=(metaSculptMode?"META ":"")+mode.toUpperCase()+" sculpt active. Drag across the selected surface; the brush cursor shows its radius.";
+ }else{sculptBrush.visible=false;const target=selectedMetaObject||selectedPrimitive||selectedSculptMesh;if(target)transformControls.attach(target);$("status").textContent="Sculpt mode closed.";}
 }
 function sculptHit(event){
+ const target=getActiveSculptTarget();if(!target)return null;
  const rect=$("scene").getBoundingClientRect();
  selectionPointer.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
  selectionRaycaster.setFromCamera(selectionPointer,camera);
- const hits=selectionRaycaster.intersectObject(selectedSculptMesh,false);return hits[0]||null;
+ const hits=selectionRaycaster.intersectObject(target,false);return hits[0]||null;
 }
 function updateSculptBrush(event){
- if(!sculptMode||!selectedPrimitive)return;
+ if(!sculptMode||!getActiveSculptTarget())return;
  const hit=sculptHit(event);if(!hit){sculptBrush.visible=false;return;}
  sculptBrush.visible=true;sculptBrush.position.copy(hit.point);
  const radius=Math.max(.03,Math.min(1.5,Number($("sculpt-radius").value)||.28));sculptBrush.scale.setScalar(radius);
 }
 function sculptAtPointer(event,first){
  const hit=sculptHit(event);if(!hit)return;updateSculptBrush(event);
- const mesh=selectedSculptMesh,geometry=mesh.geometry,position=geometry.getAttribute("position");if(!position)return;
+ const mesh=getActiveSculptTarget(),geometry=mesh.geometry,position=geometry.getAttribute("position");if(!position)return;
  const localHit=mesh.worldToLocal(hit.point.clone());
  const radius=Math.max(.03,Math.min(1.5,Number($("sculpt-radius").value)||.28));
  const strength=Math.max(.01,Math.min(1,Number($("sculpt-strength").value)||.18));
  const amount=strength*(first?1:Math.max(.25,Math.min(1,hit.point.distanceTo(sculptLastPoint||hit.point)/radius)));
- const normalAttr=geometry.getAttribute("normal"),origin=new THREE.Vector3();
+ const normalAttr=geometry.getAttribute("normal"),brushCenters=[localHit.clone()];
+ Object.entries(symmetryAxes).forEach(([axis,enabled])=>{if(enabled){const originals=[...brushCenters];originals.forEach(center=>{const mirrored=center.clone();mirrored[axis]*=-1;brushCenters.push(mirrored)})}});
  for(let i=0;i<position.count;i++){
-  const point=new THREE.Vector3().fromBufferAttribute(position,i),distance=point.distanceTo(localHit);
+  const point=new THREE.Vector3().fromBufferAttribute(position,i),distance=Math.min(...brushCenters.map(center=>point.distanceTo(center)));
   if(distance>radius*1.65)continue;
   const t=Math.max(0,1-distance/(radius*1.65)),soft=t*t*(3-2*t),core=Math.exp(-Math.pow(distance/(radius*.48),2));
   const elastic=soft*(.72+.28*core);let delta;
@@ -409,6 +414,7 @@ function sculptAtPointer(event,first){
 }
 
 function selectPrimitive(object){
+ selectedMetaObject=null;metaSculptMode=false;if($("meta-sculpt-mode"))$("meta-sculpt-mode").classList.remove("meta-mode-active");
  if(selectedPrimitive&&selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x000000);
  selectedPrimitive=object||null;selectedVertexHandle=null;
  if(selectedPrimitive){if(selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x244b55);if(!vertexEditMode)transformControls.attach(selectedPrimitive);$("delete-primitive").disabled=false;$("wireframe-selected").disabled=false;$("wireframe-selected").classList.toggle("active",!!selectedPrimitive.userData.wireframeVisible);$("wireframe-selected").textContent=selectedPrimitive.userData.wireframeVisible?"Wire Selected: On":"Wire Selected";$("vertex-edit").disabled=false;$("edge-edit").disabled=false;$("face-edit").disabled=false;$("smooth-mesh").disabled=false;["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=false});$("subdivide-mesh").disabled=(selectedPrimitive.userData.subdivisionLevel||0)>=MAX_SUBDIVISION_LEVEL;$("subdivision-level").textContent="Level "+(selectedPrimitive.userData.subdivisionLevel||0);$("summary").textContent="Selected "+selectedPrimitive.name+". Use the gizmo or edit its individual vertices.";}
@@ -746,6 +752,8 @@ $("meta-add-sphere").addEventListener("click",()=>addMetaObject("meta-sphere"));
 $("meta-add-box").addEventListener("click",()=>addMetaObject("meta-box"));
 $("meta-add-cylinder").addEventListener("click",()=>addMetaObject("meta-cylinder"));
 document.querySelectorAll(".primitive-card").forEach(card=>{card.addEventListener("dragstart",event=>{event.dataTransfer.effectAllowed="copy";event.dataTransfer.setData("application/x-xanadu-primitive",card.dataset.primitive);event.dataTransfer.setData("text/plain",card.dataset.primitive)});card.addEventListener("dragend",()=>document.querySelector(".viewport")?.classList.remove("drag-target"))});
+$("meta-sculpt-mode").addEventListener("click",()=>{if(!selectedMetaObject)return;metaSculptMode=!metaSculptMode;$("meta-sculpt-mode").classList.toggle("meta-mode-active",metaSculptMode);if(metaSculptMode){selectedSculptMesh=null;setSculptMode(sculptMode||"clay");}else{setSculptMode(null);transformControls.attach(selectedMetaObject);$("status").textContent="Meta Sculpt closed. Transform controls restored.";}});
+["x","y","z"].forEach(axis=>$("sym-"+axis).addEventListener("click",()=>{symmetryAxes[axis]=!symmetryAxes[axis];$("sym-"+axis).classList.toggle("active",symmetryAxes[axis]);$("sym-"+axis).setAttribute("aria-pressed",String(symmetryAxes[axis]));$("status").textContent="Sculpt symmetry "+axis.toUpperCase()+": "+(symmetryAxes[axis]?"on":"off")+". Brushes mirror across the selected local axis.";}));
 $("tool-move").addEventListener("click",()=>setTransformMode("translate"));
 $("tool-rotate").addEventListener("click",()=>setTransformMode("rotate"));
 $("tool-scale").addEventListener("click",()=>setTransformMode("scale"));
