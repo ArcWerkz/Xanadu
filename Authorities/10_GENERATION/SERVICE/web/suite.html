@@ -595,7 +595,7 @@ function buildMetaCurveMesh(){
  const radius=THREE.MathUtils.clamp(Number($("curve-radius").value)||.045,.015,.16),depth=THREE.MathUtils.clamp(Number($("curve-depth").value)||0,-.7,.7),resolution=48;
  const material=new THREE.MeshStandardMaterial({color:0x91bfc0,roughness:.46,metalness:.06});
  const field=new MarchingCubes(resolution,material,true,false);field.name="META_CURVE_"+String(++metaSerial).padStart(3,"0");field.userData.isMetaObject=true;field.userData.isMetaCurve=true;field.userData.metaKind="meta-curve";field.scale.setScalar(1.5);
- const stamp=(u,v)=>{const x=(u-.5)*1.4,y=(.5-v)*1.4;const nx=THREE.MathUtils.clamp((x+.75)/1.5,.01,.99),ny=THREE.MathUtils.clamp((y+.75)/1.5,.01,.99),nz=THREE.MathUtils.clamp((depth+.75)/1.5,.01,.99);field.addBall(nx,ny,nz,1.18,12)};
+ const stamp=(u,v)=>{const x=(u-.5)*1.4,y=(.5-v)*1.4;const nx=THREE.MathUtils.clamp((x+.75)/1.5,.01,.99),ny=THREE.MathUtils.clamp((y+.75)/1.5,.01,.99),nz=THREE.MathUtils.clamp((depth+.75)/1.5,.01,.99);field.addBall(nx,ny,nz,1.18*Math.pow(radius/.045,2),12)};
  metaCurveStrokes.forEach(stroke=>{
   let points=stroke.points;
   if(points.length>2){const curve=new THREE.SplineCurve(points.map(p=>new THREE.Vector2(...p)));const length=curve.getLength(),steps=Math.max(8,Math.ceil(length/(radius*.45)));points=curve.getPoints(steps).map(p=>[p.x,p.y])}
