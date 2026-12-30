@@ -24,7 +24,7 @@ test("valid class skill references are accepted and cross-class references rejec
  assert.ok(validateCard(card).some(x=>x.message.includes("not registered for the selected class")));
 });
 test("duplicate skill and malformed stat/equipment values are rejected",()=>{
- const card=createEmptyCard(); card.lore.name="Test";
+ const card=createEmptyCard(); card.id="test"; card.lore.name="Test";
  card.identityClassBuild.skills=[
   {skillId:"lantern",source:{type:"class",id:"dosa"},notes:""},
   {skillId:"lantern",source:{type:"class",id:"dosa"},notes:""}
@@ -38,7 +38,7 @@ test("duplicate skill and malformed stat/equipment values are rejected",()=>{
  assert.ok(paths.some(x=>x.endsWith("equipment[0].quantity")));
 });
 test("canonical companions are class-bound and custom companions remain drafts",()=>{
- const card=createEmptyCard(); card.lore.name="Test";
+ const card=createEmptyCard(); card.id="test"; card.lore.name="Test";
  card.identityClassBuild.companion={enabled:true,source:"canonical",profileId:"dog"};
  assert.deepEqual(validateCard(card),[]);
  card.identityClassBuild.classId="hunter";
