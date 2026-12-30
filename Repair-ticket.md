@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-30  
 **Area:** Published browser page / source and map loading  
-**Status:** Implementation committed; generated-index workflow execution and browser verification pending  
+**Status:** Implementation committed; source-index workflow and automated syntax checks passed; published-page/browser verification pending  
 **Target branch:** `Performance/garbage-collection`
 
 ## Problem
@@ -26,7 +26,7 @@ Map startup also depends on the GitHub Contents API to enumerate XMAP archives. 
   - `main`
 - [x] Preserve branch names exactly, including slashes.
 - [x] Retain the current branch-selection interface and useful error reporting.
-- [ ] Remove the browser dependency on the GitHub commits API for resolving branch SHAs.
+- [x] Remove the browser dependency on the GitHub commits API for resolving branch SHAs.
 - [x] Resolve the selected branch to an immutable commit using a credential-free mechanism that works in the published browser page.
 - [x] Preserve the purpose of `runtimeState.sourceCommit`.
 - [x] Keep runtime module imports pinned to the resolved commit.
@@ -37,7 +37,7 @@ Map startup also depends on the GitHub Contents API to enumerate XMAP archives. 
 - [x] Establish a reliable, credential-free way to discover available XMAP archives. The current map catalogue does not enumerate archive filenames, so this discovery mechanism must be specified rather than assumed.
 - [x] Preserve existing XMAP parsing and validation.
 - [x] Preserve map catalogue and dungeon registration behavior.
-- [ ] Preserve legacy BMP and sidecar map formats.
+- [x] Preserve legacy BMP and sidecar map formats (existing catalogue and sidecar paths retained; live loading verification pending).
 - [x] Keep map-source selection separate from runtime-source selection.
 
 ### 3. Source consistency
@@ -71,11 +71,16 @@ Map startup also depends on the GitHub Contents API to enumerate XMAP archives. 
 
 - `index.html`
 - `Authorities/00_CORE/CORE_ENTRY.js`
-- Relevant existing documentation/dossier and changelog files, identified during implementation.
+- `source-index.json`
+- `.github/workflows/update-source-index.yml`
+- `Authorities/00_CORE/CORE.md`
+- `WORLD_BRANCH_STREAMING_DOSSIER.md`
+- `CHANGELOG.md`
+- `Repair-ticket.md`
 
 ## Implementation note
 
-This ticket records the repair scope only. The XMAP archive discovery strategy remains an implementation decision that must be checked against the repository's existing specifications before code is changed.
+Implementation uses a generated root `source-index.json` and `.github/workflows/update-source-index.yml`. The workflow inventories all repository branches and their recursive trees server-side; CORE consumes the pinned map-source commit and manifest-provided XMAP filenames. XMAP parsing/validation and legacy BMP/sidecar code paths remain unchanged. Live browser and map-load verification are still required.
 
 ## Authorization
 
@@ -86,7 +91,7 @@ This ticket records the repair scope only. The XMAP archive discovery strategy r
 ### Addendum to the first ticket entry — architecture/specification conflict
 
 **Logged:** 2026-12-30 01:08:50 PST (UTC−08:00)  
-**Status:** Discovery recorded; proposed scope expansion awaiting user authorization.
+**Status:** Discovery recorded; proposed scope expansion subsequently approved and implemented.
 
 Repository documentation review found that the requested removal of GitHub REST API dependencies conflicts with the currently documented loading contracts:
 
@@ -114,3 +119,6 @@ Repository documentation review found that the requested removal of GitHub REST 
 
 
 **Verification update:** The source-index workflow completed successfully on 2026-12-30. The generated JSON parses and contains all seven verified branch names and immutable runtime/map-source SHA fields. The workflow discovered the Designer XMAP archives and recorded the Performance-to-Designer map-source pairing. `feature/combat-runtime-prototype` has no MAPS directory and is now explicitly rejected before runtime import; no alternate map source is silently substituted. Repository CI for the CORE_ENTRY commit completed successfully. Published-page browser console, dynamic import, and full map-registration checks remain unverified.
+
+
+**Final static verification update:** The latest source-index workflow run completed successfully. Its validation step passed for the inline root entry script, CORE_ENTRY module syntax, and JSON parsing. The generation step completed and refreshed the seven-branch inventory. The manifest records the Performance runtime code revision and pins its map data to the Designer/map-suite revision. The source-index refresh commit itself is metadata-only; the Performance runtime SHA intentionally points to the immediately preceding code revision to avoid a self-referential commit SHA. The repository's Gameplay/Hostile/World/Battle/Runtime/Interact UI/UX CI run for CORE_ENTRY **1.9.208** also passed. Live published-page startup, network inspection, and actual map registration remain unverified.
