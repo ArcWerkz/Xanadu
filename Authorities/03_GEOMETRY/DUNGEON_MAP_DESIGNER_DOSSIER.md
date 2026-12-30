@@ -103,6 +103,13 @@ The Maps README is the detailed interchange/runtime companion. In particular, it
 - Static checks passed for panel placement, visibility state, close routing, disclosure styling, and preservation of control IDs. Live browser interaction remains unverified.
 - Updated alongside this dossier: Geometry.md and CHANGELOG.md.
 
+### 2026-12-29 — Separate authoring and runtime sandboxes
+- Defined `Designer/map-suite` as the map-construction and authored-map storage sandbox, `Performance/garbage-collection` as the runtime bridge, import-validation, performance, and in-game diagnostics sandbox, and `main` as the integration destination.
+- Specified that the runtime bridge must consume existing XMAP and legacy BMP/sidecar formats through the established World Instance path, without creating a parallel format or renderer.
+- Specified a two-pane in-game investigator: object details on one side; world relationships and scripted-event connections on the other. Selection is observational and must highlight without triggering gameplay actions or changing authored data.
+- Recorded that existing World Instance observation-target metadata/highlighting is reusable but does not cover every rendered object. Full picking requires an explicit runtime diagnostic interface.
+- No runtime implementation or browser verification is claimed by this documentation pass.
+
 ## 8. Verification ledger and known limitations
 
 | Area | Current evidence |
