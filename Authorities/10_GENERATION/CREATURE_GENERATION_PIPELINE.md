@@ -35,7 +35,7 @@ The service validates unique IDs, parent references, exactly one root, non-zero 
 
 Input: an approved bone definition and anatomical specification, or an existing procedural Yōma loaded as a starting point.
 
-The current browser workshop provides a manual blockout path: add sphere, box, and cylinder primitives; select and transform them; adjust primitive resolution; edit vertex/edge/face handles; smooth or subdivide supported meshes; and sculpt with Push, Pull, and Clay brushes. Multiple construction primitives can be combined into a separate Marching Cubes surface while retaining the editable source objects.
+The current browser workshop provides head display inspection modes (wireframe, wire-over-mesh, checkerboard, white matte, and black gloss) and a manual blockout path: add sphere, box, and cylinder primitives; select and transform them; adjust primitive resolution; edit vertex/edge/face handles; smooth or subdivide supported meshes; and sculpt with Push, Pull, and Clay brushes. Multiple construction primitives can be combined into a separate Marching Cubes surface while retaining the editable source objects.
 
 The current fusion is a metaball approximation of primitive volumes, not an exact signed-distance union. Sculpting is direct vertex displacement, not volumetric remeshing. Edge/face operations are handle-based local edits, not full polygon-modeling tools. The rig-derived surface proxy is a segmented blockout. This stage is therefore a working authoring prototype rather than production anatomy construction.
 
