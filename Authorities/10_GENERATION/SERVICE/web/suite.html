@@ -560,7 +560,7 @@ function sculptAtPointer(event,first){
 }
 
 function commitDynamicTopology(mesh,brushRadius,previewOnly=false){
- if(!$("dynamic-topology")?.checked||sculptMode!=="clay"||!mesh?.geometry)return false;
+ if(!$("dynamic-topology")?.checked||(previewOnly&&sculptMode!=="clay")||(!previewOnly&&!mesh?.userData.topologyPending)||!mesh?.geometry)return false;
  const geometry=mesh.geometry,position=geometry.getAttribute("position");if(!position)return false;
  const index=geometry.index,count=index?index.count:position.count,at=i=>index?index.getX(i):i;
  const threshold=brushRadius*(Number($("topology-density")?.value)||.5);
