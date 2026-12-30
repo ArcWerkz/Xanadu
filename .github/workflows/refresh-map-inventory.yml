@@ -1,0 +1,24 @@
+name: Refresh published map inventory
+
+on:
+  push:
+    branches:
+      - Designer/map-suite
+    paths:
+      - "Authorities/03_GEOMETRY/MAPS/**"
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  dispatch-source-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refresh inventory on the runtime branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run update-source-index.yml \
+            --repo "${GITHUB_REPOSITORY}" \
+            --ref "Performance/garbage-collection"
