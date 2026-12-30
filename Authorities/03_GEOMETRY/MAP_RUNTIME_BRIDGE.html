@@ -78,7 +78,7 @@ const canvas=document.getElementById("previewCanvas");
 const empty=document.getElementById("empty");
 let imported=null, previewInstance=null, generation=0;
 let repositoryFiles=[];
-const repositoryBase=()=> "https://raw.githubusercontent.com/ArcWerkz/Xanadu/"+sourceSelect.value+"/Authorities/03_GEOMETRY/MAPS/";
+const repositoryBase=()=> "https://raw.githubusercontent.com/ArcWerkz/Xanadu/refs/heads/"+sourceSelect.value+"/Authorities/03_GEOMETRY/MAPS/";
 async function refreshRepositoryFiles(){
   repositoryMap.innerHTML='<option value="">Loading MAPS folder…</option>';
   const api="https://api.github.com/repos/ArcWerkz/Xanadu/contents/Authorities/03_GEOMETRY/MAPS?ref="+encodeURIComponent(sourceSelect.value);
