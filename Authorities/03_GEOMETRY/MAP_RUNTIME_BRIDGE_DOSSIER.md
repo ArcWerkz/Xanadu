@@ -62,3 +62,7 @@ Selection does not call gameplay interaction handlers, mutate map data, or persi
 The optional in-game Developer Workbench is separate from the map runtime bridge. It reads the runtime's registered map assets and Material Authority profiles, reports existing subsystem/persistence status, and inspects selected World objects' geometry and material/texture properties. It does not import maps, author maps, save assets, or replace the internal Dungeon Builder parser. The runtime does not currently expose a general-purpose task/job queue, so the Task Monitor reports existing subsystem state without manufacturing queue entries.
 
 The external bridge remains an optional developer utility for repository/local map selection, canonical parsing, and isolated preview. The production game continues to use its internal parser and normal map-loading path.
+
+### Map-source routing audit
+
+CORE_ENTRY's .dungeon manifest request is also resolved against the selected MAPS_RAW_BASE. This closes the remaining relative path that could otherwise load a manifest from the runtime-code branch while the catalogue and map files came from the selected Designer branch.
