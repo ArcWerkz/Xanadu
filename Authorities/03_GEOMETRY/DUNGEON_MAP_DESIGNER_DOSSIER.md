@@ -1,6 +1,6 @@
 ## 2026-12-29 — Object-owned deceptive states and authored candle links
 
-- Replaced the Falsifier-branded property workflow with an Object state section in the Properties panel. Selection mode now inspects placed props, door edges, and wall profiles/segments; state is edited on the selected target.
+- Replaced the Falsifier-branded property workflow with an Object state section in the Properties panel. Selection mode now inspects and moves placed props/room markers, Player Position / Battle Player / Preview Player markers, transitions, door-edge runs, and wall profiles/segments; state is edited on the selected target.
 - False Doors expose a manually authored linked-candle list and `all` / `sequence` mode. The door owns its requirements; selected candles are authored from the existing False Candle placements.
 
 - In Sequence mode, the order in which the designer checks candles is the required activation order; the Properties panel displays the assigned sequence numbers. Uncheck and recheck a candle to reposition it in the sequence. In `all` mode, order is irrelevant.
