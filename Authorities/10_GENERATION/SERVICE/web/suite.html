@@ -27,7 +27,7 @@ label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:7
  <section class="section"><div class="eyebrow">02 / Workflow</div><h2>Authoring stages</h2><div class="muted">Reference → skeletal blockout → 3D review → proxy mesh → material maps → export.</div><div class="notice">This alpha generates a validated skeletal blockout, not a finished sculpt or production mesh. Use the rig to establish proportions before committing to detailed geometry.</div></section>
 </aside>
 <section class="center">
- <div class="toolbar"><div class="tabs"><button class="tab active">3D Stage</button><button class="tab" id="texture-tab">Texture workspace</button></div><span id="model-meta" class="muted">No generated rig</span></div>
+ <div class="toolbar"><div class="tabs"><button class="tab active">3D Stage</button><button class="tab" id="texture-tab">Texture workspace</button><button class="tab" id="proxy-build" disabled>Build surface proxy</button></div><span id="model-meta" class="muted">No generated rig</span></div>
  <div class="viewport"><canvas id="scene"></canvas><div class="empty-view" id="empty"><div><strong>3D turntable</strong><span class="muted">Generate a rig from an image or design brief.<br>Drag to orbit · scroll to zoom · right-drag to pan.</span></div></div><div class="view-hud">PERSPECTIVE · RIG BLOCKOUT</div><div class="view-bottom">X LEFT · Y UP · Z FORWARD</div></div>
  <div class="lower"><div><h3>GENERATED STRUCTURE</h3><div id="bone-list" class="bone-list"><span class="muted">Bone hierarchy will appear here.</span></div></div><div><h3>GENERATION NOTES</h3><div id="summary" class="summary">The generated anatomy summary and assumptions will appear here. Treat uncertain hidden anatomy as provisional.</div></div></div>
 </section>
@@ -65,7 +65,7 @@ function init3D(){
  const tick=()=>{requestAnimationFrame(tick);controls.update();renderer.render(scene,camera)};tick();
 }
 function showSkeleton(skeleton){
- currentSkeleton=skeleton;$("download").disabled=false;$("empty").style.display="none";$("model-meta").textContent=skeleton.bones.length+" bones · "+skeleton.body_plan;
+ currentSkeleton=skeleton;$("download").disabled=false;$("proxy-build").disabled=false;$("empty").style.display="none";$("model-meta").textContent=skeleton.bones.length+" bones · "+skeleton.body_plan;
  $("bone-list").innerHTML="";skeleton.bones.forEach(b=>{const el=document.createElement("span");el.className="bone-chip";el.textContent=b.name;$("bone-list").append(el)});
  $("summary").textContent=skeleton.anatomy_summary+" Body plan: "+skeleton.body_plan+" Coordinate system: "+skeleton.coordinate_system;
  while(rigGroup.children.length){const child=rigGroup.children[0];rigGroup.remove(child);child.geometry?.dispose();if(child.material)child.material.dispose()}
@@ -79,6 +79,35 @@ function showSkeleton(skeleton){
  });
  if(points.length){const box=new THREE.Box3().setFromPoints(points),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());rigGroup.position.copy(center).multiplyScalar(-1);const span=Math.max(size.x,size.y,size.z,1);camera.position.set(span*1.8,span*1.35,span*2.3);controls.target.set(0,0,0);controls.update()}
 }
+function buildSurfaceProxy(){
+ if(!currentSkeleton)return;
+ while(rigGroup.children.length){const child=rigGroup.children[0];rigGroup.remove(child);child.geometry?.dispose();if(child.material)child.material.dispose()}
+ const surface=new THREE.Group();
+ const material=new THREE.MeshStandardMaterial({color:0x78969a,roughness:.82,metalness:.04});
+ const jointMaterial=new THREE.MeshStandardMaterial({color:0x9db8b8,roughness:.88});
+ const radiusFor=bone=>{
+  const hint=(bone.name+" "+bone.anatomical_role+" "+bone.notes).toLowerCase();
+  if(/torso|body|abdomen|thorax|chest|shell|carapace|skull|head|pelvis/.test(hint))return .075;
+  if(/tail|neck|wing|leg|arm|limb|tentacle|antenna|spine|appendage/.test(hint))return .027;
+  return .043;
+ };
+ const joints=new Map();
+ currentSkeleton.bones.forEach(bone=>{
+  const a=new THREE.Vector3(...bone.head),b=new THREE.Vector3(...bone.tail),delta=new THREE.Vector3().subVectors(b,a),length=delta.length();
+  if(length<.0001)return;
+  const radius=radiusFor(bone),segmentLength=Math.max(.005,length-radius*1.2);
+  const geometry=new THREE.CapsuleGeometry(radius,segmentLength,4,10);
+  const mesh=new THREE.Mesh(geometry,material.clone());
+  mesh.position.copy(a).add(b).multiplyScalar(.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.normalize());
+  surface.add(mesh);
+  [a,b].forEach(point=>{const key=point.toArray().map(v=>v.toFixed(3)).join(",");if(!joints.has(key)){const sphere=new THREE.Mesh(new THREE.SphereGeometry(radius*.92,12,10),jointMaterial.clone());sphere.position.copy(point);surface.add(sphere);joints.set(key,true)}});
+ });
+ rigGroup.add(surface);
+ $("model-meta").textContent=currentSkeleton.bones.length+" bones · surface proxy blockout";
+ $("status").textContent="Surface proxy built from the generated rig. Review proportions; this is a segmented editable blockout, not a retopologized or UV-ready mesh.";
+}
+$("proxy-build").addEventListener("click",buildSurfaceProxy);
 $("reference").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const img=$("reference-preview");img.src=URL.createObjectURL(file);img.style.display="block";$("status").textContent="Reference loaded: "+file.name});
 $("generate").addEventListener("click",async()=>{
  const file=$("reference").files[0],brief=$("brief").value.trim(),name=$("name").value.trim(),maxBones=$("bones").value;
@@ -92,7 +121,7 @@ $("generate").addEventListener("click",async()=>{
  finally{button.disabled=false}
 });
 $("download").addEventListener("click",()=>{if(!currentSkeleton)return;const blob=new Blob([JSON.stringify(currentSkeleton,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(currentSkeleton.creature_name||"creature").toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-rig.json";a.click();URL.revokeObjectURL(url)});
-$("reset").addEventListener("click",()=>{currentSkeleton=null;$("reference").value="";$("reference-preview").style.display="none";$("name").value="";$("brief").value="";$("download").disabled=true;$("empty").style.display="grid";$("model-meta").textContent="No generated rig";$("bone-list").textContent="Bone hierarchy will appear here.";$("summary").textContent="The generated anatomy summary and assumptions will appear here.";while(rigGroup.children.length){const c=rigGroup.children[0];rigGroup.remove(c);c.geometry?.dispose();c.material?.dispose()}$("status").textContent="New session ready."});
+$("reset").addEventListener("click",()=>{currentSkeleton=null;$("proxy-build").disabled=true;$("reference").value="";$("reference-preview").style.display="none";$("name").value="";$("brief").value="";$("download").disabled=true;$("empty").style.display="grid";$("model-meta").textContent="No generated rig";$("bone-list").textContent="Bone hierarchy will appear here.";$("summary").textContent="The generated anatomy summary and assumptions will appear here.";while(rigGroup.children.length){const c=rigGroup.children[0];rigGroup.remove(c);c.geometry?.dispose();c.material?.dispose()}$("status").textContent="New session ready."});
 document.querySelectorAll("[data-map]").forEach(input=>input.addEventListener("change",()=>{const f=input.files[0];if(f)$("map-name-"+input.dataset.map).textContent=f.name}));
 $("texture-tab").addEventListener("click",()=>{$("status").textContent="Texture workspace: map inputs are available at right; UV transfer activates after a surface proxy exists."});
 init3D();
