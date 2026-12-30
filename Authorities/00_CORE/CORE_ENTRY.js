@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.201
+   Version: 1.9.202
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1246,7 +1246,8 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         const directoryItems = await directoryResponse.json();
         for (const item of directoryItems.filter(file => file.type === "file" && typeof file.name === "string" && file.name.endsWith(".xmap"))) {
             const archiveId = item.name.slice(0, -5);
-            if (!/^[A-Za-z0-9_-]+$/.test(archiveId)) continue;
+            // Archive filenames are descriptive hyphenated slugs, not dungeon IDs.
+            if (!/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+$/.test(archiveId)) continue;
             const archiveUrl = item.download_url || "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" + XANADU_SOURCE_REF + "/Authorities/03_GEOMETRY/MAPS/" + item.name;
             let archiveBuffer = null;
             let rawFailure = null;
