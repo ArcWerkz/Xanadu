@@ -1,3 +1,7 @@
+## World Investigator syntax repair
+
+Closed the `panel.innerHTML` single-quoted HTML template in `WORLD_INVESTIGATOR.js`. The missing terminator caused a JavaScript parse failure at line 85 and prevented the Performance source branch from loading. This is a syntax-only repair; no World Instance or World Authority version changed. Browser startup has not yet been verified.
+
 ## Performance-sandbox World Investigator
 
 `WORLD_INVESTIGATOR.js` is a diagnostic utility installed by CORE after the runtime has started. It uses the existing World Instance scene, camera, and canvas for raycast picking. While active, it highlights selected visible objects and reports their stable observation ID or object name, transform, geometry/material information, userData, live Gameplay State and Battle Authority snapshots, parent/child object tree, registered observation metadata, authored placement/transition records at the selected tile, and explicit event/interaction metadata exposed by Map-Map records. Selection is observational: it does not invoke the selected object's gameplay action or mutate authored map data. F8 or the visible WORLD DEBUG toggle activates/deactivates the overlay.
