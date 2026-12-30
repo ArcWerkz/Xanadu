@@ -1,3 +1,16 @@
+## XMAP reader recovery and edge-reference compatibility
+
+DUNGEON_BUILDER **1.7.16** now supplies both decoded BMP tiles and edges to XMAP mapdata validation. It also canonicalizes interior north/west edge references to the equivalent south/east bitmap edge, matching the BMP edge-channel storage convention.
+
+The XMAP reader has a deliberately narrow recovery path for invalid door-deception overlays. If a door deception references a missing edge, the wrong edge type, or an edge run of the wrong length, the reader skips that deception only and retains the underlying authored door edge and all other valid floor data. The floor carries a structured `INVALID_DOOR_DECEPTION_SKIPPED` warning. CORE_ENTRY **1.9.205** emits each warning during XMAP directory discovery with archive and floor identity. Direct `parseMapDataText` / `parseMapObjectData` use remains strict by default, and XMAP encoding remains strict. No Designer-authored file is modified and no map-format version changed.
+
+### Verification
+
+- JavaScript syntax compilation of the complete DUNGEON_BUILDER module passed.
+- The actual Designer `prison-tester1-map.xmap` archive (112,872 bytes; six floors) was decoded with the Performance parser. All six floor records loaded. One malformed single-segment False Door overlay was skipped and reported; the valid one-segment Magically Sealed Door on a west-facing authored edge was retained after edge canonicalization.
+- A direct strict-mode regression check confirmed malformed False Door data is still rejected when the recovery option is not enabled.
+- Browser startup, live GitHub raw-content fetch, and gameplay interaction remain unverified.
+
 ## XMAP reader edge-context compatibility repair
 
 DUNGEON_BUILDER **1.7.15** fixes a cross-branch XMAP decode defect. `parseXmapBuffer` previously decoded the floor bitmap and called `parseMapDataText(record.mapdata, map.tiles)` without passing `map.edges`. Mapdata validation consequently received an empty edge list. False Door and Booby Trapped Door validation then calculated a door run without the authored red/green edge segments and rejected valid two-segment doors.
