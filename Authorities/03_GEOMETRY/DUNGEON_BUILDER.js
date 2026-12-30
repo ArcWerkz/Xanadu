@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.7.15";
+const DUNGEON_BUILDER_VERSION = "1.7.16";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -171,7 +171,7 @@ function parseMapImageData(imageData) {
 }
 
 
-function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges = []) {
+function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges = [], options = {}) {
     if (!data || data.format !== "XANADU_DUNGEON_OBJECTS_V1" ||
         data.width !== mapWidth || data.height !== mapHeight ||
         !Array.isArray(data.placements)) {
@@ -321,6 +321,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
         startPosition = Object.freeze({ x: marker.x, z: marker.z, direction: marker.direction ?? 0 });
     }
     const validDeceptionStates = new Set(["falseWall","falseDoor","falseCandle","boobyTrappedChest","boobyTrappedDoor","magicallySealedDoor","blockedDoor"]);
+    const warnings = [];
     const deceptions = (Array.isArray(data.deceptions) ? data.deceptions : []).map((entry,index) => {
         if (!entry || typeof entry.target !== "string" || !validDeceptionStates.has(entry.state)) throw new TypeError("[XANADU] Invalid deceptive object state at entry " + index + ".");
         const target = entry.target;
@@ -338,17 +339,29 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
             const horizontal=side==="N"||side==="S",line=horizontal?(side==="N"?z:z+1):(side==="W"?x:x+1),index=horizontal?x:z;
             const sameRun=mapEdges.filter(item=>{const dir=String(item.direction||"").toLowerCase(),isHorizontal=dir==="north"||dir==="south",fixed=dir==="north"?item.z:dir==="south"?item.z+1:dir==="west"?item.x:item.x+1;return item.type===edge?.type&&isHorizontal===horizontal&&fixed===line;}).map(item=>horizontal?item.x:item.z).sort((a,b)=>a-b);
             let left=index,right=index;while(sameRun.includes(left-1))left--;while(sameRun.includes(right+1))right++;const runWidth=right-left+1;
-            if(entry.state==="blockedDoor"&&(edge?.type!=="locked"||![1,3].includes(runWidth)))throw new TypeError("[XANADU] Blocked doors require exactly 1 red segment or 3 consecutive red segments.");
-            if(entry.state==="magicallySealedDoor"&&(edge?.type!=="unlocked"||![1,3].includes(runWidth)))throw new TypeError("[XANADU] Magically sealed doors require exactly 1 green segment or 3 consecutive green segments.");
-            if(["falseDoor","boobyTrappedDoor"].includes(entry.state)&&runWidth!==2)throw new TypeError("[XANADU] Lockpickable doors require exactly 2 consecutive red or green segments.");
+undefined
         }
         if(entry.state==="falseWall"){
             if(target.startsWith("w:")){if(parts.length!==2||!Number.isInteger(Number(parts[0]))||!Number.isInteger(Number(parts[1]))||!walls.some(wall=>wall.kind!=="segment"&&wall.x===Number(parts[0])&&wall.z===Number(parts[1])))throw new TypeError("[XANADU] False Wall must target an authored wall profile.");}
             else if(target.startsWith("ws:")){const coords=target.slice(3).split(",").map(Number);if(coords.length!==4||!coords.every(Number.isFinite)||!walls.some(wall=>wall.kind==="segment"&&[wall.x1,wall.z1,wall.x2,wall.z2].every((value,i)=>Math.abs(value-coords[i])<0.0001)))throw new TypeError("[XANADU] False Wall must target an authored Smart Trace segment.");}
             else throw new TypeError("[XANADU] Invalid False Wall target.");
         }
+        const invalidDoorState = (entry.state === "blockedDoor" && (edge?.type !== "locked" || ![1,3].includes(runWidth))) ||
+            (entry.state === "magicallySealedDoor" && (edge?.type !== "unlocked" || ![1,3].includes(runWidth))) ||
+            (["falseDoor","boobyTrappedDoor"].includes(entry.state) && !["locked","unlocked"].includes(edge?.type) || ["falseDoor","boobyTrappedDoor"].includes(entry.state) && runWidth !== 2);
+        if (invalidDoorState && options.recoverInvalidDoorDeceptions === true) {
+            warnings.push(Object.freeze({
+                code: "INVALID_DOOR_DECEPTION_SKIPPED", severity: "warning", index,
+                target, state: entry.state, edgeType: edge?.type || null, actualSegments: runWidth,
+                message: "Skipped an invalid " + entry.state + " overlay; the underlying authored door edge remains available."
+            }));
+            return null;
+        }
+        if (entry.state === "blockedDoor" && invalidDoorState) throw new TypeError("[XANADU] Blocked doors require exactly 1 red segment or 3 consecutive red segments.");
+        if (entry.state === "magicallySealedDoor" && invalidDoorState) throw new TypeError("[XANADU] Magically sealed doors require exactly 1 green segment or 3 consecutive green segments.");
+        if (["falseDoor","boobyTrappedDoor"].includes(entry.state) && invalidDoorState) throw new TypeError("[XANADU] Lockpickable doors require exactly 2 consecutive red or green segments.");
         return Object.freeze({ target, state: entry.state });
-    });
+    }).filter(Boolean);
     if (new Set(deceptions.map(entry=>entry.target)).size !== deceptions.length) throw new Error("[XANADU] Duplicate deceptive object target.");
     const transitions = data.transitions == null ? [] : data.transitions;
     if (!Array.isArray(transitions)) {
@@ -409,6 +422,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
         placements: Object.freeze(placements),
         walls: Object.freeze(walls),
         deceptions: Object.freeze(deceptions),
+        warnings: Object.freeze(warnings),
         backdrops: Object.freeze(normalizedBackdrops),
         startPosition,
         transitions: Object.freeze(normalizedTransitions),
@@ -714,12 +728,12 @@ async function parseXmapBuffer(buffer) {
         let binary; try { binary = atob(record.bitmap); } catch (_) { throw new TypeError("[XANADU] XMAP floor bitmap is not valid base64."); }
         const bitmap = new Uint8Array(binary.length);
         for (let i = 0; i < binary.length; i++) bitmap[i] = binary.charCodeAt(i);
-        const map = parseMapBitmap(bitmap.buffer), sidecar = parseMapDataText(record.mapdata, map.tiles, map.edges);
+        const map = parseMapBitmap(bitmap.buffer), sidecar = parseMapDataText(record.mapdata, map.tiles, map.edges, { recoverInvalidDoorDeceptions: true });
         if (record.role && sidecar.role && record.role !== sidecar.role) throw new TypeError("[XANADU] XMAP floor role metadata does not match its mapdata.");
         const knownFloorKeys = new Set(["index", "id", "role", "instanceMode", "bitmap", "mapdata", "mapMap"]);
         const xmapUnknown = Object.fromEntries(Object.entries(record).filter(([key]) => !knownFloorKeys.has(key)));
         return Object.freeze({ ...map, xmapUnknown: Object.freeze(xmapUnknown), id: record.id, role: record.role || sidecar.role || "dungeon", instanceMode: record.instanceMode || "shared", battlePosition: sidecar.battlePosition, battleFloorSize: sidecar.battleFloorSize, battleFloorType: sidecar.battleFloorType, previewPosition: sidecar.previewPosition, floorIndex: index, floorCount: payload.floors.length,
-            placements: sidecar.placements, walls: sidecar.walls, deceptions: sidecar.deceptions, startPosition: sidecar.startPosition,
+            placements: sidecar.placements, walls: sidecar.walls, deceptions: sidecar.deceptions, warnings: sidecar.warnings, startPosition: sidecar.startPosition,
             transitions: sidecar.transitions, voidSettings: sidecar.voidSettings, wallHeight: sidecar.wallHeight,
             mapMap: normalizeMapMapPayload(record.mapMap, "XMAP floor " + index + " Map-Map data") });
     });
@@ -757,7 +771,7 @@ async function encodeXmapBuffer(id, floors, architecturalProfile = { wallHeight:
     return zipStore([{ name: XMAP_ARCHIVE_ENTRY, data: payload }, ...extras]);
 }
 
-function parseMapDataText(text, mapTiles = null, mapEdges = []) {
+function parseMapDataText(text, mapTiles = null, mapEdges = [], options = {}) {
     if (typeof text !== "string") throw new TypeError("[XANADU] Map data must be plain text.");
     const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#"));
     if (lines.shift() !== "XANADU_MAPDATA_V1") throw new TypeError("[XANADU] Unsupported mapdata header.");
@@ -845,7 +859,7 @@ function parseMapDataText(text, mapTiles = null, mapEdges = []) {
             voidMaterial: values.get("voidMaterial")
         },
         wallHeight: values.has("wallHeight") ? Number(values.get("wallHeight")) : 3
-    }, width, height, mapTiles, mapEdges);
+    }, width, height, mapTiles, mapEdges, options);
     if (role !== "battleMap" && (battlePosition || battleFloorSizeSeen || battleFloorTypeSeen)) throw new Error("[XANADU] Battle Floor metadata requires a Battle Map floor.");
     if (role !== "battleMap" && Array.isArray(mapTiles) && mapTiles.some(tile => ["bossRoom", "stalkerRoom"].includes(tile.terrain))) throw new Error("[XANADU] Battle Room, Boss Room, and Stalker Room terrain require a Battle Map floor.");
     if (battlePosition && (role !== "battleMap" || !Number.isInteger(battlePosition.x) || !Number.isInteger(battlePosition.z) || !Number.isInteger(battlePosition.direction) || battlePosition.x < 0 || battlePosition.z < 0 || battlePosition.x >= width || battlePosition.z >= height || battlePosition.direction < 0 || battlePosition.direction > 3)) throw new Error("[XANADU] Battle Player marker is invalid for this map.");
@@ -893,7 +907,7 @@ function parseMapDataText(text, mapTiles = null, mapEdges = []) {
     }
     return Object.freeze({
         format: "XANADU_MAPDATA_V1", width, height, role, battleFloorSize, battleFloorType, battlePosition: battlePosition ? Object.freeze(battlePosition) : null, previewPosition: previewPosition ? Object.freeze(previewPosition) : null,
-        placements: legacy.placements, walls: legacy.walls, deceptions: legacy.deceptions, backdrops: legacy.backdrops, startPosition: legacy.startPosition,
+        placements: legacy.placements, walls: legacy.walls, deceptions: legacy.deceptions, warnings: legacy.warnings, backdrops: legacy.backdrops, startPosition: legacy.startPosition,
         transitions: Object.freeze(transitions),
         voidSettings: legacy.voidSettings,
         wallHeight: legacy.wallHeight
