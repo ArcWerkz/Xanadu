@@ -1,3 +1,8 @@
+## 2026-12-29 — Repair World Investigator parse failure
+
+- `Authorities/01_WORLD/WORLD_INVESTIGATOR.js`: closed the unterminated single-quoted `panel.innerHTML` string at line 85. The missing terminator caused `SyntaxError: Invalid or unexpected token` during source loading.
+- Updated the World dossier. No World Instance or World Authority version changed; browser startup remains to be verified.
+
 ## 2026-12-29 — Recover invalid XMAP door overlays without discarding floors
 
 - DUNGEON_BUILDER advanced to **1.7.16**. XMAP parsing now passes decoded tile and edge data into validation and canonicalizes interior north/west door references to their equivalent south/east BMP edge representation.
