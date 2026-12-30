@@ -5060,3 +5060,4 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Added structural validation, editable JSON import/export, and gzip-compressed `.xchar` package import/export.
 - Added `Authorities/07_GAMEPLAY/CHARACTER_BUILDER_DOSSIER.md` and `CHARACTER_BUILDER_CHANGELOG.md`.
 - This is an authoring draft only. Character Select/runtime integration, canonical glossary registry loading, gameplay skill execution mapping, and browser interaction verification remain outstanding.
+- Corrected the Character Builder's generated class identifier so it continues tracking class-name edits until manually overridden.
