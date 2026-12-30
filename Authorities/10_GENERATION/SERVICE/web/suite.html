@@ -343,7 +343,7 @@ function buildMarchingCubesFusion(){
  $("fusion-resolution").value=resolution;
  const material=new THREE.MeshStandardMaterial({color:0x91aaa0,roughness:.72,metalness:.03});
  const field=new MarchingCubes(resolution,material,true,false);
- field.name="MARCHING_CUBES_SURFACE";field.position.copy(center);field.scale.setScalar(span);
+ field.name="MARCHING_CUBES_SURFACE";field.position.copy(rigGroup.worldToLocal(center.clone()));field.scale.setScalar(span*.5);
  const subtract=12;
  sources.forEach(object=>{
   const worldCenter=new THREE.Vector3();object.getWorldPosition(worldCenter);
@@ -351,14 +351,14 @@ function buildMarchingCubesFusion(){
   const worldScale=new THREE.Vector3();object.getWorldScale(worldScale);
   if(!object.geometry.boundingSphere)object.geometry.computeBoundingSphere();
   const radius=object.geometry.boundingSphere.radius*Math.max(worldScale.x,worldScale.y,worldScale.z);
-  const strength=Math.max(.015,Math.pow(radius/span,2)*(subtract+.5)*1.22);
+  const strength=Math.max(.015,Math.pow(radius/span,2)*(field.isolation+subtract)*1.08);
   field.addBall(THREE.MathUtils.clamp(local.x,0,1),THREE.MathUtils.clamp(local.y,0,1),THREE.MathUtils.clamp(local.z,0,1),strength,subtract);
  });
  field.update();field.geometry.computeVertexNormals();field.geometry.computeBoundingBox();fusionGroup.add(field);
  proxyBuilt=true;$("clear-fusion").disabled=false;$("fuse-volumes").disabled=false;
- const positions=field.geometry.getAttribute("position"),faces=field.geometry.index?field.geometry.index.count/3:positions.count/3;
+ const faces=field.count,vertices=faces*3;
  $("model-meta").textContent=sources.length+" source volumes · fused surface";
- $("summary").textContent="Marching Cubes fused "+sources.length+" editable construction volumes into one generated surface: "+positions.count+" vertices and "+Math.round(faces)+" faces at resolution "+resolution+". Source primitives remain editable and are not modified. Primitive shapes are represented as metaball volumes, so boxes and cylinders currently use rounded volume falloff.";
+ $("summary").textContent="Marching Cubes fused "+sources.length+" editable construction volumes into one generated surface: "+vertices+" vertices and "+Math.round(faces)+" faces at resolution "+resolution+". Source primitives remain editable and are not modified. Primitive shapes are represented as metaball volumes, so boxes and cylinders currently use rounded volume falloff.";
  $("status").textContent="Fused surface built. Move, scale or add source primitives, then press Fuse volumes again to rebuild.";
 }
 function clearMarchingCubesFusion(){
