@@ -77,62 +77,73 @@ const details=document.getElementById("details");
 const canvas=document.getElementById("previewCanvas");
 const empty=document.getElementById("empty");
 let imported=null, previewInstance=null, generation=0;
-let repositoryFiles=[];
-const repositoryBase=()=> "https://raw.githubusercontent.com/ArcWerkz/Xanadu/refs/heads/"+sourceSelect.value+"/Authorities/03_GEOMETRY/MAPS/";
+let repositoryFiles=[], repositoryCommit=null, repositoryRefresh=0;
+const repositoryPath="Authorities/03_GEOMETRY/MAPS/";
+const repositoryRawBase=()=> "https://raw.githubusercontent.com/ArcWerkz/Xanadu/"+repositoryCommit+"/"+repositoryPath;
 async function refreshRepositoryFiles(){
-  repositoryMap.innerHTML='<option value="">Loading MAPS folder…</option>';
-  const api="https://api.github.com/repos/ArcWerkz/Xanadu/contents/Authorities/03_GEOMETRY/MAPS?ref="+encodeURIComponent(sourceSelect.value);
+  const request=++repositoryRefresh;
+  repositoryCommit=null;
+  repositoryMap.innerHTML='<option value="">Refreshing repository source…</option>';
+  const branchPath=sourceSelect.value.split("/").map(encodeURIComponent).join("/");
+  const refResponse=await fetch("https://api.github.com/repos/ArcWerkz/Xanadu/git/ref/heads/"+branchPath,{headers:{Accept:"application/vnd.github+json"}});
+  if(!refResponse.ok)throw new Error("Could not resolve "+sourceSelect.value+" (HTTP "+refResponse.status+").");
+  const refData=await refResponse.json();
+  const commit=refData.object?.sha;
+  if(!/^[a-f0-9]{40}$/i.test(String(commit||"")))throw new Error("The selected branch did not return a valid commit SHA.");
+  const api="https://api.github.com/repos/ArcWerkz/Xanadu/contents/"+repositoryPath+"?ref="+encodeURIComponent(commit);
   const response=await fetch(api,{headers:{Accept:"application/vnd.github+json"}});
-  if(!response.ok)throw new Error("MAPS folder listing failed (HTTP "+response.status+").");
+  if(!response.ok)throw new Error("MAPS folder listing failed at "+commit.slice(0,12)+" (HTTP "+response.status+").");
   const files=await response.json();
   if(!Array.isArray(files))throw new Error("MAPS folder listing returned an invalid response.");
-  repositoryFiles=files.filter(item=>item.type==="file"&&/\\.(xmap|bmp)$/i.test(item.name));
+  if(request!==repositoryRefresh)return;
+  repositoryCommit=commit;
+  repositoryFiles=files.filter(item=>item.type==="file"&&/\.(xmap|bmp)$/i.test(item.name));
   repositoryMap.innerHTML='<option value="">Choose a source file…</option>';
   repositoryFiles.sort((a,b)=>a.name.localeCompare(b.name)).forEach(item=>{
     const option=document.createElement("option");option.value=item.name;option.textContent=item.name;repositoryMap.appendChild(option);
   });
-  setStatus("Found "+repositoryFiles.length+" XMAP/BMP source file(s) in "+sourceSelect.value+".");
+  setStatus("Refreshed "+repositoryFiles.length+" XMAP/BMP file(s) from "+sourceSelect.value+" · "+commit.slice(0,12)+".");
+  details.textContent=JSON.stringify({source:sourceSelect.value,commit,folder:repositoryPath,fileCount:repositoryFiles.length,files:repositoryFiles.map(item=>item.name)},null,2);
 }
 async function fetchRepositoryFile(name,as="arrayBuffer"){
-  const response=await fetch(new URL(name,repositoryBase()));
-  if(!response.ok)throw new Error('Could not read "'+name+'" (HTTP '+response.status+").");
+  if(!repositoryCommit)throw new Error("Refresh the repository source before importing a published map.");
+  const response=await fetch(new URL(encodeURIComponent(name),repositoryRawBase()));
+  if(!response.ok)throw new Error('Could not read "'+name+'" at '+repositoryCommit.slice(0,12)+" (HTTP "+response.status+").");
   return as==="text"?response.text():response.arrayBuffer();
 }
+async function fetchOptionalRepositoryText(name){
+  if(!repositoryCommit)throw new Error("Refresh the repository source before importing a published map.");
+  const response=await fetch(new URL(encodeURIComponent(name),repositoryRawBase()));
+  if(response.status===404)return null;
+  if(!response.ok)throw new Error('Could not read optional sidecar "'+name+'" (HTTP '+response.status+").");
+  return response.text();
+}
 async function importRepositorySource(name){
-  const catalogueText=await fetchRepositoryFile("catalogue.json","text").catch(()=>null);
-  const catalogue=catalogueText?JSON.parse(catalogueText):{maps:[]};
+  if(!repositoryCommit)throw new Error("Refresh the repository source before importing a published map.");
+  const sourceCommit=repositoryCommit;
   if(name.toLowerCase().endsWith(".xmap")){
     const archive=await parseXmapBuffer(await fetchRepositoryFile(name));
     imported={kind:"xmap",id:archive.id,floors:archive.floors,archive};
     floorSelect.innerHTML="";
     archive.floors.forEach((floor,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=(index+1)+". "+floor.id+" · "+floor.role;floorSelect.appendChild(option);});
     floorSelect.disabled=false;
-    setStatus("Validated repository XMAP · "+sourceSelect.value+" · "+archive.id+".");
-    details.textContent=JSON.stringify({source:sourceSelect.value,file:name,format:archive.format,id:archive.id,floorCount:archive.floorCount,archiveEntries:archive.xmapArchiveEntries.map(entry=>entry.name)},null,2);
+    setStatus("Validated repository XMAP · "+sourceSelect.value+" · "+sourceCommit.slice(0,12)+" · "+archive.id+".");
+    details.textContent=JSON.stringify({source:sourceSelect.value,commit:sourceCommit,file:name,format:archive.format,id:archive.id,floorCount:archive.floorCount,archiveEntries:archive.xmapArchiveEntries.map(entry=>entry.name)},null,2);
   }else{
-    const id=name.replace(/\\.bmp$/i,"");
+    const id=name.replace(/\.bmp$/i,"");
     const bitmap=parseMapBitmap(await fetchRepositoryFile(name));
-    const record=(catalogue.maps||[]).find(item=>item.id===id);
-    const sidecarFormat=record?.sidecarFormat||"auto";
     let sidecar={placements:[],walls:[],deceptions:[],transitions:[],backdrops:[],voidSettings:{voidDepth:2,voidEdgeThickness:0.04,voidMaterial:"black"},wallHeight:3};
-    let sidecarName=null,sidecarText=null;
-    if(sidecarFormat!=="none"){
-      if(sidecarFormat==="mapdata")sidecarName=id+".mapdata";
-      else if(sidecarFormat==="objects")sidecarName=id+".objects.json";
-      else{
-        sidecarName=id+".mapdata";
-        sidecarText=await fetchRepositoryFile(sidecarName,"text").catch(()=>null);
-        if(sidecarText===null){sidecarName=id+".objects.json";sidecarText=await fetchRepositoryFile(sidecarName,"text").catch(()=>null);}
-      }
-      if(sidecarText===null&&sidecarName)sidecarText=await fetchRepositoryFile(sidecarName,"text").catch(()=>null);
-      if(sidecarText!==null)sidecar=sidecarName.endsWith(".mapdata")?parseMapDataText(sidecarText,bitmap.tiles,bitmap.edges):parseMapObjectData(JSON.parse(sidecarText),bitmap.width,bitmap.height,bitmap.tiles,bitmap.edges);
-      else if(sidecarFormat==="mapdata"||sidecarFormat==="objects")throw new Error("Catalogue-required sidecar is missing: "+sidecarName);
-    }
+    let sidecarName=null,sidecarText=await fetchOptionalRepositoryText(id+".mapdata");
+    if(sidecarText!==null)sidecarName=id+".mapdata";
+    else{sidecarText=await fetchOptionalRepositoryText(id+".objects.json");if(sidecarText!==null)sidecarName=id+".objects.json";}
+    if(sidecarText!==null)sidecar=sidecarName.endsWith(".mapdata")
+      ?parseMapDataText(sidecarText,bitmap.tiles,bitmap.edges)
+      :parseMapObjectData(JSON.parse(sidecarText),bitmap.width,bitmap.height,bitmap.tiles,bitmap.edges);
     const floor={...bitmap,...sidecar,id,role:sidecar.role||"dungeon"};
     imported={kind:"legacy",id:floor.id,floors:[floor]};
     floorSelect.innerHTML='<option value="0">'+floor.id+'</option>';floorSelect.disabled=true;
-    setStatus("Validated repository BMP"+(sidecarText!==null?" + "+sidecarName:" (no sidecar)")+" · "+sourceSelect.value+".");
-    details.textContent=JSON.stringify({source:sourceSelect.value,file:name,format:bitmap.format,id,width:floor.width,height:floor.height,tiles:floor.tiles.length,edges:floor.edges.length,placements:(floor.placements||[]).length,walls:(floor.walls||[]).length,transitions:(floor.transitions||[]).length,sidecar:sidecarName},null,2);
+    setStatus("Validated repository BMP"+(sidecarText!==null?" + "+sidecarName:" (no sidecar; terrain and edge data only)")+" · "+sourceSelect.value+" · "+sourceCommit.slice(0,12)+".");
+    details.textContent=JSON.stringify({source:sourceSelect.value,commit:sourceCommit,file:name,format:bitmap.format,id,width:floor.width,height:floor.height,tiles:floor.tiles.length,edges:floor.edges.length,placements:(floor.placements||[]).length,walls:(floor.walls||[]).length,transitions:(floor.transitions||[]).length,sidecar:sidecarName,sidecarResolution:"matching .mapdata first, then matching .objects.json; no catalogue required"},null,2);
   }
   previewButton.disabled=false;
 }
