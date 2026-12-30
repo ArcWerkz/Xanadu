@@ -15,7 +15,7 @@ label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:7
 </style>
 </head>
 <body>
-<header><div class="brand">XANADU <small>CREATURE WORKSHOP · ALPHA</small></div><div class="top-actions"><button id="download" disabled>Export rig JSON</button><button id="reset">New session</button></div></header>
+<header><div class="brand">XANADU <small>CREATURE WORKSHOP · ALPHA</small></div><div class="top-actions"><button id="download" disabled>Export rig JSON</button><button id="export-glb" disabled>Export proxy GLB</button><button id="reset">New session</button></div></header>
 <main>
 <aside class="left">
  <section class="section"><div class="eyebrow">01 / Reference</div><h2>Creature input</h2><div class="filebox"><label for="reference">Reference image</label><input id="reference" type="file" accept="image/png,image/jpeg,image/webp"><img id="reference-preview" alt="Creature reference preview"><div class="field-hint">PNG, JPEG or WebP · max 8 MB. First image is the visual source.</div></div>
@@ -49,8 +49,9 @@ label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:7
 <script type="module">
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 const $=id=>document.getElementById(id);
-let renderer,scene,camera,controls,rigGroup,currentSkeleton=null;
+let renderer,scene,camera,controls,rigGroup,currentSkeleton=null,proxyBuilt=false;
 function init3D(){
  const canvas=$("scene"),host=canvas.parentElement;
  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(host.clientWidth,host.clientHeight,false);
@@ -111,8 +112,13 @@ function buildSurfaceProxy(){
   [a,b].forEach(point=>{const key=point.toArray().map(v=>v.toFixed(3)).join(",");if(!joints.has(key)){const sphere=new THREE.Mesh(new THREE.SphereGeometry(radius*.92,12,10),jointMaterial.clone());sphere.position.copy(point);surface.add(sphere);joints.set(key,true)}});
  });
  rigGroup.add(surface);
- $("model-meta").textContent=currentSkeleton.bones.length+" bones · surface proxy blockout";
- $("status").textContent="Surface proxy built from the generated rig. Review proportions; this is a segmented editable blockout, not a retopologized or UV-ready mesh.";
+ proxyBuilt=true;$("export-glb").disabled=false;
+ const meshes=[];surface.traverse(object=>{if(object.isMesh)meshes.push(object)});
+ const uvMeshes=meshes.filter(object=>object.geometry&&object.geometry.getAttribute("uv"));
+ const vertexCount=meshes.reduce((sum,object)=>sum+(object.geometry.getAttribute("position")?.count||0),0);
+ $("model-meta").textContent=currentSkeleton.bones.length+" bones · "+meshes.length+" proxy parts · UVs present";
+ $("summary").textContent=currentSkeleton.anatomy_summary+" Proxy inspection: "+meshes.length+" mesh parts, "+vertexCount+" vertices, UV coordinates on "+uvMeshes.length+"/"+meshes.length+" parts. The proxy is segmented; it is not a unified watertight surface.";
+ $("status").textContent="Surface proxy built. Primitive UV coordinates are present and can be exported, but the proxy still needs mesh fusion, retopology and UV-atlas packing before production texture baking.";
 }
 $("proxy-build").addEventListener("click",buildSurfaceProxy);
 $("reference").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const img=$("reference-preview");img.src=URL.createObjectURL(file);img.style.display="block";$("status").textContent="Reference loaded: "+file.name});
@@ -127,8 +133,9 @@ $("generate").addEventListener("click",async()=>{
  catch(error){$("status").textContent=error.message}
  finally{button.disabled=false}
 });
+$("export-glb").addEventListener("click",async()=>{if(!proxyBuilt||!rigGroup)return;const button=$("export-glb");button.disabled=true;$("status").textContent="Preparing binary GLB export…";try{const exporter=new GLTFExporter();const glb=await exporter.parseAsync(rigGroup,{binary:true});const blob=new Blob([glb],{type:"model/gltf-binary"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(currentSkeleton?.creature_name||"creature").toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-proxy.glb";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$("status").textContent="Proxy GLB exported. Geometry remains segmented and should be treated as a blockout.";}catch(error){$("status").textContent="GLB export failed: "+error.message;}finally{button.disabled=!proxyBuilt;}});
 $("download").addEventListener("click",()=>{if(!currentSkeleton)return;const blob=new Blob([JSON.stringify(currentSkeleton,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(currentSkeleton.creature_name||"creature").toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-rig.json";a.click();URL.revokeObjectURL(url)});
-$("reset").addEventListener("click",()=>{currentSkeleton=null;$("proxy-build").disabled=true;$("reference").value="";$("reference-preview").style.display="none";$("name").value="";$("brief").value="";$("download").disabled=true;$("empty").style.display="grid";$("model-meta").textContent="No generated rig";$("bone-list").textContent="Bone hierarchy will appear here.";$("summary").textContent="The generated anatomy summary and assumptions will appear here.";clearRigGroup();$("status").textContent="New session ready."});
+$("reset").addEventListener("click",()=>{currentSkeleton=null;proxyBuilt=false;$("proxy-build").disabled=true;$("export-glb").disabled=true;$("reference").value="";$("reference-preview").style.display="none";$("name").value="";$("brief").value="";$("download").disabled=true;$("empty").style.display="grid";$("model-meta").textContent="No generated rig";$("bone-list").textContent="Bone hierarchy will appear here.";$("summary").textContent="The generated anatomy summary and assumptions will appear here.";clearRigGroup();$("status").textContent="New session ready."});
 document.querySelectorAll("[data-map]").forEach(input=>input.addEventListener("change",()=>{const f=input.files[0];if(f)$("map-name-"+input.dataset.map).textContent=f.name}));
 $("texture-tab").addEventListener("click",()=>{$("status").textContent="Texture workspace: map inputs are available at right; UV transfer activates after a surface proxy exists."});
 init3D();
