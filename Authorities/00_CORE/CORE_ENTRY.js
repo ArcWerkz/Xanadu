@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.200
+   Version: 1.9.201
 
    Responsibilities:
    - Register all runtime authorities.
@@ -97,6 +97,9 @@ import { getYomaDefinition, getYomaByCategory }
 
 import WORLD_AUTHORITY
     from "../01_WORLD/WORLD_AUTHORITY.js";
+
+import { installWorldInvestigator }
+    from "../01_WORLD/WORLD_INVESTIGATOR.js";
 
 import SPATIAL_AUTHORITY
     from "../02_SPATIAL/SPATIAL_AUTHORITY.js";
@@ -10242,6 +10245,12 @@ console.info(
            ================================================= */
 
         await runtime.start();
+
+        installWorldInvestigator({
+            worldAuthority: WORLD_AUTHORITY,
+            gameStateAuthority: GAME_STATE_AUTHORITY,
+            canvas: document.getElementById("world-canvas")
+        });
 
         console.info(
             "[XANADU] Runtime startup completed."
