@@ -346,7 +346,7 @@ function refreshVertexHandles(){
  clearVertexHandles();const target=getVertexEditTarget();if(!vertexEditMode||!target)return;
  const attr=target.geometry.getAttribute("position"),index=target.geometry.index;if(!attr)return;
  target.updateWorldMatrix(true,false);
- const addHandle=(indices,point)=>{const handle=new THREE.Mesh(vertexHandleGeometry,vertexHandleMaterial);handle.position.copy(target.localToWorld(point));handle.userData.vertexIndices=indices;handle.userData.editCenter=point.clone();handle.renderOrder=20;handle.scale.setScalar(1.4);vertexHandleGroup.add(handle)};
+ const addHandle=(indices,point)=>{const handle=new THREE.Mesh(vertexHandleGeometry,vertexHandleMaterial);handle.position.copy(target.localToWorld(point));handle.userData.vertexIndices=indices;handle.userData.editCenter=point.clone();handle.renderOrder=20;handle.scale.setScalar(0.933333);vertexHandleGroup.add(handle)};
  if(meshEditMode==="vertex"){
   const unique=new Map();
   for(let i=0;i<attr.count;i++){const point=new THREE.Vector3().fromBufferAttribute(attr,i),key=[point.x,point.y,point.z].map(v=>v.toFixed(5)).join(":");if(!unique.has(key))unique.set(key,{point,indices:[]});unique.get(key).indices.push(i)}
@@ -550,10 +550,24 @@ function setTransformMode(mode){
  ["move","rotate","scale"].forEach(name=>$("tool-"+name).classList.toggle("active",name===active));
 }
 function deleteSelectedPrimitive(){
- if(selectedMetaObject){const target=selectedMetaObject;selectedMetaObject=null;metaSculptMode=false;setSculptMode(null);transformControls.detach();metaGroup.remove(target);target.geometry.dispose();target.material?.dispose();$("meta-sculpt-mode").disabled=true;$("delete-primitive").disabled=true;$("status").textContent="Deleted "+target.name+".";return;}
- if(!selectedPrimitive)return;const target=selectedPrimitive;selectPrimitive(null);constructionGroup.remove(target);$("fuse-volumes").disabled=!(constructionGroup.children.length||metaGroup.children.length);target.geometry.dispose();if(target.material)target.material.dispose();
+ if(selectedMetaObject){
+  const target=selectedMetaObject;
+  if(selectedVertexHandle&&vertexHandleGroup.children.includes(selectedVertexHandle))transformControls.detach();
+  clearVertexHandles();selectedMetaObject=null;metaSculptMode=false;setSculptMode(null);transformControls.detach();
+  metaGroup.remove(target);target.geometry.dispose();target.material?.dispose();
+  $("meta-sculpt-mode").disabled=true;$("delete-primitive").disabled=true;
+  if(vertexEditMode){vertexEditMode=false;["vertex","edge","face"].forEach(name=>$(""+name+"-edit").classList.remove("active"));}
+  $("status").textContent="Deleted "+target.name+" and its vertex controls.";
+  return;
+ }
+ if(!selectedPrimitive)return;
+ const target=selectedPrimitive;
+ clearVertexHandles();transformControls.detach();selectPrimitive(null);
+ constructionGroup.remove(target);$("fuse-volumes").disabled=!(constructionGroup.children.length||metaGroup.children.length);
+ target.geometry.dispose();if(target.material)target.material.dispose();
+ if(vertexEditMode){vertexEditMode=false;["vertex","edge","face"].forEach(name=>$(""+name+"-edit").classList.remove("active"));}
  $("model-meta").textContent=constructionGroup.children.length+" construction primitives";
- $("status").textContent="Deleted "+target.name+".";
+ $("status").textContent="Deleted "+target.name+" and its vertex controls.";
 }
 function cloneProceduralTemplate(template){
  const clone=template.clone(true);
