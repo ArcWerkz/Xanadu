@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.211
+   Version: 1.9.212
 
    Responsibilities:
    - Register all runtime authorities.
@@ -55,7 +55,7 @@ const LEGACY_BMP_FILES = (() => {
     return Object.freeze([...files].sort());
 })();
 const MAPS_RAW_BASE = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" +
-    MAP_SOURCE_COMMIT + "/Authorities/03_GEOMETRY/MAPS/";
+    MAP_SOURCE_REF + "/Authorities/03_GEOMETRY/MAPS/";
 
 console.info("[XANADU] Explicit MAPS source selected.", {
     runtimeBranch: XANADU_SOURCE_REF,
@@ -1334,7 +1334,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         // GitHub content is temporarily unavailable. No directory API fallback.
         if (!archiveBuffer) {
             const cdnUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
-                MAP_SOURCE_COMMIT + "/Authorities/03_GEOMETRY/MAPS/" +
+                MAP_SOURCE_REF + "/Authorities/03_GEOMETRY/MAPS/" +
                 encodeURIComponent(archiveName);
             const cdnResponse = await fetch(cdnUrl, { cache: "no-store" });
             if (cdnResponse.ok) archiveBuffer = await cdnResponse.arrayBuffer();
