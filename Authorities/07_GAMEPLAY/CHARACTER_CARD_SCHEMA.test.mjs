@@ -63,3 +63,11 @@ test("malformed nested data is reported instead of throwing",()=>{
  assert.ok(paths.includes("identityClassBuild.starting.equipment[0]"));
  assert.ok(paths.includes("identityClassBuild.companion"));
 });
+
+test("Brawler Pummel remains a Player Action Command, not a class skill grant",()=>{
+ const options=getClassSkillOptions("brawler").map(x=>x.skillId);
+ assert.ok(options.includes("stinger"));
+ assert.ok(options.includes("athletics"));
+ assert.ok(!options.includes("pummel"));
+ assert.deepEqual(CLASS_CATALOGUE.brawler.playerCommands,["pummel"]);
+});
