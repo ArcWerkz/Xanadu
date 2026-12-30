@@ -76,3 +76,22 @@ Map startup also depends on the GitHub Contents API to enumerate XMAP archives. 
 ## Implementation note
 
 This ticket records the repair scope only. The XMAP archive discovery strategy remains an implementation decision that must be checked against the repository's existing specifications before code is changed.
+
+## Discoveries
+
+### Addendum to the first ticket entry — architecture/specification conflict
+
+**Logged:** 2026-12-30 01:08:50 PST (UTC−08:00)  
+**Status:** Discovery recorded; proposed scope expansion awaiting user authorization.
+
+Repository documentation review found that the requested removal of GitHub REST API dependencies conflicts with the currently documented loading contracts:
+
+1. **CORE map-loading contract:** `Authorities/00_CORE/CORE.md` documents directory discovery through the GitHub Contents API as mandatory. It requires complete discovery of every `.xmap` archive, rejects incomplete listings (including the API's 1,000-entry limit), and fails startup rather than silently treating the legacy BMP catalogue as a complete map inventory.
+2. **XMAP inventory gap:** The current `Authorities/03_GEOMETRY/MAPS/catalogue.json` does not enumerate XMAP archive filenames. Removing the Contents API request without replacing its inventory function would therefore lose dynamic XMAP discovery. Existing XMAP parsing, validation, collision checks, and registration must remain intact.
+3. **Branch-resolution contract:** The World Branch Streaming dossier documents resolving a selected branch through the GitHub Commits API to a 40-character commit SHA, then importing the runtime from that immutable revision. Replacing this request must preserve immutable commit pinning and source consistency.
+
+**Proposed resolution for review:** introduce a generated, public source-index manifest containing the repository branch names and their resolved commit SHAs, together with the XMAP archive inventory for each relevant map source. A GitHub Actions workflow would maintain the manifest as repository refs and map archives change. The browser would read the manifest without GitHub REST API authentication, resolve the selected branch to its recorded immutable SHA, and discover XMAP archives from the recorded inventory.
+
+**Scope impact:** This proposal adds a generated manifest and a GitHub Actions workflow to the files in scope. It is an architectural addition beyond the original ticket's direct file list.
+
+**Authorization:** Not yet authorized. Do not add the workflow/manifest or modify implementation files on the basis of this proposal until the user approves the scope expansion. No implementation changes were made during this discovery pass.
