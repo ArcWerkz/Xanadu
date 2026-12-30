@@ -638,8 +638,9 @@ function setMetaCurveMode(mode){metaCurveMode=mode;["free","line","erase"].forEa
 function generateMetaCurveHeadAnchor(){metaCurveShowEggHead=true;metaCurve3DStrokes.length=0;rebuildCurve3DPreview();setCurve3DView("front");$("curve-status").textContent="3D egg head generated. Rotate or use orthographic presets, then draw directly on its surface.";$("status").textContent="Interactive 3D Meta Curves head workspace ready.";}
 function updateMetaCurveAnchorUI(){
  $("curve-anchor-status").textContent=metaCurveAnchor?"Anchor: "+(metaCurveAnchor.name||"head mesh")+" · surface strokes "+metaCurveSurfaceStrokes.length:"No head anchor selected.";
- $("curve-draw-surface").disabled=!metaCurveAnchor;
- $("curve-draw-surface").classList.toggle("meta-mode-active",metaCurveSurfaceDrawMode);
+ $("curve-draw-surface").disabled=false;
+ $("curve-draw-surface").classList.toggle("meta-mode-active",curve3DEggDrawMode);
+ $("curve-draw-surface").textContent=curve3DEggDrawMode?"Drawing on head":"Draw on head";
  $("curve-stop-surface").disabled=!metaCurveSurfaceDrawMode;
 }
 function metaCurveViewportRay(event){
