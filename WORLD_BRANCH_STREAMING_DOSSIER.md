@@ -354,14 +354,14 @@ The selector is part of the root `index.html` entry shell on `Performance/garbag
 The selected runtime and map source are each pinned to the immutable commit SHA recorded for that load. The selector does not modify branch refs or write repository content.
 ### 16.5 UI and ownership boundary
 
-- The selector belongs to the root entry shell in index.html.
+- The selector belongs to the root entry shell in `index.html` on `Performance/garbage-collection`.
 - It is independent of CORE's Gearbox/Service Panel, gameplay UI, map loading, and in-game navigation.
 - Loading a map or proceeding through gameplay does not call the selector or reopen it.
-- CORE receives the selected source ref for source-sensitive content lookup; it does not own the entry-page dropdown or its browser-storage lifecycle.
-- No gameplay Authority version is changed by branch selection.
+- CORE receives the selected runtime ref, map-source ref, immutable map-source SHA, and XMAP filename inventory. CORE does not own the entry-page dropdown.
+- No gameplay Authority version is changed by branch selection; CORE_ENTRY is version **1.9.208** for the map-source and XMAP inventory integration.
 
 ### 16.6 Current behavior versus a possible future lifecycle
 
-The selector is displayed when a new browser-tab session has no retained branch choice. After a successful branch load, the selected branch is stored in `sessionStorage` under `xanadu.sourceBranch`. Reloading the same tab automatically resumes that branch without reopening the selector. A new tab/session begins with branch selection. If session storage is unavailable, the selector remains usable and no persistence is assumed. If automatic resume or module loading fails, the stored selection is cleared and the selector is restored for manual retry. The in-memory `branchSelected` flag prevents the selector from reappearing during ordinary gameplay after a successful load.
+This Performance entry shell does not persist the selected branch in `sessionStorage`. After successful startup the selector is hidden for the current page load. Reloading the page returns to the selector and loads the current same-origin source index; the user chooses a branch again. A new tab behaves the same way. If the source index is unavailable or invalid, LOAD remains disabled and the status reports the problem. If a selected branch has no MAPS directory, it is rejected before runtime import. If module loading fails, the selector is restored and controls are re-enabled for manual retry.
 
-**Current conclusion:** Git branches are usable as independently selectable Xanadu runtime/game-mode sandboxes. Selection persists only within the browser tab session; it is not a cross-device account preference or server-side setting. They are virtual-server-like only in the limited source/runtime-selection sense. Hosted servers, multiplayer isolation, cross-branch live switching, and cross-branch world streaming remain separate capabilities and are not provided by the dropdown.
+**Current conclusion:** Git branches are usable as independently selectable Xanadu runtime/game-mode sandboxes. The selection is scoped to the current page load and is not a cross-device account preference or server-side setting. They are virtual-server-like only in the limited source/runtime-selection sense. Hosted servers, multiplayer isolation, cross-branch live switching, and cross-branch world streaming remain separate capabilities and are not provided by the dropdown. The `main` entry shell was not changed by this repair pass and may retain its separate prior behavior.
