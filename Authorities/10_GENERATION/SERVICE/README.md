@@ -249,8 +249,8 @@ The main viewport includes Assembly and Dissect display states with five compone
 
 The general Sculpt toolbox is distinct from the head Meta Curves workspace. It edits the selected mesh surface directly.
 
-- **Layered Clay** applies additive clay displacement in successive passes. **New Layer +** starts a named pass counter for the selected target; this is currently a workflow marker, not a non-destructive layer stack with independent visibility or blending.
-- **Smooth Brush** blends indexed mesh vertices locally while dragging. Non-indexed meshes still need topology/index preparation for this brush to smooth reliably.
+- **Layered Clay** applies additive clay displacement in successive passes. **New Layer +** starts a named additive pass and tracks its layer number on the selected target. This first implementation is a pass marker over the current geometry, not yet a non-destructive layer stack with independent visibility, opacity, or blending.
+- **Smooth Brush** blends neighboring surface vertices locally while dragging. Its adjacency is reconstructed from triangle connectivity and coincident vertices, including triangle-soup surfaces.
 - **Curve Guide** draws a visible path directly on the selected surface. Choose **Raised**, **Pinch**, **Crease**, or **Seam**, then apply the profile to deform the target geometry. Curve width uses the sculpt radius and depth uses sculpt strength.
 - Curve guides can be accumulated, undone, or cleared before applying. Applying commits the displacement to the selected mesh.
 
