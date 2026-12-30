@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.206
+   Version: 1.9.207
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1274,7 +1274,8 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     }
     for (const item of directoryItems.filter(file => file.type === "file" && typeof file.name === "string" && file.name.endsWith(".xmap"))) {
             const archiveId = item.name.slice(0, -5);
-            if (!/^[A-Za-z0-9_-]+$/.test(archiveId)) continue;
+            // Archive filenames are descriptive hyphenated slugs, not dungeon IDs.
+            if (!/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+$/.test(archiveId)) continue;
             const archiveUrl = item.download_url || "https://raw.githubusercontent.com/ArcWerkz/Xanadu/refs/heads/" + MAP_SOURCE_REF + "/Authorities/03_GEOMETRY/MAPS/" + item.name;
             let archiveBuffer = null;
             let rawFailure = null;
@@ -1312,7 +1313,11 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
                     });
                 }
             }
-            if (archive.id !== archiveId) throw new Error('[XANADU] XMAP filename does not match its internal dungeon ID: "' + item.name + '".');
+            // The validated filename is a human-readable archive label. The XMAP
+            // payload ID is authoritative for dungeon registration and lookup.
+            if (discoveredArchives.has(archive.id)) {
+                throw new Error('[XANADU] Multiple XMAP files declare the same internal dungeon ID "' + archive.id + '".');
+            }
             discoveredDungeonIds.push(archive.id);
             discoveredArchives.set(archive.id, archive);
             for (const floor of archive.floors) {
