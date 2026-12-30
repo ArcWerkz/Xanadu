@@ -5091,3 +5091,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Documented staged Map-Map edits and the confirmation-gated RECOMPILE boundary, along with the existing pop-out/dock behavior.
 - Made remaining tool and verification gaps explicit: no general-purpose UV unwrap/editor or complete multi-channel material-authoring suite; Zone presentation has no gameplay activation semantics; live browser/WebGL, AO/shadow quality, UV seam/orientation, and full XMAP round-trip tests remain outstanding.
 - Documentation-only reconciliation. No runtime code, Authority version, XMAP envelope, or Map-Map payload version changed.
+
+
+## 2026-12-30 — Relax XMAP filename identity validation
+
+- XMAP archive filenames are validated as descriptive hyphen-separated slugs rather than required to equal the internal dungeon ID.
+- The parsed `dungeon.json` payload ID is authoritative for dungeon registration; duplicate internal IDs remain an error, and floor-ID collision checks are unchanged.
+- CORE_ENTRY advanced to **1.9.202**.
+- Static source and archive inspection only; browser startup and live map loading remain unverified.
