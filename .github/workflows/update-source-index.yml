@@ -1,0 +1,107 @@
+name: Update published source index
+
+on:
+  push:
+    branches:
+      - Performance/garbage-collection
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xanadu-source-index-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update-source-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 1
+
+      - name: Generate branch, commit, and XMAP inventory index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const api = "https://api.github.com/repos/" + process.env.REPOSITORY;
+          const headers = {
+            "Accept": "application/vnd.github+json",
+            "Authorization": "Bearer " + process.env.GH_TOKEN,
+            "X-GitHub-Api-Version": "2022-11-28"
+          };
+          async function getJson(url) {
+            const response = await fetch(url, { headers });
+            if (!response.ok) throw new Error("GitHub API " + response.status + " for " + url);
+            return response.json();
+          }
+          async function allBranches() {
+            const result = [];
+            for (let page = 1; ; page++) {
+              const batch = await getJson(api + "/branches?per_page=100&page=" + page);
+              result.push(...batch);
+              if (batch.length < 100) break;
+            }
+            return result;
+          }
+          (async () => {
+            const refs = await allBranches();
+            const byName = new Map(refs.map(item => [item.name, item.commit.sha]));
+            const treeCache = new Map();
+            async function mapInventory(refName, commit) {
+              if (!treeCache.has(commit)) {
+                const tree = await getJson(api + "/git/trees/" + commit + "?recursive=1");
+                if (tree.truncated) throw new Error("Recursive tree was truncated for " + refName + "; refusing incomplete XMAP inventory.");
+                treeCache.set(commit, tree.tree || []);
+              }
+              const entries = treeCache.get(commit);
+              const prefix = "Authorities/03_GEOMETRY/MAPS/";
+              const mapFiles = entries.filter(item => item.type === "blob" && item.path.startsWith(prefix));
+              const xmapArchives = mapFiles
+                .map(item => item.path.slice(prefix.length))
+                .filter(name => name.endsWith(".xmap") && /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+\\.xmap$/.test(name))
+                .sort();
+              return { mapSourceAvailable: mapFiles.length > 0, xmapArchives };
+            }
+            const branches = {};
+            for (const item of refs) {
+              const mapSourceRef = item.name === "Performance/garbage-collection"
+                ? "Designer/map-suite"
+                : item.name;
+              const mapSourceCommit = byName.get(mapSourceRef);
+              if (!mapSourceCommit) throw new Error("Required map-source branch is missing: " + mapSourceRef);
+              const inventory = await mapInventory(mapSourceRef, mapSourceCommit);
+              branches[item.name] = {
+                commit: item.commit.sha,
+                mapSourceRef,
+                mapSourceCommit,
+                ...inventory
+              };
+            }
+            const output = {
+              schemaVersion: 1,
+              repository: process.env.REPOSITORY,
+              generatedAt: new Date().toISOString(),
+              branches
+            };
+            fs.writeFileSync("source-index.json", JSON.stringify(output, null, 2) + "\\n");
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+
+      - name: Commit refreshed source index when changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source-index.json
+          if git diff --cached --quiet; then
+            echo "Source index is already current."
+          else
+            git commit -m "chore: refresh published source index"
+            git push
+          fi
