@@ -1645,6 +1645,9 @@ function initToolboxDock(){
  [rack,layerTray].forEach((panel,i)=>{
   panel.classList.add('workspace-panel');
   const grip=panel.querySelector('.workspace-window-head');
+  const lock=document.createElement('button');lock.type='button';lock.textContent='Lock';lock.title='Lock this window in place';
+  grip.insertBefore(lock,grip.lastElementChild);
+  lock.addEventListener('click',()=>{const locked=panel.classList.toggle('workspace-locked');lock.textContent=locked?'Unlock':'Lock';lock.setAttribute('aria-pressed',String(locked));});
   makeDockable(panel,grip);
  });
  // The five component boxes start together in the editor rack as one detachable assembly.
