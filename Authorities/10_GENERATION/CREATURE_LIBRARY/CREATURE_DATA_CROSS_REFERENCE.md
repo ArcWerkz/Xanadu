@@ -47,7 +47,7 @@ Procedural appearance may be informed by lore, but it must not invent or mutate 
 
 | Creature set | Lore | Logic | Procedural |
 |---|---|---|---|
-| Enemy Yōma | `runtime/yoma/Yoma.md` | `runtime/yoma/YOMA_ROSTER.js`; encounter, manifestation, instance and battle authorities | `runtime/yoma/YOMA_GENERATOR.js`; generation pipeline docs |
+| Enemy Yōma | `runtime/yoma/Yoma.md` and `runtime/yoma/YOMA_ROSTER.js` descriptions | `runtime/yoma/YOMA_ROSTER.js`; encounter, manifestation, instance and battle authorities | `runtime/yoma/YOMA_GENERATOR.js`; see [Enemy Yōma — 1:1:1 Parity Register](ENEMY_YOMA_PARITY.md) for identity-by-identity coverage |
 | Charm Yōma | `runtime/charm-yoma/CharmYomas.md` | `CHARM_YOMA_PROFILE.js`; Charm authority and participant adapter | Generation pipeline docs; individual visual specifications still need to be authored |
 | **Partners (shared classification)** | Dog: `runtime/dog/Dog.md` — a loyal girl stricken with Lycanthropy. Hound: `runtime/yoma/Yoma.md` — a Yōma who risked his life to save a child and nearly died. | Dog: `runtime/dog/DOG_COMBAT_AUTHORITY.js`. Hound: its own Yōma/companion gameplay rules in the source authorities. Keep their mechanics and identities distinct. | Generation pipeline docs provide the shared authoring route; Dog- and Hound-specific visual specifications still need to be authored. |
 | Talkers (Nurikabe, Yamauba/Old Hag) | `runtime/yoma/Yoma.md` | Map-authored Talker behavior described in dossier; do not treat as ordinary combat roster entries | No dedicated Talker procedural specification identified in this inventory |
