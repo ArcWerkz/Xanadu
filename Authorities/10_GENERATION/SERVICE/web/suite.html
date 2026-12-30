@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xanadu Creature Workshop</title>
+<style>
+:root{color-scheme:dark;font:14px/1.45 Inter,ui-sans-serif,system-ui,sans-serif;background:#0b1016;color:#e8edf3;--panel:#141c26;--panel2:#101720;--line:#2b3948;--muted:#91a0b2;--accent:#83cbd6;--gold:#c9a66b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0b1016}button,input,textarea{font:inherit}button{border:1px solid var(--line);background:#202b38;color:#e8edf3;border-radius:7px;padding:9px 12px;cursor:pointer}button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}
+header{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#121923}.brand{font-weight:850;letter-spacing:.12em}.brand small{color:var(--accent);font-size:10px;margin-left:10px;letter-spacing:.15em}.top-actions{display:flex;gap:8px}.primary{background:var(--accent);border-color:var(--accent);color:#071419;font-weight:800}
+main{height:calc(100vh - 58px);min-height:620px;display:grid;grid-template-columns:285px minmax(360px,1fr) 280px}
+aside{background:var(--panel);min-width:0;overflow:auto}.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}.section{padding:16px;border-bottom:1px solid var(--line)}.eyebrow{font-size:10px;letter-spacing:.16em;color:var(--accent);font-weight:800;text-transform:uppercase}.section h2{font-size:13px;margin:6px 0 12px;letter-spacing:.04em}.muted{color:var(--muted);font-size:12px;line-height:1.55}
+label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:700}input[type=text],input[type=number],textarea{width:100%;border:1px solid #354456;border-radius:7px;background:#0d141c;color:#edf2f7;padding:9px 10px}textarea{min-height:115px;resize:vertical;line-height:1.5}input[type=file]{width:100%;font-size:11px;color:var(--muted)}.filebox{border:1px dashed #46586b;background:#0e151d;border-radius:9px;padding:12px}.filebox img{display:none;width:100%;max-height:190px;object-fit:contain;margin-top:10px;border-radius:6px;background:#080c11}.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.field-hint{font-size:10px;color:#74869a;margin-top:5px}.generate{width:100%;margin-top:14px}.status{min-height:34px;color:var(--accent);font-size:11px;margin-top:10px;overflow-wrap:anywhere}
+.center{min-width:0;display:flex;flex-direction:column;background:#0b1118}.toolbar{height:48px;flex:0 0 48px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 15px;gap:10px}.tabs{display:flex;gap:5px}.tab{border:0;background:transparent;color:#91a0b2;padding:8px 10px}.tab.active{background:#223441;color:#bcebf0}.viewport{position:relative;flex:1;min-height:350px;background:radial-gradient(ellipse at 50% 35%,#1c2a36,#0a1017 70%)}#scene{position:absolute;inset:0;width:100%;height:100%}.empty-view{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;pointer-events:none}.empty-view strong{display:block;font-size:18px;margin-bottom:8px}.view-hud{position:absolute;left:16px;top:14px;color:#a9b8c7;font-size:10px;letter-spacing:.12em;pointer-events:none}.view-bottom{position:absolute;left:16px;bottom:14px;color:#8798aa;font-size:10px;pointer-events:none}.lower{height:165px;flex:0 0 165px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;min-height:0}.lower>div{padding:13px 16px;overflow:auto}.lower>div+div{border-left:1px solid var(--line)}.lower h3{font-size:11px;letter-spacing:.1em;color:#aebdcb;margin:0 0 8px}.bone-list{display:flex;flex-wrap:wrap;gap:5px}.bone-chip{font-size:10px;padding:4px 7px;border:1px solid #344252;border-radius:5px;color:#bac8d5}.summary{font-size:11px;color:#a9b7c5;line-height:1.5}.right .section{padding:15px}.slot{border:1px solid #334252;border-radius:7px;padding:9px;margin:8px 0;background:#0f161f}.slot strong{font-size:11px;display:block}.slot span{font-size:10px;color:var(--muted)}.slot input{margin-top:7px;font-size:10px}.notice{border-left:2px solid var(--gold);padding:8px 10px;background:#1c1a17;color:#c8b58f;font-size:10px;line-height:1.5;margin-top:12px}
+@media(max-width:980px){main{grid-template-columns:250px minmax(320px,1fr)}.right{display:none}}@media(max-width:650px){header{padding:0 10px}.brand small{display:none}main{height:auto;min-height:calc(100vh - 58px);display:flex;flex-direction:column}.left{border-right:0;border-bottom:1px solid var(--line)}.center{height:75vh;min-height:600px}.viewport{min-height:320px}.lower{height:180px;flex-basis:180px}}
+</style>
+</head>
+<body>
+<header><div class="brand">XANADU <small>CREATURE WORKSHOP · ALPHA</small></div><div class="top-actions"><button id="download" disabled>Export rig JSON</button><button id="reset">New session</button></div></header>
+<main>
+<aside class="left">
+ <section class="section"><div class="eyebrow">01 / Reference</div><h2>Creature input</h2><div class="filebox"><label for="reference">Reference image</label><input id="reference" type="file" accept="image/png,image/jpeg,image/webp"><img id="reference-preview" alt="Creature reference preview"><div class="field-hint">PNG, JPEG or WebP · max 8 MB. First image is the visual source.</div></div>
+ <label for="name">Creature name</label><input id="name" type="text" maxlength="120" placeholder="e.g. Kappa">
+ <label for="brief">Lore / design brief</label><textarea id="brief" placeholder="Describe silhouette, anatomy, materials, proportions, appendages, pose, and anything the image does not show."></textarea>
+ <div class="row"><div><label for="bones">Rig detail (max bones)</label><input id="bones" type="number" min="1" max="256" value="64"></div><div><label for="preset">Starting point</label><input id="preset" type="text" value="Image + brief" readonly></div></div>
+ <button id="generate" class="primary generate">Generate editable rig</button><div id="status" class="status" role="status" aria-live="polite">Ready. Add a reference image or a written brief.</div>
+ </section>
+ <section class="section"><div class="eyebrow">02 / Workflow</div><h2>Authoring stages</h2><div class="muted">Reference → skeletal blockout → 3D review → proxy mesh → material maps → export.</div><div class="notice">This alpha generates a validated skeletal blockout, not a finished sculpt or production mesh. Use the rig to establish proportions before committing to detailed geometry.</div></section>
+</aside>
+<section class="center">
+ <div class="toolbar"><div class="tabs"><button class="tab active">3D Stage</button><button class="tab" id="texture-tab">Texture workspace</button></div><span id="model-meta" class="muted">No generated rig</span></div>
+ <div class="viewport"><canvas id="scene"></canvas><div class="empty-view" id="empty"><div><strong>3D turntable</strong><span class="muted">Generate a rig from an image or design brief.<br>Drag to orbit · scroll to zoom · right-drag to pan.</span></div></div><div class="view-hud">PERSPECTIVE · RIG BLOCKOUT</div><div class="view-bottom">X LEFT · Y UP · Z FORWARD</div></div>
+ <div class="lower"><div><h3>GENERATED STRUCTURE</h3><div id="bone-list" class="bone-list"><span class="muted">Bone hierarchy will appear here.</span></div></div><div><h3>GENERATION NOTES</h3><div id="summary" class="summary">The generated anatomy summary and assumptions will appear here. Treat uncertain hidden anatomy as provisional.</div></div></div>
+</section>
+<aside class="right">
+ <section class="section"><div class="eyebrow">03 / Material lab</div><h2>Texture map inputs</h2><div class="muted">Bring existing maps into the project workspace. Map transfer and painting become available once a surface mesh and UV layout exist.</div>
+ <div class="slot"><strong>Base Color / Albedo</strong><span id="map-name-0">No map loaded</span><input type="file" accept="image/*" data-map="0"></div><div class="slot"><strong>Normal</strong><span id="map-name-1">No map loaded</span><input type="file" accept="image/*" data-map="1"></div><div class="slot"><strong>Roughness</strong><span id="map-name-2">No map loaded</span><input type="file" accept="image/*" data-map="2"></div><div class="slot"><strong>Metallic</strong><span id="map-name-3">No map loaded</span><input type="file" accept="image/*" data-map="3"></div><div class="slot"><strong>Ambient Occlusion</strong><span id="map-name-4">No map loaded</span><input type="file" accept="image/*" data-map="4"></div>
+ <div class="notice">Map files are currently local previews only. No UV-space baking or texture transfer is performed in this alpha.</div></section>
+ <section class="section"><div class="eyebrow">04 / Export</div><h2>Asset outputs</h2><div class="muted">Rig JSON is exportable now. Surface mesh, GLB, baked maps, and game-ready material packages are later stages.</div></section>
+</aside>
+</main>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js";
+const $=id=>document.getElementById(id);
+let renderer,scene,camera,controls,rigGroup,currentSkeleton=null;
+function init3D(){
+ const canvas=$("scene"),host=canvas.parentElement;
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(host.clientWidth,host.clientHeight,false);
+ scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(42,host.clientWidth/host.clientHeight,.01,100);camera.position.set(2.6,2.1,3.8);
+ controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.target.set(0,.1,0);controls.autoRotate=true;controls.autoRotateSpeed=.7;
+ scene.add(new THREE.HemisphereLight(0xc8e4ff,0x252b31,2));
+ const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(3,5,4);scene.add(key);
+ const rim=new THREE.DirectionalLight(0x6abacb,1.2);rim.position.set(-4,2,-3);scene.add(rim);
+ const grid=new THREE.GridHelper(3,30,0x526779,0x263541);grid.position.y=-.65;scene.add(grid);
+ rigGroup=new THREE.Group();scene.add(rigGroup);
+ const resize=()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};new ResizeObserver(resize).observe(host);
+ const tick=()=>{requestAnimationFrame(tick);controls.update();renderer.render(scene,camera)};tick();
+}
+function showSkeleton(skeleton){
+ currentSkeleton=skeleton;$("download").disabled=false;$("empty").style.display="none";$("model-meta").textContent=skeleton.bones.length+" bones · "+skeleton.body_plan;
+ $("bone-list").innerHTML="";skeleton.bones.forEach(b=>{const el=document.createElement("span");el.className="bone-chip";el.textContent=b.name;$("bone-list").append(el)});
+ $("summary").textContent=skeleton.anatomy_summary+" Body plan: "+skeleton.body_plan+" Coordinate system: "+skeleton.coordinate_system;
+ while(rigGroup.children.length){const child=rigGroup.children.pop();child.geometry?.dispose();if(child.material)child.material.dispose()}
+ const byId=new Map(skeleton.bones.map(b=>[b.id,b]));const points=[];
+ skeleton.bones.forEach(b=>{
+  const a=new THREE.Vector3(...b.head),z=new THREE.Vector3(...b.tail);points.push(a,z);
+  const d=new THREE.Vector3().subVectors(z,a),len=d.length();if(len<.0001)return;
+  const geo=new THREE.CylinderGeometry(.018,.025,len,8);const mat=new THREE.MeshStandardMaterial({color:0x9acbd0,metalness:.25,roughness:.48});
+  const mesh=new THREE.Mesh(geo,mat);mesh.position.copy(a).add(z).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());rigGroup.add(mesh);
+  const joint=new THREE.Mesh(new THREE.SphereGeometry(.032,10,8),new THREE.MeshStandardMaterial({color:0xd3b47a,roughness:.6}));joint.position.copy(a);rigGroup.add(joint);
+ });
+ if(points.length){const box=new THREE.Box3().setFromPoints(points),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());rigGroup.position.copy(center).multiplyScalar(-1);const span=Math.max(size.x,size.y,size.z,1);camera.position.set(span*1.8,span*1.35,span*2.3);controls.target.set(0,0,0);controls.update()}
+}
+$("reference").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const img=$("reference-preview");img.src=URL.createObjectURL(file);img.style.display="block";$("status").textContent="Reference loaded: "+file.name});
+$("generate").addEventListener("click",async()=>{
+ const file=$("reference").files[0],brief=$("brief").value.trim(),name=$("name").value.trim(),maxBones=$("bones").value;
+ if(!file&&brief.length<40){$("status").textContent="Add a reference image or provide at least 40 characters of design brief.";return}
+ const data=new FormData();if(name)data.append("creature_name",name);data.append("max_bones",maxBones);data.append("structural_notes",brief||"Use the reference image as the primary visual source.");
+ let endpoint="/api/generation/bones/image";
+ if(file)data.append("reference_image",file);else{endpoint="/api/generation/bones";data.append("dossier_text",brief)}
+ const button=$("generate");button.disabled=true;$("status").textContent="Interpreting reference and building skeletal blockout…";
+ try{const response=await fetch(endpoint,{method:"POST",body:data});const payload=await response.json();if(!response.ok)throw new Error(payload.detail||"Generation failed");showSkeleton(payload.skeleton);$("status").textContent="Rig generated. Inspect the silhouette and adjust the brief before regenerating."}
+ catch(error){$("status").textContent=error.message}
+ finally{button.disabled=false}
+});
+$("download").addEventListener("click",()=>{if(!currentSkeleton)return;const blob=new Blob([JSON.stringify(currentSkeleton,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(currentSkeleton.creature_name||"creature").toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-rig.json";a.click();URL.revokeObjectURL(url)});
+$("reset").addEventListener("click",()=>{currentSkeleton=null;$("reference").value="";$("reference-preview").style.display="none";$("name").value="";$("brief").value="";$("download").disabled=true;$("empty").style.display="grid";$("model-meta").textContent="No generated rig";$("bone-list").textContent="Bone hierarchy will appear here.";$("summary").textContent="The generated anatomy summary and assumptions will appear here.";while(rigGroup.children.length){const c=rigGroup.children.pop();c.geometry?.dispose();c.material?.dispose()}$("status").textContent="New session ready."});
+document.querySelectorAll("[data-map]").forEach(input=>input.addEventListener("change",()=>{const f=input.files[0];if(f)$("map-name-"+input.dataset.map).textContent=f.name}));
+$("texture-tab").addEventListener("click",()=>{$("status").textContent="Texture workspace: map inputs are available at right; UV transfer activates after a surface proxy exists."});
+init3D();
+</script>
+</body></html>
