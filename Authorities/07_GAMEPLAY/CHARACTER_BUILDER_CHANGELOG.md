@@ -20,3 +20,11 @@
 - Added `CHARACTER_CARD_SCHEMA.mjs` and `CHARACTER_CARD_SCHEMA.test.mjs`.
 - Added a dedicated Data/Hero CI workflow; run **7** passed all 9 schema tests and the Chromium JSON / gzip .xchar round-trip test.
 - Runtime integration remains unimplemented; `runtimeReady` remains false.
+
+## 0.3.0 — 2026-12-29
+- Added a linked Class & Creature Authoring tool alongside the existing Character Builder.
+- Added shared Animal & Creature Catalogue schema 1.0.0 with initial animal and Yōma category records, world-role tags, and Companion eligibility.
+- Added custom class definition authoring with canonical Skill Pool references, Disciplines, and Companion-eligible species references.
+- Added catalogue add/edit/remove, validation, JSON import/export, and authoring-only runtime boundary.
+- Added catalogue schema regression tests and Chromium browser workflow coverage.
+- Kept custom class definitions separate from registered Player classes; Character Card schema remains 0.2.0 and no gameplay authority or runtime registration was changed.
