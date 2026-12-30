@@ -622,6 +622,10 @@
                         branchStatus.textContent = "Branch is not present in the source index: " + ref;
                         return;
                     }
+                    if (source.mapSourceAvailable !== true) {
+                        branchStatus.textContent = "Branch " + ref + " has no MAPS directory in its selected map source.";
+                        return;
+                    }
                     if (!/^[a-f0-9]{40}$/i.test(String(source.commit || ""))) {
                         branchStatus.textContent = "The source index has no valid immutable commit for " + ref + ".";
                         return;
