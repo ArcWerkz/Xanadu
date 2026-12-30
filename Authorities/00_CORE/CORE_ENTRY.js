@@ -792,31 +792,7 @@ async function restoreHostileBlobExact(blobToken) {
 }
 
 function createRoomKeyLootProvider(mapData, persistentQueues = null) {
-    const roomCells = new Map();
-    const tileByKey = new Map((mapData.tiles || []).map(tile => [tile.x + "," + tile.z, tile]));
-    const visited = new Set();
-    let roomNumber = 0;
-
-    for (const tile of mapData.tiles || []) {
-        if (!["room", "startRoom"].includes(tile.terrain)) continue;
-        const startKey = tile.x + "," + tile.z;
-        if (visited.has(startKey)) continue;
-        roomNumber++;
-        const roomId = "room-" + roomNumber;
-        const queue = [{ x: tile.x, z: tile.z }];
-        visited.add(startKey);
-        while (queue.length) {
-            const current = queue.shift();
-            roomCells.set(current.x + "," + current.z, roomId);
-            for (const [dx,dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
-                const nx = current.x + dx, nz = current.z + dz;
-                const key = nx + "," + nz;
-                if (visited.has(key) || !["room", "startRoom"].includes(tileByKey.get(key)?.terrain)) continue;
-                visited.add(key);
-                queue.push({ x: nx, z: nz });
-            }
-        }
-    }
+    const roomCells = buildMapRoomLookup(mapData, false);
 
     const keyQueues = new Map();
     const keyTypes = { rustyKey: "rusty", silverKey: "silver", bossKey: "boss" };
@@ -851,25 +827,39 @@ function createRoomKeyLootProvider(mapData, persistentQueues = null) {
 }
 
 
-function buildMapRoomLookup(mapData) {
-    const tiles = new Map((mapData.tiles || []).map(tile => [tile.x + "," + tile.z, tile]));
+function buildMapRoomLookup(mapData, includeSpecialRooms = true) {
+    const roomTerrain = includeSpecialRooms ? new Set(["room", "startroom", "saferoom"]) : new Set(["room", "startroom"]);
+    const tiles = new Map((mapData?.tiles || []).map(tile => [tile.x + "," + tile.z, tile]));
     const lookup = new Map();
-    let roomNumber = 0;
-    for (const tile of mapData.tiles || []) {
-        if (!["room", "startroom", "saferoom"].includes(String(tile.terrain || "").toLowerCase())) continue;
-        const startKey = tile.x + "," + tile.z;
-        if (lookup.has(startKey)) continue;
-        const roomId = "room-" + (++roomNumber);
-        const queue = [{ x: tile.x, z: tile.z }];
-        lookup.set(startKey, roomId);
-        while (queue.length) {
-            const current = queue.shift();
-            for (const [dx, dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
-                const x = current.x + dx, z = current.z + dz;
-                const key = x + "," + z;
-                if (lookup.has(key) || !["room", "startroom", "saferoom"].includes(String(tiles.get(key)?.terrain || "").toLowerCase())) continue;
-                lookup.set(key, roomId);
-                queue.push({ x, z });
+    const edges = new Set((mapData?.edges || []).map(edge => edge.x + "," + edge.z + "," + String(edge.direction || "").toLowerCase()));
+    const segments = (mapData?.walls || []).filter(wall => wall?.kind === "segment");
+    const blocked = (x,z,dx,dz) => {
+        const checks = dx===1?[[x,z,"east"],[x+1,z,"west"]]:dx===-1?[[x,z,"west"],[x-1,z,"east"]]:dz===1?[[x,z,"south"],[x,z+1,"north"]]:[[x,z,"north"],[x,z-1,"south"]];
+        if(checks.some(([ex,ez,d])=>edges.has(ex+","+ez+","+d)))return true;
+        return segments.some(w=>{
+            const {x1,z1,x2,z2}=w;
+            if(dx!==0&&Math.abs(x1-(x+0.5))<0.0001&&Math.abs(x2-(x+0.5))<0.0001)return Math.max(Math.min(z1,z2),z)<Math.min(Math.max(z1,z2),z+1)+0.0001;
+            if(dz!==0&&Math.abs(z1-(z+0.5))<0.0001&&Math.abs(z2-(z+0.5))<0.0001)return Math.max(Math.min(x1,x2),x)<Math.min(Math.max(x1,x2),x+1)+0.0001;
+            return false;
+        });
+    };
+    let roomNumber=0;
+    for(const bounds of mapData?.roomBounds||[]){
+        const roomId="room-bound-"+(++roomNumber);
+        for(let z=bounds.z1;z<=bounds.z2;z++)for(let x=bounds.x1;x<=bounds.x2;x++){
+            const key=x+","+z;
+            if(roomTerrain.has(String(tiles.get(key)?.terrain||"").toLowerCase()))lookup.set(key,roomId);
+        }
+    }
+    const visited=new Set(lookup.keys());
+    for(const tile of mapData?.tiles||[]){
+        if(!roomTerrain.has(String(tile.terrain||"").toLowerCase()))continue;
+        const startKey=tile.x+","+tile.z;if(visited.has(startKey))continue;
+        const roomId="room-"+(++roomNumber),queue=[{x:tile.x,z:tile.z}];visited.add(startKey);
+        while(queue.length){const current=queue.shift();lookup.set(current.x+","+current.z,roomId);
+            for(const [dx,dz] of [[0,-1],[1,0],[0,1],[-1,0]]){const x=current.x+dx,z=current.z+dz,key=x+","+z;
+                if(visited.has(key)||!roomTerrain.has(String(tiles.get(key)?.terrain||"").toLowerCase())||blocked(current.x,current.z,dx,dz))continue;
+                visited.add(key);queue.push({x,z});
             }
         }
     }
@@ -7823,30 +7813,8 @@ function handleTalkerPlayerTurn() {
 }
 
 function getRoomComponents(mapData, includeSpecialRooms = false) {
-    const roomTiles = (mapData?.tiles || []).filter(tile => tile.terrain === "room" || (includeSpecialRooms && ["startRoom", "safeRoom"].includes(tile.terrain)));
-    const byKey = new Map(roomTiles.map(tile => [tile.x + "," + tile.z, tile]));
-    const componentByKey = new Map();
-    let component = 0;
-
-    for (const tile of roomTiles) {
-        const startKey = tile.x + "," + tile.z;
-        if (componentByKey.has(startKey)) continue;
-        component += 1;
-        const queue = [tile];
-        componentByKey.set(startKey, component);
-        while (queue.length) {
-            const current = queue.shift();
-            for (const [dx, dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
-                const key = (current.x + dx) + "," + (current.z + dz);
-                const neighbor = byKey.get(key);
-                if (neighbor && !componentByKey.has(key)) {
-                    componentByKey.set(key, component);
-                    queue.push(neighbor);
-                }
-            }
-        }
-    }
-    return { roomTiles, componentByKey };
+    const roomTiles=(mapData?.tiles||[]).filter(tile=>tile.terrain==="room"||(includeSpecialRooms&&["startRoom","safeRoom"].includes(tile.terrain)));
+    return {roomTiles,componentByKey:buildMapRoomLookup(mapData,includeSpecialRooms)};
 }
 
 function relocateTalkerToAnotherRoom(record, successMessage, failureMessage) {
