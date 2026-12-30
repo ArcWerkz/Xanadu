@@ -53,7 +53,7 @@ Interactive API documentation: `http://127.0.0.1:8001/docs`
 
 The root page is now a Substance Painter-inspired authoring workspace with a reference-image input, design brief, interactive Three.js rig turntable, generated bone list, a first-pass rig-derived surface proxy blockout, and rig JSON export. Upload a PNG, JPEG, or WebP reference (maximum 8 MB) to `POST /api/generation/bones/image`; the service sends the image and design notes to the configured vision-capable model and validates the returned skeleton using the same hierarchy rules as text generation. Text-only briefs are submitted through the existing dossier upload endpoint.
 
-Generation first produces a skeletal blockout. The **Build surface proxy** control converts the rig segments into overlapping capsule and joint surfaces for silhouette review; this is a segmented proxy, not a watertight sculpt or retopologized production mesh. Texture-map slots currently accept local file selections and show filenames only; they do not yet upload, preview pixels, bake, paint, or transfer UV-space maps. Surface construction, UV authoring, map transfer/baking, editable material layers, and GLB export remain later stages. The generated rig is a provisional structural interpretation of the visible reference, and hidden anatomy must be reviewed.
+Generation first produces a skeletal blockout. The **Build surface proxy** control converts the rig segments into overlapping capsule and joint surfaces for silhouette review; this is a segmented proxy, not a watertight sculpt or retopologized production mesh. Texture-map slots currently accept local file selections and show filenames only; they do not yet upload, preview pixels, bake, paint, or transfer UV-space maps. The proxy exporter writes the current segmented blockout as a binary GLB. Its primitive parts have UV coordinates, and the workshop reports mesh-part and UV coverage counts. This is not a packed UV atlas: surface fusion, retopology, atlas packing, map transfer/baking, and editable material layers remain later stages. The generated rig is a provisional structural interpretation of the visible reference, and hidden anatomy must be reviewed.
 
 ## Submit a dossier
 
@@ -100,9 +100,9 @@ The preview is a technical projection of the generated skeleton, not a diffusion
 
 ## Current boundary
 
-Implemented in this stage: browser creature workshop, image and dossier input, Gemini-compatible vision/text interpretation, skeletal validation, interactive 3D rig turntable, PNG front/side preview, and rig JSON export.
+Implemented in this stage: browser creature workshop, image and dossier input, Gemini-compatible vision/text interpretation, skeletal validation, interactive 3D rig turntable, PNG front/side preview, rig JSON export, segmented surface proxy generation, proxy UV inspection, and binary GLB export.
 
-Not implemented yet: physical anatomy construction, marching-cubes surface extraction, diffusion texture generation, texture painting and UV map transfer/baking, GLB export, asset approval/catalogue integration, authentication, or production deployment. Keep the service local/private until authentication and deployment hardening are added.
+Not implemented yet: physical anatomy construction, marching-cubes surface extraction, diffusion texture generation, texture painting and UV map transfer/baking, unified/watertight proxy geometry, production UV-atlas packing, asset approval/catalogue integration, authentication, or production deployment. Keep the service local/private until authentication and deployment hardening are added.
 
 
 ## Browser IDE companion
