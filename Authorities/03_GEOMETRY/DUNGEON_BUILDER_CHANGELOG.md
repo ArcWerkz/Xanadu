@@ -2,6 +2,7 @@
 
 - Updated the Designer's runtime World Instance and Map Snapshot Cache dynamic imports to resolve sibling modules from the published Designer directory rather than fixed historical commits. This prevents the Designer from mixing current parser/editor code with stale runtime implementations.
 - Fixed XMAP floor reconstruction to retain parsed backdrop records. Backdrop records were serialized and parsed correctly but dropped from the decoded floor object; BMP plus sidecar loading already retained them.
+- Fixed Temporary Preview map-data construction to pass active-floor backdrops to World Instance, matching the existing Map-Map Viewfinder behavior.
 - Optional/unknown backdrop geometry remains nullable and warning-only; malformed coordinates and duplicate backdrop tiles remain validation errors.
 - Source inspection only; browser module loading, rendering, and XMAP round-trip tests remain outstanding.
 
