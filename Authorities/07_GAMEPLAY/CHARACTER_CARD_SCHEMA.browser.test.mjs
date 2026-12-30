@@ -27,6 +27,7 @@ test("Character Builder supports class selection, validation, and JSON/.xchar ro
   const errors=[];page.on("pageerror",error=>errors.push(error.message));
   await page.goto("http://127.0.0.1:"+address.port+"/Authorities/07_GAMEPLAY/CHARACTER_BUILDER.html");
   await page.getByLabel("Character name").fill("Prototype Hunter");
+  await page.getByRole("button",{name:/02 · IDENTITY \/ BUILD/}).click();
   await page.getByLabel("Canonical class").selectOption("hunter");
   await page.locator("#skill-select").selectOption("mark");
   await page.getByRole("button",{name:"ADD SKILL"}).click();
