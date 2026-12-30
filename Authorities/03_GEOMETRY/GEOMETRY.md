@@ -1,3 +1,9 @@
+## XMAP reader recovery and edge-reference compatibility
+
+- DUNGEON_BUILDER **1.7.16** passes each decoded floor's BMP tiles and edges into mapdata validation, and resolves authored north/west door references to the equivalent canonical south/east bitmap edge where applicable.
+- XMAP decoding has a narrow recovery path for invalid door-deception overlays. When a False Door, Booby Trapped Door, Blocked Door, or Magically Sealed Door record does not match its required authored edge run, the reader skips only that overlay, retains the underlying door edge and the rest of the floor, and attaches an `INVALID_DOOR_DECEPTION_SKIPPED` warning to the floor. CORE reports those warnings in the console during XMAP discovery.
+- Strict validation remains the default for direct mapdata and object-sidecar parsing and for XMAP encoding. Designer-authored files are not rewritten. No map format version changed.
+
 ## XMAP reader edge-context compatibility repair
 
 - DUNGEON_BUILDER **1.7.15** now passes the decoded BMP edge channel into `parseMapDataText` while decoding each XMAP floor. Door deception validation therefore evaluates the authored red/green edge run instead of validating against an empty edge list.
@@ -48,7 +54,7 @@ Verification: both Designer inline scripts pass JavaScript syntax parsing; stati
 
 The Dungeon Map Designer now includes the Falsifier Tool as a one-tile black open-square cursor. Its dropdown selects False Wall, False Door, False Candle, Booby Trapped Chest, Booby Trapped Door, Magically Sealed Door, or Blocked Door. Door-edge segment rules are enforced during authoring and map validation: Blocked Door requires 1 or 3 consecutive red (locked) segments; Magically Sealed Door requires 1 or 3 consecutive green (unlocked) segments; False Door and Booby Trapped Door are lockpickable and require exactly 2 consecutive red or green segments. Clicking/painting an existing compatible base object applies the selected deceptive state without replacing its underlying placement or door edge. False Candle requires a centered candle placement; Booby Trapped Chest requires a chest placement; door states require an authored door edge; False Wall requires a wall profile. False Doors and False Candles are outlined in the designer preview.
 
-The Designer stores each state as a deception=target|state mapdata record. Dungeon Builder parses and validates the state and returns normalized deceptions with the floor data. XMAP floor payload version remains unchanged; this is an additive mapdata record. DUNGEON_BUILDER version: **1.7.15**.
+The Designer stores each state as a deception=target|state mapdata record. Dungeon Builder parses and validates the state and returns normalized deceptions with the floor data. XMAP floor payload version remains unchanged; this is an additive mapdata record. DUNGEON_BUILDER version: **1.7.16**.
 
 
 ## Historical Falsifier design contract — superseded by implementation above
