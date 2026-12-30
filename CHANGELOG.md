@@ -1,3 +1,11 @@
+## 2026-12-29 — Separate Designer map source from runtime code branch
+
+- CORE_ENTRY advanced to **1.9.202**. Added the independent `mapSource` query parameter so a running game can read the Designer branch's `Authorities/03_GEOMETRY/MAPS/` catalogue, XMAP archives, manifests, BMPs, and sidecars while retaining its current runtime code branch. The default remains the runtime source ref.
+- Production loading still uses CORE's internal Dungeon Builder parsers and ordinary map ledger / map-selection / World Instance path. The bridge is not a gameplay dependency and never writes authored map files.
+- Added a read-only repository source selector to the Performance Map Runtime Bridge for Designer and Performance MAPS folders, including XMAP/BMP discovery and legacy sidecar import. Local-file import remains available.
+- Updated the Designer MAPS README and Performance CORE / MAPS / Bridge dossiers to define authorship, runtime parsing, and developer-tool boundaries.
+- Source-level implementation only. Cross-branch GitHub fetch, slash-containing branch raw URLs, CORS, parsing, and live gameplay loading remain unverified. The broader in-game Task / Asset / Art Inspector is not yet implemented; the existing World Investigator remains its object-inspection foundation.
+
 ## 2026-12-29 — Add map runtime bridge and in-game World Investigator
 
 - Added `Authorities/03_GEOMETRY/MAP_RUNTIME_BRIDGE.html` on `Performance/garbage-collection`. It imports XMAP through Dungeon Builder's canonical parser, supports legacy BMP plus `.mapdata` / `.objects.json` sidecars, and creates an isolated preview through the existing World Instance renderer.
