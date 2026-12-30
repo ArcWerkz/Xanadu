@@ -1116,7 +1116,7 @@ async function buildMarchingCubesFusion(){
     faceNormals[o]=n.x;faceNormals[o+1]=n.y;faceNormals[o+2]=n.z;
    }
    geometry.computeBoundingBox();bounds.union(geometry.boundingBox);
-   bvhSources.push({geometry,tree,faceNormals,target:{point:new THREE.Vector3(),distance:0,faceIndex:0},name:object.name||("mesh "+(i+1))});
+   bvhSources.push({geometry,tree,faceNormals,bounds:geometry.boundingBox.clone(),target:{point:new THREE.Vector3(),distance:0,faceIndex:0},name:object.name||("mesh "+(i+1))});
   }
   const blendDistance=THREE.MathUtils.clamp(Number($("fusion-tightness").value)||0,0,1.5);
   $("fusion-tightness").value=blendDistance.toFixed(2);
@@ -1140,6 +1140,7 @@ async function buildMarchingCubesFusion(){
   };
   const size=field.size,half=field.halfsize;
   for(let z=1;z<size-1;z++){
+   if(z%2===0){$("status").textContent="Organic Fuse: sampling mesh distance field "+Math.round(z/(size-2)*100)+"%…";await new Promise(resolve=>requestAnimationFrame(resolve));}
    const wz=center.z+((z-half)/half)*(span*.5);
    for(let y=1;y<size-1;y++){
     const wy=center.y+((y-half)/half)*(span*.5);
@@ -1147,6 +1148,7 @@ async function buildMarchingCubesFusion(){
      samplePoint.set(center.x+((x-half)/half)*(span*.5),wy,wz);
      let unionDistance=Infinity;
      for(const source of bvhSources){
+      if(unionDistance!==Infinity){const boxDistance=source.bounds.distanceToPoint(samplePoint);if(boxDistance>0&&boxDistance>Math.max(0,unionDistance+blendDistance))continue;}
       const hit=source.tree.closestPointToPoint(samplePoint,source.target);
       if(!hit)continue;
       const face=Math.max(0,Math.min(source.faceNormals.length/3-1,source.target.faceIndex))*3;
