@@ -1179,7 +1179,7 @@ async function loadFusionWasmKernel(){
  })().catch(error=>{fusionWasmKernelPromise=null;throw error;});
  return fusionWasmKernelPromise;
 }
-async async function buildMarchingCubesFusion(){
+async function buildMarchingCubesFusion(){
  const button=$("fuse-volumes");if(button.disabled)return;
  const sources=[...constructionGroup.children,...(metaGroup?.children||[]),...metaCurveFeatureMeshes].filter(object=>object.isMesh);
  if(!sources.length){$("status").textContent="Add closed source meshes before running Organic Fuse.";return;}
