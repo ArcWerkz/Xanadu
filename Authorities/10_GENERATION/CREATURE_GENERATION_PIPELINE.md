@@ -87,4 +87,4 @@ The game loads approved creature definitions and assets. Runtime instancing appl
 
 ## Deferred work
 
-Further work: robust volumetric sculpting and remeshing, exact surface fusion, production topology/retopology, UV atlas packing, texture painting and map baking/transfer, diffusion texture generation, asset approval/catalogue integration, authentication, and production deployment. GLB export is present in the browser workshop, but its full runtime behavior still needs browser verification.
+Further work: robust volumetric sculpting and remeshing, exact surface fusion, production topology/retopology, UV atlas packing, texture painting and map baking/transfer, diffusion texture generation, asset approval/catalogue integration, authentication, and production deployment. GLB export is present in the browser workshop, but its full runtime behavior still needs browser verification. Sculpt deformation stacks can be saved separately as a versioned `xanadu-sculpt-layers.json` sidecar and loaded back onto matching scene meshes by name and vertex count; the layer package is not embedded in GLB.
