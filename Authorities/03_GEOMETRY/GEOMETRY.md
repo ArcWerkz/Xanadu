@@ -1,3 +1,7 @@
+## False Wall visual feedback
+
+The Map Designer now draws a highlighted overlay for False Wall states on both authored wall profiles and Smart Trace segments. This is an editor-only visual indicator; the underlying wall geometry and deception records are unchanged. Browser visual testing remains outstanding.
+
 ## Authored False Door candle requirements — runtime contract
 
 
