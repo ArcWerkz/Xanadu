@@ -98,7 +98,7 @@ Repository documentation review found that the requested removal of GitHub REST 
 
 **Scope impact:** This proposal adds a generated manifest and a GitHub Actions workflow to the files in scope. It is an architectural addition beyond the original ticket's direct file list.
 
-**Authorization:** Not yet authorized. Do not add the workflow/manifest or modify implementation files on the basis of this proposal until the user approves the scope expansion. No implementation changes were made during this discovery pass.
+**Authorization update:** The user subsequently approved the generated source-index manifest and GitHub Actions workflow on 2026-12-30, retaining the restrictions against new branches and destructive processes. Implementation proceeded within that approved scope.
 
 
 ## Implementation log
@@ -110,7 +110,7 @@ Repository documentation review found that the requested removal of GitHub REST 
 - Added the generated source index and Actions workflow. The workflow is scoped to pushes/manual dispatch on the existing `Performance/garbage-collection` branch; it does not create or switch branches.
 - Updated CORE and World Branch Streaming documentation and root changelog.
 - CORE_ENTRY version: **1.9.208**.
-- Static source validation: pending final checks. Browser runtime and workflow execution: pending.
+- Static source validation: source-index generation succeeded; automated syntax/manifest validation is in progress. Browser runtime and published-page verification remain pending.
 
 
 **Verification update:** The source-index workflow completed successfully on 2026-12-30. The generated JSON parses and contains all seven verified branch names and immutable runtime/map-source SHA fields. The workflow discovered the Designer XMAP archives and recorded the Performance-to-Designer map-source pairing. `feature/combat-runtime-prototype` has no MAPS directory and is now explicitly rejected before runtime import; no alternate map source is silently substituted. Repository CI for the CORE_ENTRY commit completed successfully. Published-page browser console, dynamic import, and full map-registration checks remain unverified.
