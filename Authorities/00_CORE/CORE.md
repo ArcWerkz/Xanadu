@@ -1,3 +1,11 @@
+## Live Designer map-source retrieval — CORE_ENTRY 1.9.212
+
+The runtime and authored-map source remain independent. CORE continues to receive the selected map-source branch and the source-index archive inventory from the published entry page, but all MAPS file requests now resolve against the **branch ref** itself rather than the immutable commit recorded in the index. Performance therefore reads the current contents of `Designer/map-suite/Authorities/03_GEOMETRY/MAPS/` when it starts, including updated XMAP archives and legacy map files, without requiring the source-index commit pointer to be refreshed for content changes.
+
+The existing source-index remains responsible for branch selection and archive filename inventory; CORE retains the existing XMAP parser, registration ledger, archive cache, legacy BMP path, and Geometry/World construction flow. The immutable runtime-code commit remains unchanged. The jsDelivr fallback uses the same selected branch ref as the primary raw GitHub request, so fallback cannot silently return an older pinned map snapshot.
+
+CORE_ENTRY: **1.9.212**. Static source routing verified; live browser fetch and rendered-world loading remain to be verified.
+
 ## Published source-index and immutable map loading — CORE_ENTRY 1.9.211
 
 CORE keeps runtime code and authored map data on independent source revisions. The published entry page reads the repository's generated root `source-index.json`, which records each branch's immutable runtime commit, map-source branch and commit, and complete XMAP archive filename inventory. The Performance launch pairs `xanaduRef=Performance/garbage-collection` with `mapSource=Designer/map-suite`; both runtime code and map data are then loaded from the commits recorded in the source index.
