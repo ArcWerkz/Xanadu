@@ -292,3 +292,11 @@ The Map Designer exposes a draggable crosshair on the main map canvas for a sele
 Ambient AO power remains authored data only; no surface-attenuation or shadow pipeline is implemented. Zone footprints, full prop/model editing, snap-point editing, and other unconnected Map-Map panes remain outside the implemented behavior described here. Source-level checks have been performed for the implementation paths. Browser pointer interaction, WebGL appearance, texture-load behavior, and XMAP round-trip tests have not been run.
 
 Current World Instance version: **1.7.43**. World Authority source header/export version discrepancy remains separately documented above and has not been normalized by this Map-Map work.
+
+## Developer Workbench
+
+The optional World Investigator is expanded into the **Xanadu Developer Workbench**, opened through the existing WORLD DEBUG toggle or F8. Its views are World Investigator, Asset Manager, and Task Monitor.
+
+World Investigator retains selected-object metadata, game-state, and represented relationship inspection, and now includes read-only geometry, material, texture, and render-flag details. Asset Manager reads existing runtime map registrations and Material Authority profile registrations. Task Monitor reports live subsystem and persistence status.
+
+The workbench is diagnostic and read-only: it does not edit geometry/materials, mutate gameplay, or write authored map data. The runtime currently exposes no general-purpose task/job queue contract, so no synthetic task queue is shown. Source-level implementation is present; browser and live-game verification remain outstanding.
