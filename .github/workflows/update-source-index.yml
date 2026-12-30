@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - Performance/garbage-collection
+    paths:
+      - ".github/workflows/update-source-index.yml"
+      - "index.html"
+      - "Authorities/00_CORE/CORE_ENTRY.js"
   workflow_dispatch:
 
 permissions:
