@@ -1,3 +1,8 @@
+## 2026-12-29 — Repair map source branch normalization
+
+- CORE_ENTRY advanced to **1.9.204**. Corrected the malformed regular-expression delimiters in `mapSource` normalization that caused `Unexpected token '|'` when CORE_ENTRY loaded with a selected source branch.
+- The source branch selector now parses as valid JavaScript and continues to strip leading/trailing slashes before building the map source URL. Runtime cross-branch loading remains to be verified.
+
 ## 2026-12-29 — Separate Designer map source from runtime code branch
 
 - CORE_ENTRY advanced to **1.9.202**. Added the independent `mapSource` query parameter so a running game can read the Designer branch's `Authorities/03_GEOMETRY/MAPS/` catalogue, XMAP archives, manifests, BMPs, and sidecars while retaining its current runtime code branch. The default remains the runtime source ref.
