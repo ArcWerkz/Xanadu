@@ -5060,3 +5060,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Corrected the remaining CORE dungeon-manifest fetch to resolve from MAPS_RAW_BASE, ensuring .dungeon manifests use the selected MAP_SOURCE_REF rather than the runtime module's relative branch path.
 - Audited CORE map resource references: catalogue, BMP, object/mapdata sidecars, XMAP manifests/archives, and dungeon manifests now resolve through the selected map source.
 - CORE_ENTRY remains 1.9.203.
+
+
+## 2026-12-30 — Relax XMAP filename identity validation
+
+- XMAP archive filenames are validated as descriptive hyphen-separated slugs rather than required to equal the internal dungeon ID.
+- The parsed `dungeon.json` payload ID is authoritative for dungeon registration; duplicate internal IDs remain an error, and floor-ID collision checks are unchanged.
+- CORE_ENTRY advanced to **1.9.207**.
+- Static source and archive inspection only; browser startup and live map loading remain unverified.
