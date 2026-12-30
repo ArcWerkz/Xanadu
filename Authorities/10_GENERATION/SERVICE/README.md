@@ -234,3 +234,8 @@ This first version is a lightweight repository editor, not a full local IDE or t
 ### Editor guidance
 
 The IDE keeps secondary instructions contextual: hover a control or move keyboard focus to it to reveal its tooltip. The tooltip closes when the pointer leaves the control or focus moves elsewhere. Repository entries identify their full path on hover/focus; connection, file creation, and save controls explain their action without leaving permanent instructional copy in the workspace.
+
+
+### Five-pane creature assembly and dissection workspace
+
+The main viewport includes Assembly and Dissect display states with five component drop targets: Head, Torso, Left Arm, Right Arm, and Legs. Meta objects can be stored from the viewport on the Meta shelf and dragged back into a component slot. X and Z mirror toggles control sculpt-brush symmetry across those local axes; disabling X allows independently detailed left/right accents. The five slots are an initial authoring organization and do not impose a high-density sculpt or complex limb-rig requirement.
