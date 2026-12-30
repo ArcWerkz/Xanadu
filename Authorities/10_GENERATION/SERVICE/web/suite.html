@@ -1031,8 +1031,9 @@ async function buildSolidMeshUnion(){
   for(let i=0;i<sources.length;i++){
    const object=sources[i];object.updateWorldMatrix(true,false);
    let geometry=object.geometry.clone();geometry.clearGroups();geometry.setDrawRange(0,Infinity);
-   if(!geometry.index){const welded=mergeVertices(geometry,1e-5);geometry.dispose();geometry=welded;}
    if(!geometry.getAttribute("position")||geometry.getAttribute("position").count<4)throw new Error("Source "+object.name+" has no usable triangle geometry.");
+   geometry.deleteAttribute("normal");geometry.deleteAttribute("uv");geometry.deleteAttribute("color");
+   const weldedSource=mergeVertices(geometry,1e-5);geometry.dispose();geometry=weldedSource;
    const sourceTopology=inspectFusionTopology(geometry);
    if(sourceTopology.boundary||sourceTopology.nonManifold)throw new Error("Source "+(object.name||("mesh "+(i+1)))+" is not a closed two-manifold ("+sourceTopology.boundary+" boundary, "+sourceTopology.nonManifold+" non-manifold edges). Repair or replace it before Solid Union.");
    geometry.applyMatrix4(object.matrixWorld);geometry.deleteAttribute("normal");geometry.deleteAttribute("uv");geometry.deleteAttribute("color");geometry.clearGroups();geometry.setDrawRange(0,Infinity);
@@ -1045,8 +1046,8 @@ async function buildSolidMeshUnion(){
    }
   }
   if(!workingBrush?.geometry)throw new Error("The Boolean engine returned no geometry.");
-  let output=workingBrush.geometry.clone();output.setDrawRange(0,Infinity);output.clearGroups();
-  if(!output.index){const welded=mergeVertices(output,1e-5);output.dispose();output=welded;}
+  let output=workingBrush.geometry.clone();output.setDrawRange(0,Infinity);output.clearGroups();output.deleteAttribute("normal");output.deleteAttribute("uv");output.deleteAttribute("color");
+  const weldedOutput=mergeVertices(output,1e-5);output.dispose();output=weldedOutput;output.setDrawRange(0,Infinity);
   output.computeVertexNormals();output.computeBoundingBox();output.computeBoundingSphere();
   const inverseRig=rigGroup.matrixWorld.clone().invert();output.applyMatrix4(inverseRig);output.computeVertexNormals();output.computeBoundingBox();output.computeBoundingSphere();const uvPosition=output.getAttribute("position"),uvValues=new Float32Array(uvPosition.count*2),uvCenter=output.boundingBox.getCenter(new THREE.Vector3());for(let i=0;i<uvPosition.count;i++){const p=new THREE.Vector3().fromBufferAttribute(uvPosition,i).sub(uvCenter),radius=Math.hypot(p.x,p.y,p.z)||1e-8;uvValues[i*2]=(Math.atan2(p.z,p.x)/(Math.PI*2)+1)%1;uvValues[i*2+1]=.5+Math.asin(THREE.MathUtils.clamp(p.y/radius,-1,1))/Math.PI;}output.setAttribute("uv",new THREE.BufferAttribute(uvValues,2));
   const topology=inspectFusionTopology(output),positions=output.getAttribute("position");
