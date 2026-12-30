@@ -1,3 +1,11 @@
+## 2026-12-30 — Read authored maps from the live Designer branch
+
+- CORE_ENTRY advanced to **1.9.212** on `Performance/garbage-collection`.
+- Kept the existing source-index branch selection, XMAP filename inventory, archive parsing, map ledger registration, archive cache, legacy BMP loading, and Geometry/World construction path.
+- Changed the primary raw GitHub MAPS base and jsDelivr fallback from the pinned `mapSourceCommit` to the selected `mapSourceRef`. Performance now fetches current map contents from `Designer/map-suite` instead of an older immutable map snapshot.
+- Runtime code remains pinned independently; no map files were copied or modified, and no bridge or alternate loading path was introduced.
+- Static source checks confirm both primary and fallback URLs use the selected branch. Live browser/network and rendered-world verification remain outstanding.
+
 ## 2026-12-30 — Make selected map-source branch authoritative for runtime retrieval
 
 - CORE_ENTRY advanced to **1.9.211** on `Performance/garbage-collection`.
