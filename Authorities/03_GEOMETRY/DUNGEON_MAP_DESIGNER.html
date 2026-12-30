@@ -454,8 +454,8 @@ function updateStatus(){
 }
 function renderObjectProperties(){
   const label=document.getElementById("propertySelection"),typeSelect=document.getElementById("chestAccessoryType"),raritySelect=document.getElementById("chestAccessoryRarity");
-  const falsifierLabel=document.getElementById("objectStateTarget"),falsifierSelect=document.getElementById("objectStateSelect"),applyButton=document.getElementById("saveObjectState"),clearButton=document.getElementById("clearObjectState");
-  if(!label||!typeSelect||!raritySelect||!falsifierLabel||!falsifierSelect||!applyButton||!clearButton)return;
+  const objectStateLabel=document.getElementById("objectStateTarget"),objectStateSelect=document.getElementById("objectStateSelect"),applyButton=document.getElementById("saveObjectState"),clearButton=document.getElementById("clearObjectState");
+  if(!label||!typeSelect||!raritySelect||!objectStateLabel||!objectStateSelect||!applyButton||!clearButton)return;
   const selectedType=selectedPlacementKey&&placements.has(selectedPlacementKey)?placements.get(selectedPlacementKey):null;
   const isChest=selectedType==="chest";
   label.textContent=!selectedType?"No placed object selected.":isChest?"Selected: Chest":"Selected: "+String(selectedType)+" · no chest loot properties.";
@@ -465,9 +465,9 @@ function renderObjectProperties(){
   let selection=selectedStateTarget;
   if(!selection&&selectedType)selection={target:"p:"+selectedPlacementKey,kind:"placement",key:selectedPlacementKey,label:String(selectedType)+" at "+selectedPlacementKey.split(",").slice(0,2).join(", ")};
   const state=selection?deceptionState(deceptions.get(selection.target)): "";
-  falsifierLabel.textContent=selection?"Selected target: "+selection.label:"Select an object, door edge, or wall profile in Selection mode.";
-  falsifierSelect.disabled=!selection;falsifierSelect.value=state;
-  applyButton.disabled=!selection||!falsifierSelect.value;
+  objectStateLabel.textContent=selection?"Selected target: "+selection.label:"Select an object, door edge, or wall profile in Selection mode.";
+  objectStateSelect.disabled=!selection;objectStateSelect.value=state;
+  applyButton.disabled=!selection||!objectStateSelect.value;
   clearButton.disabled=!selection||!state;
   const help=document.getElementById("objectStateHelp");
   if(help)help.textContent=selection?"Current object state: "+(state||"None")+". Save changes here.":"Select an object, door edge, or wall profile in Selection mode.";
@@ -483,9 +483,10 @@ function renderObjectProperties(){
     if(!candles.length)candleList.textContent="Place and mark False Candles before linking them to this door.";
     for(const [target,value] of candles){
       const key=target.slice(2),labelNode=document.createElement("label"),check=document.createElement("input");
-      check.type="checkbox";check.checked=(requirements.candles||[]).includes(target);check.disabled=!showCandleSettings;
-      check.addEventListener("change",()=>{if(!selection||!showCandleSettings)return;snapshot();const current=deceptions.get(selection.target)||{state:"falseDoor"};const next=new Set(current.candleRequirements?.candles||[]);if(check.checked)next.add(target);else next.delete(target);deceptions.set(selection.target,{state:"falseDoor",candleRequirements:{mode:modeSelect.value,candles:[...next]}});render();});
-      labelNode.append(check,document.createTextNode(" Candle · "+key.replaceAll(",",", ")));candleList.appendChild(labelNode);
+      const owner=[...deceptions.entries()].find(([otherTarget,value])=>otherTarget!==selection?.target&&value?.candleRequirements?.candles?.includes(target));
+      check.type="checkbox";check.checked=(requirements.candles||[]).includes(target);check.disabled=!showCandleSettings||!!owner;
+      check.addEventListener("change",()=>{if(!selection||!showCandleSettings||owner)return;snapshot();const current=deceptions.get(selection.target)||{state:"falseDoor"};const next=new Set(current.candleRequirements?.candles||[]);if(check.checked)next.add(target);else next.delete(target);deceptions.set(selection.target,next.size?{state:"falseDoor",candleRequirements:{mode:modeSelect.value,candles:[...next]}}:"falseDoor");render();});
+      labelNode.append(check,document.createTextNode(" Candle · "+key.replaceAll(",",", ")+(owner?" · linked to another door":"")));candleList.appendChild(labelNode);
     }
   }
 }
@@ -495,7 +496,7 @@ function updateSelectedChestSetting(){
   chestSettings.set(selectedPlacementKey,{accessoryType:document.getElementById("chestAccessoryType").value,accessoryRarity:document.getElementById("chestAccessoryRarity").value});
   render();
 }
-document.getElementById("falseDoorCandleMode").addEventListener("change",event=>{if(!selectedStateTarget||deceptionState(deceptions.get(selectedStateTarget.target))!=="falseDoor")return;snapshot();const current=deceptions.get(selectedStateTarget.target)||{state:"falseDoor"};deceptions.set(selectedStateTarget.target,{state:"falseDoor",candleRequirements:{mode:event.target.value,candles:[...(current.candleRequirements?.candles||[])]}});render();});
+document.getElementById("falseDoorCandleMode").addEventListener("change",event=>{if(!selectedStateTarget||deceptionState(deceptions.get(selectedStateTarget.target))!=="falseDoor")return;snapshot();const current=deceptions.get(selectedStateTarget.target)||{state:"falseDoor"};const candles=[...(current.candleRequirements?.candles||[])];deceptions.set(selectedStateTarget.target,candles.length?{state:"falseDoor",candleRequirements:{mode:event.target.value,candles}}:"falseDoor");render();});
 document.getElementById("chestAccessoryType").addEventListener("change",updateSelectedChestSetting);
 document.getElementById("chestAccessoryRarity").addEventListener("change",updateSelectedChestSetting);
 
