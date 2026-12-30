@@ -1,8 +1,8 @@
 ## Independent authored-map source selection
 
-CORE_ENTRY **1.9.202** separates the code/runtime source branch from the authored map source branch. The optional CORE module URL parameter `mapSource` selects the repository branch used for `Authorities/03_GEOMETRY/MAPS/` catalogue, XMAP discovery, BMP files, manifests, and sidecars. For example, `mapSource=Designer/map-suite` makes the running game read the Designer branch's MAPS folder while CORE and the other runtime modules continue to load from their configured code branch. When omitted, map source defaults to the runtime source ref.
+CORE_ENTRY **1.9.204** separates the code/runtime source branch from the authored map source branch. The optional CORE module URL parameter `mapSource` selects the repository branch used for `Authorities/03_GEOMETRY/MAPS/` catalogue, XMAP discovery, BMP files, manifests, and sidecars. For example, `mapSource=Designer/map-suite` makes the running game read the Designer branch's MAPS folder while CORE and the other runtime modules continue to load from their configured code branch. When omitted, map source defaults to the runtime source ref.
 
-The selected files are read-only inputs. CORE continues to parse them through the internal Dungeon Builder functions and follows the ordinary map ledger / map selection / world construction path. The Map Runtime Bridge is not involved in production loading and is not a required dependency. Source-level wiring only; live cross-branch fetch, CORS, catalogue parsing, and gameplay load have not yet been browser-verified.
+The selected files are read-only inputs. CORE continues to parse them through the internal Dungeon Builder functions and follows the ordinary map ledger / map selection / world construction path. The Map Runtime Bridge is not involved in production loading and is not a required dependency. The map-source branch normalization strips leading/trailing slashes with valid JavaScript regular expressions. Source-level wiring only; live cross-branch fetch, CORS, catalogue parsing, and gameplay load have not yet been browser-verified.
 
 ## In-game World Investigator — CORE_ENTRY 1.9.201
 
