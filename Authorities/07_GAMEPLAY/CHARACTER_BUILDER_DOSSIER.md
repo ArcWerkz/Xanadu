@@ -24,7 +24,7 @@ The schema module owns the prototype's data contract and validation.
 
 - `lore` contains name, title, summary, biography, and a string array of traits.
 - `identityClassBuild.classId` is one of the six canonical Player class IDs.
-- `identityClassBuild.skills` contains canonical Skill Pool IDs, their owning class / Discipline / combat-action source, and optional descriptive notes.
+- `identityClassBuild.skills` contains canonical Skill Pool IDs, their owning class / Discipline / combat-action source, and optional descriptive notes. Brawler's Pummel remains a Player Action Command and is displayed separately; it is not selectable as a class-sourced skill.
 - `identityClassBuild.starting.level` is an integer.
 - `identityClassBuild.starting.stats` stores numeric base WIT, SOUL, HUMANITY, and MIGHT. These are not effective stats and do not include equipment bonuses.
 - `identityClassBuild.starting.resources.hp/mp` are optional explicit overrides. Null means the game must supply its own starting default; the builder does not invent class-specific defaults.
