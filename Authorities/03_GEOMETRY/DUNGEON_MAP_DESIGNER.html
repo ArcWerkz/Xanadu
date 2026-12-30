@@ -887,7 +887,7 @@ function applyAt(event){
     }else if(active==="torch"){slot="edge";side=p.side;}
     const k=[p.x,p.y,slot,side,active].join(",");
     if(active==="erase"){
-      for(const key of [...placements.keys()]){const parts=key.split(",");if(Number(parts[0])===p.x&&Number(parts[1])===p.y){placements.delete(key);chestSettings.delete(key);deceptions.delete("p:"+key);if(selectedPlacementKey===key)selectedPlacementKey=null;}}
+      for(const key of [...placements.keys()]){const parts=key.split(",");if(Number(parts[0])===p.x&&Number(parts[1])===p.y){placements.delete(key);chestSettings.delete(key);removeDeceptionTarget("p:"+key);if(selectedPlacementKey===key)selectedPlacementKey=null;}}
       for(const t of [...transitions.values()])if((t.x===p.x&&t.z===p.y)||(t.kind==="area"&&t.x2===p.x&&t.z2===p.y))deleteTransition(t.id);
       const edgeKeyAtPointer=edgeKey(p.x,p.y,p.side);if(edges.delete(edgeKeyAtPointer))deceptions.delete("e:"+edgeKeyAtPointer);
       const wallKeyAtPointer=wallProfileAt(event);if(wallKeyAtPointer){const wall=walls.get(wallKeyAtPointer);if(wall?.kind==="segment")deceptions.delete("ws:"+[wall.x1,wall.z1,wall.x2,wall.z2].join(","));else deceptions.delete("w:"+wallKeyAtPointer);walls.delete(wallKeyAtPointer);}
@@ -1128,7 +1128,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 });
 canvas.addEventListener("pointerdown",e=>{
   if(e.button===1||(e.button===0&&spaceDown)){e.preventDefault();panning=true;panPointerId=e.pointerId;panLast={x:e.clientX,y:e.clientY};scroll.style.cursor="grabbing";scroll.setPointerCapture(e.pointerId);return;}
-  if((mode==="select"||mode==="object"&&active==="erase")&&e.button===2){e.preventDefault();const hit=placementAt(e),transitionHit=transitionAt(e),p=pointerCell(e),doorKey=edgeKey(p.x,p.y,p.side),wallKey=wallProfileAt(e);if(hit||transitionHit||edges.has(doorKey)||wallKey){snapshot();if(hit){chestSettings.delete(hit);deceptions.delete("p:"+hit);placements.delete(hit);selectedPlacementKey=null;}if(transitionHit)deleteTransition(transitionHit);if(edges.has(doorKey)){edges.delete(doorKey);deceptions.delete("e:"+doorKey);}if(wallKey){const wall=walls.get(wallKey);if(wall?.kind==="segment")deceptions.delete("ws:"+[wall.x1,wall.z1,wall.x2,wall.z2].join(","));else deceptions.delete("w:"+wallKey);walls.delete(wallKey);}selectedStateTarget=null;render();}return;}
+  if((mode==="select"||mode==="object"&&active==="erase")&&e.button===2){e.preventDefault();const hit=placementAt(e),transitionHit=transitionAt(e),p=pointerCell(e),doorKey=edgeKey(p.x,p.y,p.side),wallKey=wallProfileAt(e);if(hit||transitionHit||edges.has(doorKey)||wallKey){snapshot();if(hit){chestSettings.delete(hit);removeDeceptionTarget("p:"+hit);placements.delete(hit);selectedPlacementKey=null;}if(transitionHit)deleteTransition(transitionHit);if(edges.has(doorKey)){edges.delete(doorKey);deceptions.delete("e:"+doorKey);}if(wallKey){const wall=walls.get(wallKey);if(wall?.kind==="segment")deceptions.delete("ws:"+[wall.x1,wall.z1,wall.x2,wall.z2].join(","));else deceptions.delete("w:"+wallKey);walls.delete(wallKey);}selectedStateTarget=null;render();}return;}
   if(e.button!==0)return;e.preventDefault();
   if(mapMapLightHandleHit(e)){
     const [,,, ,type]=selectedPlacementKey.split(",");
