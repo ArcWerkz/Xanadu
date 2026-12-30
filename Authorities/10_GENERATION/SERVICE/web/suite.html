@@ -1605,7 +1605,16 @@ function initToolboxDock(){
    const r=panel.getBoundingClientRect();drag={x:event.clientX,y:event.clientY,moved:false,parent:panel.parentElement,next:panel.nextSibling};
    handle.setPointerCapture(event.pointerId);panel.classList.add('workspace-dragging');
   });
-  handle.addEventListener('pointermove',event=>{if(!drag)return;if(Math.abs(event.clientX-drag.x)+Math.abs(event.clientY-drag.y)>7)drag.moved=true;});
+  handle.addEventListener('pointermove',event=>{
+   if(!drag)return;
+   if(Math.abs(event.clientX-drag.x)+Math.abs(event.clientY-drag.y)>7)drag.moved=true;
+   if(!drag.moved)return;
+   const target=document.elementsFromPoint(event.clientX,event.clientY).map(el=>el.closest?.('.workspace-panel')).find(el=>el&&el!==panel&&!panel.contains(el));
+   if(!target||target.classList.contains('floating-panel'))return;
+   const r=target.getBoundingClientRect(),after=event.clientY>r.top+r.height/2;
+   if(panel.parentElement===target.parentElement&&((after&&panel.previousElementSibling===target)||(!after&&panel.nextElementSibling===target)))return;
+   target.parentElement?.insertBefore(panel,after?target.nextSibling:target);
+  });
   const finish=event=>{
    if(!drag)return;const state=drag;drag=null;panel.classList.remove('workspace-dragging');if(!state.moved)return;
    const target=document.elementsFromPoint(event.clientX,event.clientY).map(el=>el.closest?.('.workspace-panel,.freeform-workspace')).find(el=>el&&el!==panel&&!panel.contains(el));
