@@ -415,3 +415,7 @@ CORE_ENTRY passes the live runtime, Geometry Authority, and Rendering Authority 
 The Asset Manager reads runtime-registered map assets (map ledger, catalogue, active world map, and XMAP archive registry) and the existing Material Authority profile registry. The Task Monitor reports available world, gameplay, battle, rendering, material-application, and persistence status. It does not present a fabricated job queue: the current runtime does not expose a general-purpose task/job queue API.
 
 This is read-only diagnostics. It does not replace the internal map parser, change ordinary map loading, edit assets, or write authored map data. Browser and live-game verification remain outstanding.
+
+### Map-source URL audit correction
+
+The selected MAP_SOURCE_REF now governs the dungeon manifest (.dungeon) fetch as well as the catalogue, BMP/sidecar, XMAP manifest, and XMAP archive fetches. The prior relative import.meta.url manifest path would have bypassed the selected Designer MAPS source; it has been replaced with a URL resolved against MAPS_RAW_BASE. CORE_ENTRY remains 1.9.203.
