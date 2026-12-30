@@ -448,7 +448,7 @@ function setSculptMode(mode){
  sculptMode=mode;sculpting=false;sculptLastPoint=null;
  ["push","pull","clay","smooth"].forEach(name=>$("sculpt-"+name)?.classList.toggle("active",name===mode));
  if(mode){
-  const target=getActiveSculptTarget();syncClayLayerUI(target);
+  const target=getActiveSculptTarget();if(target)getClayLayerState(target,true);syncClayLayerUI(target);
   if(!target){sculptMode=null;["push","pull","clay","smooth"].forEach(name=>$("sculpt-"+name)?.classList.remove("active"));$("status").textContent="Select a fused surface, or select a meta object and enter Meta Sculpt mode.";return;}
   if(mode==="clay"&&target.geometry.getAttribute("position").count<1500)$("status").textContent="Clay works best with a higher mesh resolution.";
   vertexEditMode=false;clearVertexHandles();transformControls.detach();sculptBrush.visible=true;
