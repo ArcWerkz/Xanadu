@@ -184,6 +184,7 @@ let YOMA_GENERATOR=null;
 let getAllYomaDefinitions=null;
 const $=id=>document.getElementById(id);
 let renderer,scene,camera,controls,rigGroup,constructionGroup,fusionGroup=null,transformControls,selectedPrimitive=null,wireframeAllEnabled=false,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;
+let selectedSculptMesh=null;
 let vertexEditMode=false,meshEditMode="vertex",vertexHandleGroup=null,selectedVertexHandle=null,vertexHandleGeometry=null,vertexHandleMaterial=null;
 let primitiveSerial=0,sculptMode=null,sculpting=false,sculptLastPoint=null,sculptBrush=null;
 const MAX_SUBDIVISION_LEVEL=3;
@@ -309,11 +310,11 @@ function init3D(){
  host.addEventListener("dragover",event=>{const types=Array.from(event.dataTransfer?.types||[]);if(types.includes("application/x-xanadu-primitive")){event.preventDefault();event.dataTransfer.dropEffect="copy";host.classList.add("drag-target")}});
  host.addEventListener("dragleave",event=>{if(!host.contains(event.relatedTarget))host.classList.remove("drag-target")});
  host.addEventListener("drop",event=>{const kind=event.dataTransfer?.getData("application/x-xanadu-primitive");if(!["sphere","box","cylinder"].includes(kind))return;event.preventDefault();host.classList.remove("drag-target");addPrimitive(kind,event)});
- canvas.addEventListener("pointerdown",event=>{if(!sculptMode||!selectedPrimitive)return;sculpting=true;controls.enabled=false;canvas.setPointerCapture(event.pointerId);sculptAtPointer(event,true)});
+ canvas.addEventListener("pointerdown",event=>{if(!sculptMode||!selectedSculptMesh)return;sculpting=true;controls.enabled=false;canvas.setPointerCapture(event.pointerId);sculptAtPointer(event,true)});
  canvas.addEventListener("pointermove",event=>{if(!sculptMode||!selectedPrimitive)return;updateSculptBrush(event);if(sculpting)sculptAtPointer(event,false)});
  canvas.addEventListener("pointerup",event=>{if(sculpting){sculpting=false;controls.enabled=true;sculptLastPoint=null;try{canvas.releasePointerCapture(event.pointerId)}catch(error){}return;}if(transformControls.dragging)return;const rect=canvas.getBoundingClientRect();selectionPointer.x=((event.clientX-rect.left)/rect.width)*2-1;selectionPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;selectionRaycaster.setFromCamera(selectionPointer,camera);
   if(vertexEditMode){const vertexHits=selectionRaycaster.intersectObjects(vertexHandleGroup.children,false);if(vertexHits.length){selectedVertexHandle=vertexHits[0].object;selectedVertexHandle.userData.editCenter=selectedPrimitive.worldToLocal(selectedVertexHandle.position.clone());transformControls.attach(selectedVertexHandle);transformControls.setMode("translate");return;}}
-  const hits=selectionRaycaster.intersectObjects(constructionGroup.children,false);if(hits.length)selectPrimitive(hits[0].object);
+  const fusedHits=fusionGroup?selectionRaycaster.intersectObjects(fusionGroup.children,false):[];if(fusedHits.length){selectedSculptMesh=fusedHits[0].object;selectPrimitive(null);$("status").textContent="Fused surface selected for sculpting. Choose Push, Pull or Clay.";["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=false});return;}const hits=selectionRaycaster.intersectObjects(constructionGroup.children,false);if(hits.length){selectedSculptMesh=null;selectPrimitive(hits[0].object);}
  });
  const resize=()=>{const rect=host.getBoundingClientRect(),w=Math.max(1,Math.round(rect.width)),h=Math.max(1,Math.round(rect.height));camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.setSize(w,h,false)};
  const viewportObserver=new ResizeObserver(resize);viewportObserver.observe(host);window.addEventListener("resize",resize);resize();
@@ -326,7 +327,7 @@ function clearRigGroup(){
   if(object.geometry)object.geometry.dispose();
   if(object.material){const materials=Array.isArray(object.material)?object.material:[object.material];materials.forEach(material=>material.dispose())}
  });rigGroup.remove(child);}
- fusionGroup=null;proxyBuilt=false;$("clear-fusion").disabled=true;$("fuse-volumes").disabled=!constructionGroup.children.length;
+ fusionGroup=null;selectedSculptMesh=null;proxyBuilt=false;$("clear-fusion").disabled=true;$("fuse-volumes").disabled=!constructionGroup.children.length;
 }
 function syncScaleFields(){
  ["x","y","z"].forEach((axis,index)=>{const input=$("scale-"+axis);input.disabled=!selectedPrimitive;if(selectedPrimitive)input.value=selectedPrimitive.scale.getComponent(index).toFixed(2)});
@@ -360,8 +361,8 @@ function setSculptMode(mode){
  sculptMode=mode;sculpting=false;sculptLastPoint=null;
  ["push","pull","clay"].forEach(name=>$("sculpt-"+name).classList.toggle("active",name===mode));
  if(mode){
-  if(!selectedPrimitive){sculptMode=null;["push","pull","clay"].forEach(name=>$("sculpt-"+name).classList.remove("active"));$("status").textContent="Select a construction mesh before sculpting.";return;}
-  if(mode==="clay"&&(selectedPrimitive.userData.subdivisionLevel||0)<1){sculptMode=null;["push","pull","clay"].forEach(name=>$("sculpt-"+name).classList.remove("active"));$("status").textContent="Clay requires a subdivided mesh. Subdivide the selected object first.";return;}
+  if(!selectedSculptMesh){sculptMode=null;["push","pull","clay"].forEach(name=>$("sculpt-"+name).classList.remove("active"));$("status").textContent="Fuse the staging primitives first, then select the fused surface to sculpt.";return;}
+  if(mode==="clay"&&selectedSculptMesh.geometry.getAttribute("position").count<1500){$("status").textContent="Clay works best at higher Fusion Resolution. Increase resolution and Fuse again.";}
   vertexEditMode=false;clearVertexHandles();transformControls.detach();sculptBrush.visible=true;
   $("status").textContent=mode.toUpperCase()+" sculpt active. Drag across the selected surface; select the tool again to exit.";
  }else{sculptBrush.visible=false;if(selectedPrimitive)transformControls.attach(selectedPrimitive);$("status").textContent="Sculpt mode closed.";}
@@ -370,7 +371,7 @@ function sculptHit(event){
  const rect=$("scene").getBoundingClientRect();
  selectionPointer.set(((event.clientX-rect.left)/rect.width)*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
  selectionRaycaster.setFromCamera(selectionPointer,camera);
- const hits=selectionRaycaster.intersectObject(selectedPrimitive,false);return hits[0]||null;
+ const hits=selectionRaycaster.intersectObject(selectedSculptMesh,false);return hits[0]||null;
 }
 function updateSculptBrush(event){
  if(!sculptMode||!selectedPrimitive)return;
@@ -380,7 +381,7 @@ function updateSculptBrush(event){
 }
 function sculptAtPointer(event,first){
  const hit=sculptHit(event);if(!hit)return;updateSculptBrush(event);
- const mesh=selectedPrimitive,geometry=mesh.geometry,position=geometry.getAttribute("position");if(!position)return;
+ const mesh=selectedSculptMesh,geometry=mesh.geometry,position=geometry.getAttribute("position");if(!position)return;
  const localHit=mesh.worldToLocal(hit.point.clone());
  const radius=Math.max(.03,Math.min(1.5,Number($("sculpt-radius").value)||.28));
  const strength=Math.max(.01,Math.min(1,Number($("sculpt-strength").value)||.18));
@@ -392,7 +393,7 @@ function sculptAtPointer(event,first){
   const t=Math.max(0,1-distance/(radius*1.65)),soft=t*t*(3-2*t),core=Math.exp(-Math.pow(distance/(radius*.48),2));
   const elastic=soft*(.72+.28*core);let delta;
   if(sculptMode==="push"||sculptMode==="pull"){
-   const direction=point.clone().sub(origin).normalize().multiplyScalar(sculptMode==="push"?-1:1);
+   const direction=normalAttr?new THREE.Vector3().fromBufferAttribute(normalAttr,i).normalize():hit.face.normal.clone().normalize();if(sculptMode==="push")direction.negate();
    delta=direction.multiplyScalar(strength*elastic*amount*.075);
   }else{
    const normal=normalAttr?new THREE.Vector3().fromBufferAttribute(normalAttr,i):hit.face.normal.clone();
@@ -400,7 +401,7 @@ function sculptAtPointer(event,first){
   }
   point.add(delta);position.setXYZ(i,point.x,point.y,point.z);
  }
- position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();updateMeshStats(mesh);refreshMeshWireframe(mesh);
+ position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();updateMeshStats(mesh);refreshMeshWireframe(mesh);if($("uv-panel").open)drawUVPreview();
  sculptLastPoint=hit.point.clone();
 }
 
@@ -632,7 +633,7 @@ function buildMarchingCubesFusion(){
  $("fusion-resolution").value=resolution;
  const material=new THREE.MeshStandardMaterial({color:0x91aaa0,roughness:.72,metalness:.03});
  const field=new MarchingCubes(resolution,material,true,false);
- field.name="MARCHING_CUBES_SURFACE";field.position.copy(rigGroup.worldToLocal(center.clone()));field.scale.setScalar(span*.5);
+ field.name="MARCHING_CUBES_SURFACE";field.userData.isFusedSculptSurface=true;field.position.copy(rigGroup.worldToLocal(center.clone()));field.scale.setScalar(span*.5);
  const subtract=12;
  sources.forEach(object=>{
   const worldCenter=new THREE.Vector3();object.getWorldPosition(worldCenter);
@@ -643,7 +644,7 @@ function buildMarchingCubesFusion(){
   const strength=Math.max(.015,Math.pow(radius/span,2)*(field.isolation+subtract)*tightness);
   field.addBall(THREE.MathUtils.clamp(local.x,0,1),THREE.MathUtils.clamp(local.y,0,1),THREE.MathUtils.clamp(local.z,0,1),strength,subtract);
  });
- field.update();field.geometry.computeVertexNormals();field.geometry.computeBoundingBox();if(!field.geometry.getAttribute("uv"))autoUnwrapMesh(field);fusionGroup.add(field);
+ field.update();field.geometry.computeVertexNormals();field.geometry.computeBoundingBox();if(!field.geometry.getAttribute("uv"))autoUnwrapMesh(field);fusionGroup.add(field);selectedSculptMesh=field;["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=false});
  proxyBuilt=true;$("clear-fusion").disabled=false;$("fuse-volumes").disabled=false;
  const faces=field.count,vertices=faces*3;
  $("model-meta").textContent=sources.length+" source volumes · fused surface";
@@ -652,6 +653,7 @@ function buildMarchingCubesFusion(){
 }
 function clearMarchingCubesFusion(){
  if(!fusionGroup)return;
+ selectedSculptMesh=null;if(sculptMode)setSculptMode(null);["push","pull","clay"].forEach(name=>{$("sculpt-"+name).disabled=true});
  for(const child of [...fusionGroup.children]){if(child.geometry)child.geometry.dispose();if(child.material)child.material.dispose();fusionGroup.remove(child)}
  $("clear-fusion").disabled=true;proxyBuilt=false;
  $("model-meta").textContent=constructionGroup.children.length+" construction volumes";
