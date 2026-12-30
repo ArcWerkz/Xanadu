@@ -1,3 +1,10 @@
+
+## 2026-12-29 — Candle relight foundation
+
+- World Instance advanced from **1.7.49** to **1.7.50** and now exposes `relightCandle(id)`, restoring the candle flame and light when the candle is currently extinguished.
+- World Authority advanced from **1.16.4** to **1.16.5** and exposes the operation through its public API, publishing a persistent commit when the World state changes.
+- This is the World-layer primitive required by the agreed out-of-order sequence reset behavior. It does **not** yet implement authored candle-to-door links, sequence tracking/reset, or Designer object-owned properties; those remain outstanding and must not be treated as complete.
+- Source edits were applied on `Designer/map-suite`. No browser/runtime test was performed in this pass.
 # Dungeon Map Designer — Official Dossier
 
 **Authority:** `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`  
