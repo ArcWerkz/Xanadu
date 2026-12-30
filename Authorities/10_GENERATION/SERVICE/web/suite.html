@@ -398,25 +398,37 @@ function sculptAtPointer(event,first){
  const localHit=mesh.worldToLocal(hit.point.clone());
  const radius=Math.max(.03,Math.min(1.5,Number($("sculpt-radius").value)||.28));
  const strength=Math.max(.01,Math.min(1,Number($("sculpt-strength").value)||.18));
- const amount=strength*(first?1:Math.max(.25,Math.min(1,hit.point.distanceTo(sculptLastPoint||hit.point)/radius)));
- const normalAttr=geometry.getAttribute("normal"),brushCenters=[localHit.clone()];
- Object.entries(symmetryAxes).forEach(([axis,enabled])=>{if(enabled){const originals=[...brushCenters];originals.forEach(center=>{const mirrored=center.clone();mirrored[axis]*=-1;brushCenters.push(mirrored)})}});
+ // Stamp evenly along the pointer path so fast drags cannot leave gaps and
+ // sculpt strength no longer changes with the user's pointer event rate.
+ const dabs=[];
+ if(first||!sculptLastPoint)dabs.push(localHit.clone());
+ else{
+  const distance=localHit.distanceTo(sculptLastPoint),spacing=Math.max(radius*.18,.008);
+  const steps=Math.max(1,Math.min(64,Math.ceil(distance/spacing)));
+  for(let step=1;step<=steps;step++)dabs.push(sculptLastPoint.clone().lerp(localHit,step/steps));
+ }
+ const brushCenters=[];
+ dabs.forEach(center=>{
+  brushCenters.push(center);
+  Object.entries(symmetryAxes).forEach(([axis,enabled])=>{if(enabled){const mirrored=center.clone();mirrored[axis]*=-1;brushCenters.push(mirrored)}});
+ });
+ const normalAttr=geometry.getAttribute("normal"),stepStrength=strength*(sculptMode==="clay"?.012:.009);
  for(let i=0;i<position.count;i++){
-  const point=new THREE.Vector3().fromBufferAttribute(position,i),distance=Math.min(...brushCenters.map(center=>point.distanceTo(center)));
-  if(distance>radius*1.65)continue;
-  const t=Math.max(0,1-distance/(radius*1.65)),soft=t*t*(3-2*t),core=Math.exp(-Math.pow(distance/(radius*.48),2));
-  const elastic=soft*(.72+.28*core);let delta;
-  if(sculptMode==="push"||sculptMode==="pull"){
-   const direction=normalAttr?new THREE.Vector3().fromBufferAttribute(normalAttr,i).normalize():hit.face.normal.clone().normalize();if(sculptMode==="push")direction.negate();
-   delta=direction.multiplyScalar(strength*elastic*amount*.075);
-  }else{
-   const normal=normalAttr?new THREE.Vector3().fromBufferAttribute(normalAttr,i):hit.face.normal.clone();
-   delta=normal.normalize().multiplyScalar(strength*elastic*amount*.11);
-  }
+  const point=new THREE.Vector3().fromBufferAttribute(position,i);let distance=Infinity;
+  for(const center of brushCenters){const d=point.distanceTo(center);if(d<distance)distance=d}
+  if(distance>radius*1.35)continue;
+  const t=Math.max(0,1-distance/(radius*1.35));
+  const falloff=t*t*(3-2*t);
+  if(falloff<=0)continue;
+  let direction;
+  if(normalAttr)direction=new THREE.Vector3().fromBufferAttribute(normalAttr,i).normalize();
+  else direction=hit.face.normal.clone().normalize();
+  if(sculptMode==="push")direction.negate();
+  const delta=direction.multiplyScalar(stepStrength*falloff*dabs.length);
   point.add(delta);position.setXYZ(i,point.x,point.y,point.z);
  }
  position.needsUpdate=true;geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();updateMeshStats(mesh);refreshMeshWireframe(mesh);if($("uv-panel").open)drawUVPreview();
- sculptLastPoint=hit.point.clone();
+ sculptLastPoint=localHit.clone();
 }
 
 function selectPrimitive(object){
