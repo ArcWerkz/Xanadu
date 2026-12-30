@@ -674,9 +674,18 @@ function moveSelectedStructure(event){
     syncActiveFloor();selectedStateTarget={...selectedStateTarget,label:(marker==="start"?"Player Position":marker==="battle"?"Battle Player":"Preview Player")+" at "+p.x+", "+p.y};render();return;
   }
   if(selectDrag.kind==="edge"){
-    const oldKey=selectDrag.key,nextKey=edgeKey(p.x,p.y,p.side),value=edges.get(oldKey);if(!value||nextKey===oldKey||edges.has(nextKey))return;
-    const oldTarget="e:"+oldKey,nextTarget="e:"+nextKey,record=deceptions.get(oldTarget);edges.delete(oldKey);edges.set(nextKey,value);deceptions.delete(oldTarget);if(record)deceptions.set(nextTarget,record);
-    selectDrag.key=nextKey;selectedStateTarget={...selectedStateTarget,key:nextKey,target:nextTarget,label:(value==="locked"?"Locked":"Unlocked")+" door edge at "+p.x+", "+p.y+" ("+p.side+")"};render();return;
+    const oldKey=selectDrag.key,[baseX,baseZ,side]=oldKey.split(","),dx=p.x-selectDrag.startCell.x,dz=p.y-selectDrag.startCell.z,value=edges.get(oldKey);
+    if(!value||(!dx&&!dz))return;
+    const horizontal=side==="N"||side==="S",fixed=horizontal?(side==="N"?Number(baseZ):Number(baseZ)+1):(side==="W"?Number(baseX):Number(baseX)+1);
+    const run=[...edges.entries()].filter(([key,edgeValue])=>{const [x,z,edgeSide]=key.split(","),isHorizontal=edgeSide==="N"||edgeSide==="S",line=isHorizontal?(edgeSide==="N"?Number(z):Number(z)+1):(edgeSide==="W"?Number(x):Number(x)+1);return edgeValue===value&&isHorizontal===horizontal&&line===fixed;}).map(([key])=>key);
+    let index=horizontal?Number(baseX):Number(baseZ),left=index,right=index;while(run.some(key=>{const parts=key.split(",");return Number(horizontal?parts[0]:parts[1])===left-1;}))left--;while(run.some(key=>{const parts=key.split(",");return Number(horizontal?parts[0]:parts[1])===right+1;}))right++;
+    const runKeys=run.filter(key=>{const parts=key.split(",");const n=Number(horizontal?parts[0]:parts[1]);return n>=left&&n<=right;});
+    const moving=new Set(runKeys),moves=runKeys.map(key=>{const [x,z,edgeSide]=key.split(",");const nextKey=(Number(x)+dx)+","+(Number(z)+dz)+","+edgeSide;return {oldKey:key,nextKey,record:deceptions.get("e:"+key)};});
+    if(moves.some(item=>edges.has(item.nextKey)&&!moving.has(item.nextKey)))return;
+    for(const item of moves){edges.delete(item.oldKey);deceptions.delete("e:"+item.oldKey);}
+    for(const item of moves){edges.set(item.nextKey,value);if(item.record)deceptions.set("e:"+item.nextKey,item.record);}
+    const nextKey=(Number(baseX)+dx)+","+(Number(baseZ)+dz)+","+side,nextTarget="e:"+nextKey;
+    selectDrag.key=nextKey;selectDrag.startCell={x:p.x,z:p.y};selectedStateTarget={...selectedStateTarget,key:nextKey,target:nextTarget,label:(value==="locked"?"Locked":"Unlocked")+" door edge at "+p.x+", "+p.y+" ("+side+")"};render();return;
   }
   if(selectDrag.kind==="wall"){
     const oldKey=selectDrag.key,nextKey=p.x+","+p.y,value=walls.get(oldKey);if(!value||value.kind==="segment"||nextKey===oldKey||walls.has(nextKey))return;
