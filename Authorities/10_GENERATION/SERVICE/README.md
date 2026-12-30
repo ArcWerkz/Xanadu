@@ -74,7 +74,7 @@ The workspace uses compact, draggable tool modules inspired by desktop creative 
 - **Mesh** — toggle wireframe guides on the selected primitive or all rig meshes; change primitive resolution, inspect vertex and face counts, edit vertices, edges, or faces, smooth indexed geometry, subdivide, and build a surface proxy when a rig is available.
 - **Sculpt** — use Push, Pull, and Clay brush modes on the selected primitive. Brush radius and strength are adjustable.
 - **Surface** — combine construction primitives into a separate Marching Cubes fused surface. The source primitives remain available for further editing.
-- **Material / Texture** — assign local base-color, normal, roughness, metallic, and ambient-occlusion map files to the current target.
+- **Material / Texture** — assign local base-color, normal, roughness, metallic, and ambient-occlusion map files to the current target.\n- **UV Editor** — open the docked UV extractor/editor independently from the header button; inspect existing UV triangles and apply/reset U/V scale and offset on the current target.
 - **File controls** — export rig JSON or a binary GLB, or start a new authoring session.
 
 ### Primitive and mesh workflow
@@ -100,7 +100,7 @@ Mesh statistics are read from the selected geometry's actual position and index 
 - Smoothing requires indexed geometry. It is a simple Laplacian pass, not a production smoothing or remeshing system.
 - Subdivision is limited to three levels to keep the prototype manageable.\n- Wireframe guides are generated from the current mesh topology and are viewport overlays; they do not modify source geometry or export as UV data. They are useful topology references, but are not UV islands, seams, or a generated UV layout.
 - Push, Pull, and Clay directly displace mesh vertices. Clay is normal-based surface displacement, not volumetric clay accumulation or voxel remeshing.
-- Texture-map controls accept local files and apply the selected map to the current material target. They are not a texture-painting, baking, UV-atlas, or map-transfer pipeline.
+- Texture-map controls accept local files and apply the selected map to the current material target. They are not a texture-painting, baking, UV-atlas, or map-transfer pipeline.\n- The UV panel visualizes existing UV attributes and edits their scale/offset. It does not generate missing UVs, unwrap meshes, pack islands, or edit individual UV vertices/seams yet.
 - GLB export includes the current scene geometry, including construction primitives and any generated fused surface. Review the exported asset in a separate viewer before treating it as production-ready.
 - Toolbox order and panel sizing are session UI state; they are not saved as a project layout.
 - The workshop source has been checked for matching DOM IDs and event wiring. Browser/runtime verification of all tools and export paths remains necessary; this document does not claim that such testing has passed.
