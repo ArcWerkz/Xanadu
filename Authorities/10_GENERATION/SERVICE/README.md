@@ -81,6 +81,19 @@ The workspace uses compact, draggable tool modules inspired by desktop creative 
 - **UV Editor** — open the docked UV extractor/editor independently from the header button; inspect existing UV triangles and apply/reset U/V scale and offset on the current target.
 - **File controls** — export rig JSON or a binary GLB, or start a new authoring session.
 
+### Head display modes
+
+The Mesh toolbar includes **Head Display** inspection modes. The selected mode is applied to mesh objects in the current creature / authoring scene:
+
+- **Wireframe** — show mesh edges without the normal shaded surface.
+- **Wire-over-mesh** — retain the shaded surface and draw a wire overlay.
+- **Checkerboard** — apply a neutral checker material to inspect surface continuity and UV scale.
+- **White Matte** — use a neutral, rough white material to inspect form and lighting without the original colour maps.
+- **Black Gloss** — use a dark, highly glossy material to inspect highlights and surface curvature.
+- **Default** — restore the materials that were present before entering an inspection mode.
+
+These are viewport inspection modes; they do not rewrite source textures or bake new maps. Checkerboard display is a material preview, not a UV validation or distortion analysis tool. The current implementation applies the selected mode to scene meshes and retains cloned original materials for restoration during the session.
+
 ### Meta Curve workflow
 
 1. Open **Authoring → Meta Curves**.
