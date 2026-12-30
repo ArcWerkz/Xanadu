@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.202
+   Version: 1.9.203
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1340,6 +1340,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     let dungeonMembership = null;
     let decoded;
     let placements = Object.freeze([]);
+    let backdrops = Object.freeze([]);
     let startPosition = null;
     let transitions = Object.freeze([]);
     let sourceUrl = null;
@@ -1354,6 +1355,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         if (!decoded) throw new Error('[XANADU] Map "' + mapId + '" is not present in its XMAP archive.');
         if (!Array.isArray(decoded.tiles) || decoded.tiles.length === 0) throw new Error('[XANADU] Selected world map "' + mapId + '" contains no walkable terrain.');
         placements = decoded.placements || Object.freeze([]);
+        backdrops = decoded.backdrops || Object.freeze([]);
         startPosition = decoded.startPosition || null;
         transitions = decoded.transitions || Object.freeze([]);
         sourceUrl = selectedEntry.archiveUrl;
@@ -1400,6 +1402,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
                 throw new Error('[XANADU] Selected world map "' + mapId + '" contains no walkable terrain.');
             }
             placements = decoded.placements || Object.freeze([]);
+            backdrops = decoded.backdrops || Object.freeze([]);
             startPosition = decoded.startPosition || null;
             transitions = decoded.transitions || Object.freeze([]);
             sourceUrl = archiveUrl.href;
@@ -1455,6 +1458,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         if (mapdataResponse.ok) {
             const parsed = parseMapDataText(await mapdataResponse.text(), decoded.tiles);
             placements = parsed.placements;
+            backdrops = parsed.backdrops || Object.freeze([]);
             startPosition = parsed.startPosition;
             transitions = parsed.transitions;
             mapdataSource = mapdataUrl.href;
@@ -1463,6 +1467,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         } else if (objectResponse?.ok) {
             const objectData = parseMapObjectData(await objectResponse.json(), decoded.width, decoded.height, decoded.tiles);
             placements = objectData.placements;
+            backdrops = objectData.backdrops || Object.freeze([]);
             startPosition = objectData.startPosition;
             transitions = objectData.transitions || Object.freeze([]);
             objectSource = objectUrl.href;
@@ -1474,6 +1479,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     const mapAsset = Object.freeze({
         ...decoded,
         placements,
+        backdrops,
         startPosition,
         transitions,
         id: mapId,
