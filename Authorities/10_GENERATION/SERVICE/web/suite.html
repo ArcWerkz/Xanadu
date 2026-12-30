@@ -193,6 +193,7 @@ let interpretedProfile=null,referencePalette=null,profileBaseScales=new Map();
 const activeTextures={};
 const mapProperties={0:"map",1:"normalMap",2:"roughnessMap",3:"metalnessMap",4:"aoMap"};
 function getTextureTarget(){
+ if(selectedSculptMesh)return selectedSculptMesh;
  if(selectedPrimitive)return selectedPrimitive;
  if(rigGroup){return rigGroup.children.find(child=>child!==constructionGroup&&child!==fusionGroup)||null}
  return null;
