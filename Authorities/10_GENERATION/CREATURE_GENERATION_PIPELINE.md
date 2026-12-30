@@ -2,7 +2,7 @@
 
 ## Status
 
-The authoring prototype now has two related paths under `SERVICE/`: a browser-only Three.js workshop for loading existing procedural Yōma and constructing/editing geometry, and a separate Python API for dossier/reference interpretation into validated skeletal hierarchies. The browser workshop includes primitive transforms, basic mesh editing, subdivision, Push/Pull/Clay sculpting, mesh-based Boolean Solid Union, separate metaball-style Organic Fuse, and GLB export. These are prototype authoring tools, not a completed production anatomy/retopology/texture pipeline.
+The authoring prototype now has two related paths under `SERVICE/`: a browser-only Three.js workshop for loading existing procedural Yōma and constructing/editing geometry, and a separate Python API for dossier/reference interpretation into validated skeletal hierarchies. The browser workshop includes primitive transforms, basic mesh editing, subdivision, Push/Pull/Clay sculpting, mesh-based Boolean Solid Union, separate BVH-based mesh-distance Organic Fuse, and GLB export. These are prototype authoring tools, not a completed production anatomy/retopology/texture pipeline.
 
 ## Purpose
 
@@ -94,6 +94,6 @@ Further work: robust volumetric sculpting and remeshing, exact surface fusion, p
 The workshop now exposes two distinct operations:
 
 - **Solid Union** loads `three-bvh-csg` 0.0.19 on demand and performs Boolean addition on the actual source mesh geometries with their world transforms applied. The package declares a Three.js peer requirement of `>=0.179.0`, matching this workshop's Three.js 0.180.0. Input meshes must pass a closed two-manifold edge-incidence check. The result is welded, normals and UVs are regenerated, and the output is checked before it can replace the prior fused surface. If the Boolean operation or validation fails, the previous output and all source meshes are preserved.
-- **Organic Fuse** remains the independent metaball/Marching Cubes workflow. Its Precision slider controls sampling resolution and Blend controls metaball influence. It deliberately approximates soft anatomy and is not exact mesh union or shrinkwrap.
+- **Organic Fuse** uses `three-mesh-bvh` closest-point queries on actual source triangles to build signed-distance estimates. A smooth-min operation creates the adjustable organic transition, and Marching Cubes extracts the result. Precision controls the 32–128 sampling grid; Blend distance is an independent world-space transition radius. This preserves source contours away from the blend region more faithfully than the former bounding-sphere metaball approximation, but remains a voxel surface extraction rather than an exact triangle Boolean or shrinkwrap.
 
 The Boolean library labels itself experimental and warns that numerical corner cases can still yield non-manifold results. The workshop's edge-incidence validation catches open and over-shared edges but cannot certify the absence of self-intersections, flipped regions, or every geometric defect. A passing result is a useful closed-edge check, not a production-grade proof of solid validity. Browser execution of the external module and representative geometry cases still requires runtime verification.
