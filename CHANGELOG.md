@@ -1,3 +1,11 @@
+## 2026-12-30 — Complete Designer map-source propagation into Performance
+
+- CORE_ENTRY advanced to **1.9.206**. Performance map discovery now fails on an unavailable or invalid Designer MAPS directory response instead of continuing with a partial legacy-only inventory. A Contents API listing at its 1,000-entry limit is rejected rather than accepted as complete.
+- CORE retains parsed XMAP archives in the runtime registry and passes the registered archive plus the configured Designer MAPS base to Geometry Authority for dungeon/floor transitions.
+- GEOMETRY_AUTHORITY advanced to **1.6.11**. `loadDungeon` reuses the registered XMAP archive when supplied and resolves legacy dungeon manifests, BMP terrain, and sidecars against the supplied map-source base. Standalone BMP destination loads receive the same base from CORE.
+- The Performance runtime remains on `Performance/garbage-collection` and reads both XMAP and catalogue-registered BMP map data from `Designer/map-suite`. Main and Designer runtime code were not changed in this implementation pass.
+- Updated CORE, Geometry, and Performance MAPS documentation. Source wiring and file-level references were inspected; browser/gameplay execution was not performed in this pass.
+
 ## 2026-12-29 — Repair World Investigator parse failure
 
 - `Authorities/01_WORLD/WORLD_INVESTIGATOR.js`: closed the unterminated single-quoted `panel.innerHTML` string at line 85. The missing terminator caused `SyntaxError: Invalid or unexpected token` during source loading.
