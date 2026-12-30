@@ -749,7 +749,7 @@ async function parseXmapBuffer(buffer) {
         const knownFloorKeys = new Set(["index", "id", "role", "instanceMode", "bitmap", "mapdata", "mapMap"]);
         const xmapUnknown = Object.fromEntries(Object.entries(record).filter(([key]) => !knownFloorKeys.has(key)));
         return Object.freeze({ ...map, xmapUnknown: Object.freeze(xmapUnknown), id: record.id, role: record.role || sidecar.role || "dungeon", instanceMode: record.instanceMode || "shared", battlePosition: sidecar.battlePosition, battleFloorSize: sidecar.battleFloorSize, battleFloorType: sidecar.battleFloorType, previewPosition: sidecar.previewPosition, floorIndex: index, floorCount: payload.floors.length,
-            placements: sidecar.placements, walls: sidecar.walls, deceptions: sidecar.deceptions, startPosition: sidecar.startPosition,
+            placements: sidecar.placements, walls: sidecar.walls, deceptions: sidecar.deceptions, backdrops: sidecar.backdrops, startPosition: sidecar.startPosition,
             transitions: sidecar.transitions, voidSettings: sidecar.voidSettings, wallHeight: sidecar.wallHeight,
             mapMap: normalizeMapMapPayload(record.mapMap, "XMAP floor " + index + " Map-Map data") });
     });
