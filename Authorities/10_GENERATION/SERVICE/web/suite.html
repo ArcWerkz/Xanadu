@@ -32,7 +32,7 @@ label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:7
  <section class="section"><div class="eyebrow">02 / Workflow</div><h2>Authoring stages</h2><div class="muted">Runtime Yōma → 3D review → material inspection → GLB export. AI-assisted skeletal generation remains optional.</div><div class="notice">The procedural route loads the same Yōma builders used by the game. It does not require the Python service. The separate AI-assisted reference route remains optional.</div></section>
 </aside>
 <section class="center">
- <div class="toolbar"><div class="tabs"><button class="tab active">3D Stage</button><button class="tab" id="texture-tab">Texture workspace</button><button class="tab" id="proxy-build" disabled>Build surface proxy</button></div><div class="tabs"><button id="add-sphere">+ Sphere</button><button id="add-box">+ Box</button><button id="add-cylinder">+ Cylinder</button><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="vertex-edit" class="tab" title="Move individual vertices" disabled>Vertex</button><button id="edge-edit" class="tab" title="Move selected edges" disabled>Edge</button><button id="face-edit" class="tab" title="Move selected faces" disabled>Face</button><button id="subdivide-mesh" disabled>Subdivide +</button><span id="subdivision-level" class="field-hint">Level 0</span><button id="smooth-mesh" disabled>Smooth</button><button id="delete-primitive" disabled>Delete</button><span class="axis-scale"><label>X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label></span><span class="axis-scale"><label>Segments <input id="mesh-resolution" type="number" min="3" max="32" step="1" value="8"></label><span id="mesh-stats" class="field-hint">No primitive selected</span></span></div><span id="model-meta" class="muted">No generated rig</span></div>
+ <div class="toolbar"><div class="tabs"><button class="tab active">3D Stage</button><button class="tab" id="texture-tab">Texture workspace</button><button class="tab" id="proxy-build" disabled>Build surface proxy</button></div><div class="tabs"><button id="add-sphere">+ Sphere</button><button id="add-box">+ Box</button><button id="add-cylinder">+ Cylinder</button><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="vertex-edit" class="tab" title="Move individual vertices" disabled>Vertex</button><button id="edge-edit" class="tab" title="Move selected edges" disabled>Edge</button><button id="face-edit" class="tab" title="Move selected faces" disabled>Face</button><button id="subdivide-mesh" disabled>Subdivide +</button><span id="subdivision-level" class="field-hint">Level 0</span><button id="smooth-mesh" disabled>Smooth</button><button id="fuse-volumes" disabled>Fuse volumes</button><label class="axis-scale">Fusion <input id="fusion-resolution" type="number" min="16" max="64" step="4" value="32" style="width:52px"></label><button id="clear-fusion" disabled>Clear fusion</button><button id="delete-primitive" disabled>Delete</button><span class="axis-scale"><label>X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label></span><span class="axis-scale"><label>Segments <input id="mesh-resolution" type="number" min="3" max="32" step="1" value="8"></label><span id="mesh-stats" class="field-hint">No primitive selected</span></span></div><span id="model-meta" class="muted">No generated rig</span></div>
  <div class="viewport"><canvas id="scene"></canvas><div class="empty-view" id="empty"><div><strong>3D turntable</strong><span class="muted">Load an existing procedural Yōma or generate a rig from a reference.<br>Drag to orbit · scroll to zoom · right-drag to pan.</span></div></div><div class="view-hud">PERSPECTIVE · RIG BLOCKOUT</div><div class="view-bottom">X LEFT · Y UP · Z FORWARD</div></div>
  <div class="lower"><div><h3>GENERATED STRUCTURE</h3><div id="bone-list" class="bone-list"><span class="muted">Bone hierarchy will appear here.</span></div></div><div><h3>GENERATION NOTES</h3><div id="summary" class="summary">The generated anatomy summary and assumptions will appear here. Treat uncertain hidden anatomy as provisional.</div></div></div>
 </section>
@@ -57,10 +57,11 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { TransformControls } from "three/addons/controls/TransformControls.js";
 import { SubdivisionModifier } from "three/addons/modifiers/SubdivisionModifier.js";
+import { MarchingCubes } from "three/addons/objects/MarchingCubes.js";
 import YOMA_GENERATOR from "../../CREATURE_LIBRARY/runtime/yoma/YOMA_GENERATOR.js";
 import { getAllYomaDefinitions } from "../../CREATURE_LIBRARY/runtime/yoma/YOMA_ROSTER.js";
 const $=id=>document.getElementById(id);
-let renderer,scene,camera,controls,rigGroup,constructionGroup,transformControls,selectedPrimitive=null,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;
+let renderer,scene,camera,controls,rigGroup,constructionGroup,fusionGroup=null,transformControls,selectedPrimitive=null,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;
 let vertexEditMode=false,meshEditMode="vertex",vertexHandleGroup=null,selectedVertexHandle=null,vertexHandleGeometry=null,vertexHandleMaterial=null;
 let primitiveSerial=0;\nconst MAX_SUBDIVISION_LEVEL=3;
 const selectionRaycaster=new THREE.Raycaster(),selectionPointer=new THREE.Vector2();
@@ -88,7 +89,7 @@ function init3D(){
  const rim=new THREE.DirectionalLight(0x6abacb,1.2);rim.position.set(-4,2,-3);scene.add(rim);
  const grid=new THREE.GridHelper(3,30,0x526779,0x263541);grid.position.y=-.65;scene.add(grid);
  rigGroup=new THREE.Group();scene.add(rigGroup);
- constructionGroup=new THREE.Group();constructionGroup.name="PRIMITIVE_CONSTRUCTION";rigGroup.add(constructionGroup);
+ constructionGroup=new THREE.Group();constructionGroup.name="PRIMITIVE_CONSTRUCTION";rigGroup.add(constructionGroup);fusionGroup=new THREE.Group();fusionGroup.name="FUSED_SURFACE";rigGroup.add(fusionGroup);
  transformControls=new TransformControls(camera,canvas);scene.add(transformControls.getHelper());
  vertexHandleGroup=new THREE.Group();vertexHandleGroup.name="VERTEX_EDIT_HANDLES";scene.add(vertexHandleGroup);
  vertexHandleGeometry=new THREE.SphereGeometry(.012,8,6);vertexHandleMaterial=new THREE.MeshBasicMaterial({color:0xffd36a,depthTest:false});
@@ -118,6 +119,7 @@ function clearRigGroup(){
   if(object.geometry)object.geometry.dispose();
   if(object.material){const materials=Array.isArray(object.material)?object.material:[object.material];materials.forEach(material=>material.dispose())}
  });rigGroup.remove(child);}
+ fusionGroup=null;proxyBuilt=false;$("clear-fusion").disabled=true;$("fuse-volumes").disabled=!constructionGroup.children.length;
 }
 function syncScaleFields(){
  ["x","y","z"].forEach((axis,index)=>{const input=$("scale-"+axis);input.disabled=!selectedPrimitive;if(selectedPrimitive)input.value=selectedPrimitive.scale.getComponent(index).toFixed(2)});
@@ -207,7 +209,7 @@ function addPrimitive(kind){
  const geometry=buildPrimitiveGeometry(kind,segments);
  const mesh=new THREE.Mesh(geometry,material);mesh.name=kind.toUpperCase()+"_"+String(++primitiveSerial).padStart(3,"0");
  mesh.position.set(((primitiveSerial-1)%4-1.5)*.48,.0,-Math.floor((primitiveSerial-1)/4)*.48);
- mesh.castShadow=true;mesh.userData.isConstructionPrimitive=true;mesh.userData.primitiveKind=kind;mesh.userData.meshSegments=segments;constructionGroup.add(mesh);selectPrimitive(mesh);
+ mesh.castShadow=true;mesh.userData.isConstructionPrimitive=true;mesh.userData.primitiveKind=kind;mesh.userData.meshSegments=segments;constructionGroup.add(mesh);$("fuse-volumes").disabled=false;selectPrimitive(mesh);
  $("export-glb").disabled=false;$("empty").style.display="none";
  $("model-meta").textContent=constructionGroup.children.length+" construction primitives";
  $("summary").textContent="Primitive blockout: "+constructionGroup.children.length+" editable volume(s). Select a primitive to manipulate it.";
@@ -219,7 +221,7 @@ function setTransformMode(mode){
  ["move","rotate","scale"].forEach(name=>$("tool-"+name).classList.toggle("active",name===active));
 }
 function deleteSelectedPrimitive(){
- if(!selectedPrimitive)return;const target=selectedPrimitive;selectPrimitive(null);constructionGroup.remove(target);target.geometry.dispose();if(target.material)target.material.dispose();
+ if(!selectedPrimitive)return;const target=selectedPrimitive;selectPrimitive(null);constructionGroup.remove(target);$("fuse-volumes").disabled=!constructionGroup.children.length;target.geometry.dispose();if(target.material)target.material.dispose();
  $("model-meta").textContent=constructionGroup.children.length+" construction primitives";
  $("status").textContent="Deleted "+target.name+".";
 }
@@ -328,6 +330,44 @@ function showSkeleton(skeleton){currentProceduralId=null;
  });
  if(points.length){const box=new THREE.Box3().setFromPoints(points),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());rigGroup.position.copy(center).multiplyScalar(-1);const span=Math.max(size.x,size.y,size.z,1);camera.position.set(span*1.8,span*1.35,span*2.3);controls.target.set(0,0,0);controls.update()}
 }
+function buildMarchingCubesFusion(){
+ const sources=constructionGroup.children.filter(object=>object.isMesh);
+ if(!sources.length){$("status").textContent="Add construction primitives before fusing volumes.";return;}
+ if(fusionGroup){for(const child of [...fusionGroup.children]){if(child.geometry)child.geometry.dispose();if(child.material)child.material.dispose();fusionGroup.remove(child)}}
+ else{fusionGroup=new THREE.Group();fusionGroup.name="FUSED_SURFACE";rigGroup.add(fusionGroup)}
+ constructionGroup.updateWorldMatrix(true,true);
+ const bounds=new THREE.Box3();sources.forEach(object=>bounds.expandByObject(object));
+ const size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+ const span=Math.max(size.x,size.y,size.z,.2)*1.18;
+ const resolution=Math.max(16,Math.min(64,Math.round(Number($("fusion-resolution").value)||32)));
+ $("fusion-resolution").value=resolution;
+ const material=new THREE.MeshStandardMaterial({color:0x91aaa0,roughness:.72,metalness:.03});
+ const field=new MarchingCubes(resolution,material,true,false);
+ field.name="MARCHING_CUBES_SURFACE";field.position.copy(center);field.scale.setScalar(span);
+ const subtract=12;
+ sources.forEach(object=>{
+  const worldCenter=new THREE.Vector3();object.getWorldPosition(worldCenter);
+  const local=worldCenter.sub(center).divideScalar(span).addScalar(.5);
+  const worldScale=new THREE.Vector3();object.getWorldScale(worldScale);
+  if(!object.geometry.boundingSphere)object.geometry.computeBoundingSphere();
+  const radius=object.geometry.boundingSphere.radius*Math.max(worldScale.x,worldScale.y,worldScale.z);
+  const strength=Math.max(.015,Math.pow(radius/span,2)*(subtract+.5)*1.22);
+  field.addBall(THREE.MathUtils.clamp(local.x,0,1),THREE.MathUtils.clamp(local.y,0,1),THREE.MathUtils.clamp(local.z,0,1),strength,subtract);
+ });
+ field.update();field.geometry.computeVertexNormals();field.geometry.computeBoundingBox();fusionGroup.add(field);
+ proxyBuilt=true;$("clear-fusion").disabled=false;$("fuse-volumes").disabled=false;
+ const positions=field.geometry.getAttribute("position"),faces=field.geometry.index?field.geometry.index.count/3:positions.count/3;
+ $("model-meta").textContent=sources.length+" source volumes · fused surface";
+ $("summary").textContent="Marching Cubes fused "+sources.length+" editable construction volumes into one generated surface: "+positions.count+" vertices and "+Math.round(faces)+" faces at resolution "+resolution+". Source primitives remain editable and are not modified. Primitive shapes are represented as metaball volumes, so boxes and cylinders currently use rounded volume falloff.";
+ $("status").textContent="Fused surface built. Move, scale or add source primitives, then press Fuse volumes again to rebuild.";
+}
+function clearMarchingCubesFusion(){
+ if(!fusionGroup)return;
+ for(const child of [...fusionGroup.children]){if(child.geometry)child.geometry.dispose();if(child.material)child.material.dispose();fusionGroup.remove(child)}
+ $("clear-fusion").disabled=true;proxyBuilt=false;
+ $("model-meta").textContent=constructionGroup.children.length+" construction volumes";
+ $("status").textContent="Fused surface cleared. Construction primitives were preserved.";
+}
 function buildSurfaceProxy(){
  if(!currentSkeleton)return;
  clearRigGroup()
@@ -376,7 +416,9 @@ $("tool-scale").addEventListener("click",()=>setTransformMode("scale"));
 $("vertex-edit").addEventListener("click",()=>setVertexEditMode(vertexEditMode&&meshEditMode==="vertex"?null:"vertex"));
 $("edge-edit").addEventListener("click",()=>setVertexEditMode(vertexEditMode&&meshEditMode==="edge"?null:"edge"));
 $("face-edit").addEventListener("click",()=>setVertexEditMode(vertexEditMode&&meshEditMode==="face"?null:"face"));
-$("smooth-mesh").addEventListener("click",smoothSelectedPrimitive);\n$("subdivide-mesh").addEventListener("click",subdivideSelectedPrimitive);
+$("smooth-mesh").addEventListener("click",smoothSelectedPrimitive);
+$("fuse-volumes").addEventListener("click",buildMarchingCubesFusion);
+$("clear-fusion").addEventListener("click",clearMarchingCubesFusion);\n$("subdivide-mesh").addEventListener("click",subdivideSelectedPrimitive);
 $("delete-primitive").addEventListener("click",deleteSelectedPrimitive);
 $("mesh-resolution").addEventListener("change",rebuildSelectedPrimitiveGeometry);
 ["x","y","z"].forEach((axis,index)=>$("scale-"+axis).addEventListener("change",event=>{
@@ -405,7 +447,7 @@ $("generate").addEventListener("click",async()=>{
 });
 $("export-glb").addEventListener("click",async()=>{if((!proxyBuilt&&!currentProceduralId&&!constructionGroup.children.length)||!rigGroup)return;const button=$("export-glb");button.disabled=true;$("status").textContent="Preparing binary GLB export…";try{const exporter=new GLTFExporter();const glb=await exporter.parseAsync(rigGroup,{binary:true});const blob=new Blob([glb],{type:"model/gltf-binary"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(currentSkeleton?.creature_name||getAllYomaDefinitions().find(item=>item.id===currentProceduralId)?.name||"creature").toLowerCase().replace(/[^a-z0-9]+/g,"-")+(currentProceduralId?(rigGroup.children[0]?.userData.horrorKappaApplied?"-horror-procedural":"-procedural"):"-proxy")+".glb";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$("status").textContent=currentProceduralId?"Procedural Yōma GLB exported from the existing runtime builder.":"Proxy GLB exported. Geometry remains segmented and should be treated as a blockout.";}catch(error){$("status").textContent="GLB export failed: "+error.message;}finally{button.disabled=!(proxyBuilt||currentProceduralId||constructionGroup.children.length);}});
 $("download").addEventListener("click",()=>{if(!currentSkeleton)return;const blob=new Blob([JSON.stringify(currentSkeleton,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(currentSkeleton.creature_name||"creature").toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-rig.json";a.click();URL.revokeObjectURL(url)});
-$("reset").addEventListener("click",()=>{currentSkeleton=null;currentProceduralId=null;proxyBuilt=false;$("proxy-build").disabled=true;$("export-glb").disabled=true;$("reference").value="";$("reference-preview").style.display="none";$("interpret-reference").disabled=true;$("apply-profile").disabled=true;interpretedProfile=null;referencePalette=null;$("reference-readout").textContent="No reference interpretation yet.";$("name").value="";$("brief").value="";$("download").disabled=true;$("empty").style.display="grid";$("model-meta").textContent="No generated rig";$("bone-list").textContent="Bone hierarchy will appear here.";$("summary").textContent="The generated anatomy summary and assumptions will appear here.";clearRigGroup();for(const primitive of [...constructionGroup.children]){constructionGroup.remove(primitive);primitive.geometry.dispose();if(primitive.material)primitive.material.dispose()}primitiveSerial=0;$("model-meta").textContent="No generated rig";$("status").textContent="New session ready."});
+$("reset").addEventListener("click",()=>{currentSkeleton=null;currentProceduralId=null;proxyBuilt=false;$("proxy-build").disabled=true;$("export-glb").disabled=true;$("reference").value="";$("reference-preview").style.display="none";$("interpret-reference").disabled=true;$("apply-profile").disabled=true;interpretedProfile=null;referencePalette=null;$("reference-readout").textContent="No reference interpretation yet.";$("name").value="";$("brief").value="";$("download").disabled=true;$("empty").style.display="grid";$("model-meta").textContent="No generated rig";$("bone-list").textContent="Bone hierarchy will appear here.";$("summary").textContent="The generated anatomy summary and assumptions will appear here.";clearRigGroup();for(const primitive of [...constructionGroup.children]){constructionGroup.remove(primitive);primitive.geometry.dispose();if(primitive.material)primitive.material.dispose()}fusionGroup=null;$("fuse-volumes").disabled=true;$("clear-fusion").disabled=true;primitiveSerial=0;$("model-meta").textContent="No generated rig";$("status").textContent="New session ready."});
 document.querySelectorAll("[data-map]").forEach(input=>input.addEventListener("change",()=>{const file=input.files[0];if(!file)return;const slot=input.dataset.map,url=URL.createObjectURL(file);const texture=new THREE.TextureLoader().load(url,()=>{URL.revokeObjectURL(url);if(slot==="0")texture.colorSpace=THREE.SRGBColorSpace;texture.flipY=true;activeTextures[slot]=texture;try{applyTextureToModel(slot,texture);$("map-name-"+slot).textContent=file.name+" · applied";$("status").textContent=file.name+" applied to the current model."}catch(error){$("map-name-"+slot).textContent=file.name+" · loaded, not applied";$("status").textContent=error.message}},undefined,error=>{URL.revokeObjectURL(url);$("status").textContent="Texture load failed: "+(error?.message||file.name)});}));
 $("texture-tab").addEventListener("click",()=>{$("status").textContent="Texture workspace: map inputs are available at right; UV transfer activates after a surface proxy exists."});
 init3D();
