@@ -407,3 +407,11 @@ Exceptions remain explicit: Enemy Crystal Stacks and accumulated Stun buildup ex
 CORE injects the three Runtime segments and the current World persistence snapshot into the Interface Log Book. Runtime remains one persistence file with three segments; Interface is only a presentation consumer. CORE's Runtime recording wrappers add a structured `worldReferences` array to event results when a result identifies a World object through `talkerInstanceId`, `targetId`, or `target.id`. Each reference is resolved by World Authority and stored as the stable World observation-target ID and display label. Interface renders the label as an inline gold link and delegates highlighting to World Authority 1.16.1. CORE does not parse event prose or create a parallel object registry.
 
 CORE connects Runtime and World commit notifications to Log Book section refresh. UI/UX **Refresh UI** is a live read/re-render of current in-memory owner state; it does not reload, reset, restart, or restore an older persistence snapshot.
+
+## Developer Workbench integration — CORE_ENTRY 1.9.203
+
+CORE_ENTRY passes the live runtime, Geometry Authority, and Rendering Authority into the optional World Investigator installation. The resulting in-game Developer Workbench is opened through the existing WORLD DEBUG toggle or F8 and has three views: World Investigator, Asset Manager, and Task Monitor.
+
+The Asset Manager reads runtime-registered map assets (map ledger, catalogue, active world map, and XMAP archive registry) and the existing Material Authority profile registry. The Task Monitor reports available world, gameplay, battle, rendering, material-application, and persistence status. It does not present a fabricated job queue: the current runtime does not expose a general-purpose task/job queue API.
+
+This is read-only diagnostics. It does not replace the internal map parser, change ordinary map loading, edit assets, or write authored map data. Browser and live-game verification remain outstanding.
