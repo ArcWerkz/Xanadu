@@ -1,35 +1,45 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-30T09:16:03.644Z",
+  "generatedAt": "2026-12-30T09:16:31.762Z",
   "branches": {
     "Data/Hero": {
       "commit": "2c519ad7ec6060a1081eab5c119cb62f7cbc9c24",
       "mapSourceRef": "Data/Hero",
       "mapSourceCommit": "2c519ad7ec6060a1081eab5c119cb62f7cbc9c24",
       "mapSourceAvailable": true,
-      "xmapArchives": []
+      "xmapArchives": [
+        "prison-tester1-map.xmap"
+      ]
     },
     "Designer/map-suite": {
       "commit": "9f500e047ffba7a26b0cf346c588c8128bcc3a5a",
       "mapSourceRef": "Designer/map-suite",
       "mapSourceCommit": "9f500e047ffba7a26b0cf346c588c8128bcc3a5a",
       "mapSourceAvailable": true,
-      "xmapArchives": []
+      "xmapArchives": [
+        "mapsize-test.xmap",
+        "prison-tester1-map.xmap"
+      ]
     },
     "Performance/garbage-collection": {
-      "commit": "b22de56ea300bc2611c82eb5d3c26096de43d6e2",
+      "commit": "fdc98369135a8cb285a08e38b09668934215f626",
       "mapSourceRef": "Designer/map-suite",
       "mapSourceCommit": "9f500e047ffba7a26b0cf346c588c8128bcc3a5a",
       "mapSourceAvailable": true,
-      "xmapArchives": []
+      "xmapArchives": [
+        "mapsize-test.xmap",
+        "prison-tester1-map.xmap"
+      ]
     },
     "backup/pre-destructible-false-object-check-2026-12-29": {
       "commit": "f8dcbdf26986932fce321efb5f73412a80564905",
       "mapSourceRef": "backup/pre-destructible-false-object-check-2026-12-29",
       "mapSourceCommit": "f8dcbdf26986932fce321efb5f73412a80564905",
       "mapSourceAvailable": true,
-      "xmapArchives": []
+      "xmapArchives": [
+        "prison-tester1-map.xmap"
+      ]
     },
     "feature/combat-runtime-prototype": {
       "commit": "989e8f7f41f74c6bbac21393aa9b752ff28e29df",
@@ -50,7 +60,9 @@
       "mapSourceRef": "main",
       "mapSourceCommit": "364e05f0fd30c37c23ab31509e5729f9a6e4c682",
       "mapSourceAvailable": true,
-      "xmapArchives": []
+      "xmapArchives": [
+        "prison-tester1-map.xmap"
+      ]
     }
   }
-}\n
+}
