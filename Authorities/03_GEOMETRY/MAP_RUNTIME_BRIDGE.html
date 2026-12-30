@@ -209,6 +209,8 @@ async function buildPreview(){
 refreshRepository.addEventListener("click",()=>refreshRepositoryFiles().catch(error=>setStatus("Repository browse failed: "+error.message)));
 sourceSelect.addEventListener("change",()=>refreshRepositoryFiles().catch(error=>setStatus("Repository browse failed: "+error.message)));
 refreshRepositoryFiles().catch(error=>setStatus("Repository browse unavailable: "+error.message));
+xmapInput.addEventListener("change",()=>{repositoryMap.value="";});
+bmpInput.addEventListener("change",()=>{repositoryMap.value="";});
 importButton.addEventListener("click",async()=>{importButton.disabled=true;try{await importSource();}catch(error){setStatus("Import failed: "+(error?.message||String(error)));previewButton.disabled=true;}finally{importButton.disabled=false;}});
 previewButton.addEventListener("click",async()=>{previewButton.disabled=true;try{await buildPreview();}catch(error){setStatus("Preview failed: "+(error?.message||String(error)));disposePreview();}finally{previewButton.disabled=!imported;}});
 clearButton.addEventListener("click",()=>{disposePreview();setStatus(imported?"Preview cleared. Imported source remains available.":"No map imported.");});
