@@ -5,11 +5,11 @@ The Performance runtime loads map data from `Designer/map-suite` while its runti
 Both supported production paths are retained:
 
 - **XMAP (`.xmap`)** — CORE discovers every `.xmap` archive in the Designer MAPS directory without a catalogue entry. Dungeon Builder parses each archive; CORE registers every ordered floor in the normal map ledger and retains the parsed archive for gameplay floor transitions and snapshots.
-- **Legacy BMP (`.bmp`)** — CORE reads Designer's `catalogue.json` and registers each declared BMP map. The catalogue's `sidecarFormat` determines whether `.mapdata`, `.objects.json`, or no sidecar is used. Legacy dungeon manifests and their BMP/sidecar files are resolved from Designer as well.
+- **Legacy BMP (`.bmp`)** — CORE reads Designer's `catalogue.json` for explicit sidecar and dungeon metadata, then adds valid BMP filenames from the generated source-index inventory when they are not already catalogued. Automatically discovered BMPs use the existing `auto` sidecar path, preferring `.mapdata` and then `.objects.json`; absent optional sidecars leave the map's authored terrain usable. Legacy dungeon manifests and their BMP/sidecar files are resolved from Designer as well.
 
 The two paths use the same ordinary map-selection and Geometry/World construction flow. Geometry receives the selected Designer MAPS base from CORE, and XMAP floor transitions reuse the archive already parsed during startup. The loader does not refetch an XMAP or legacy BMP relative to the Performance module URL.
 
-A failed Designer directory request, invalid directory response, incomplete 1,000-entry Contents API listing, archive download, or archive parse fails map registration; CORE does not silently continue with a partial BMP-only inventory. XMAP floor IDs are checked against legacy catalogue IDs before the ledger is published. No map-specific loader path or Main-branch fallback is used.
+A missing or invalid source-index inventory, archive download, or archive parse fails map registration rather than silently presenting a partial inventory. XMAP floor IDs are checked against catalogue and discovered legacy BMP IDs before the ledger is published. No map-specific loader path or Main-branch fallback is used.
 
 # Performance sandbox map source
 
@@ -351,3 +351,5 @@ Backdrop Paint is stored per floor in mapdata records and preserved by XMAP impo
 ## Runtime discovery of legacy BMP maps
 
 The generated root `source-index.json` inventories valid legacy BMP filenames as well as XMAP archives. CORE registers valid BMP files that are not already listed in `catalogue.json` as standalone legacy maps and automatically detects matching `.mapdata` or `.objects.json` sidecars. Catalogue entries continue to own explicit dungeon membership and sidecar-format declarations. Filenames containing spaces or parentheses are not included in the runtime-safe BMP inventory.
+
+The currently unlisted valid BMP maps discovered from the pinned Designer inventory are `dungeon-map-floor-1`, `dungeon-map-floor-2`, `dungeon-test-floor-3`, and `prison-tower2-floor-001` through `prison-tower2-floor-004`. Files with duplicate-copy suffixes such as `(1)` are not treated as runtime map IDs.
