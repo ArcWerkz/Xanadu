@@ -636,7 +636,7 @@ function buildMetaCurveClayField(strokes,resolution=64,preview=false){
   const weight=THREE.MathUtils.clamp(Number(stroke.weight)||.045,.015,.16);
   const curve=new THREE.CatmullRomCurve3(stroke.points.map(point=>new THREE.Vector3(...point)),false,"centripetal");
   const spacing=Math.max(.012,weight*.34),steps=Math.max(2,Math.ceil(curve.getLength()/spacing));
-  const samples=curve.getPoints(steps),strength=1.18*Math.pow(weight/.045,2);
+  const samples=curve.getPoints(steps),strength=12*Math.pow(weight/domain,2);
   samples.forEach(point=>field.addBall(THREE.MathUtils.clamp(.5+point.x/(2*domain),.015,.985),THREE.MathUtils.clamp(.5+point.y/(2*domain),.015,.985),THREE.MathUtils.clamp(.5+point.z/(2*domain),.015,.985),strength,12));
  });
  field.update();field.scale.setScalar(domain);field.geometry.computeVertexNormals();field.geometry.computeBoundingBox();field.geometry.computeBoundingSphere();return field;
@@ -654,7 +654,7 @@ function rebuildCurve3DPreview(){
   line.renderOrder=30;group.add(line);
  });
  const clayStrokes=[...metaCurve3DStrokes,...(curve3DCurrent?[curve3DCurrent]:[])];
- if(clayStrokes.some(stroke=>stroke.points.length>1)){const clay=buildMetaCurveClayField(clayStrokes,48,true);clay.renderOrder=20;group.add(clay);}
+ if(clayStrokes.some(stroke=>stroke.points.length>1)){const clay=buildMetaCurveClayField(clayStrokes,64,true);clay.renderOrder=20;group.add(clay);}
  curve3DScene.add(group);drawMetaCurveCanvas();
 }
 function installMetaCurveDrawing(){initMetaCurve3D();$("curve-mode-free").addEventListener("click",()=>setMetaCurveMode("free"));$("curve-mode-line").addEventListener("click",()=>setMetaCurveMode("line"));$("curve-mode-erase").addEventListener("click",()=>setMetaCurveMode("erase"));$("curve-undo").addEventListener("click",()=>{metaCurve3DStrokes.pop();rebuildCurve3DPreview()});$("curve-clear").addEventListener("click",()=>{metaCurve3DStrokes.length=0;rebuildCurve3DPreview()});$("curve-undo-surface").addEventListener("click",()=>{$("curve-status").textContent="Use Undo stroke to remove a 3D curve."});$("curve-clear-surface").addEventListener("click",()=>{$("curve-clear").click()});$("curve-build").addEventListener("click",buildMetaCurveMesh);}
@@ -713,7 +713,7 @@ function buildAnchoredMetaCurveMesh(){
 
 function buildMetaCurveMesh(){
  if(metaCurve3DStrokes.length){
-  const field=buildMetaCurveClayField(metaCurve3DStrokes,72,false);
+  const field=buildMetaCurveClayField(metaCurve3DStrokes,88,false);
   field.name="META_CURVE_CLAY_"+String(++metaSerial).padStart(3,"0");field.userData.isMetaObject=true;field.userData.isMetaCurve=true;field.userData.metaKind="meta-curve-clay";field.castShadow=true;field.receiveShadow=true;
   if(!field.geometry.getAttribute("uv"))autoUnwrapMesh(field);
   metaGroup.add(field);selectedMetaObject=field;transformControls.attach(field);$("meta-sculpt-mode").disabled=false;$("delete-primitive").disabled=false;$("export-glb").disabled=false;updateMeshStats(field);updateTextureTarget();$("curve-status").textContent="Built "+field.name+" as one fused clay surface from "+metaCurve3DStrokes.length+" editable strokes. Strokes remain available for rebuilding.";return;
