@@ -5,7 +5,7 @@
 <title>Xanadu Creature Workshop</title>
 <style>
 :root{color-scheme:dark;font:14px/1.45 Inter,ui-sans-serif,system-ui,sans-serif;background:#0b1016;color:#e8edf3;--panel:#141c26;--panel2:#101720;--line:#2b3948;--muted:#91a0b2;--accent:#83cbd6;--gold:#c9a66b}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0b1016}button,input,textarea{font:inherit}button{border:1px solid var(--line);background:#202b38;color:#e8edf3;border-radius:7px;padding:9px 12px;cursor:pointer}button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}
+.axis-scale{display:flex;align-items:center;gap:4px;margin-left:4px}.axis-scale label{display:flex;align-items:center;gap:3px;margin:0;color:#aebdcb;font-size:10px}.axis-scale input{width:55px;padding:6px 5px;font-size:11px}.axis-scale input:disabled{opacity:.4}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0b1016}button,input,textarea{font:inherit}button{border:1px solid var(--line);background:#202b38;color:#e8edf3;border-radius:7px;padding:9px 12px;cursor:pointer}button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}
 header{height:58px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#121923}.brand{font-weight:850;letter-spacing:.12em}.brand small{color:var(--accent);font-size:10px;margin-left:10px;letter-spacing:.15em}.top-actions{display:flex;gap:8px}.primary{background:var(--accent);border-color:var(--accent);color:#071419;font-weight:800}
 main{height:calc(100vh - 58px);min-height:620px;display:grid;grid-template-columns:285px minmax(360px,1fr) 280px}
 aside{background:var(--panel);min-width:0;overflow:auto}.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}.section{padding:16px;border-bottom:1px solid var(--line)}.eyebrow{font-size:10px;letter-spacing:.16em;color:var(--accent);font-weight:800;text-transform:uppercase}.section h2{font-size:13px;margin:6px 0 12px;letter-spacing:.04em}.muted{color:var(--muted);font-size:12px;line-height:1.55}
@@ -32,7 +32,7 @@ label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:7
  <section class="section"><div class="eyebrow">02 / Workflow</div><h2>Authoring stages</h2><div class="muted">Runtime Yōma → 3D review → material inspection → GLB export. AI-assisted skeletal generation remains optional.</div><div class="notice">The procedural route loads the same Yōma builders used by the game. It does not require the Python service. The separate AI-assisted reference route remains optional.</div></section>
 </aside>
 <section class="center">
- <div class="toolbar"><div class="tabs"><button class="tab active">3D Stage</button><button class="tab" id="texture-tab">Texture workspace</button><button class="tab" id="proxy-build" disabled>Build surface proxy</button></div><div class="tabs"><button id="add-sphere">+ Sphere</button><button id="add-box">+ Box</button><button id="add-cylinder">+ Cylinder</button><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="delete-primitive" disabled>Delete</button></div><span id="model-meta" class="muted">No generated rig</span></div>
+ <div class="toolbar"><div class="tabs"><button class="tab active">3D Stage</button><button class="tab" id="texture-tab">Texture workspace</button><button class="tab" id="proxy-build" disabled>Build surface proxy</button></div><div class="tabs"><button id="add-sphere">+ Sphere</button><button id="add-box">+ Box</button><button id="add-cylinder">+ Cylinder</button><button id="tool-move" class="tab active" title="Move">Move</button><button id="tool-rotate" class="tab" title="Rotate">Rotate</button><button id="tool-scale" class="tab" title="Scale">Scale</button><button id="delete-primitive" disabled>Delete</button><span class="axis-scale"><label>X <input id="scale-x" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Y <input id="scale-y" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label><label>Z <input id="scale-z" type="number" min="0.01" max="20" step="0.01" value="1" disabled></label></span></div><span id="model-meta" class="muted">No generated rig</span></div>
  <div class="viewport"><canvas id="scene"></canvas><div class="empty-view" id="empty"><div><strong>3D turntable</strong><span class="muted">Load an existing procedural Yōma or generate a rig from a reference.<br>Drag to orbit · scroll to zoom · right-drag to pan.</span></div></div><div class="view-hud">PERSPECTIVE · RIG BLOCKOUT</div><div class="view-bottom">X LEFT · Y UP · Z FORWARD</div></div>
  <div class="lower"><div><h3>GENERATED STRUCTURE</h3><div id="bone-list" class="bone-list"><span class="muted">Bone hierarchy will appear here.</span></div></div><div><h3>GENERATION NOTES</h3><div id="summary" class="summary">The generated anatomy summary and assumptions will appear here. Treat uncertain hidden anatomy as provisional.</div></div></div>
 </section>
@@ -89,7 +89,7 @@ function init3D(){
  constructionGroup=new THREE.Group();constructionGroup.name="PRIMITIVE_CONSTRUCTION";rigGroup.add(constructionGroup);
  transformControls=new TransformControls(camera,canvas);scene.add(transformControls.getHelper());
  transformControls.addEventListener("dragging-changed",event=>{controls.enabled=!event.value});
- transformControls.addEventListener("objectChange",()=>{if(selectedPrimitive){$("summary").textContent="Selected "+selectedPrimitive.name+" · position "+selectedPrimitive.position.toArray().map(v=>v.toFixed(2)).join(", ")+" · scale "+selectedPrimitive.scale.toArray().map(v=>v.toFixed(2)).join(", ")}});
+ transformControls.addEventListener("objectChange",()=>{if(selectedPrimitive){syncScaleFields();$("summary").textContent="Selected "+selectedPrimitive.name+" · position "+selectedPrimitive.position.toArray().map(v=>v.toFixed(2)).join(", ")+" · scale "+selectedPrimitive.scale.toArray().map(v=>v.toFixed(2)).join(", ")}});
  canvas.addEventListener("pointerup",event=>{if(transformControls.dragging)return;const rect=canvas.getBoundingClientRect();selectionPointer.x=((event.clientX-rect.left)/rect.width)*2-1;selectionPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;selectionRaycaster.setFromCamera(selectionPointer,camera);const hits=selectionRaycaster.intersectObjects(constructionGroup.children,false);if(hits.length)selectPrimitive(hits[0].object);});
  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};new ResizeObserver(resize).observe(host);
  const tick=()=>{requestAnimationFrame(tick);controls.update();renderer.render(scene,camera)};tick();
@@ -101,11 +101,15 @@ function clearRigGroup(){
   if(object.material){const materials=Array.isArray(object.material)?object.material:[object.material];materials.forEach(material=>material.dispose())}
  });rigGroup.remove(child);}
 }
+function syncScaleFields(){
+ ["x","y","z"].forEach((axis,index)=>{const input=$("scale-"+axis);input.disabled=!selectedPrimitive;if(selectedPrimitive)input.value=selectedPrimitive.scale.getComponent(index).toFixed(2)});
+}
 function selectPrimitive(object){
  if(selectedPrimitive&&selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x000000);
  selectedPrimitive=object||null;
- if(selectedPrimitive){if(selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x244b55);transformControls.attach(selectedPrimitive);$("delete-primitive").disabled=false;$("summary").textContent="Selected "+selectedPrimitive.name+". Use the viewport gizmo or the Move / Rotate / Scale tools.";}
+ if(selectedPrimitive){if(selectedPrimitive.material?.emissive)selectedPrimitive.material.emissive.setHex(0x244b55);transformControls.attach(selectedPrimitive);$("delete-primitive").disabled=false;$("summary").textContent="Selected "+selectedPrimitive.name+". Use the gizmo or enter independent X / Y / Z scale values.";}
  else{transformControls.detach();$("delete-primitive").disabled=true;}
+ syncScaleFields();
 }
 function addPrimitive(kind){
  const material=new THREE.MeshStandardMaterial({color:kind==="sphere"?0x79b9bd:kind==="box"?0xb69a70:0x8799b5,roughness:.62,metalness:.04});
@@ -282,6 +286,11 @@ $("tool-move").addEventListener("click",()=>setTransformMode("translate"));
 $("tool-rotate").addEventListener("click",()=>setTransformMode("rotate"));
 $("tool-scale").addEventListener("click",()=>setTransformMode("scale"));
 $("delete-primitive").addEventListener("click",deleteSelectedPrimitive);
+["x","y","z"].forEach((axis,index)=>$("scale-"+axis).addEventListener("change",event=>{
+ if(!selectedPrimitive)return;const value=Number(event.target.value);if(!Number.isFinite(value)||value<=0){syncScaleFields();return;}
+ selectedPrimitive.scale.setComponent(index,Math.max(.01,Math.min(20,value)));
+ $("summary").textContent="Selected "+selectedPrimitive.name+" · independent axis scale "+selectedPrimitive.scale.toArray().map(v=>v.toFixed(2)).join(", ");
+}));
 $("reference").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const img=$("reference-preview"),u=URL.createObjectURL(file);img.onload=()=>URL.revokeObjectURL(u);img.src=u;img.style.display="block";interpretedProfile=null;$("interpret-reference").disabled=false;$("apply-profile").disabled=true;$("reference-readout").textContent="Reference loaded. Load Kappa, then interpret.";$("status").textContent="Reference loaded: "+file.name+". It will shape the procedural model, not become a texture."});
 $("interpret-reference").addEventListener("click",()=>{try{interpretReferenceImage()}catch(e){$("status").textContent="Reference interpretation failed: "+(e?.message||e)}});
 $("apply-profile").addEventListener("click",()=>{try{applyInterpretedProfile()}catch(e){$("status").textContent=e.message}});
