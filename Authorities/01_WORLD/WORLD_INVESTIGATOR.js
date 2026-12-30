@@ -61,6 +61,11 @@ function createPanel() {
     panel.id = PANEL_ID;
     panel.innerHTML = '<header><strong>WORLD INVESTIGATOR</strong><span id="xanadu-wi-status">Inactive · F8 to toggle</span><button type="button" id="xanadu-wi-close">Close</button></header><div class="wi-grid"><section><h3>Selected object · metadata and game state</h3><pre id="xanadu-wi-object">Click a world object while the investigator is active.</pre></section><section><h3>World relationships · scripted connections</h3><pre id="xanadu-wi-relations">No object selected.</pre></section></div>';
     document.body.appendChild(panel);
+    const toggle = document.createElement("button");
+    toggle.id = "xanadu-world-investigator-toggle";
+    toggle.type = "button";
+    toggle.textContent = "WORLD DEBUG · F8";
+    document.body.appendChild(toggle);
     panel.querySelector("#xanadu-wi-close").addEventListener("click", () => panel.dispatchEvent(new CustomEvent("xanadu-investigator-close")));
     return panel;
 }
@@ -138,10 +143,12 @@ export function installWorldInvestigator({ worldAuthority, gameStateAuthority = 
         if (!active) clearHighlight();
     }
     const keyHandler = event => { if (event.key === "F8" && !event.repeat) { event.preventDefault(); setActive(!active); } };
-    const closeHandler = () => setActive(false);\n    const toggleHandler = () => setActive(!active);
+    const closeHandler = () => setActive(false);
+    const toggleHandler = () => setActive(!active);
     canvas.addEventListener("pointerdown", pick, true);
     window.addEventListener("keydown", keyHandler);
-    panel.addEventListener("xanadu-investigator-close", closeHandler);\n    toggle.addEventListener("click", toggleHandler);
+    panel.addEventListener("xanadu-investigator-close", closeHandler);
+    toggle.addEventListener("click", toggleHandler);
     const api = Object.freeze({
         activate: () => setActive(true), deactivate: () => setActive(false), toggle: () => setActive(!active),
         getStatus: () => Object.freeze({ active, selectedId: selected?.userData?.xanaduObservationId || selected?.name || null }),
