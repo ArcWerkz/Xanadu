@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-30T12:44:34.142Z",
+  "generatedAt": "2026-12-30T13:06:06.760Z",
   "branches": {
     "Data/Hero": {
       "commit": "2c519ad7ec6060a1081eab5c119cb62f7cbc9c24",
@@ -32,11 +32,13 @@
       ]
     },
     "Designer/map-suite": {
-      "commit": "b753d5c032b7698d76496b76e975061bbaf91c5e",
+      "commit": "a273c65a64df99ac8bf913ee029d287350632b8d",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "b753d5c032b7698d76496b76e975061bbaf91c5e",
+      "mapSourceCommit": "a273c65a64df99ac8bf913ee029d287350632b8d",
       "mapSourceAvailable": true,
       "xmapArchives": [
+        "backdrop-test.xmap",
+        "dungeon-map.xmap",
         "mapsize-test.xmap",
         "prison-tester1-map.xmap"
       ],
@@ -61,11 +63,13 @@
       ]
     },
     "Performance/garbage-collection": {
-      "commit": "f599d1df1239db29d34001f9f96a04737634ba53",
+      "commit": "27d596f5593ec9eb47b9b82ba38998db248fbd39",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "b753d5c032b7698d76496b76e975061bbaf91c5e",
+      "mapSourceCommit": "a273c65a64df99ac8bf913ee029d287350632b8d",
       "mapSourceAvailable": true,
       "xmapArchives": [
+        "backdrop-test.xmap",
+        "dungeon-map.xmap",
         "mapsize-test.xmap",
         "prison-tester1-map.xmap"
       ],
