@@ -1,3 +1,10 @@
+## 2026-12-29 — Move deceptive state editing into object properties
+
+- Replaced the Falsifier-labelled property section with object-owned state controls in the Properties panel. Selection mode now targets placed props, door edges, and wall profiles/segments.
+- Added manual False Door candle linking and `all` / `sequence` selection. Candle links are serialized in mapdata as `candleRequirement` records and parsed into the Builder's existing deception records.
+- Selection movement and erasure now include door edges and wall profiles/segments; linked deception records move/delete with their owning geometry.
+- Dungeon Builder remains **1.7.15**. Browser selection, movement, erasure, and XMAP round-trip tests were not run.
+
 ## 2026-12-29 — Render False Wall state in Designer
 
 - Added a visible canvas highlight for False Wall wall profiles and Smart Trace segments using the existing wall rendering primitives.
