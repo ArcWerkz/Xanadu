@@ -138,6 +138,7 @@ Mesh statistics are read from the selected geometry's actual position and index 
 - Vertex mode places a handle at every unique surface position; coincident triangle-corner positions share one handle so a single edit moves the full welded position set.
 - Symmetry is a sculpt-brush mirror across the selected object's local X, Y, and/or Z axis.
 - Marching Cubes currently approximates each source primitive as a rounded metaball volume; it is not an exact signed-distance union.
+- The fused output is now welded by position into an indexed mesh with shared vertex references and regenerated normals/UVs. Fusion resolution is 24–128 (default 72). This removes the triangle-corner duplicate structure from the sculpt target; it does not make disconnected source volumes physically connected unless their generated volumes overlap, and it is not yet an exact SDF or adaptive remesher.
 - Vertex, edge, and face editing are direct geometry-position edits. Edge/face operations are local handle-based translations, not a complete polygon-modeling or edge-loop system.
 - Vertex handles merge coincident positions for editing, but the underlying mesh may still contain split or duplicated vertices at UV and normal boundaries.
 - Smoothing requires indexed geometry. It is a simple Laplacian pass, not a production smoothing or remeshing system.
