@@ -2,7 +2,7 @@
 
 The production game parser remains the internal Dungeon Builder parser. It supports XMAP archives and legacy BMP with `.mapdata` / `.objects.json` sidecars. CORE can read the Designer branch's MAPS folder directly without making the optional bridge part of gameplay loading.
 
-Set the CORE module URL query parameter `mapSource=Designer/map-suite` to use the Designer branch's published MAPS folder while keeping the runtime code on the current branch. Without this parameter, map source defaults to the runtime code branch. This source selection is read-only.
+The root launch page automatically sets `mapSource=Designer/map-suite` when the selected runtime branch is `Performance/garbage-collection`. This keeps runtime code on Performance while loading published map archives from Designer. Other runtime branches use their own branch as the map source by default. Direct CORE launches can still set the module URL query parameter `mapSource` explicitly. This source selection is read-only.
 
 The [Map Runtime Bridge](../MAP_RUNTIME_BRIDGE.html) is an optional developer utility. It can browse the Designer or Performance MAPS folder, import and validate a selected XMAP/BMP source, and preview it through the existing World Instance renderer. It does not author, commit, save, or rewrite maps.
 
