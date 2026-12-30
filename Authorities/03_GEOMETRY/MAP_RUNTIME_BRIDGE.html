@@ -89,7 +89,7 @@ function normalizeMap(floor,id){
 function defaultPlayer(map){
   if(map.previewPosition)return map.previewPosition;
   if(map.startPosition)return map.startPosition;
-  const occupied=new Set(map.placements.filter(item=>item.slot==="center").map(item=>item.x+","+item.z));
+  const occupied=new Set(map.placements.map(item=>item.x+","+item.z));
   const tile=map.tiles.find(item=>!occupied.has(item.x+","+item.z));
   if(!tile)throw new Error("No unoccupied walkable tile is available for a temporary preview player.");
   return {x:tile.x,z:tile.z,direction:0};
