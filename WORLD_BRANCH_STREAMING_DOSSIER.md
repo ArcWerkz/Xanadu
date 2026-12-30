@@ -3,7 +3,7 @@
 **Status:** Partially implemented — runtime source-sandbox selection is implemented; cross-world data streaming remains proposed.  
 **Authority:** The implemented entry-page behavior is documented as current runtime behavior. The separate world-data streaming design remains exploratory and does not authorize its implementation.  
 **Scope:** Distinguishes selecting an entire Xanadu runtime from a Git branch from the future capability of streaming independent world-area data during gameplay.  
-**Current capability:** The browser entry page lets the user select a repository branch, resolves it to an immutable commit SHA, and loads the complete runtime entry module from that revision. The loaded runtime remains pinned to that commit for its lifetime; a successful selection is retained in sessionStorage for the current browser tab and automatically resumed on reload.
+**Current capability:** The browser entry page reads the generated root `source-index.json`, presents the branch names recorded there, and loads the complete runtime entry module from the branch's immutable 40-character commit SHA. The index also records the independently pinned map-source commit and XMAP archive inventory. The browser does not call the GitHub Branches, Commits, or Contents REST endpoints. A successful selection remains pinned to its selected runtime and map-source revisions for that load.
 
 **Future proposal:** Treat each major-area branch as a content sandbox and stream declarative world data from it when a transition marker requests it, while keeping shared executable authorities on a stable runtime branch.
 
@@ -87,41 +87,27 @@ The World Registry resolves the stable World ID to a published revision and sour
 
 ## 5. Resolving a branch safely
 
-### Preferred resolution
+### Implemented published source-index path
 
-Resolve the configured branch to a specific Git commit SHA before retrieving the world's files. Use that SHA for every file request in the load operation.
+The root `source-index.json` is the browser-facing source of truth for branch selection. Each branch record contains its exact branch name (as the object key), immutable runtime commit SHA, map-source branch, immutable map-source commit SHA, MAPS-directory availability, and complete XMAP archive filename inventory.
 
-This avoids a consistency problem where a branch advances between two requests and the browser accidentally combines a map from one revision with objects or encounter definitions from another.
+The entry page fetches this same-origin static JSON file, populates the selector from its branch keys, and resolves the selected runtime directly from the recorded 40-character commit. It passes the recorded map-source commit and XMAP inventory to CORE. The browser does not call the GitHub Branches API, Commits API, or Contents API. No credentials are exposed to the browser.
 
-A possible public-content flow is:
+The generated index is maintained by `.github/workflows/update-source-index.yml`. The workflow uses the repository-scoped GitHub Actions token server-side to enumerate branch refs and recursive Git trees, rejects truncated tree results, and commits the refreshed index only when its contents change. It runs on pushes to `Performance/garbage-collection` and can also be manually dispatched against that branch. Since GitHub's built-in token does not trigger another workflow run when it pushes the generated file, the workflow does not create a commit loop.
 
-1. World Registry contains the repository, branch, and expected manifest path for a World ID.
-2. A resolver obtains the branch's current commit SHA through GitHub's repository API, or reads a published revision pointer maintained by the project.
-3. The client retrieves the manifest and all referenced files using that immutable commit SHA.
-4. The loader verifies schema, identity, required files, and compatible data versions before activation.
+The Performance runtime continues to pair with `Designer/map-suite` as its map source. Both runtime and map files are fetched by immutable commit, so a branch moving between requests cannot mix revisions. A branch with no MAPS directory is represented explicitly as unavailable; it is not silently given another branch's map data.
 
-A commit SHA is preferable to a moving branch URL for a complete load. A branch name is a convenient development selector; a commit SHA is the reproducible content revision.
+### General revision rule
 
-### Direct raw-content requests
+Resolve a configured branch to a specific Git commit SHA before retrieving files. Use that SHA for every file request in the load operation. This avoids combining a map from one revision with objects or encounter definitions from another revision if a branch advances during loading.
 
-For public repository text/data files, the browser can request raw content directly, for example:
+For public repository data, raw-content URLs use the commit SHA in the revision position, for example:
 
 ```text
-https://raw.githubusercontent.com/OWNER/REPOSITORY/COMMIT_SHA/Worlds/Ruins/manifest.json
+https://raw.githubusercontent.com/OWNER/REPOSITORY/COMMIT_SHA/path/to/file
 ```
 
-The commit SHA occupies the revision position. This avoids branch-name path ambiguity, particularly when branch names contain slashes.
-
-A browser request may look conceptually like:
-
-```js
-const response = await fetch(rawUrl);
-if (!response.ok) throw new Error(`World data request failed: ${response.status}`);
-const manifest = await response.json();
-```
-
-This is an architectural illustration, not a proposed production implementation. The actual loader must handle timeouts, aborts, malformed responses, unavailable files, CORS behavior, and GitHub service limits.
-
+A branch name remains a development selector; the commit SHA is the reproducible content revision.
 ## 6. What can be streamed directly
 
 Direct branch streaming is most suitable for browser-readable source data:
