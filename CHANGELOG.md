@@ -5052,3 +5052,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Corrected the remaining CORE dungeon-manifest fetch to resolve from MAPS_RAW_BASE, ensuring .dungeon manifests use the selected MAP_SOURCE_REF rather than the runtime module's relative branch path.
 - Audited CORE map resource references: catalogue, BMP, object/mapdata sidecars, XMAP manifests/archives, and dungeon manifests now resolve through the selected map source.
 - CORE_ENTRY remains 1.9.203.
+
+## 2026-12-29 — Character Builder first draft
+
+- Added `Authorities/07_GAMEPLAY/CHARACTER_BUILDER.html` with Lore, Identity / Class Build, and Presentation / Art authoring sections.
+- Added custom/canonical class identity, verb+noun skill composition, starting configuration, optional Companion details, and a live character-card preview.
+- Added structural validation, editable JSON import/export, and gzip-compressed `.xchar` package import/export.
+- Added `Authorities/07_GAMEPLAY/CHARACTER_BUILDER_DOSSIER.md` and `CHARACTER_BUILDER_CHANGELOG.md`.
+- This is an authoring draft only. Character Select/runtime integration, canonical glossary registry loading, gameplay skill execution mapping, and browser interaction verification remain outstanding.
