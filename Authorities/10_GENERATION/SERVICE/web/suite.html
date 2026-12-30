@@ -107,7 +107,7 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
 .meta-shelf{padding:8px 6px;gap:6px;border-right:1px solid var(--line);background:#101923;display:flex;flex-direction:column;overflow:auto;min-width:0}.meta-shelf-list{display:flex;flex-direction:column;gap:5px}.meta-shelf-card{width:100%;min-height:46px;border:1px solid #344454;border-radius:6px;background:#17232e;color:#c6d3df;text-align:left;padding:6px;font-size:9px;cursor:pointer}.meta-shelf-card:hover{border-color:var(--accent);background:#1d303b}.meta-shelf-empty{font-size:8px;color:#8092a4;line-height:1.4;padding:4px}.symmetry-controls{display:flex;align-items:center;gap:3px}.symmetry-controls button{font-size:9px;padding:4px 7px}.meta-mode-active{border-color:var(--accent)!important;color:#bcebf0!important;background:#223441!important}
 .viewport-tools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:auto}.viewport-tools button{padding:6px 10px;font-size:10px;box-shadow:0 3px 12px #0009;background:#17232e;border-color:#405365}
 
-.meta-curve-panel{display:none}.meta-curve-panel[open]{display:block}.meta-curve-panel .texture-body{display:flex;flex-direction:column;gap:7px}.curve-draw-wrap{border:1px solid #344454;border-radius:6px;background:#0a1119;overflow:hidden}.curve-draw-wrap canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}.curve-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.curve-actions button,.curve-buttons button{font-size:9px;padding:6px 3px}.curve-buttons{display:flex;gap:5px}.curve-buttons button{flex:1}.curve-settings{display:grid;grid-template-columns:1fr 1fr;gap:6px}.curve-settings label{display:flex;flex-direction:column;gap:3px;margin:0;font-size:9px}.curve-settings input{width:100%;min-width:0;padding:5px;background:#0b121a;color:#e5edf4;border:1px solid #354456;border-radius:4px;font-size:10px}.curve-stroke-list{font-size:9px;color:#91a0b2;min-height:15px}
+.meta-curve-panel{display:none}.meta-curve-panel[open]{display:block}.meta-curve-panel .texture-body{display:flex;flex-direction:column;gap:7px}.curve-view-wrap{height:390px;min-height:300px;position:relative;border:1px solid #344454;border-radius:6px;background:#0a1119;overflow:hidden}.curve-view-wrap canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}.curve-view-presets{position:absolute;left:6px;top:6px;display:flex;gap:3px;flex-wrap:wrap;max-width:78%;z-index:2}.curve-view-presets button,.curve-world-gimbal button{font-size:8px;padding:4px 6px;background:#17232ecc}.curve-world-gimbal{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:3px;z-index:2}.curve-world-gimbal button{width:25px;height:25px;font-weight:900}.curve-world-gimbal button[data-curve-axis="x"]{color:#ff7777}.curve-world-gimbal button[data-curve-axis="y"]{color:#83d69a}.curve-world-gimbal button[data-curve-axis="z"]{color:#83baff}.curve-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.curve-actions button,.curve-buttons button{font-size:9px;padding:6px 3px}.curve-buttons{display:flex;gap:5px}.curve-buttons button{flex:1}.curve-settings{display:grid;grid-template-columns:1fr 1fr;gap:6px}.curve-settings label{display:flex;flex-direction:column;gap:3px;margin:0;font-size:9px}.curve-settings input{width:100%;min-width:0;padding:5px;background:#0b121a;color:#e5edf4;border:1px solid #354456;border-radius:4px;font-size:10px}.curve-stroke-list{font-size:9px;color:#91a0b2;min-height:15px}
 </style>
 </head>
 <body>
@@ -160,14 +160,14 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
    <div class="texture-body">
     <div class="muted">Draw profiles on the 2D canvas, or pick a head mesh and draw facial forms directly on its surface.</div>
     <div class="curve-buttons"><button type="button" id="curve-generate-head">Generate egg head</button><button type="button" id="curve-pick-anchor">Pick head anchor</button><button type="button" id="curve-draw-surface" disabled>Draw on head</button><button type="button" id="curve-stop-surface" disabled>Stop</button></div><div class="curve-stroke-list" id="curve-anchor-status">No head anchor selected.</div>
-    <div class="curve-draw-wrap"><canvas id="meta-curve-canvas" width="640" height="480" aria-label="Draw curve profiles and shapes"></canvas></div>
-    <div class="curve-actions"><button type="button" id="curve-mode-free" class="meta-mode-active">Free curve</button><button type="button" id="curve-mode-line">Line</button><button type="button" id="curve-mode-erase">Erase</button></div>
-    <div class="curve-actions"><button type="button" id="curve-add-circle">+ Circle</button><button type="button" id="curve-add-ellipse">+ Ellipse</button><button type="button" id="curve-add-arc">+ Arc</button></div>
+    <div class="curve-view-wrap"><canvas id="meta-curve-canvas" aria-label="Interactive 3D Meta Curves head workspace"></canvas><div class="curve-view-presets"><button type="button" data-curve-view="front">Front</button><button type="button" data-curve-view="back">Back</button><button type="button" data-curve-view="left">Left</button><button type="button" data-curve-view="right">Right</button><button type="button" data-curve-view="top">Top</button><button type="button" data-curve-view="bottom">Bottom</button><button type="button" data-curve-view="perspective">Perspective</button></div><div class="curve-world-gimbal" id="curve-world-gimbal"><button type="button" data-curve-axis="x">X</button><button type="button" data-curve-axis="y">Y</button><button type="button" data-curve-axis="z">Z</button></div></div>
+    <div class="curve-actions"><button type="button" id="curve-mode-free" class="meta-mode-active">Draw curve</button><button type="button" id="curve-mode-line">Straight stroke</button><button type="button" id="curve-mode-erase">Erase stroke</button></div>
+    <div class="field-hint">Drag on the head to draw. Orbit with the right mouse button or trackpad; scroll to zoom. Use the view presets or XYZ gimbal to align the camera.</div>
     <div class="curve-settings"><label>Tube radius <input id="curve-radius" type="number" min="0.015" max="0.16" step="0.005" value="0.045"></label><label>Depth (Z) <input id="curve-depth" type="number" min="-0.7" max="0.7" step="0.01" value="0"></label></div>
     <div class="curve-stroke-list" id="curve-stroke-count">0 strokes · draw on the canvas</div>
     <div class="curve-buttons"><button type="button" id="curve-undo">Undo stroke</button><button type="button" id="curve-clear">Clear 2D</button></div><div class="curve-buttons"><button type="button" id="curve-undo-surface">Undo surface</button><button type="button" id="curve-clear-surface">Clear surface</button></div>
     <button type="button" class="primary" id="curve-build" style="width:100%">Build single Meta Mesh</button>
-    <div class="field-hint" id="curve-status">Freehand and line strokes are smoothed into rounded tubes. Circle, ellipse, and arc stamps can be combined before building. The result is one selectable/sculptable mesh.</div>
+    <div class="field-hint" id="curve-status">Draw directly onto the 3D egg head. Use front, back, left, right, top and bottom orthographic views or the XYZ world gimbal; orbit and zoom freely.</div>
    </div>
   </details>
 
@@ -602,53 +602,40 @@ function addMetaObject(kind){
  updateMeshStats(field);updateTextureTarget();return field;
 }
 
-function drawMetaCurveCanvas(){
- const canvas=$("meta-curve-canvas");if(!canvas)return;const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
- ctx.clearRect(0,0,w,h);ctx.fillStyle="#0a1119";ctx.fillRect(0,0,w,h);
- ctx.strokeStyle="#263847";ctx.lineWidth=1;for(let i=1;i<8;i++){ctx.beginPath();ctx.moveTo(w*i/8,0);ctx.lineTo(w*i/8,h);ctx.stroke()}for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(0,h*i/6);ctx.lineTo(w,h*i/6);ctx.stroke()}
- if(metaCurveShowEggHead){
-  // Shaded egg reference is drawn inside the Meta Curves canvas, behind strokes.
-  const cx=w*.5,cy=h*.5,rx=w*.245,ry=h*.405;
-  ctx.save();ctx.beginPath();ctx.moveTo(cx,cy-ry);ctx.bezierCurveTo(cx+rx*.72,cy-ry*.98,cx+rx*1.12,cy-ry*.22,cx+rx*.91,cy+ry*.43);ctx.bezierCurveTo(cx+rx*.72,cy+ry*.91,cx+rx*.25,cy+ry*1.04,cx,cy+ry);ctx.bezierCurveTo(cx-rx*.25,cy+ry*1.04,cx-rx*.72,cy+ry*.91,cx-rx*.91,cy+ry*.43);ctx.bezierCurveTo(cx-rx*1.12,cy-ry*.22,cx-rx*.72,cy-ry*.98,cx,cy-ry);ctx.closePath();
-  const shade=ctx.createLinearGradient(cx-rx,cy,cx+rx,cy);shade.addColorStop(0,"#526675");shade.addColorStop(.42,"#b8c5cb");shade.addColorStop(.72,"#8498a3");shade.addColorStop(1,"#435967");ctx.fillStyle=shade;ctx.fill();
-  ctx.strokeStyle="#d1dde2";ctx.lineWidth=2;ctx.stroke();ctx.restore();
- }
- ctx.strokeStyle="#3d5968";ctx.setLineDash([5,6]);ctx.strokeRect(12,12,w-24,h-24);ctx.setLineDash([]);
- metaCurveStrokes.forEach(stroke=>{if(stroke.points.length<2)return;ctx.beginPath();stroke.points.forEach((p,i)=>{const x=p[0]*w,y=p[1]*h;if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.closePath();ctx.strokeStyle=stroke.color||"#83cbd6";ctx.lineWidth=stroke.type==="shape"?3:4;ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();if(stroke.type==="shape"){ctx.fillStyle="#83cbd622";ctx.fill()}});
- if(metaCurveCurrent?.points?.length){ctx.beginPath();metaCurveCurrent.points.forEach((p,i)=>{const x=p[0]*w,y=p[1]*h;if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.strokeStyle="#f0d39a";ctx.lineWidth=4;ctx.lineCap="round";ctx.stroke()}
- $("curve-stroke-count").textContent=metaCurveStrokes.length+" strokes / shapes · "+(metaCurveCurrent?"drawing…":(metaCurveShowEggHead?"egg head guide · ":"")+"ready to build");
-}
-function metaCurvePointerPoint(event){const rect=$("meta-curve-canvas").getBoundingClientRect();return [THREE.MathUtils.clamp((event.clientX-rect.left)/rect.width,.02,.98),THREE.MathUtils.clamp((event.clientY-rect.top)/rect.height,.02,.98)]}
-function addMetaCurveShape(kind){
- const points=[],cx=.5,cy=.5;
- if(kind==="circle"||kind==="ellipse"){for(let i=0;i<=48;i++){const a=i/48*Math.PI*2;points.push([cx+Math.cos(a)*(kind==="circle"?.22:.3),cy+Math.sin(a)*(kind==="circle"?.22:.17)])}}
- else{for(let i=0;i<=40;i++){const a=Math.PI*.08+i/40*Math.PI*.84;points.push([cx+Math.cos(a)*.31,cy+Math.sin(a)*.22])}}
- metaCurveStrokes.push({type:"shape",kind,points});drawMetaCurveCanvas();
-}
-function installMetaCurveDrawing(){
- const canvas=$("meta-curve-canvas");if(!canvas)return;
- canvas.addEventListener("pointerdown",event=>{if(metaCurveMode==="erase"){const p=metaCurvePointerPoint(event),index=metaCurveStrokes.findIndex(stroke=>stroke.points.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<.06));if(index>=0)metaCurveStrokes.splice(index,1);drawMetaCurveCanvas();return}metaCurveDrawing=true;canvas.setPointerCapture(event.pointerId);const p=metaCurvePointerPoint(event);metaCurveCurrent={type:metaCurveMode,points:[p]};drawMetaCurveCanvas()});
- canvas.addEventListener("pointermove",event=>{if(!metaCurveDrawing||!metaCurveCurrent)return;const p=metaCurvePointerPoint(event),last=metaCurveCurrent.points.at(-1);if(Math.hypot(p[0]-last[0],p[1]-last[1])>.004){metaCurveCurrent.points.push(p);drawMetaCurveCanvas()}});
- const finish=()=>{if(!metaCurveDrawing)return;metaCurveDrawing=false;if(metaCurveCurrent?.points.length>1){if(metaCurveCurrent.type==="line")metaCurveCurrent.points=[metaCurveCurrent.points[0],metaCurveCurrent.points.at(-1)];metaCurveStrokes.push(metaCurveCurrent)}metaCurveCurrent=null;drawMetaCurveCanvas()};
+let curve3DRenderer=null,curve3DScene=null,curve3DCamera=null,curve3DOrthoCamera=null,curve3DControls=null,curve3DHead=null,curve3DHeadGroup=null,curve3DInitialized=false,curve3DDrawing=false,curve3DCurrent=null;
+const metaCurve3DStrokes=[];
+function drawMetaCurveCanvas(){if(curve3DInitialized){curve3DRenderer.render(curve3DScene,curve3DCamera);$("curve-stroke-count").textContent=metaCurve3DStrokes.length+" 3D surface strokes · "+(curve3DCurrent?"drawing…":"ready");}}
+function initMetaCurve3D(){
+ const canvas=$("meta-curve-canvas"),host=canvas.parentElement;if(curve3DInitialized)return;
+ curve3DRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});curve3DRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ curve3DScene=new THREE.Scene();curve3DScene.background=new THREE.Color(0x0a1119);
+ curve3DOrthoCamera=new THREE.OrthographicCamera(-1.55,1.55,1.55,-1.55,.01,100);curve3DOrthoCamera.position.set(0,0,5);curve3DCamera=curve3DOrthoCamera;
+ curve3DControls=new OrbitControls(curve3DCamera,canvas);curve3DControls.enableDamping=true;curve3DControls.enablePan=true;curve3DControls.target.set(0,0,0);
+ curve3DScene.add(new THREE.HemisphereLight(0xd9edff,0x26313c,2));
+ const key=new THREE.DirectionalLight(0xffffff,2.5);key.position.set(3,4,5);curve3DScene.add(key);
+ const fill=new THREE.DirectionalLight(0x79baca,1.1);fill.position.set(-4,1,-3);curve3DScene.add(fill);
+ curve3DHeadGroup=new THREE.Group();curve3DHeadGroup.name="META_CURVE_EGG_HEAD";curve3DScene.add(curve3DHeadGroup);
+ const geometry=new THREE.SphereGeometry(1,48,36),pos=geometry.getAttribute("position");
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),t=(y+1)*.5;const taper=.78+.22*t;pos.setXYZ(i,x*.72*taper,y*1.02,z*.66*taper);}
+ geometry.computeVertexNormals();curve3DHead=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({color:0x9aabb5,roughness:.72,metalness:.02}));curve3DHead.name="META_CURVE_EGG_HEAD";curve3DHead.castShadow=true;curve3DHead.receiveShadow=true;curve3DHeadGroup.add(curve3DHead);
+ const grid=new THREE.GridHelper(4,20,0x405666,0x1d2b36);grid.rotation.x=Math.PI/2;grid.position.z=-1.1;curve3DScene.add(grid);
+ const axes=new THREE.AxesHelper(1.45);curve3DScene.add(axes);
+ const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),aspect=w/h;curve3DRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));curve3DRenderer.setSize(w,h,false);curve3DOrthoCamera.left=-1.55*aspect;curve3DOrthoCamera.right=1.55*aspect;curve3DOrthoCamera.top=1.55;curve3DOrthoCamera.bottom=-1.55;curve3DOrthoCamera.updateProjectionMatrix();curve3DRenderer.render(curve3DScene,curve3DCamera)};
+ new ResizeObserver(resize).observe(host);resize();
+ const tick=()=>{if(!curve3DInitialized)return;requestAnimationFrame(tick);curve3DControls.update();curve3DRenderer.render(curve3DScene,curve3DCamera)};curve3DInitialized=true;tick();
+ canvas.addEventListener("pointerdown",event=>{if(metaCurveMode==="erase"){const hit=curve3DRaycast(event);if(hit){let best=-1,dist=Infinity;metaCurve3DStrokes.forEach((s,i)=>s.points.forEach(p=>{const d=new THREE.Vector3(...p).distanceTo(hit.point);if(d<dist){dist=d;best=i}}));if(best>=0&&dist<.22){metaCurve3DStrokes.splice(best,1);rebuildCurve3DPreview();}}return;}const hit=curve3DRaycast(event);if(!hit)return;curve3DDrawing=true;curve3DControls.enabled=false;canvas.setPointerCapture(event.pointerId);curve3DCurrent={points:[hit.point.toArray()]};});
+ canvas.addEventListener("pointermove",event=>{if(!curve3DDrawing||!curve3DCurrent)return;const hit=curve3DRaycast(event);if(!hit)return;const last=new THREE.Vector3(...curve3DCurrent.points.at(-1));if(last.distanceTo(hit.point)>.018){curve3DCurrent.points.push(hit.point.toArray());rebuildCurve3DPreview();}});
+ const finish=event=>{if(!curve3DDrawing)return;curve3DDrawing=false;curve3DControls.enabled=true;if(curve3DCurrent?.points.length>1){if(metaCurveMode==="line")curve3DCurrent.points=[curve3DCurrent.points[0],curve3DCurrent.points.at(-1)];metaCurve3DStrokes.push(curve3DCurrent);}curve3DCurrent=null;rebuildCurve3DPreview();try{canvas.releasePointerCapture(event.pointerId)}catch(e){}};
  canvas.addEventListener("pointerup",finish);canvas.addEventListener("pointercancel",finish);
- $("curve-mode-free").addEventListener("click",()=>setMetaCurveMode("free"));$("curve-mode-line").addEventListener("click",()=>setMetaCurveMode("line"));$("curve-mode-erase").addEventListener("click",()=>setMetaCurveMode("erase"));
- $("curve-add-circle").addEventListener("click",()=>addMetaCurveShape("circle"));$("curve-add-ellipse").addEventListener("click",()=>addMetaCurveShape("ellipse"));$("curve-add-arc").addEventListener("click",()=>addMetaCurveShape("arc"));
- $("curve-undo").addEventListener("click",()=>{metaCurveStrokes.pop();drawMetaCurveCanvas()});$("curve-clear").addEventListener("click",()=>{metaCurveStrokes.length=0;drawMetaCurveCanvas()});
- $("curve-build").addEventListener("click",buildMetaCurveMesh);
+ document.querySelectorAll("[data-curve-view]").forEach(button=>button.addEventListener("click",()=>setCurve3DView(button.dataset.curveView)));
+ document.querySelectorAll("[data-curve-axis]").forEach(button=>button.addEventListener("click",()=>setCurve3DView(button.dataset.curveAxis)));
 }
+function curve3DRaycast(event){const rect=$("meta-curve-canvas").getBoundingClientRect(),pointer=new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(pointer,curve3DCamera);const hits=ray.intersectObject(curve3DHead,true);return hits.length?hits[0]:null;}
+function setCurve3DView(view){if(!curve3DInitialized)return;const distance=5,dirs={front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0],top:[0,1,0],bottom:[0,-1,0],x:[1,0,0],y:[0,1,0],z:[0,0,1],perspective:[1.6,1.25,2.8]},d=dirs[view]||dirs.front;curve3DCamera.position.set(d[0]*distance,d[1]*distance,d[2]*distance);curve3DCamera.up.set(0,1,0);if(view==="top")curve3DCamera.up.set(0,0,-1);if(view==="bottom")curve3DCamera.up.set(0,0,1);curve3DCamera.lookAt(0,0,0);curve3DControls.target.set(0,0,0);curve3DControls.update();}
+function rebuildCurve3DPreview(){if(!curve3DInitialized)return;const old=curve3DScene.getObjectByName("CURVE_PREVIEW");if(old){curve3DScene.remove(old);old.geometry.dispose();old.material.dispose();}const group=new THREE.Group();group.name="CURVE_PREVIEW";[...metaCurve3DStrokes,...(curve3DCurrent?[curve3DCurrent]:[])].forEach(stroke=>{if(stroke.points.length<2)return;const curve=new THREE.CatmullRomCurve3D(stroke.points.map(p=>new THREE.Vector3(...p)),false,"centripetal");const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(8,stroke.points.length*3),.018,7,false),new THREE.MeshStandardMaterial({color:0x83cbd6,roughness:.5}));group.add(tube);});curve3DScene.add(group);drawMetaCurveCanvas();}
+function installMetaCurveDrawing(){initMetaCurve3D();$("curve-mode-free").addEventListener("click",()=>setMetaCurveMode("free"));$("curve-mode-line").addEventListener("click",()=>setMetaCurveMode("line"));$("curve-mode-erase").addEventListener("click",()=>setMetaCurveMode("erase"));$("curve-undo").addEventListener("click",()=>{metaCurve3DStrokes.pop();rebuildCurve3DPreview()});$("curve-clear").addEventListener("click",()=>{metaCurve3DStrokes.length=0;rebuildCurve3DPreview()});$("curve-undo-surface").addEventListener("click",()=>{$("curve-status").textContent="Use Undo stroke to remove a 3D curve."});$("curve-clear-surface").addEventListener("click",()=>{$("curve-clear").click()});$("curve-build").addEventListener("click",buildMetaCurveMesh);}
 function setMetaCurveMode(mode){metaCurveMode=mode;["free","line","erase"].forEach(name=>$("curve-mode-"+name).classList.toggle("meta-mode-active",name===mode));}
-
-function generateMetaCurveHeadAnchor(){
- // The egg is a 2D drawing guide, not a scene object. This keeps the Meta
- // Curves workflow contained in its own drawing window.
- metaCurveShowEggHead=true;metaCurveAnchor=null;metaCurveAnchorPickMode=false;
- metaCurveSurfaceDrawMode=false;metaCurveSurfaceDrawing=false;metaCurveSurfaceCurrent=null;
- metaCurveSurfaceStrokes.length=0;metaCurveFeatureMeshes.length=0;
- drawMetaCurveCanvas();updateMetaCurveAnchorUI();
- $("curve-status").textContent="Egg-shaped head guide generated inside the Meta Curves drawing window. Draw facial profiles over it, then build the mesh.";
- $("status").textContent="Egg head guide is displayed in the Meta Curves drawing window; nothing was added to the 3D workspace.";
- return null;
-}
+function generateMetaCurveHeadAnchor(){metaCurveShowEggHead=true;metaCurve3DStrokes.length=0;rebuildCurve3DPreview();setCurve3DView("front");$("curve-status").textContent="3D egg head generated. Rotate or use orthographic presets, then draw directly on its surface.";$("status").textContent="Interactive 3D Meta Curves head workspace ready.";}
 function updateMetaCurveAnchorUI(){
  $("curve-anchor-status").textContent=metaCurveAnchor?"Anchor: "+(metaCurveAnchor.name||"head mesh")+" · surface strokes "+metaCurveSurfaceStrokes.length:"No head anchor selected.";
  $("curve-draw-surface").disabled=!metaCurveAnchor;
@@ -700,6 +687,11 @@ function buildAnchoredMetaCurveMesh(){
 }
 
 function buildMetaCurveMesh(){
+ if(metaCurve3DStrokes.length){
+  const positions=[],normals=[],uvs=[],indices=[];let offset=0;const material=new THREE.MeshStandardMaterial({color:0x91bfc0,roughness:.46,metalness:.06});
+  metaCurve3DStrokes.forEach(stroke=>{if(stroke.points.length<2)return;const curve=new THREE.CatmullRomCurve3(stroke.points.map(p=>new THREE.Vector3(...p)),false,"centripetal"),tube=new THREE.TubeGeometry(curve,Math.max(8,stroke.points.length*3),THREE.MathUtils.clamp(Number($("curve-radius").value)||.045,.008,.16),8,false),p=tube.getAttribute("position"),no=tube.getAttribute("normal"),uv=tube.getAttribute("uv"),idx=tube.index;for(let i=0;i<p.count;i++){positions.push(p.getX(i),p.getY(i),p.getZ(i));normals.push(no.getX(i),no.getY(i),no.getZ(i));uvs.push(uv.getX(i),uv.getY(i));}for(let i=0;i<idx.count;i++)indices.push(idx.getX(i)+offset);offset+=p.count;tube.dispose();});
+  if(!positions.length){$("curve-status").textContent="Draw at least one surface stroke.";return;}const geometry=new THREE.BufferGeometry();geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute("normal",new THREE.Float32BufferAttribute(normals,3));geometry.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));geometry.setIndex(indices);geometry.computeBoundingBox();geometry.computeBoundingSphere();const mesh=new THREE.Mesh(geometry,material);mesh.name="META_CURVE_"+String(++metaSerial).padStart(3,"0");mesh.userData.isMetaObject=true;mesh.userData.isMetaCurve=true;metaGroup.add(mesh);selectedMetaObject=mesh;transformControls.attach(mesh);$("meta-sculpt-mode").disabled=false;$("delete-primitive").disabled=false;$("export-glb").disabled=false;updateMeshStats(mesh);updateTextureTarget();$("curve-status").textContent="Built "+mesh.name+" from "+metaCurve3DStrokes.length+" 3D surface strokes.";return;
+ }
  if(metaCurveSurfaceStrokes.length){buildAnchoredMetaCurveMesh();return}
  if(!metaGroup||!metaCurveStrokes.length){$("curve-status").textContent="Draw at least one stroke or add a shape first.";return}
  const radius=THREE.MathUtils.clamp(Number($("curve-radius").value)||.045,.015,.16),depth=THREE.MathUtils.clamp(Number($("curve-depth").value)||0,-.7,.7),resolution=48;
