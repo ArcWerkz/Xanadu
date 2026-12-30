@@ -205,7 +205,7 @@ const $=id=>document.getElementById(id);
 let renderer,scene,camera,controls,rigGroup,constructionGroup,fusionGroup=null,transformControls,selectedPrimitive=null,wireframeAllEnabled=false,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;
 let selectedSculptMesh=null,selectedMetaObject=null,metaGroup=null,metaSerial=0,metaSculptMode=false;
 const recentMetaShapes=[],symmetryAxes={x:false,y:false,z:false};
-const metaCurveStrokes=[];let metaCurveMode="free",metaCurveDrawing=false,metaCurveCurrent=null;
+const metaCurveStrokes=[];let metaCurveMode="free",metaCurveDrawing=false,metaCurveCurrent=null,metaCurveShowEggHead=false;
 let metaCurveAnchor=null,metaCurveAnchorPickMode=false,metaCurveSurfaceDrawMode=false,metaCurveSurfaceDrawing=false,metaCurveSurfaceCurrent=null;const metaCurveSurfaceStrokes=[],metaCurveFeatureMeshes=[];
 let vertexEditMode=false,meshEditMode="vertex",vertexHandleGroup=null,selectedVertexHandle=null,vertexHandleGeometry=null,vertexHandleMaterial=null;
 let primitiveSerial=0,sculptMode=null,sculpting=false,sculptLastPoint=null,sculptBrush=null;
@@ -572,10 +572,17 @@ function drawMetaCurveCanvas(){
  const canvas=$("meta-curve-canvas");if(!canvas)return;const ctx=canvas.getContext("2d"),w=canvas.width,h=canvas.height;
  ctx.clearRect(0,0,w,h);ctx.fillStyle="#0a1119";ctx.fillRect(0,0,w,h);
  ctx.strokeStyle="#263847";ctx.lineWidth=1;for(let i=1;i<8;i++){ctx.beginPath();ctx.moveTo(w*i/8,0);ctx.lineTo(w*i/8,h);ctx.stroke()}for(let i=1;i<6;i++){ctx.beginPath();ctx.moveTo(0,h*i/6);ctx.lineTo(w,h*i/6);ctx.stroke()}
+ if(metaCurveShowEggHead){
+  // Shaded egg reference is drawn inside the Meta Curves canvas, behind strokes.
+  const cx=w*.5,cy=h*.5,rx=w*.245,ry=h*.405;
+  ctx.save();ctx.beginPath();ctx.moveTo(cx,cy-ry);ctx.bezierCurveTo(cx+rx*.72,cy-ry*.98,cx+rx*1.12,cy-ry*.22,cx+rx*.91,cy+ry*.43);ctx.bezierCurveTo(cx+rx*.72,cy+ry*.91,cx+rx*.25,cy+ry*1.04,cx,cy+ry);ctx.bezierCurveTo(cx-rx*.25,cy+ry*1.04,cx-rx*.72,cy+ry*.91,cx-rx*.91,cy+ry*.43);ctx.bezierCurveTo(cx-rx*1.12,cy-ry*.22,cx-rx*.72,cy-ry*.98,cx,cy-ry);ctx.closePath();
+  const shade=ctx.createLinearGradient(cx-rx,cy,cx+rx,cy);shade.addColorStop(0,"#526675");shade.addColorStop(.42,"#b8c5cb");shade.addColorStop(.72,"#8498a3");shade.addColorStop(1,"#435967");ctx.fillStyle=shade;ctx.fill();
+  ctx.strokeStyle="#d1dde2";ctx.lineWidth=2;ctx.stroke();ctx.restore();
+ }
  ctx.strokeStyle="#3d5968";ctx.setLineDash([5,6]);ctx.strokeRect(12,12,w-24,h-24);ctx.setLineDash([]);
- metaCurveStrokes.forEach((stroke,index)=>{if(stroke.points.length<2)return;ctx.beginPath();stroke.points.forEach((p,i)=>{const x=p[0]*w,y=p[1]*h;if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.closePath();ctx.strokeStyle=stroke.color||"#83cbd6";ctx.lineWidth=stroke.type==="shape"?3:4;ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();if(stroke.type==="shape"){ctx.fillStyle="#83cbd622";ctx.fill()}});
+ metaCurveStrokes.forEach(stroke=>{if(stroke.points.length<2)return;ctx.beginPath();stroke.points.forEach((p,i)=>{const x=p[0]*w,y=p[1]*h;if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.closePath();ctx.strokeStyle=stroke.color||"#83cbd6";ctx.lineWidth=stroke.type==="shape"?3:4;ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();if(stroke.type==="shape"){ctx.fillStyle="#83cbd622";ctx.fill()}});
  if(metaCurveCurrent?.points?.length){ctx.beginPath();metaCurveCurrent.points.forEach((p,i)=>{const x=p[0]*w,y=p[1]*h;if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y)});ctx.strokeStyle="#f0d39a";ctx.lineWidth=4;ctx.lineCap="round";ctx.stroke()}
- $("curve-stroke-count").textContent=metaCurveStrokes.length+" strokes / shapes · "+(metaCurveCurrent?"drawing…":"ready to build");
+ $("curve-stroke-count").textContent=metaCurveStrokes.length+" strokes / shapes · "+(metaCurveCurrent?"drawing…":(metaCurveShowEggHead?"egg head guide · ":"")+"ready to build");
 }
 function metaCurvePointerPoint(event){const rect=$("meta-curve-canvas").getBoundingClientRect();return [THREE.MathUtils.clamp((event.clientX-rect.left)/rect.width,.02,.98),THREE.MathUtils.clamp((event.clientY-rect.top)/rect.height,.02,.98)]}
 function addMetaCurveShape(kind){
@@ -598,30 +605,15 @@ function installMetaCurveDrawing(){
 function setMetaCurveMode(mode){metaCurveMode=mode;["free","line","erase"].forEach(name=>$("curve-mode-"+name).classList.toggle("meta-mode-active",name===mode));}
 
 function generateMetaCurveHeadAnchor(){
- // A clean, standalone egg-shaped head proxy keeps the curve workflow independent
- // of any creature roster, attached anatomy, or procedural character hierarchy.
- const profile=[
-  new THREE.Vector2(0,-.48),new THREE.Vector2(.13,-.45),
-  new THREE.Vector2(.25,-.34),new THREE.Vector2(.34,-.16),
-  new THREE.Vector2(.37,.08),new THREE.Vector2(.34,.29),
-  new THREE.Vector2(.25,.43),new THREE.Vector2(.12,.49),
-  new THREE.Vector2(0,.50)
- ];
- const geometry=new THREE.LatheGeometry(profile,48);
- geometry.computeVertexNormals();geometry.computeBoundingBox();geometry.computeBoundingSphere();
- const material=new THREE.MeshStandardMaterial({color:0x9aabb6,roughness:.82,metalness:0.02});
- const head=new THREE.Group();head.name="CURVE_HEAD_ANCHOR";head.userData.isCurveHeadAnchor=true;
- const mesh=new THREE.Mesh(geometry,material);mesh.name="EGG_HEAD_SURFACE";mesh.castShadow=true;mesh.receiveShadow=true;
- head.add(mesh);head.position.set(0,.48,0);
- rigGroup.add(head);metaCurveAnchor=head;metaCurveAnchorPickMode=false;
- metaCurveSurfaceStrokes.length=0;metaCurveSurfaceDrawMode=false;metaCurveSurfaceDrawing=false;
- head.updateMatrixWorld(true);
- const bounds=new THREE.Box3().setFromObject(head),center=bounds.getCenter(new THREE.Vector3());
- controls.target.copy(center);controls.update();
- updateMetaCurveAnchorUI();
- $("curve-status").textContent="Generated a clean egg-shaped head anchor. Draw facial curves directly on its surface.";
- $("status").textContent="Standalone egg head generated for Meta Curves. No creature model or attached geometry is loaded.";
- return head;
+ // The egg is a 2D drawing guide, not a scene object. This keeps the Meta
+ // Curves workflow contained in its own drawing window.
+ metaCurveShowEggHead=true;metaCurveAnchor=null;metaCurveAnchorPickMode=false;
+ metaCurveSurfaceDrawMode=false;metaCurveSurfaceDrawing=false;metaCurveSurfaceCurrent=null;
+ metaCurveSurfaceStrokes.length=0;metaCurveFeatureMeshes.length=0;
+ drawMetaCurveCanvas();updateMetaCurveAnchorUI();
+ $("curve-status").textContent="Egg-shaped head guide generated inside the Meta Curves drawing window. Draw facial profiles over it, then build the mesh.";
+ $("status").textContent="Egg head guide is displayed in the Meta Curves drawing window; nothing was added to the 3D workspace.";
+ return null;
 }
 function updateMetaCurveAnchorUI(){
  $("curve-anchor-status").textContent=metaCurveAnchor?"Anchor: "+(metaCurveAnchor.name||"head mesh")+" · surface strokes "+metaCurveSurfaceStrokes.length:"No head anchor selected.";
