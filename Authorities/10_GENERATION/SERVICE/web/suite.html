@@ -478,28 +478,24 @@ function getCheckerTexture(){
 }
 function setHeadDisplayMode(mode){
  headDisplayMode=mode;
- eachRigMesh(mesh=>{
-  if(!mesh.userData.headDisplayOriginalMaterial)mesh.userData.headDisplayOriginalMaterial=Array.isArray(mesh.material)?mesh.material.map(m=>m?.clone()):mesh.material?.clone();
+ const targets=[],seen=new Set();
+ const collect=root=>root?.traverse?.(object=>{if(object.isMesh&&!object.userData.isWireframeOverlay&&!seen.has(object)){seen.add(object);targets.push(object)}});
+ collect(scene);collect(rigGroup);collect(metaGroup);collect(constructionGroup);collect(fusionGroup);
+ targets.forEach(mesh=>{
+  if(!Object.prototype.hasOwnProperty.call(mesh.userData,"headDisplayOriginalMaterial"))mesh.userData.headDisplayOriginalMaterial=Array.isArray(mesh.material)?mesh.material.map(m=>m?.clone()):mesh.material?.clone();
   const originals=mesh.userData.headDisplayOriginalMaterial;
   if(mesh.userData.wireframeVisible){mesh.userData.wireframeVisible=false;refreshMeshWireframe(mesh)}
-  if(mode==="normal"){
-   mesh.material=Array.isArray(originals)?originals.map(m=>m?.clone()):originals?.clone();
-  }else if(mode==="wireframe"){
-   const base=Array.isArray(originals)?originals[0]:originals;
-   const mat=base?.clone()||new THREE.MeshBasicMaterial();mat.wireframe=true;mat.color.set(0xd8e5eb);mat.transparent=false;mesh.material=mat;
-  }else if(mode==="checkerboard"){
-   const mat=new THREE.MeshStandardMaterial({map:getCheckerTexture(),color:0xffffff,roughness:.82,metalness:0});mesh.material=Array.isArray(mesh.material)?mesh.material.map(()=>mat.clone()):mat;
-  }else if(mode==="white-matte"){
-   const mat=new THREE.MeshStandardMaterial({color:0xf0f0f0,roughness:1,metalness:0});mesh.material=Array.isArray(mesh.material)?mesh.material.map(()=>mat.clone()):mat;
-  }else if(mode==="black-gloss"){
-   const mat=new THREE.MeshPhysicalMaterial({color:0x080a0d,roughness:.075,metalness:.18,clearcoat:1,clearcoatRoughness:.04});mesh.material=Array.isArray(mesh.material)?mesh.material.map(()=>mat.clone()):mat;
-  }else if(mode==="wire-over-mesh"){
-   mesh.material=Array.isArray(originals)?originals.map(m=>m?.clone()):originals?.clone();
-   mesh.userData.wireframeVisible=true;refreshMeshWireframe(mesh);
-  }
+  const restore=()=>Array.isArray(originals)?originals.map(m=>m?.clone()):originals?.clone();
+  if(mode==="normal"||mode==="wire-over-mesh")mesh.material=restore();
+  else if(mode==="wireframe"){const make=()=>new THREE.MeshBasicMaterial({color:0xd8e5eb,wireframe:true,side:THREE.DoubleSide});mesh.material=Array.isArray(mesh.material)?mesh.material.map(make):make();}
+  else if(mode==="checkerboard"){const make=()=>new THREE.MeshStandardMaterial({map:getCheckerTexture(),color:0xffffff,roughness:.82,metalness:0,side:THREE.DoubleSide});mesh.material=Array.isArray(mesh.material)?mesh.material.map(make):make();}
+  else if(mode==="white-matte"){const make=()=>new THREE.MeshStandardMaterial({color:0xf0f0f0,roughness:1,metalness:0,side:THREE.DoubleSide});mesh.material=Array.isArray(mesh.material)?mesh.material.map(make):make();}
+  else if(mode==="black-gloss"){const make=()=>new THREE.MeshPhysicalMaterial({color:0x080a0d,roughness:.075,metalness:.18,clearcoat:1,clearcoatRoughness:.04,side:THREE.DoubleSide});mesh.material=Array.isArray(mesh.material)?mesh.material.map(make):make();}
+  if(mode==="wire-over-mesh"){mesh.userData.wireframeVisible=true;refreshMeshWireframe(mesh)}
+  if(Array.isArray(mesh.material))mesh.material.forEach(m=>{if(m)m.needsUpdate=true});else if(mesh.material)mesh.material.needsUpdate=true;
  });
  $("head-display-mode").value=mode;
- $("status").textContent="Head display mode: "+({normal:"Default materials",wireframe:"Wireframe", "wire-over-mesh":"Wire-over-mesh",checkerboard:"Checkerboard","white-matte":"White Matte","black-gloss":"Black Gloss"}[mode]||mode)+".";
+ $("status").textContent="Head display mode: "+({normal:"Default materials",wireframe:"Wireframe", "wire-over-mesh":"Wire-over-mesh",checkerboard:"Checkerboard","white-matte":"White Matte","black-gloss":"Black Gloss"}[mode]||mode)+" · "+targets.length+" scene meshes updated.";
 }
 function refreshMeshWireframe(mesh){
  if(!mesh?.isMesh)return;
@@ -630,9 +626,24 @@ function initMetaCurve3D(){
  document.querySelectorAll("[data-curve-view]").forEach(button=>button.addEventListener("click",()=>setCurve3DView(button.dataset.curveView)));
  document.querySelectorAll("[data-curve-axis]").forEach(button=>button.addEventListener("click",()=>setCurve3DView(button.dataset.curveAxis)));
 }
-function curve3DRaycast(event){const rect=$("meta-curve-canvas").getBoundingClientRect(),pointer=new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(pointer,curve3DCamera);const hits=ray.intersectObject(curve3DHead,true);if(!hits.length)return null;const hit=hits[0],normal=hit.face?.normal?.clone()||new THREE.Vector3(0,0,1);normal.transformDirection(curve3DHead.matrixWorld).normalize();hit.surfacePoint=hit.point.clone();hit.surfaceNormal=normal;hit.point=hit.point.clone().addScaledVector(normal,.028);return hit;}
+function curve3DRaycast(event){const rect=$("meta-curve-canvas").getBoundingClientRect(),pointer=new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(pointer,curve3DCamera);const hits=ray.intersectObject(curve3DHead,true);if(!hits.length)return null;const hit=hits[0],normal=hit.face?.normal?.clone()||new THREE.Vector3(0,0,1);normal.transformDirection(curve3DHead.matrixWorld).normalize();hit.surfacePoint=hit.point.clone();hit.surfaceNormal=normal;hit.point=hit.point.clone().addScaledVector(normal,.065);return hit;}
 function setCurve3DView(view){if(!curve3DInitialized)return;const distance=5,dirs={front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0],top:[0,1,0],bottom:[0,-1,0],x:[1,0,0],y:[0,1,0],z:[0,0,1],perspective:[1.6,1.25,2.8]},d=dirs[view]||dirs.front;if(view==="perspective"){curve3DCamera=curve3DPerspectiveCamera;curve3DControls.object=curve3DCamera;curve3DCamera.position.set(d[0]*3.4,d[1]*3.4,d[2]*3.4);}else{curve3DCamera=curve3DOrthoCamera;curve3DControls.object=curve3DCamera;curve3DCamera.position.set(d[0]*distance,d[1]*distance,d[2]*distance);}curve3DCamera.up.set(0,1,0);if(view==="top")curve3DCamera.up.set(0,0,-1);if(view==="bottom")curve3DCamera.up.set(0,0,1);curve3DCamera.lookAt(0,0,0);curve3DControls.target.set(0,0,0);curve3DControls.update();}
-function rebuildCurve3DPreview(){if(!curve3DInitialized)return;const old=curve3DScene.getObjectByName("CURVE_PREVIEW");if(old){curve3DScene.remove(old);old.geometry.dispose();old.material.dispose();}const group=new THREE.Group();group.name="CURVE_PREVIEW";[...metaCurve3DStrokes,...(curve3DCurrent?[curve3DCurrent]:[])].forEach(stroke=>{if(stroke.points.length<2)return;const curve=new THREE.CatmullRomCurve3D(stroke.points.map(p=>new THREE.Vector3(...p)),false,"centripetal");const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(8,stroke.points.length*3),.018,7,false),new THREE.MeshBasicMaterial({color:0x83cbd6,depthTest:false,depthWrite:false}));tube.renderOrder=20;group.add(tube);});curve3DScene.add(group);drawMetaCurveCanvas();}
+function rebuildCurve3DPreview(){
+ if(!curve3DInitialized)return;
+ const old=curve3DScene.getObjectByName("CURVE_PREVIEW");
+ if(old){curve3DScene.remove(old);old.traverse(object=>{if(object.geometry)object.geometry.dispose();if(object.material)(Array.isArray(object.material)?object.material:[object.material]).forEach(material=>material?.dispose());});}
+ const group=new THREE.Group();group.name="CURVE_PREVIEW";
+ [...metaCurve3DStrokes,...(curve3DCurrent?[curve3DCurrent]:[])].forEach(stroke=>{
+  if(stroke.points.length<2)return;
+  const points=stroke.points.map(p=>new THREE.Vector3(...p));
+  const curve=new THREE.CatmullRomCurve3(points,false,"centripetal");
+  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(Math.max(12,stroke.points.length*4))),new THREE.LineBasicMaterial({color:0xe8ffff,depthTest:false,depthWrite:false}));
+  line.renderOrder=30;group.add(line);
+  const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(12,stroke.points.length*4),.026,8,false),new THREE.MeshBasicMaterial({color:0x36d9ed,depthTest:false,depthWrite:false}));
+  tube.renderOrder=31;group.add(tube);
+ });
+ curve3DScene.add(group);drawMetaCurveCanvas();
+}
 function installMetaCurveDrawing(){initMetaCurve3D();$("curve-mode-free").addEventListener("click",()=>setMetaCurveMode("free"));$("curve-mode-line").addEventListener("click",()=>setMetaCurveMode("line"));$("curve-mode-erase").addEventListener("click",()=>setMetaCurveMode("erase"));$("curve-undo").addEventListener("click",()=>{metaCurve3DStrokes.pop();rebuildCurve3DPreview()});$("curve-clear").addEventListener("click",()=>{metaCurve3DStrokes.length=0;rebuildCurve3DPreview()});$("curve-undo-surface").addEventListener("click",()=>{$("curve-status").textContent="Use Undo stroke to remove a 3D curve."});$("curve-clear-surface").addEventListener("click",()=>{$("curve-clear").click()});$("curve-build").addEventListener("click",buildMetaCurveMesh);}
 function setMetaCurveMode(mode){metaCurveMode=mode;["free","line","erase"].forEach(name=>$("curve-mode-"+name).classList.toggle("meta-mode-active",name===mode));}
 function generateMetaCurveHeadAnchor(){metaCurveShowEggHead=true;metaCurve3DStrokes.length=0;rebuildCurve3DPreview();setCurve3DView("front");$("curve-status").textContent="3D egg head generated. Rotate or use orthographic presets, then draw directly on its surface.";$("status").textContent="Interactive 3D Meta Curves head workspace ready.";}
