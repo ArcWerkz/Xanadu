@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.209
+   Version: 1.9.210
 
    Responsibilities:
    - Register all runtime authorities.
@@ -42,6 +42,18 @@ const XMAP_ARCHIVE_FILES = (() => {
     }
     return Object.freeze([...files].sort());
 })();
+const LEGACY_BMP_FILES = (() => {
+    const raw = new URL(import.meta.url).searchParams.get("legacyBmpMaps");
+    if (raw === null) throw new Error("[XANADU] The source index did not provide a legacy BMP inventory.");
+    let files;
+    try { files = JSON.parse(raw); } catch { throw new Error("[XANADU] The legacy BMP inventory is not valid JSON."); }
+    if (!Array.isArray(files) || files.some(name =>
+        typeof name !== "string" || !/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+\.bmp$/.test(name)
+    ) || new Set(files).size !== files.length) {
+        throw new Error("[XANADU] The legacy BMP inventory contains invalid or duplicate filenames.");
+    }
+    return Object.freeze([...files].sort());
+})();
 const MAPS_RAW_BASE = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" +
     MAP_SOURCE_COMMIT + "/Authorities/03_GEOMETRY/MAPS/";
 
@@ -52,7 +64,8 @@ console.info("[XANADU] Explicit MAPS source selected.", {
     mapDirectory: "Authorities/03_GEOMETRY/MAPS/",
     mapBaseUrl: MAPS_RAW_BASE,
     requestedMapId: new URLSearchParams(window.location.search).get("map") || null,
-    xmapArchives: XMAP_ARCHIVE_FILES
+    xmapArchives: XMAP_ARCHIVE_FILES,
+    legacyBmpFiles: LEGACY_BMP_FILES
 });
 
 import "./BOOTSTRAP.js";
@@ -1284,6 +1297,24 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         });
     }).sort((a, b) => a.id.localeCompare(b.id));
 
+    const discoveredLegacyMapIds = [];
+    for (const filename of LEGACY_BMP_FILES) {
+        const id = filename.slice(0, -4);
+        if (mapIds.has(id)) continue;
+        mapIds.add(id);
+        discoveredLegacyMapIds.push(id);
+        entries.push(Object.freeze({
+            id,
+            bmp: new URL(encodeURIComponent(filename), MAPS_RAW_BASE).href,
+            objects: new URL(encodeURIComponent(id + ".objects.json"), MAPS_RAW_BASE).href,
+            mapdata: new URL(encodeURIComponent(id + ".mapdata"), MAPS_RAW_BASE).href,
+            sidecarFormat: "auto",
+            dungeonId: null,
+            hasObjectData: true,
+            hasMapData: true
+        }));
+    }
+
     const discoveredDungeonIds = [];
     const discoveredArchives = new Map();
     for (const archiveName of XMAP_ARCHIVE_FILES) {
@@ -1389,6 +1420,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         selectedMapType: selectedEntry.sidecarFormat,
         selectedArchiveUrl: selectedEntry.archiveUrl || null,
         registeredMapCount: mapLedger.maps.length,
+        discoveredLegacyMapIds,
         registeredMaps: mapLedger.maps
     });
     let dungeonMembership = null;

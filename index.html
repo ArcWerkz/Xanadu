@@ -640,6 +640,12 @@
                         branchStatus.textContent = "The source index has an invalid XMAP inventory for " + ref + ".";
                         return;
                     }
+                    if (!Array.isArray(source.legacyBmpMaps) ||
+                        source.legacyBmpMaps.some(name => typeof name !== "string" ||
+                            !/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+\.bmp$/.test(name))) {
+                        branchStatus.textContent = "The source index has an invalid legacy BMP inventory for " + ref + ".";
+                        return;
+                    }
 
                     branchStart.disabled = true;
                     branchSelect.disabled = true;
@@ -658,6 +664,7 @@
                         entryUrl.searchParams.set("mapSource", source.mapSourceRef);
                         entryUrl.searchParams.set("mapSourceCommit", source.mapSourceCommit);
                         entryUrl.searchParams.set("xmapArchives", JSON.stringify(source.xmapArchives));
+                        entryUrl.searchParams.set("legacyBmpMaps", JSON.stringify(source.legacyBmpMaps));
 
                         branchStatus.textContent = "LOADING " + ref + " (" + source.commit.slice(0, 7) + ")";
                         await import(entryUrl.href);

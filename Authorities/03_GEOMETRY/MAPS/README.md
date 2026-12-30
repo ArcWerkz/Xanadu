@@ -346,3 +346,8 @@ Smart Trace keeps wall segments as independent authored records. Each record con
 \n\n## Backdrop Paint records\n\nThe optional `backdrop=x|z|preset|height|depth` mapdata record stores a presentational scenery anchor. Presets: `village`, `mountains`, `forest`, `ruins`, and `clutter`. Height is vertical offset; depth is world Z offset. The underlying terrain remains unchanged. Dungeon Builder validates and carries backdrop records to World Instance, which batches each preset into an isolated InstancedMesh group with no gameplay/collision registration.\n
 
 Backdrop Paint is stored per floor in mapdata records and preserved by XMAP import/export. Dungeon Builder **1.7.12** validates the preset, tile coordinate, height offset, and depth offset; World Instance renders the records as presentational InstancedMesh groups only.
+
+
+## Runtime discovery of legacy BMP maps
+
+The generated root `source-index.json` inventories valid legacy BMP filenames as well as XMAP archives. CORE registers valid BMP files that are not already listed in `catalogue.json` as standalone legacy maps and automatically detects matching `.mapdata` or `.objects.json` sidecars. Catalogue entries continue to own explicit dungeon membership and sidecar-format declarations. Filenames containing spaces or parentheses are not included in the runtime-safe BMP inventory.

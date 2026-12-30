@@ -1,3 +1,11 @@
+## 2026-12-30 — Register unlisted legacy BMP maps from the pinned MAPS inventory
+
+- CORE_ENTRY advanced to **1.9.210** on `Performance/garbage-collection`.
+- The generated source index now inventories valid legacy BMP filenames as well as XMAP archives from the pinned map-source branch's recursive Git tree.
+- The entry page validates and passes the legacy BMP inventory to CORE. CORE merges unlisted BMP files into the normal map ledger as standalone legacy maps with automatic `.mapdata` / `.objects.json` sidecar detection; existing catalogue entries and their explicit dungeon metadata take precedence.
+- No map assets were copied, moved, or modified. No Designer branch or other runtime branch was changed.
+- Updated CORE, MAPS, and World Branch Streaming documentation. Static source checks and inventory reconciliation are pending; browser network and rendered-world verification remain outstanding.
+
 ## 2026-12-30 — Make runtime MAPS source explicit and force-selectable
 
 - CORE_ENTRY advanced to **1.9.209** on `Performance/garbage-collection`.
