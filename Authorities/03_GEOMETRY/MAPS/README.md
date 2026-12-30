@@ -1,3 +1,15 @@
+# Map authorship and runtime interchange
+
+**Authorship authority:** the Dungeon Map Designer on `Designer/map-suite` owns creation, editing, and publication of authored map files in this folder. The game consumes these files; it does not become an alternate authoring surface and must not rewrite Designer source files.
+
+**Runtime authority:** the game's internal Dungeon Builder parser remains the production parser. It reads the supported XMAP and legacy BMP / `.mapdata` / `.objects.json` formats directly. The optional Performance Map Runtime Bridge is a developer validation and preview utility only; it is not required for in-game loading.
+
+**Direct source access:** CORE can select this folder as its map source independently of the branch hosting the game code. For a runtime started from another branch, set the CORE module URL query parameter `mapSource=Designer/map-suite`. Omit it to use the runtime's own source branch. The source selector changes read-only map discovery and file URLs; it does not change the code branch or the Designer's authorship authority.
+
+**End-user boundary:** ordinary players use the normal map selection and game-loading flow. They do not open the bridge, choose GitHub files, or run a conversion step.
+
+---
+
 ## Directional object rotation — implemented
 
 In Select mode, select a wall-mounted Torch or Pillar to reveal its red-arrow rotational handle. Drag the handle around the tile to change its authored mounting direction; double-click remains a rotation shortcut. Torches rotate among the four cardinal tile edges. Pillars rotate among four cardinal edges or four diagonal corners, depending on their current mounting slot. The editor changes the existing placement slot/direction key, so undo/history, floor switching, JSON sidecars, `.mapdata`, and XMAP import/export retain the orientation without a format migration.
