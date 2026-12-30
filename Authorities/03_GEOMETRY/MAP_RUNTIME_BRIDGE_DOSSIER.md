@@ -22,7 +22,7 @@ The bridge does not save or commit maps. The imported source remains unchanged. 
 
 File: `Authorities/01_WORLD/WORLD_INVESTIGATOR.js`
 
-CORE installs the investigator after runtime startup with World Authority and Gameplay State Authority references. It provides a visible WORLD DEBUG toggle and F8 shortcut. While active, primary-pointer selection on the world canvas is intercepted before normal world input and raycast against the active World Instance's existing scene graph. A selected object is highlighted with a temporary Box3 helper.
+CORE installs the investigator after runtime startup with World Authority and Gameplay State Authority references. It provides a visible WORLD DEBUG toggle and F8 shortcut. While active, primary-pointer selection on the world canvas is intercepted before normal world input; the matching click event is also suppressed while active and raycast against the active World Instance's existing scene graph. A selected object is highlighted with a temporary Box3 helper.
 
 The left pane displays object identity, UUID, type, world/local transforms, rotation, scale, geometry/material types, userData, and a live Gameplay State snapshot. The right pane displays object-tree ancestry and direct children, matching registered observation-target metadata, authored placements and transitions at the selected tile, and explicit Map-Map event/interaction links when their metadata exposes a matching object identifier/name.
 
