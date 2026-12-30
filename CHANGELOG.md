@@ -5015,3 +5015,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Absorb retains the existing random-other-Companion target selection and caster-specific success/failure effects.
 - Removed the automatic 75% Shoot roll and random enemy selection.
 - Implemented in CORE_ENTRY **1.9.199** and Interface Authority **1.27.27**; Soul Etcher dossier updated.
+
+## 2026-12-29 — Developer Workbench inspection views
+
+- Expanded the existing optional World Investigator into a three-view Developer Workbench: World Investigator, Asset Manager, and Task Monitor.
+- Added read-only inspection of selected-object geometry, material, texture, and render flags; runtime map registrations and Material Authority profiles; and available world/gameplay/battle/render/material/persistence status.
+- CORE_ENTRY advanced to **1.9.203** to pass the runtime, Geometry Authority, and Rendering Authority into the workbench.
+- The Task Monitor does not invent a task queue: no general-purpose runtime job-queue API was found in the inspected runtime surface.
+- Updated CORE, World, and map bridge dossiers. Source-level implementation only; browser and live-game interaction tests remain outstanding.
