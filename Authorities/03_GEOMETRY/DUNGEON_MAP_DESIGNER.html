@@ -377,7 +377,7 @@ function makeMarkerPalette(){
   }
 }
 makeMarkerPalette();
-function makeSelectionPalette(){const root=document.getElementById("selectionPalette");const b=document.createElement("button");b.className="tool";b.type="button";b.dataset.tip="Select placed objects, room markers, stairs, and portals. Click to select; drag to move; right-click to delete; drag the red rotation handle or double-click to rotate torches and pillars clockwise by 90 degrees.";b.innerHTML='<span class="swatch" style="background:#d8dce0;border-color:#fff"></span><span>Select objects</span>';activateTool(b,"select","select");root.appendChild(b);}
+function makeSelectionPalette(){const root=document.getElementById("selectionPalette");const b=document.createElement("button");b.className="tool";b.type="button";b.dataset.tip="Select placed objects, room markers, doors, walls, stairs, and portals. Click to inspect; drag to move; right-click to delete; drag the red rotation handle or double-click to rotate torches and pillars. Hold Alt while dragging a light handle so ordinary clicks select the object.";b.innerHTML='<span class="swatch" style="background:#d8dce0;border-color:#fff"></span><span>Select objects</span>';activateTool(b,"select","select");root.appendChild(b);}
 makeSelectionPalette();
 function makeObjectPalette(){
   const root=document.getElementById("objectPalette");
@@ -627,7 +627,7 @@ function mapMapLightHandlePosition(key){
     y:(Number(z)+0.5+(useHolder?Number(holder.offsetZ)||0:Number(light.offsetZ)||0))*CELL};
 }
 function mapMapLightHandleHit(event){
-  if(mode!=="select")return false;
+  if(mode!=="select"||!event.altKey)return false;
   const point=mapMapLightHandlePosition(selectedPlacementKey);if(!point)return false;
   const rect=canvas.getBoundingClientRect(),px=(event.clientX-rect.left)*canvas.width/rect.width,py=(event.clientY-rect.top)*canvas.height/rect.height;
   return Math.hypot(px-point.x,py-point.y)<=14;
@@ -660,7 +660,7 @@ function moveCandleReferences(oldTarget,nextTarget){
     deceptions.set(doorTarget,{state:"falseDoor",candleRequirements:{mode:value.candleRequirements.mode,candles}});
   }
 }
-function moveSelectedPlacement(event){if(!selectDrag||!placements.has(selectDrag.key))return;const oldKey=selectDrag.key,parts=oldKey.split(","),type=parts[4],p=pointerCell(event);let slot="center",side="";if(type==="torch"){slot="edge";side=p.side;}else if(type==="pillar"){if(p.cornerDistance<=7){slot="corner";side=p.corner;}else{slot="edge";side=p.side;}}else if(type==="obelisk"&&cells[keyCell(p.x,p.y)]!=="safeRoom"||["bossMarker","stalkerSpawnMarker","rustyKey","silverKey","bossKey"].includes(type)&&!["room","startRoom"].includes(cells[keyCell(p.x,p.y)]))return;const nextKey=[p.x,p.y,slot,side,type].join(",");if(nextKey===oldKey)return;if((p.x!==Number(parts[0])||p.y!==Number(parts[1]))&&!transitionTileAvailable(activeFloorIndex,p.x,p.y,null,oldKey)){document.getElementById("status").textContent="Objects cannot be moved onto a reserved transition footprint.";return;}const value=placements.get(oldKey),chestConfig=chestSettings.get(oldKey),oldTarget="p:"+oldKey,nextTarget="p:"+nextKey,record=deceptions.get(oldTarget);placements.delete(oldKey);chestSettings.delete(oldKey);placements.set(nextKey,value);if(chestConfig)chestSettings.set(nextKey,chestConfig);deceptions.delete(oldTarget);if(record)deceptions.set(nextTarget,record);if(type==="candle")moveCandleReferences(oldTarget,nextTarget);selectDrag.key=nextKey;selectedPlacementKey=nextKey;if(selectedStateTarget?.target===oldTarget)selectedStateTarget={...selectedStateTarget,key:nextKey,target:nextTarget};render();}
+function moveSelectedPlacement(event){if(!selectDrag||!placements.has(selectDrag.key))return;const oldKey=selectDrag.key,parts=oldKey.split(","),type=parts[4],p=pointerCell(event);let slot="center",side="";if(type==="torch"){slot="edge";side=p.side;}else if(type==="pillar"){if(p.cornerDistance<=7){slot="corner";side=p.corner;}else{slot="edge";side=p.side;}}else if(type==="obelisk"&&cells[keyCell(p.x,p.y)]!=="safeRoom"||["bossMarker","stalkerSpawnMarker","rustyKey","silverKey","bossKey"].includes(type)&&!["room","startRoom"].includes(cells[keyCell(p.x,p.y)]))return;const nextKey=[p.x,p.y,slot,side,type].join(",");if(nextKey===oldKey)return;if((p.x!==Number(parts[0])||p.y!==Number(parts[1]))&&!transitionTileAvailable(activeFloorIndex,p.x,p.y,null,oldKey)){document.getElementById("status").textContent="Objects cannot be moved onto a reserved transition footprint.";return;}const value=placements.get(oldKey),chestConfig=chestSettings.get(oldKey),oldTarget="p:"+oldKey,nextTarget="p:"+nextKey,record=deceptions.get(oldTarget);placements.delete(oldKey);chestSettings.delete(oldKey);placements.set(nextKey,value);if(chestConfig)chestSettings.set(nextKey,chestConfig);deceptions.delete(oldTarget);if(record)deceptions.set(nextTarget,record);if(type==="candle")moveCandleReferences(oldTarget,nextTarget);selectDrag.key=nextKey;selectedPlacementKey=nextKey;if(selectedStateTarget?.target===oldTarget)selectedStateTarget={...selectedStateTarget,key:nextKey,target:nextTarget,label:String(value)+" at "+p.x+", "+p.y};render();}
 function moveSelectedStructure(event){
   if(!selectDrag||!selectDrag.kind)return;
   const p=pointerCell(event);
