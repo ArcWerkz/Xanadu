@@ -1466,16 +1466,17 @@ function decodeLocalBitmap(buffer){
 }
 
 function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
-  if(!data||data.format!=="XANADU_DUNGEON_OBJECTS_V1"||data.width!==mapWidth||data.height!==mapHeight||!Array.isArray(data.placements))throw new Error("JSON sidecar format or dimensions do not match the BMP.");
+  if(!data||data.format!=="XANADU_DUNGEON_OBJECTS_V1"||data.width!==mapWidth||data.height!==mapHeight||(data.placements!=null&&!Array.isArray(data.placements)))throw new Error("JSON sidecar format or dimensions do not match the BMP.");
+  const placementItems=Array.isArray(data.placements)?data.placements:[];
   const types=new Set(["torch","candle","chest","pillar","oldHag","obelisk","bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","rustyKey","silverKey","bossKey"]);
-  if(data.placements.filter(item=>item.type==="obelisk").length>1)throw new Error("Only one Obelisk may be placed on a floor.");
+  if(placementItems.filter(item=>item.type==="obelisk").length>1)throw new Error("Only one Obelisk may be placed on a floor.");
   const placements=new Map(),chestSettings=new Map(),walls=new Map(),seen=new Set();
   const roomTypes=new Set(["bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","rustyKey","silverKey","bossKey"]);
   const centerTypes=new Set(["candle","chest","oldHag","obelisk",...roomTypes]);
   const edgeDirections=new Set(["N","E","S","W","north","east","south","west"]);
   const cornerDirections=new Set(["NW","NE","SW","SE"]);
-  for(let i=0;i<data.placements.length;i++){
-    const item=data.placements[i];
+  for(let i=0;i<placementItems.length;i++){
+    const item=placementItems[i];
     if(!item||!Number.isInteger(item.x)||!Number.isInteger(item.z)||item.x<0||item.z<0||item.x>=mapWidth||item.z>=mapHeight||!types.has(item.type))throw new Error("Invalid object placement at entry "+i+".");
     if(!["center","edge","corner"].includes(item.slot))throw new Error("Invalid placement slot at entry "+i+".");
     const direction=item.direction||"";
