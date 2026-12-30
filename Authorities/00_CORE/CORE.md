@@ -395,3 +395,8 @@ Exceptions remain explicit: Enemy Crystal Stacks and accumulated Stun buildup ex
 CORE injects the three Runtime segments and the current World persistence snapshot into the Interface Log Book. Runtime remains one persistence file with three segments; Interface is only a presentation consumer. CORE's Runtime recording wrappers add a structured `worldReferences` array to event results when a result identifies a World object through `talkerInstanceId`, `targetId`, or `target.id`. Each reference is resolved by World Authority and stored as the stable World observation-target ID and display label. Interface renders the label as an inline gold link and delegates highlighting to World Authority 1.16.1. CORE does not parse event prose or create a parallel object registry.
 
 CORE connects Runtime and World commit notifications to Log Book section refresh. UI/UX **Refresh UI** is a live read/re-render of current in-memory owner state; it does not reload, reset, restart, or restore an older persistence snapshot.
+
+
+### XMAP archive filename and identity contract
+
+XMAP discovery accepts descriptive filenames made of two or more alphanumeric segments separated by hyphens and ending in `.xmap` (for example, `mapsize-test.xmap` or `prison-tester1-map.xmap`). The filename is an archive label and is not required to equal the dungeon ID stored in `dungeon.json`. CORE parses the archive and uses its validated internal payload ID as the authoritative dungeon identity. A second archive declaring the same internal ID is rejected; floor IDs continue through the normal map-ledger collision checks.
