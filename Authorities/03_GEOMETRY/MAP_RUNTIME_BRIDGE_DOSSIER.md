@@ -1,3 +1,18 @@
+## 2026-12-30 — Direct Designer source refresh and catalogue-independent bridge import
+
+The Performance Map Runtime Bridge now resolves the selected repository branch to its current commit SHA before refreshing the Authorities/03_GEOMETRY/MAPS/ listing. It reads the selected XMAP/BMP and any matching sidecar from that same immutable commit, and displays the source branch and commit in its diagnostics. A refresh re-resolves the branch head; an import does not mix files from different moving branch revisions.
+
+Repository BMP import no longer fetches or requires catalogue.json. It reads the BMP directly, then checks for a same-basename .mapdata sidecar and, if absent, a same-basename .objects.json sidecar. If neither exists, the map remains importable with terrain and edge data only. XMAP import remains a direct archive read and does not require a catalogue or manifest. Both formats continue through the canonical Performance DUNGEON_BUILDER.js parsers and the existing isolated WORLD_INSTANCE.js preview renderer. Local-file import remains supported.
+
+The extension filter and BMP basename extraction now use correctly escaped extension patterns. The bridge remains read-only: it does not edit Designer files, commit changes, or change the production CORE loading path. This is a developer validation/preview path, not a gameplay dependency.
+
+Verification performed for this pass:
+- Confirmed the bridge imports parseXmapBuffer, parseMapBitmap, parseMapDataText, and parseMapObjectData from the canonical Performance Dungeon Builder.
+- Confirmed the bridge preview uses createWorldInstance({ previewOnly: true }).
+- Confirmed the previous repository path fetched catalogue.json before either XMAP or BMP parsing and used a moving refs/heads raw URL.
+- Confirmed the new path resolves the selected branch SHA, lists the MAPS folder at that SHA, and reads map/sidecar files from the same SHA.
+- JavaScript syntax validation and live browser/API/WebGL testing are pending; no claim of successful browser preview is made.
+
 ## XMAP reader recovery and edge-reference compatibility
 
 DUNGEON_BUILDER **1.7.16** now supplies both decoded BMP tiles and edges to XMAP mapdata validation. It also canonicalizes interior north/west edge references to the equivalent south/east bitmap edge, matching the BMP edge-channel storage convention.
