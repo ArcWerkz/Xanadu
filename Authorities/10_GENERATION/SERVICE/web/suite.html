@@ -1639,7 +1639,7 @@ function initToolboxDock(){
  // The primary shelves and viewport are modules inside the bounded workspace.
  const primary=[...root.children].filter(el=>el.matches('aside,.center'));
  primary.forEach((panel,i)=>{addPanelControls(panel);panel.classList.add('workspace-primary');panel.style.setProperty('--workspace-order',String(i));});
- const secondary=[...document.querySelectorAll('.lower>div,.component-pane,.toolbar,.source-panel,.texture-panel,.uv-panel')];
+ const secondary=[...document.querySelectorAll('.lower>div,.component-pane,.toolbar,.source-panel,.texture-panel,.uv-panel,.meta-curve-panel')];
  secondary.forEach(panel=>addPanelControls(panel));
  // Editor Rack and System Layer Tray are free-floating modules too.
  [rack,layerTray].forEach((panel,i)=>{
