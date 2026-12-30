@@ -1,3 +1,7 @@
+## Object-owned deceptive states and candle links
+
+The Map Designer exposes deceptive state in the selected object's Properties panel rather than a separate Falsifier selection workflow. Selection mode can inspect placed props, door edges, wall profiles, and Smart Trace segments. False Door properties allow the designer to manually link False Candle placements and choose `all` (any activation order) or `sequence` (authored order). The Designer writes these links as `candleRequirement=doorTarget|mode|candleTarget;candleTarget` mapdata records; Dungeon Builder parses and validates them. Selection dragging and object erasure preserve or remove the associated deception record with the owning door/wall geometry. Browser interaction and XMAP round-trip verification remain outstanding.
+
 ## False Wall visual feedback
 
 The Map Designer now draws a highlighted overlay for False Wall states on both authored wall profiles and Smart Trace segments. This is an editor-only visual indicator; the underlying wall geometry and deception records are unchanged. Browser visual testing remains outstanding.
