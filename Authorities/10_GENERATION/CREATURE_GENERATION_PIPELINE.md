@@ -88,3 +88,7 @@ The game loads approved creature definitions and assets. Runtime instancing appl
 ## Deferred work
 
 Further work: robust volumetric sculpting and remeshing, exact surface fusion, production topology/retopology, UV atlas packing, texture painting and map baking/transfer, diffusion texture generation, asset approval/catalogue integration, authentication, and production deployment. GLB export is present in the browser workshop, but its full runtime behavior still needs browser verification. Sculpt deformation stacks can be saved separately as a versioned `xanadu-sculpt-layers.json` sidecar and loaded back onto matching scene meshes by name and vertex count; the layer package is not embedded in GLB.
+
+
+## Fusion precision and solid-surface checks
+The creature workshop Fusion tool has a 32–128 Precision slider controlling Marching Cubes sampling resolution, plus a Blend value controlling source-volume influence. The generated indexed mesh is checked for boundary edges and non-manifold edges. Only a result with zero of both is flagged as passing the closed-edge check. This validation does not certify self-intersection-free geometry or exact triangle-level contour fidelity. The current field remains a metaball approximation; it is not yet a true mesh-derived signed-distance fusion or shrinkwrap operation.
