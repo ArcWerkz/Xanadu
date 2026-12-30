@@ -1,3 +1,9 @@
+## 2026-12-29 — Add World candle relight foundation
+
+- World Instance advanced from **1.7.49** to **1.7.50** with `relightCandle(id)`, restoring the visible flame and light of an extinguished candle.
+- World Authority advanced from **1.16.4** to **1.16.5** and exposes the operation through the public API, publishing persistence when the state changes.
+- This prepares the World layer for the agreed sequence-reset behavior. Explicit Designer-authored candle links, sequence evaluation/reset, and the object-owned authoring UI are not implemented by this pass.
+- Source inspection only; no browser or gameplay test was run.
 ## 2026-12-29 — Pass bitmap edges into deceptive-door validation
 
 - Dungeon Builder advanced from **1.7.13** to **1.7.14**.
