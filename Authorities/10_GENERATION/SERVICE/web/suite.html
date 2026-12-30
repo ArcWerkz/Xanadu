@@ -23,6 +23,7 @@ label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:7
  <label for="name">Creature name</label><input id="name" type="text" maxlength="120" placeholder="e.g. Kappa">
  <label for="yoma-select">Existing procedural creature</label><select id="yoma-select" style="width:100%;border:1px solid #354456;border-radius:7px;background:#0d141c;color:#edf2f7;padding:9px 10px"><option value="kappa">Kappa</option></select>
  <button id="load-procedural" type="button" style="width:100%;margin-top:8px">Load runtime creature · no API required</button>
+ <button id="horror-kappa" type="button" style="width:100%;margin-top:8px" disabled>Apply horror treatment · Kappa</button>
  <div class="field-hint">Loads the existing Yōma geometry builder directly in this browser. No Python service or model key is needed.</div>
  <label for="brief">Lore / design brief</label><textarea id="brief" placeholder="Describe silhouette, anatomy, materials, proportions, appendages, pose, and anything the image does not show."></textarea>
  <div class="row"><div><label for="bones">Rig detail (max bones)</label><input id="bones" type="number" min="1" max="256" value="64"></div><div><label for="preset">Starting point</label><input id="preset" type="text" value="Image + brief" readonly></div></div>
@@ -111,6 +112,32 @@ function showProceduralYoma(id){
  $("summary").textContent=(definition.description||[]).join(" ")+" Source: existing YOMA_GENERATOR.js runtime builder. This is the current procedural model, not a new AI interpretation.";
  $("status").textContent="Loaded "+definition.name+" from the existing runtime procedural generator. No API request was made.";
 }
+function applyHorrorKappa(){
+ if(currentProceduralId!=="kappa")throw new Error("Load the canonical Kappa first.");
+ const model=rigGroup.children[0];if(!model)throw new Error("Kappa model is not loaded.");
+ const darkSkin=new THREE.MeshPhysicalMaterial({color:0x263b2a,roughness:.2,metalness:.02,clearcoat:.9,clearcoatRoughness:.12});
+ const belly=new THREE.MeshPhysicalMaterial({color:0x536044,roughness:.28,clearcoat:.65});
+ const shell=new THREE.MeshStandardMaterial({color:0x17251c,roughness:.48,metalness:.08});
+ const ridge=new THREE.MeshStandardMaterial({color:0x394b31,roughness:.52});
+ const beak=new THREE.MeshStandardMaterial({color:0x55452e,roughness:.38});
+ model.traverse(object=>{if(!object.isMesh)return;const n=(object.name||"").toLowerCase();let mat=darkSkin;
+  if(n.includes("belly"))mat=belly;else if(n.includes("shell"))mat=n.includes("scute")||n.includes("rim")?ridge:shell;else if(n.includes("beak"))mat=beak;else if(n.includes("eye"))return;else if(n.includes("claw")||n.includes("finger_tip"))mat=new THREE.MeshStandardMaterial({color:0x171713,roughness:.3});
+  object.material=mat;
+ });
+ const head=model.getObjectByName("HEAD");if(head){
+  const bowlMat=new THREE.MeshStandardMaterial({color:0x263b2b,roughness:.28,metalness:.12});
+  const dish=new THREE.Mesh(new THREE.CylinderGeometry(.19,.16,.055,32,1,true),bowlMat);dish.name="HORROR_CROWN_WATER_DISH";dish.position.set(0,.265,0);head.add(dish);
+  const water=new THREE.Mesh(new THREE.CircleGeometry(.165,32),new THREE.MeshPhysicalMaterial({color:0x172e2c,roughness:.08,metalness:.18,clearcoat:1}));water.name="HORROR_CROWN_WATER";water.rotation.x=-Math.PI/2;water.position.set(0,.297,0);head.add(water);
+  const hairMat=new THREE.MeshStandardMaterial({color:0x090d0b,roughness:.24});
+  for(let i=0;i<18;i++){const a=i*Math.PI*2/18;const strand=new THREE.Mesh(new THREE.CapsuleGeometry(.012,.34+(i%4)*.045,3,6),hairMat);strand.name="HORROR_HAIR_"+i;strand.position.set(Math.cos(a)*.19,-.19,Math.sin(a)*.17);strand.rotation.z=-.22+Math.cos(a)*.18;strand.rotation.x=Math.sin(a)*.25;head.add(strand)}
+ }
+ model.scale.set(1.12,1.08,1.12);model.rotation.z=-.035;
+ const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3()),span=Math.max(size.x,size.y,size.z,.5);
+ camera.position.set(span*1.8,span*1.35,span*2.3);controls.target.copy(center);controls.update();
+ $("model-meta").textContent="Kappa · horror variant · procedural meshes";
+ $("summary").textContent="Horror treatment layered over the canonical procedural Kappa: darker wet skin, deeper shell contrast, water dish, hanging scalp strands and enlarged silhouette. Canonical roster and combat profile remain unchanged.";
+ $("status").textContent="Horror Kappa treatment applied. Export the variant as GLB for review.";
+}
 function showSkeleton(skeleton){currentProceduralId=null;
  currentSkeleton=skeleton;$("download").disabled=false;$("proxy-build").disabled=false;$("empty").style.display="none";$("model-meta").textContent=skeleton.bones.length+" bones · "+skeleton.body_plan;
  $("bone-list").innerHTML="";skeleton.bones.forEach(b=>{const el=document.createElement("span");el.className="bone-chip";el.textContent=b.name;$("bone-list").append(el)});
@@ -162,6 +189,8 @@ function buildSurfaceProxy(){
 const yomaDefinitions=getAllYomaDefinitions().filter(definition=>YOMA_GENERATOR.hasGenerator(definition.id));
 $("yoma-select").innerHTML=yomaDefinitions.map(definition=>'<option value="'+definition.id+'">'+definition.name+' · '+definition.category+'</option>').join("");
 $("load-procedural").addEventListener("click",()=>{try{showProceduralYoma($("yoma-select").value)}catch(error){$("status").textContent=error.message}});
+$("load-procedural").addEventListener("click",()=>{$("horror-kappa").disabled=$("yoma-select").value!=="kappa"});
+$("horror-kappa").addEventListener("click",()=>{try{applyHorrorKappa()}catch(error){$("status").textContent=error.message}});
 $("proxy-build").addEventListener("click",buildSurfaceProxy);
 $("reference").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const img=$("reference-preview");img.src=URL.createObjectURL(file);img.style.display="block";$("status").textContent="Reference loaded: "+file.name});
 $("generate").addEventListener("click",async()=>{
