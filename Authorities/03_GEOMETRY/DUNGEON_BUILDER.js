@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.7.17";
+const DUNGEON_BUILDER_VERSION = "1.7.18";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -174,7 +174,7 @@ function parseMapImageData(imageData) {
 function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges = []) {
     if (!data || data.format !== "XANADU_DUNGEON_OBJECTS_V1" ||
         data.width !== mapWidth || data.height !== mapHeight ||
-        !Array.isArray(data.placements)) {
+        (data.placements != null && !Array.isArray(data.placements))) {
         throw new TypeError("[XANADU] Dungeon object sidecar has an invalid format or map size.");
     }
 
@@ -206,7 +206,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
     const validDirections = new Set(["north", "east", "south", "west", "NW", "NE", "SW", "SE"]);
     const seen = new Set();
 
-    const placements = data.placements.map((item, index) => {
+    const placements = (data.placements || []).map((item, index) => {
         if (!item || !Number.isInteger(item.x) || !Number.isInteger(item.z) ||
             item.x < 0 || item.z < 0 || item.x >= mapWidth || item.z >= mapHeight ||
             !validTypes.has(item.type) || !validSlots.has(item.slot)) {
