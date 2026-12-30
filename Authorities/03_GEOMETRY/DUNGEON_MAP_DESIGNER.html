@@ -467,7 +467,7 @@ function renderObjectProperties(){
   if(!selection&&selectedType)selection={target:"p:"+selectedPlacementKey,kind:"placement",key:selectedPlacementKey,label:String(selectedType)+" at "+selectedPlacementKey.split(",").slice(0,2).join(", ")};
   const state=selection?deceptionState(deceptions.get(selection.target)): "";
   objectStateLabel.textContent=selection?"Selected target: "+selection.label:"Select an object, door edge, or wall profile in Selection mode.";
-  objectStateSelect.disabled=!selection||selection.kind==="playerMarker";objectStateSelect.value=state;
+  objectStateSelect.disabled=!selection||selection.kind==="playerMarker"||selection.kind==="backdrop";objectStateSelect.value=state;
   applyButton.disabled=!selection||!objectStateSelect.value;
   clearButton.disabled=!selection||!state;
   const help=document.getElementById("objectStateHelp");
@@ -665,6 +665,11 @@ function moveSelectedPlacement(event){if(!selectDrag||!placements.has(selectDrag
 function moveSelectedStructure(event){
   if(!selectDrag||!selectDrag.kind)return;
   const p=pointerCell(event);
+  if(selectDrag.kind==="backdrop"){
+    const oldKey=selectDrag.key,nextKey=p.x+","+p.y,item=backdrops.get(oldKey);
+    if(!item||nextKey===oldKey||backdrops.has(nextKey))return;
+    backdrops.delete(oldKey);backdrops.set(nextKey,{...item,x:p.x,z:p.y});selectDrag.key=nextKey;selectedBackdropKey=nextKey;selectedStateTarget={...selectedStateTarget,key:nextKey,target:"backdrop:"+nextKey,label:"Backdrop at "+nextKey};document.getElementById("backdropPreset").value=item.preset;document.getElementById("backdropHeight").value=item.height;document.getElementById("backdropDepth").value=item.depth;render();return;
+  }
   if(selectDrag.kind==="playerMarker"){
     const marker=selectDrag.markerKind;
     const current=marker==="start"?startPosition:marker==="battle"?battlePosition:previewPosition;
@@ -913,6 +918,7 @@ function applyAt(event){
       for(const t of [...transitions.values()])if((t.x===p.x&&t.z===p.y)||(t.kind==="area"&&t.x2===p.x&&t.z2===p.y))deleteTransition(t.id);
       const edgeKeyAtPointer=edgeKey(p.x,p.y,p.side);if(edges.delete(edgeKeyAtPointer))deceptions.delete("e:"+edgeKeyAtPointer);
       const wallKeyAtPointer=wallProfileAt(event);if(wallKeyAtPointer){const wall=walls.get(wallKeyAtPointer);if(wall?.kind==="segment")deceptions.delete("ws:"+[wall.x1,wall.z1,wall.x2,wall.z2].join(","));else deceptions.delete("w:"+wallKeyAtPointer);walls.delete(wallKeyAtPointer);}
+      const backdropKeyAtPointer=p.x+","+p.y;if(backdrops.delete(backdropKeyAtPointer))selectedBackdropKey=null;
       if(startPosition?.x===p.x&&startPosition?.z===p.y)startPosition=null;if(battlePosition?.x===p.x&&battlePosition?.z===p.y)battlePosition=null;if(previewPosition?.x===p.x&&previewPosition?.z===p.y)previewPosition=null;
     }else if(!transitionTileAvailable(activeFloorIndex,p.x,p.y)){document.getElementById("status").textContent="Objects cannot overlap a reserved transition footprint.";return;}else placements.set(k,active);
     render();
@@ -1151,7 +1157,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 });
 canvas.addEventListener("pointerdown",e=>{
   if(e.button===1||(e.button===0&&spaceDown)){e.preventDefault();panning=true;panPointerId=e.pointerId;panLast={x:e.clientX,y:e.clientY};scroll.style.cursor="grabbing";scroll.setPointerCapture(e.pointerId);return;}
-  if((mode==="select"||mode==="object"&&active==="erase")&&e.button===2){e.preventDefault();const hit=placementAt(e),transitionHit=transitionAt(e),p=pointerCell(e),doorKey=edgeKey(p.x,p.y,p.side),wallKey=wallProfileAt(e),markerKind=startPosition?.x===p.x&&startPosition?.z===p.y?"start":battlePosition?.x===p.x&&battlePosition?.z===p.y?"battle":previewPosition?.x===p.x&&previewPosition?.z===p.y?"preview":null;if(hit||transitionHit||edges.has(doorKey)||wallKey||markerKind){snapshot();if(hit){chestSettings.delete(hit);removeDeceptionTarget("p:"+hit);placements.delete(hit);selectedPlacementKey=null;}if(transitionHit)deleteTransition(transitionHit);if(edges.has(doorKey)){edges.delete(doorKey);deceptions.delete("e:"+doorKey);}if(wallKey){const wall=walls.get(wallKey);if(wall?.kind==="segment")deceptions.delete("ws:"+[wall.x1,wall.z1,wall.x2,wall.z2].join(","));else deceptions.delete("w:"+wallKey);walls.delete(wallKey);}if(markerKind==="start")startPosition=null;else if(markerKind==="battle")battlePosition=null;else if(markerKind==="preview")previewPosition=null;selectedStateTarget=null;render();}return;}
+  if((mode==="select"||mode==="object"&&active==="erase")&&e.button===2){e.preventDefault();const hit=placementAt(e),transitionHit=transitionAt(e),p=pointerCell(e),doorKey=edgeKey(p.x,p.y,p.side),wallKey=wallProfileAt(e),backdropKey=backdropAt(e),markerKind=startPosition?.x===p.x&&startPosition?.z===p.y?"start":battlePosition?.x===p.x&&battlePosition?.z===p.y?"battle":previewPosition?.x===p.x&&previewPosition?.z===p.y?"preview":null;if(hit||transitionHit||edges.has(doorKey)||wallKey||backdropKey||markerKind){snapshot();if(hit){chestSettings.delete(hit);removeDeceptionTarget("p:"+hit);placements.delete(hit);selectedPlacementKey=null;}if(transitionHit)deleteTransition(transitionHit);if(edges.has(doorKey)){edges.delete(doorKey);deceptions.delete("e:"+doorKey);}if(wallKey){const wall=walls.get(wallKey);if(wall?.kind==="segment")deceptions.delete("ws:"+[wall.x1,wall.z1,wall.x2,wall.z2].join(","));else deceptions.delete("w:"+wallKey);walls.delete(wallKey);}if(backdropKey)backdrops.delete(backdropKey);if(markerKind==="start")startPosition=null;else if(markerKind==="battle")battlePosition=null;else if(markerKind==="preview")previewPosition=null;selectedBackdropKey=null;selectedStateTarget=null;render();}return;}
   if(e.button!==0)return;e.preventDefault();
   if(mapMapLightHandleHit(e)){
     const [,,, ,type]=selectedPlacementKey.split(",");
