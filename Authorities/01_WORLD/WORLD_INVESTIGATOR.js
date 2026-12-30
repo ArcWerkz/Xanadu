@@ -55,7 +55,7 @@ function createPanel() {
     if (existing) return existing;
     const style = document.createElement("style");
     style.id = STYLE_ID;
-    style.textContent = "#xanadu-world-investigator{position:fixed;z-index:100000;right:12px;top:12px;width:min(760px,calc(100vw - 24px));max-height:min(72vh,760px);display:none;flex-direction:column;background:rgba(9,12,16,.97);color:#e9e7df;border:1px solid #6c6556;box-shadow:0 12px 44px #000b;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}#xanadu-world-investigator.active{display:flex}#xanadu-world-investigator header{display:flex;align-items:center;gap:12px;padding:9px 12px;border-bottom:1px solid #49443a;background:#171a1d}#xanadu-world-investigator header strong{font-size:13px;letter-spacing:.08em}#xanadu-world-investigator header span{color:#aaa;flex:1}#xanadu-world-investigator button{background:#292b2b;color:#eee;border:1px solid #746b5b;padding:5px 9px;cursor:pointer}#xanadu-world-investigator .wi-grid{display:grid;grid-template-columns:1fr 1fr;min-height:220px;overflow:auto}#xanadu-world-investigator section{padding:10px;min-width:0;overflow:auto;max-height:calc(72vh - 42px)}#xanadu-world-investigator section+section{border-left:1px solid #49443a}#xanadu-world-investigator h3{font-size:11px;color:#d4b878;letter-spacing:.1em;margin:0 0 8px;text-transform:uppercase}#xanadu-world-investigator pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#d5d8da}@media(max-width:620px){#xanadu-world-investigator{left:8px;right:8px;top:8px;width:auto;max-height:78vh}#xanadu-world-investigator .wi-grid{grid-template-columns:1fr}#xanadu-world-investigator section+section{border-left:0;border-top:1px solid #49443a}}";
+    style.textContent = "#xanadu-world-investigator-toggle{position:fixed;z-index:99999;right:12px;bottom:12px;background:#171a1d;color:#e8dfc9;border:1px solid #75694f;padding:8px 11px;font:11px ui-monospace,monospace;letter-spacing:.08em;cursor:pointer}#xanadu-world-investigator{position:fixed;z-index:100000;right:12px;top:12px;width:min(760px,calc(100vw - 24px));max-height:min(72vh,760px);display:none;flex-direction:column;background:rgba(9,12,16,.97);color:#e9e7df;border:1px solid #6c6556;box-shadow:0 12px 44px #000b;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}#xanadu-world-investigator.active{display:flex}#xanadu-world-investigator header{display:flex;align-items:center;gap:12px;padding:9px 12px;border-bottom:1px solid #49443a;background:#171a1d}#xanadu-world-investigator header strong{font-size:13px;letter-spacing:.08em}#xanadu-world-investigator header span{color:#aaa;flex:1}#xanadu-world-investigator button{background:#292b2b;color:#eee;border:1px solid #746b5b;padding:5px 9px;cursor:pointer}#xanadu-world-investigator .wi-grid{display:grid;grid-template-columns:1fr 1fr;min-height:220px;overflow:auto}#xanadu-world-investigator section{padding:10px;min-width:0;overflow:auto;max-height:calc(72vh - 42px)}#xanadu-world-investigator section+section{border-left:1px solid #49443a}#xanadu-world-investigator h3{font-size:11px;color:#d4b878;letter-spacing:.1em;margin:0 0 8px;text-transform:uppercase}#xanadu-world-investigator pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;color:#d5d8da}@media(max-width:620px){#xanadu-world-investigator{left:8px;right:8px;top:8px;width:auto;max-height:78vh}#xanadu-world-investigator .wi-grid{grid-template-columns:1fr}#xanadu-world-investigator section+section{border-left:0;border-top:1px solid #49443a}}";
     document.head.appendChild(style);
     const panel = document.createElement("aside");
     panel.id = PANEL_ID;
@@ -68,7 +68,7 @@ function createPanel() {
 export function installWorldInvestigator({ worldAuthority, gameStateAuthority = null, canvas = document.getElementById("world-canvas") } = {}) {
     if (!worldAuthority || typeof worldAuthority.getWorld !== "function") throw new TypeError("[XANADU] World Investigator requires World Authority.");
     if (!canvas) throw new Error("[XANADU] World Investigator could not find the world canvas.");
-    const panel = createPanel(), status = panel.querySelector("#xanadu-wi-status");
+    const panel = createPanel(), toggle = document.getElementById("xanadu-world-investigator-toggle"), status = panel.querySelector("#xanadu-wi-status");
     const objectView = panel.querySelector("#xanadu-wi-object"), relationView = panel.querySelector("#xanadu-wi-relations");
     let active = false, highlight = null, selected = null;
 
@@ -104,7 +104,7 @@ export function installWorldInvestigator({ worldAuthority, gameStateAuthority = 
         const summary = objectSummary(object), bounds = new THREE.Box3().setFromObject(object);
         summary.gameStateSnapshot = gameStateAuthority?.getState?.() || null;
         if (!bounds.isEmpty()) {
-            highlight = new THREE.Box3Helper(bounds, 0xe6b85c);
+            highlight = new THREE.Box3Helper(bounds, 0xe6b85c);\n            highlight.userData.xanaduInvestigatorHelper = true;
             highlight.material.transparent = true; highlight.material.opacity = 0.95;
             highlight.material.depthTest = false; highlight.material.depthWrite = false; highlight.renderOrder = 10000;
             instance.getWorldRoot().add(highlight);
@@ -123,7 +123,7 @@ export function installWorldInvestigator({ worldAuthority, gameStateAuthority = 
         const raycaster = new THREE.Raycaster();
         raycaster.setFromCamera(pointer, instance.camera);
         const root = instance.getWorldRoot();
-        const hit = raycaster.intersectObjects(root.children, true).find(item => item.object?.visible !== false);
+        const hit = raycaster.intersectObjects(root.children, true).find(item => item.object?.visible !== false && !item.object?.userData?.xanaduInvestigatorHelper);
         event.preventDefault(); event.stopImmediatePropagation();
         if (!hit) {
             selected = null; clearHighlight();
@@ -138,17 +138,17 @@ export function installWorldInvestigator({ worldAuthority, gameStateAuthority = 
         if (!active) clearHighlight();
     }
     const keyHandler = event => { if (event.key === "F8" && !event.repeat) { event.preventDefault(); setActive(!active); } };
-    const closeHandler = () => setActive(false);
+    const closeHandler = () => setActive(false);\n    const toggleHandler = () => setActive(!active);
     canvas.addEventListener("pointerdown", pick, true);
     window.addEventListener("keydown", keyHandler);
-    panel.addEventListener("xanadu-investigator-close", closeHandler);
+    panel.addEventListener("xanadu-investigator-close", closeHandler);\n    toggle.addEventListener("click", toggleHandler);
     const api = Object.freeze({
         activate: () => setActive(true), deactivate: () => setActive(false), toggle: () => setActive(!active),
         getStatus: () => Object.freeze({ active, selectedId: selected?.userData?.xanaduObservationId || selected?.name || null }),
         shutdown() {
             setActive(false); clearHighlight(); canvas.removeEventListener("pointerdown", pick, true);
             window.removeEventListener("keydown", keyHandler); panel.removeEventListener("xanadu-investigator-close", closeHandler);
-            panel.remove(); document.getElementById(STYLE_ID)?.remove();
+            panel.remove(); toggle.removeEventListener("click", toggleHandler); toggle.remove(); document.getElementById(STYLE_ID)?.remove();
         }
     });
     if (typeof window !== "undefined") window.XANADU_WORLD_INVESTIGATOR = api;
