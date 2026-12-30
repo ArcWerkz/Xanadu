@@ -15,6 +15,10 @@ Google currently lists Gemini Helium Standard input and output tokens as free of
 
 Gemini's OpenAI-compatible interface lets this service use the existing provider adapter. The model can be changed through `LLM_MODEL`; another compatible provider can be configured through `LLM_BASE_URL` and `GEMINI_API_KEY` (or `LLM_API_KEY`).
 
+## Creature component snap-out / snap-in workflow
+
+The main viewport keeps the full creature assembly available for proportion and composition checks. Each of the five component panes (Head, Torso, Left Arm, Right Arm and Legs) has a **Snap out** control. When a component has an assigned meta object, snapping it out frames that object in the main 3D viewport for focused orbit, pan, zoom, transform and sculpt work. **Snap in · Assembly** restores the previous assembly camera and returns assigned parts to their assembly positions. Dissection offsets are used while a component is snapped out; the component remains part of the same scene and is not detached or duplicated. X and Z mirror controls remain available in the assembly dock when snapped back in.
+
 ## Setup
 
 Requirements: Python 3.11+.
