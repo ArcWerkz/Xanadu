@@ -60,8 +60,8 @@ function showSkeleton(skeleton){
  currentSkeleton=skeleton;$("download").disabled=false;$("empty").style.display="none";$("model-meta").textContent=skeleton.bones.length+" bones · "+skeleton.body_plan;
  $("bone-list").innerHTML="";skeleton.bones.forEach(b=>{const el=document.createElement("span");el.className="bone-chip";el.textContent=b.name;$("bone-list").append(el)});
  $("summary").textContent=skeleton.anatomy_summary+" Body plan: "+skeleton.body_plan+" Coordinate system: "+skeleton.coordinate_system;
- while(rigGroup.children.length){const child=rigGroup.children.pop();child.geometry?.dispose();if(child.material)child.material.dispose()}
- const byId=new Map(skeleton.bones.map(b=>[b.id,b]));const points=[];
+ while(rigGroup.children.length){const child=rigGroup.children[0];rigGroup.remove(child);child.geometry?.dispose();if(child.material)child.material.dispose()}
+ const points=[];
  skeleton.bones.forEach(b=>{
   const a=new THREE.Vector3(...b.head),z=new THREE.Vector3(...b.tail);points.push(a,z);
   const d=new THREE.Vector3().subVectors(z,a),len=d.length();if(len<.0001)return;
@@ -77,14 +77,14 @@ $("generate").addEventListener("click",async()=>{
  if(!file&&brief.length<40){$("status").textContent="Add a reference image or provide at least 40 characters of design brief.";return}
  const data=new FormData();if(name)data.append("creature_name",name);data.append("max_bones",maxBones);data.append("structural_notes",brief||"Use the reference image as the primary visual source.");
  let endpoint="/api/generation/bones/image";
- if(file)data.append("reference_image",file);else{endpoint="/api/generation/bones";data.append("dossier_text",brief)}
+ if(file)data.append("reference_image",file);else{endpoint="/api/generation/bones/upload";data.append("dossier",new Blob([brief],{type:"text/plain"}),"creature-brief.txt")}
  const button=$("generate");button.disabled=true;$("status").textContent="Interpreting reference and building skeletal blockout…";
  try{const response=await fetch(endpoint,{method:"POST",body:data});const payload=await response.json();if(!response.ok)throw new Error(payload.detail||"Generation failed");showSkeleton(payload.skeleton);$("status").textContent="Rig generated. Inspect the silhouette and adjust the brief before regenerating."}
  catch(error){$("status").textContent=error.message}
  finally{button.disabled=false}
 });
 $("download").addEventListener("click",()=>{if(!currentSkeleton)return;const blob=new Blob([JSON.stringify(currentSkeleton,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(currentSkeleton.creature_name||"creature").toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-rig.json";a.click();URL.revokeObjectURL(url)});
-$("reset").addEventListener("click",()=>{currentSkeleton=null;$("reference").value="";$("reference-preview").style.display="none";$("name").value="";$("brief").value="";$("download").disabled=true;$("empty").style.display="grid";$("model-meta").textContent="No generated rig";$("bone-list").textContent="Bone hierarchy will appear here.";$("summary").textContent="The generated anatomy summary and assumptions will appear here.";while(rigGroup.children.length){const c=rigGroup.children.pop();c.geometry?.dispose();c.material?.dispose()}$("status").textContent="New session ready."});
+$("reset").addEventListener("click",()=>{currentSkeleton=null;$("reference").value="";$("reference-preview").style.display="none";$("name").value="";$("brief").value="";$("download").disabled=true;$("empty").style.display="grid";$("model-meta").textContent="No generated rig";$("bone-list").textContent="Bone hierarchy will appear here.";$("summary").textContent="The generated anatomy summary and assumptions will appear here.";while(rigGroup.children.length){const c=rigGroup.children[0];rigGroup.remove(c);c.geometry?.dispose();c.material?.dispose()}$("status").textContent="New session ready."});
 document.querySelectorAll("[data-map]").forEach(input=>input.addEventListener("change",()=>{const f=input.files[0];if(f)$("map-name-"+input.dataset.map).textContent=f.name}));
 $("texture-tab").addEventListener("click",()=>{$("status").textContent="Texture workspace: map inputs are available at right; UV transfer activates after a surface proxy exists."});
 init3D();
