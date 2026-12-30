@@ -111,3 +111,36 @@ Open `Authorities/07_GAMEPLAY/CHARACTER_BUILDER.html` from the published GitHub 
 - Added three-section Character Builder.
 - Added custom/canonical class identity fields, verb+noun skill composition, starting configuration, and optional Companion details.
 - Added card preview, structural validation, JSON source export/import, and gzip package export/import.
+
+## Class and Creature Authoring extension — catalogue schema 1.0.0
+
+The Character Builder remains the character-card editor. Its header links to the companion tool:
+
+- `Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.html` — custom class and shared creature catalogue editor.
+- `Authorities/07_GAMEPLAY/AUTHORING_CATALOGUE_SCHEMA.mjs` — catalogue definitions and validation.
+- `Authorities/07_GAMEPLAY/AUTHORING_CATALOGUE_SCHEMA.test.mjs` — catalogue regression tests.
+- `Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.browser.test.mjs` — browser workflow test.
+
+### Shared Animal & Creature Catalogue
+
+The catalogue schema is `xanadu.authoring-catalogue`, version `1.0.0`. It contains one `creatures` collection. Each record has a unique ID, display name, kind (`animal` or `creature`), description, descriptive world-role tags, and a Boolean `companionEligible` property. An animal can therefore be used as world wildlife, an enemy, a mount, or a Companion candidate without creating separate species records.
+
+The initial reference catalogue includes Dog, Cat, Wolf, Fox, Deer, Horse, Bear, Boar, Raven, Owl, Snake, Rabbit, and a broad Yōma category entry. These are authoring catalogue seeds only; no new runtime actors, creature stats, AI, encounters, models, or Companion mechanics are asserted. Creators can add, edit, remove, import, and export entries. Removing a creature also clears its references from custom class Companion-species lists in the current session.
+
+### Custom class definitions
+
+Custom class records contain a unique ID, name, description, canonical Skill Pool ID references for class abilities and combat actions, Discipline definitions with canonical Skill Pool ID references, optional Companion-eligible species IDs, and `runtimeReady:false`.
+
+The validator checks IDs, duplicate records, known canonical skill references, Discipline structure, and that Companion species references resolve to catalogue entries marked eligible. The authoring UI supports add, edit, remove, import, and export of the shared catalogue. Custom classes are not registered with Player Class Combat and do not define executable effects, costs, progression, or actor routing.
+
+### Character integration boundary
+
+Existing character cards continue to author character identity, starting build, and canonical class selection. The new tool authors custom class definitions separately. Automatic binding of a custom class definition into a Character Card, Character Select, or gameplay runtime is not implemented. The two tools are linked for navigation, but exports remain authoring sources pending an explicit integration design.
+
+### Verification
+
+The CI workflow now runs both schema suites and both Chromium browser suites. The added browser test covers creating a custom creature, creating a custom class with canonical skill references and an eligible Companion species, exporting the catalogue, and importing it again. The new catalogue schema is separate from Character Card schema 0.2.0; no existing `.xchar` schema version was silently changed.
+
+### Extension history
+
+- **Catalogue 1.0.0:** introduced shared animal/creature records, Companion eligibility, custom class definition drafts, validation, import/export, UI, and regression/browser tests.
