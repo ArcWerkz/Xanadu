@@ -5,7 +5,7 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.16.4
+   Version: 1.16.5
 
    Responsibilities:
    - Own World Instance lifecycle.
@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.16.4";
+const AUTHORITY_VERSION = "1.16.5";
 
 const state = {
     status: "uninitialized",
@@ -918,6 +918,12 @@ function extinguishCandle(id) {
     return changed;
 }
 
+function relightCandle(id) {
+    const changed = requireWorld().relightCandle(id);
+    if (changed) publishPersistentCommit("relightCandle", { id });
+    return changed;
+}
+
 function destroyFalseWall(id) {
     const changed = requireWorld().destroyFalseWall(id);
     if (changed) publishPersistentCommit("destroyFalseWall", { id });
@@ -1161,6 +1167,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     getWorldRuntimeRecord,
     setYomaEdgeBlocked,
     extinguishCandle,
+    relightCandle,
     destroyFalseWall,
     destroyChest,
     setDoorDamaged,
