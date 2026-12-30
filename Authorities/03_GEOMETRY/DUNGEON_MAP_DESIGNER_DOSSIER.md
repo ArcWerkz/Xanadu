@@ -1,3 +1,11 @@
+## 2026-12-29 — Object-owned deceptive states and authored candle links
+
+- Replaced the Falsifier-branded property workflow with an Object state section in the Properties panel. Selection mode now inspects placed props, door edges, and wall profiles/segments; state is edited on the selected target.
+- False Doors expose a manually authored linked-candle list and `all` / `sequence` mode. The door owns its requirements; selected candles are authored from the existing False Candle placements.
+- Designer mapdata and XMAP serialization now emit and restore `candleRequirement` records. The Builder parser consumes these records and validates the linked candle targets through the existing deception parser.
+- Selection dragging now supports door edges and wall profiles/segments, preserving attached deception records. Object erasure now removes placements, transitions, door edges, wall profiles, and Smart Trace segments with their associated state records.
+- Existing placement selection/movement, chest properties, Map-Map 3D object editing, and undo history remain in the same editor/runtime architecture. Source-level checks only; browser interaction and XMAP round-trip tests remain outstanding.
+
 ## 2026-12-29 — False Wall canvas feedback
 
 - Added visible False Wall feedback for authored wall profiles and Smart Trace segments. Profile walls use the existing wall-highlight renderer; Smart Trace segments receive a highlighted line overlay.
