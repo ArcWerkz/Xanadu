@@ -1048,7 +1048,7 @@ async function buildSolidMeshUnion(){
   let output=workingBrush.geometry.clone();output.setDrawRange(0,Infinity);output.clearGroups();
   if(!output.index){const welded=mergeVertices(output,1e-5);output.dispose();output=welded;}
   output.computeVertexNormals();output.computeBoundingBox();output.computeBoundingSphere();
-  const inverseRig=rigGroup.matrixWorld.clone().invert();output.applyMatrix4(inverseRig);output.computeVertexNormals();output.computeBoundingBox();output.computeBoundingSphere();autoUnwrapMesh({geometry:output});
+  const inverseRig=rigGroup.matrixWorld.clone().invert();output.applyMatrix4(inverseRig);output.computeVertexNormals();output.computeBoundingBox();output.computeBoundingSphere();const uvPosition=output.getAttribute("position"),uvValues=new Float32Array(uvPosition.count*2),uvCenter=output.boundingBox.getCenter(new THREE.Vector3());for(let i=0;i<uvPosition.count;i++){const p=new THREE.Vector3().fromBufferAttribute(uvPosition,i).sub(uvCenter),radius=Math.hypot(p.x,p.y,p.z)||1e-8;uvValues[i*2]=(Math.atan2(p.z,p.x)/(Math.PI*2)+1)%1;uvValues[i*2+1]=.5+Math.asin(THREE.MathUtils.clamp(p.y/radius,-1,1))/Math.PI;}output.setAttribute("uv",new THREE.BufferAttribute(uvValues,2));
   const topology=inspectFusionTopology(output),positions=output.getAttribute("position");
   let finite=true;for(let i=0;i<positions.count;i++){if(!Number.isFinite(positions.getX(i)+positions.getY(i)+positions.getZ(i))){finite=false;break;}}
   if(!finite||!positions.count||!output.index)throw new Error("Union output contains invalid or incomplete vertex data.");
