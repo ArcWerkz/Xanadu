@@ -782,7 +782,7 @@ function parseMapDataText(text, mapTiles = null, mapEdges = []) {
     if (typeof text !== "string") throw new TypeError("[XANADU] Map data must be plain text.");
     const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#"));
     if (lines.shift() !== "XANADU_MAPDATA_V1") throw new TypeError("[XANADU] Unsupported mapdata header.");
-    const values = new Map(), placements = [], transitions = [], walls = [], deceptions = [], backdrops = [];
+    const values = new Map(), placements = [], transitions = [], walls = [], deceptions = [], candleRequirementItems = [], backdrops = [];
     let startPosition = null, battlePosition = null, previewPosition = null, role = "dungeon", roleSeen = false, battleFloorSize = "free", battleFloorSizeSeen = false, battleFloorType = "battleRoom", battleFloorTypeSeen = false;
     for (const line of lines) {
         const split = line.indexOf("=");
@@ -823,6 +823,10 @@ function parseMapDataText(text, mapTiles = null, mapEdges = []) {
             const parts=value.split("|");
             if(parts.length!==2)throw new Error("[XANADU] Deception record requires target|state.");
             deceptions.push({target:parts[0],state:parts[1]});
+        } else if (key === "candleRequirement") {
+            const parts=value.split("|");
+            if(parts.length!==3||!["all","sequence"].includes(parts[1])||!parts[2])throw new Error("[XANADU] Candle requirement record requires doorTarget|mode|candleTarget-list.");
+            candleRequirementItems.push({target:parts[0],mode:parts[1],candles:parts[2].split(";")});
         } else if (key === "backdrop") {
             const parts=value.split("|");if(parts.length!==5)throw new Error("[XANADU] Backdrop record requires x|z|preset|height|depth.");const [x,z,preset,height,depth]=parts;backdrops.push({x:Number(x),z:Number(z),preset,height:Number(height),depth:Number(depth)});
         } else if (key === "wall") {
@@ -852,6 +856,11 @@ function parseMapDataText(text, mapTiles = null, mapEdges = []) {
         } else {
             throw new Error("[XANADU] Unknown mapdata record: " + key);
         }
+    }
+    for (const requirement of candleRequirementItems) {
+        const door = deceptions.find(entry => entry.target === requirement.target && entry.state === "falseDoor");
+        if (!door || door.candleRequirements) throw new Error("[XANADU] Candle requirements must uniquely reference an existing False Door record.");
+        door.candleRequirements = { mode: requirement.mode, candles: requirement.candles };
     }
     const width = values.get("width"), height = values.get("height");
     if (!Number.isInteger(width) || !Number.isInteger(height) || width < 4 || height < 4 || width > 256 || height > 256) {
