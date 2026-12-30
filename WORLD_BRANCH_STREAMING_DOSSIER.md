@@ -95,7 +95,7 @@ The entry page fetches this same-origin static JSON file, populates the selector
 
 The generated index is maintained by `.github/workflows/update-source-index.yml`. The workflow uses the repository-scoped GitHub Actions token server-side to enumerate branch refs and recursive Git trees, rejects truncated tree results, and commits the refreshed index only when its contents change. It runs on pushes to `Performance/garbage-collection` and can also be manually dispatched against that branch. Since GitHub's built-in token does not trigger another workflow run when it pushes the generated file, the workflow does not create a commit loop.
 
-The Performance runtime continues to pair with `Designer/map-suite` as its map source. Both runtime and map files are fetched by immutable commit, so a branch moving between requests cannot mix revisions. A branch with no MAPS directory is represented explicitly as unavailable; it is not silently given another branch's map data.
+The Performance runtime continues to pair with `Designer/map-suite` as its map source. Both runtime and map files are fetched by immutable commit, so a branch moving between requests cannot mix revisions. A branch with no MAPS directory is represented explicitly as unavailable; it remains visible in the selector but is rejected before runtime import with a clear status message. After map-source branches change, manually dispatch the workflow against the existing Performance branch to refresh the index; no additional branch is created.
 
 ### General revision rule
 
