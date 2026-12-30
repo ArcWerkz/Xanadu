@@ -63,7 +63,8 @@ import { getAllYomaDefinitions } from "../../CREATURE_LIBRARY/runtime/yoma/YOMA_
 const $=id=>document.getElementById(id);
 let renderer,scene,camera,controls,rigGroup,constructionGroup,fusionGroup=null,transformControls,selectedPrimitive=null,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;
 let vertexEditMode=false,meshEditMode="vertex",vertexHandleGroup=null,selectedVertexHandle=null,vertexHandleGeometry=null,vertexHandleMaterial=null;
-let primitiveSerial=0;\nconst MAX_SUBDIVISION_LEVEL=3;
+let primitiveSerial=0;
+const MAX_SUBDIVISION_LEVEL=3;
 const selectionRaycaster=new THREE.Raycaster(),selectionPointer=new THREE.Vector2();
 let interpretedProfile=null,referencePalette=null,profileBaseScales=new Map();
 const activeTextures={};
@@ -418,7 +419,8 @@ $("edge-edit").addEventListener("click",()=>setVertexEditMode(vertexEditMode&&me
 $("face-edit").addEventListener("click",()=>setVertexEditMode(vertexEditMode&&meshEditMode==="face"?null:"face"));
 $("smooth-mesh").addEventListener("click",smoothSelectedPrimitive);
 $("fuse-volumes").addEventListener("click",buildMarchingCubesFusion);
-$("clear-fusion").addEventListener("click",clearMarchingCubesFusion);\n$("subdivide-mesh").addEventListener("click",subdivideSelectedPrimitive);
+$("clear-fusion").addEventListener("click",clearMarchingCubesFusion);
+$("subdivide-mesh").addEventListener("click",subdivideSelectedPrimitive);
 $("delete-primitive").addEventListener("click",deleteSelectedPrimitive);
 $("mesh-resolution").addEventListener("change",rebuildSelectedPrimitiveGeometry);
 ["x","y","z"].forEach((axis,index)=>$("scale-"+axis).addEventListener("change",event=>{
