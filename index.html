@@ -724,7 +724,27 @@
                 window.XANADU_BOOT.start(branchSelect.value);
             });
 
-            // Keep the known branch choices available without a GitHub API listing request.
+            fetch("https://api.github.com/repos/ArcWerkz/Xanadu/branches?per_page=100", {
+                headers: { Accept: "application/vnd.github+json" }
+            }).then(response => {
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                return response.json();
+            }).then(branches => {
+                const knownBranches = new Set(
+                    Array.from(branchSelect.options).map(option => option.value).filter(Boolean)
+                );
+                for (const item of branches) {
+                    if (!item || typeof item.name !== "string" || knownBranches.has(item.name)) continue;
+                    const option = document.createElement("option");
+                    option.value = item.name;
+                    option.textContent = item.name;
+                    branchSelect.appendChild(option);
+                    knownBranches.add(item.name);
+                }
+                branchStatus.textContent = "Choose the branch to load.";
+            }).catch(() => {
+                branchStatus.textContent = "Branch list unavailable; choose one of the listed branches.";
+            });
 
             window.addEventListener("error", (event) => {
                 if (runtimeState.initialized) return;
