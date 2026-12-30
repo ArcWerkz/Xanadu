@@ -21,6 +21,9 @@ label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:7
  <section class="section"><div class="eyebrow">01 / Reference</div><h2>Creature input</h2><div class="filebox"><label for="reference">Reference image</label><input id="reference" type="file" accept="image/png,image/jpeg,image/webp"><img id="reference-preview" alt="Creature reference preview"><div class="field-hint">PNG, JPEG or WebP · max 8 MB. First image is the visual source.</div></div>
  <label for="api-base">Generation service URL</label><input id="api-base" type="text" inputmode="url" placeholder="https://your-running-generator-service"><div class="field-hint">Leave blank when this page is served by the Python service itself. GitHub Pages needs a separate running API service.</div>
  <label for="name">Creature name</label><input id="name" type="text" maxlength="120" placeholder="e.g. Kappa">
+ <label for="yoma-select">Existing procedural creature</label><select id="yoma-select" style="width:100%;border:1px solid #354456;border-radius:7px;background:#0d141c;color:#edf2f7;padding:9px 10px"><option value="kappa">Kappa</option></select>
+ <button id="load-procedural" type="button" style="width:100%;margin-top:8px">Load runtime creature · no API required</button>
+ <div class="field-hint">Loads the existing Yōma geometry builder directly in this browser. No Python service or model key is needed.</div>
  <label for="brief">Lore / design brief</label><textarea id="brief" placeholder="Describe silhouette, anatomy, materials, proportions, appendages, pose, and anything the image does not show."></textarea>
  <div class="row"><div><label for="bones">Rig detail (max bones)</label><input id="bones" type="number" min="1" max="256" value="64"></div><div><label for="preset">Starting point</label><input id="preset" type="text" value="Image + brief" readonly></div></div>
  <button id="generate" class="primary generate">Generate editable rig</button><div id="status" class="status" role="status" aria-live="polite">Ready. Add a reference image or a written brief.</div>
@@ -42,8 +45,8 @@ label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:7
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
   }
 }
 </script>
@@ -51,8 +54,10 @@ label{display:block;font-size:11px;color:#b9c5d2;margin:12px 0 6px;font-weight:7
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import YOMA_GENERATOR from "../../CREATURE_LIBRARY/runtime/yoma/YOMA_GENERATOR.js";
+import { getAllYomaDefinitions } from "../../CREATURE_LIBRARY/runtime/yoma/YOMA_ROSTER.js";
 const $=id=>document.getElementById(id);
-let renderer,scene,camera,controls,rigGroup,currentSkeleton=null,proxyBuilt=false;
+let renderer,scene,camera,controls,rigGroup,currentSkeleton=null,proxyBuilt=false,currentProceduralId=null;
 function init3D(){
  const canvas=$("scene"),host=canvas.parentElement;
  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(host.clientWidth,host.clientHeight,false);
@@ -73,7 +78,40 @@ function clearRigGroup(){
  });
  while(rigGroup.children.length)rigGroup.remove(rigGroup.children[0]);
 }
-function showSkeleton(skeleton){
+function cloneProceduralTemplate(template){
+ const clone=template.clone(true);
+ clone.traverse(object=>{
+  if(object.isMesh){
+   if(object.geometry)object.geometry=object.geometry.clone();
+   if(object.material)object.material=Array.isArray(object.material)?object.material.map(material=>material.clone()):object.material.clone();
+  }
+ });
+ return clone;
+}
+function showProceduralYoma(id){
+ const definition=getAllYomaDefinitions().find(item=>item.id===id);
+ if(!definition)throw new Error("Unknown procedural Yōma: "+id);
+ if(!YOMA_GENERATOR.hasGenerator(id))throw new Error("No procedural builder is registered for "+id);
+ const template=YOMA_GENERATOR.get(id);
+ const model=cloneProceduralTemplate(template);
+ clearRigGroup();
+ rigGroup.add(model);
+ currentSkeleton=null;currentProceduralId=id;proxyBuilt=false;
+ $("download").disabled=true;$("proxy-build").disabled=true;$("export-glb").disabled=false;
+ $("empty").style.display="none";
+ const meshes=[];model.traverse(object=>{if(object.isMesh)meshes.push(object)});
+ const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+ const span=Math.max(size.x,size.y,size.z,0.5);
+ camera.position.set(span*1.8,span*1.35,span*2.3);
+ controls.target.copy(center);controls.update();
+ $("name").value=definition.name;
+ $("model-meta").textContent=definition.category+" · "+meshes.length+" procedural mesh parts";
+ $("bone-list").innerHTML="";
+ meshes.slice(0,180).forEach(mesh=>{const el=document.createElement("span");el.className="bone-chip";el.textContent=mesh.name||"Mesh";$("bone-list").append(el)});
+ $("summary").textContent=(definition.description||[]).join(" ")+" Source: existing YOMA_GENERATOR.js runtime builder. This is the current procedural model, not a new AI interpretation.";
+ $("status").textContent="Loaded "+definition.name+" from the existing runtime procedural generator. No API request was made.";
+}
+function showSkeleton(skeleton){currentProceduralId=null;
  currentSkeleton=skeleton;$("download").disabled=false;$("proxy-build").disabled=false;$("empty").style.display="none";$("model-meta").textContent=skeleton.bones.length+" bones · "+skeleton.body_plan;
  $("bone-list").innerHTML="";skeleton.bones.forEach(b=>{const el=document.createElement("span");el.className="bone-chip";el.textContent=b.name;$("bone-list").append(el)});
  $("summary").textContent=skeleton.anatomy_summary+" Body plan: "+skeleton.body_plan+" Coordinate system: "+skeleton.coordinate_system;
@@ -121,6 +159,9 @@ function buildSurfaceProxy(){
  $("summary").textContent=currentSkeleton.anatomy_summary+" Proxy inspection: "+meshes.length+" mesh parts, "+vertexCount+" vertices, UV coordinates on "+uvMeshes.length+"/"+meshes.length+" parts. The proxy is segmented; it is not a unified watertight surface.";
  $("status").textContent="Surface proxy built. Primitive UV coordinates are present and can be exported, but the proxy still needs mesh fusion, retopology and UV-atlas packing before production texture baking.";
 }
+const yomaDefinitions=getAllYomaDefinitions().filter(definition=>YOMA_GENERATOR.hasGenerator(definition.id));
+$("yoma-select").innerHTML=yomaDefinitions.map(definition=>'<option value="'+definition.id+'">'+definition.name+' · '+definition.category+'</option>').join("");
+$("load-procedural").addEventListener("click",()=>{try{showProceduralYoma($("yoma-select").value)}catch(error){$("status").textContent=error.message}});
 $("proxy-build").addEventListener("click",buildSurfaceProxy);
 $("reference").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const img=$("reference-preview");img.src=URL.createObjectURL(file);img.style.display="block";$("status").textContent="Reference loaded: "+file.name});
 $("generate").addEventListener("click",async()=>{
@@ -138,9 +179,9 @@ $("generate").addEventListener("click",async()=>{
  catch(error){$("status").textContent=error.message}
  finally{button.disabled=false}
 });
-$("export-glb").addEventListener("click",async()=>{if(!proxyBuilt||!rigGroup)return;const button=$("export-glb");button.disabled=true;$("status").textContent="Preparing binary GLB export…";try{const exporter=new GLTFExporter();const glb=await exporter.parseAsync(rigGroup,{binary:true});const blob=new Blob([glb],{type:"model/gltf-binary"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(currentSkeleton?.creature_name||"creature").toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-proxy.glb";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$("status").textContent="Proxy GLB exported. Geometry remains segmented and should be treated as a blockout.";}catch(error){$("status").textContent="GLB export failed: "+error.message;}finally{button.disabled=!proxyBuilt;}});
+$("export-glb").addEventListener("click",async()=>{if((!proxyBuilt&&!currentProceduralId)||!rigGroup)return;const button=$("export-glb");button.disabled=true;$("status").textContent="Preparing binary GLB export…";try{const exporter=new GLTFExporter();const glb=await exporter.parseAsync(rigGroup,{binary:true});const blob=new Blob([glb],{type:"model/gltf-binary"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(currentSkeleton?.creature_name||getAllYomaDefinitions().find(item=>item.id===currentProceduralId)?.name||"creature").toLowerCase().replace(/[^a-z0-9]+/g,"-")+(currentProceduralId?"-procedural":"-proxy")+".glb";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$("status").textContent="Proxy GLB exported. Geometry remains segmented and should be treated as a blockout.";}catch(error){$("status").textContent="GLB export failed: "+error.message;}finally{button.disabled=!(proxyBuilt||currentProceduralId);}});
 $("download").addEventListener("click",()=>{if(!currentSkeleton)return;const blob=new Blob([JSON.stringify(currentSkeleton,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=(currentSkeleton.creature_name||"creature").toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-rig.json";a.click();URL.revokeObjectURL(url)});
-$("reset").addEventListener("click",()=>{currentSkeleton=null;proxyBuilt=false;$("proxy-build").disabled=true;$("export-glb").disabled=true;$("reference").value="";$("reference-preview").style.display="none";$("name").value="";$("brief").value="";$("download").disabled=true;$("empty").style.display="grid";$("model-meta").textContent="No generated rig";$("bone-list").textContent="Bone hierarchy will appear here.";$("summary").textContent="The generated anatomy summary and assumptions will appear here.";clearRigGroup();$("status").textContent="New session ready."});
+$("reset").addEventListener("click",()=>{currentSkeleton=null;currentProceduralId=null;proxyBuilt=false;$("proxy-build").disabled=true;$("export-glb").disabled=true;$("reference").value="";$("reference-preview").style.display="none";$("name").value="";$("brief").value="";$("download").disabled=true;$("empty").style.display="grid";$("model-meta").textContent="No generated rig";$("bone-list").textContent="Bone hierarchy will appear here.";$("summary").textContent="The generated anatomy summary and assumptions will appear here.";clearRigGroup();$("status").textContent="New session ready."});
 document.querySelectorAll("[data-map]").forEach(input=>input.addEventListener("change",()=>{const f=input.files[0];if(f)$("map-name-"+input.dataset.map).textContent=f.name}));
 $("texture-tab").addEventListener("click",()=>{$("status").textContent="Texture workspace: map inputs are available at right; UV transfer activates after a surface proxy exists."});
 init3D();
