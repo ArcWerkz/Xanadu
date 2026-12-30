@@ -4,7 +4,7 @@ The Designer branch remains the sole authorship authority for authored map files
 
 The bridge now includes a repository source dropdown for Designer and Performance MAPS folders. It lists XMAP and BMP files through the GitHub Contents API and reads selected source files and their supported sidecars for validation and isolated preview. Local XMAP and BMP imports remain available. The bridge does not write to either branch or alter authored map files.
 
-The requested in-game Task / Asset / Art Inspector is a larger developer utility than the current World Investigator. The current investigator is only its initial object-inspection foundation; asset browsing, task/job monitoring, art/material inspection, and source-file operations have not yet been implemented. Do not describe that broader tool as complete.
+The requested in-game Task / Asset / Art Inspector is a larger developer utility than the current World Investigator. Its implementation must be grounded in existing runtime task/queue APIs, asset registries, material authority and object metadata; no task scheduler or asset ownership should be invented as part of the UI. The current investigator is only its initial object-inspection foundation; asset browsing, task/job monitoring, art/material inspection, and source-file operations have not yet been implemented. Do not describe that broader tool as complete.
 
 ### Verification status
 
