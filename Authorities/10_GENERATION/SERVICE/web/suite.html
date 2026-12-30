@@ -481,6 +481,14 @@ function sculptAtPointer(event,first){
   Object.entries(symmetryAxes).forEach(([axis,enabled])=>{if(enabled){const mirrored=center.clone();mirrored[axis]*=-1;brushCenters.push(mirrored)}});
  });
  const normalAttr=geometry.getAttribute("normal"),stepStrength=strength*(sculptMode==="clay"?.018:sculptMode==="smooth"?.0:.009);
+ let smoothNeighbors=null;
+ if(sculptMode==="smooth"){
+  smoothNeighbors=Array.from({length:position.count},()=>new Set());
+  const keyFor=i=>[position.getX(i),position.getY(i),position.getZ(i)].map(v=>v.toFixed(5)).join(",");
+  const groups=new Map();for(let i=0;i<position.count;i++){const key=keyFor(i);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(i);}
+  const count=geometry.index?geometry.index.count:position.count,at=i=>geometry.index?geometry.index.getX(i):i;
+  for(let k=0;k<count;k+=3){const tri=[at(k),at(k+1),at(k+2)];for(let a=0;a<3;a++)for(let b=0;b<3;b++)if(a!==b){const group=groups.get(keyFor(tri[b]))||[];group.forEach(j=>{if(j!==tri[a])smoothNeighbors[tri[a]].add(j)});}}
+ }
  for(let i=0;i<position.count;i++){
   const point=new THREE.Vector3().fromBufferAttribute(position,i);let falloff=0;
   for(const center of brushCenters){const distance=point.distanceTo(center);if(distance>radius*1.35)continue;const t=1-distance/(radius*1.35);falloff+=t*t*(3-2*t)}
@@ -489,7 +497,7 @@ function sculptAtPointer(event,first){
   let direction;
   if(normalAttr)direction=new THREE.Vector3().fromBufferAttribute(normalAttr,i).normalize();
   else direction=hit.face.normal.clone().normalize();
-  if(sculptMode==="smooth"){const index=geometry.index;if(index){const adjacent=[];for(let k=0;k<index.count;k+=3){const tri=[index.getX(k),index.getX(k+1),index.getX(k+2)];if(tri.includes(i))tri.forEach(j=>{if(j!==i)adjacent.push(j)})}if(adjacent.length){const avg=new THREE.Vector3();adjacent.forEach(j=>avg.add(new THREE.Vector3().fromBufferAttribute(position,j)));avg.multiplyScalar(1/adjacent.length);point.lerp(avg,Math.min(.55,strength*falloff*.65));position.setXYZ(i,point.x,point.y,point.z);}continue;}}
+  if(sculptMode==="smooth"){const adjacent=[...smoothNeighbors[i]];if(adjacent.length){const avg=new THREE.Vector3();adjacent.forEach(j=>avg.add(new THREE.Vector3().fromBufferAttribute(position,j)));avg.multiplyScalar(1/adjacent.length);point.lerp(avg,Math.min(.55,strength*falloff*.65));position.setXYZ(i,point.x,point.y,point.z);}continue;}
   if(sculptMode==="push")direction.negate();
   const delta=direction.multiplyScalar(stepStrength*falloff);
   point.add(delta);position.setXYZ(i,point.x,point.y,point.z);
