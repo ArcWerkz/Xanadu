@@ -1,3 +1,9 @@
+## 2026-12-29 — XMAP reader edge-context compatibility repair
+
+- DUNGEON_BUILDER advanced to **1.7.15**. `parseXmapBuffer` now passes each decoded floor's BMP edge records into `parseMapDataText`, allowing False Door / Booby Trapped Door validation to inspect the actual authored red/green edge run.
+- Root cause of the reported lockpickable-door failure: the XMAP path supplied `map.tiles` but omitted `map.edges`; the shared mapdata validator consequently received an empty edge list and could not recognize the valid two-segment door.
+- Designer-authored XMAP data was not modified. Strict validation remains in place; no map-format version changed. Static source verification completed; live browser startup and full Designer archive loading remain outstanding.
+
 ## 2026-12-29 — Repair map source branch normalization
 
 - CORE_ENTRY advanced to **1.9.204**. Corrected the malformed regular-expression delimiters in `mapSource` normalization that caused `Unexpected token '|'` when CORE_ENTRY loaded with a selected source branch.
