@@ -163,7 +163,7 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
     <div class="curve-view-wrap"><canvas id="meta-curve-canvas" aria-label="Interactive 3D Meta Curves head workspace"></canvas><div class="curve-view-presets"><button type="button" data-curve-view="front">Front</button><button type="button" data-curve-view="back">Back</button><button type="button" data-curve-view="left">Left</button><button type="button" data-curve-view="right">Right</button><button type="button" data-curve-view="top">Top</button><button type="button" data-curve-view="bottom">Bottom</button><button type="button" data-curve-view="perspective">Perspective</button></div><div class="curve-world-gimbal" id="curve-world-gimbal"><button type="button" data-curve-axis="x">X</button><button type="button" data-curve-axis="y">Y</button><button type="button" data-curve-axis="z">Z</button></div></div>
     <div class="curve-actions"><button type="button" id="curve-mode-free" class="meta-mode-active">Draw curve</button><button type="button" id="curve-mode-line">Straight stroke</button><button type="button" id="curve-mode-erase">Erase stroke</button></div>
     <div class="field-hint">Drag on the head to draw. Orbit with the right mouse button or trackpad; scroll to zoom. Use the view presets or XYZ gimbal to align the camera.</div>
-    <div class="curve-settings"><label>Tube radius <input id="curve-radius" type="number" min="0.015" max="0.16" step="0.005" value="0.045"></label><label>Depth (Z) <input id="curve-depth" type="number" min="-0.7" max="0.7" step="0.01" value="0"></label></div>
+    <div class="curve-settings"><label>Clay width <input id="curve-radius" type="number" min="0.015" max="0.16" step="0.005" value="0.045"></label><label>Depth (Z) <input id="curve-depth" type="number" min="-0.7" max="0.7" step="0.01" value="0"></label></div>
     <div class="curve-stroke-list" id="curve-stroke-count">0 strokes · draw on the canvas</div>
     <div class="curve-buttons"><button type="button" id="curve-undo">Undo stroke</button><button type="button" id="curve-clear">Clear 2D</button></div><div class="curve-buttons"><button type="button" id="curve-undo-surface">Undo surface</button><button type="button" id="curve-clear-surface">Clear surface</button></div>
     <button type="button" class="primary" id="curve-build" style="width:100%">Build single Meta Mesh</button>
@@ -619,7 +619,7 @@ function initMetaCurve3D(){
  const resize=()=>{const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),aspect=w/h;curve3DRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));curve3DRenderer.setSize(w,h,false);curve3DOrthoCamera.left=-1.55*aspect;curve3DOrthoCamera.right=1.55*aspect;curve3DOrthoCamera.top=1.55;curve3DOrthoCamera.bottom=-1.55;curve3DOrthoCamera.updateProjectionMatrix();curve3DPerspectiveCamera.aspect=aspect;curve3DPerspectiveCamera.updateProjectionMatrix();curve3DRenderer.render(curve3DScene,curve3DCamera)};
  new ResizeObserver(resize).observe(host);resize();
  const tick=()=>{if(!curve3DInitialized)return;requestAnimationFrame(tick);curve3DControls.update();curve3DRenderer.render(curve3DScene,curve3DCamera)};curve3DInitialized=true;tick();
- canvas.addEventListener("pointerdown",event=>{if(!curve3DEggDrawMode)return;if(metaCurveMode==="erase"){const hit=curve3DRaycast(event);if(hit){let best=-1,dist=Infinity;metaCurve3DStrokes.forEach((s,i)=>s.points.forEach(p=>{const d=new THREE.Vector3(...p).distanceTo(hit.point);if(d<dist){dist=d;best=i}}));if(best>=0&&dist<.22){metaCurve3DStrokes.splice(best,1);rebuildCurve3DPreview();}}return;}const hit=curve3DRaycast(event);if(!hit)return;curve3DDrawing=true;curve3DControls.enabled=false;canvas.setPointerCapture(event.pointerId);curve3DCurrent={points:[hit.point.toArray()]};});
+ canvas.addEventListener("pointerdown",event=>{if(!curve3DEggDrawMode)return;if(metaCurveMode==="erase"){const hit=curve3DRaycast(event);if(hit){let best=-1,dist=Infinity;metaCurve3DStrokes.forEach((s,i)=>s.points.forEach(p=>{const d=new THREE.Vector3(...p).distanceTo(hit.point);if(d<dist){dist=d;best=i}}));if(best>=0&&dist<.22){metaCurve3DStrokes.splice(best,1);rebuildCurve3DPreview();}}return;}const hit=curve3DRaycast(event);if(!hit)return;curve3DDrawing=true;curve3DControls.enabled=false;canvas.setPointerCapture(event.pointerId);curve3DCurrent={points:[hit.point.toArray()],weight:THREE.MathUtils.clamp(Number($("curve-radius").value)||.045,.015,.16)};});
  canvas.addEventListener("pointermove",event=>{if(!curve3DDrawing||!curve3DCurrent)return;const hit=curve3DRaycast(event);if(!hit)return;const last=new THREE.Vector3(...curve3DCurrent.points.at(-1));if(last.distanceTo(hit.point)>.018){curve3DCurrent.points.push(hit.point.toArray());rebuildCurve3DPreview();}});
  const finish=event=>{if(!curve3DDrawing)return;curve3DDrawing=false;curve3DControls.enabled=true;if(curve3DCurrent?.points.length>1){if(metaCurveMode==="line")curve3DCurrent.points=[curve3DCurrent.points[0],curve3DCurrent.points.at(-1)];metaCurve3DStrokes.push(curve3DCurrent);}curve3DCurrent=null;rebuildCurve3DPreview();try{canvas.releasePointerCapture(event.pointerId)}catch(e){}};
  canvas.addEventListener("pointerup",finish);canvas.addEventListener("pointercancel",finish);
@@ -628,6 +628,19 @@ function initMetaCurve3D(){
 }
 function curve3DRaycast(event){const rect=$("meta-curve-canvas").getBoundingClientRect(),pointer=new THREE.Vector2((event.clientX-rect.left)/rect.width*2-1,-(event.clientY-rect.top)/rect.height*2+1),ray=new THREE.Raycaster();ray.setFromCamera(pointer,curve3DCamera);const hits=ray.intersectObject(curve3DHead,true);if(!hits.length)return null;const hit=hits[0],normal=hit.face?.normal?.clone()||new THREE.Vector3(0,0,1);normal.transformDirection(curve3DHead.matrixWorld).normalize();hit.surfacePoint=hit.point.clone();hit.surfaceNormal=normal;hit.point=hit.point.clone().addScaledVector(normal,.065);return hit;}
 function setCurve3DView(view){if(!curve3DInitialized)return;const distance=5,dirs={front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0],top:[0,1,0],bottom:[0,-1,0],x:[1,0,0],y:[0,1,0],z:[0,0,1],perspective:[1.6,1.25,2.8]},d=dirs[view]||dirs.front;if(view==="perspective"){curve3DCamera=curve3DPerspectiveCamera;curve3DControls.object=curve3DCamera;curve3DCamera.position.set(d[0]*3.4,d[1]*3.4,d[2]*3.4);}else{curve3DCamera=curve3DOrthoCamera;curve3DControls.object=curve3DCamera;curve3DCamera.position.set(d[0]*distance,d[1]*distance,d[2]*distance);}curve3DCamera.up.set(0,1,0);if(view==="top")curve3DCamera.up.set(0,0,-1);if(view==="bottom")curve3DCamera.up.set(0,0,1);curve3DCamera.lookAt(0,0,0);curve3DControls.target.set(0,0,0);curve3DControls.update();}
+function buildMetaCurveClayField(strokes,resolution=64,preview=false){
+ const domain=1.35,material=new THREE.MeshStandardMaterial({color:preview?0x35d8e8:0x91bfc0,roughness:preview?0.32:0.48,metalness:.03,transparent:preview,opacity:preview?0.68:1,depthWrite:!preview});
+ const field=new MarchingCubes(resolution,material,true,false);field.name=preview?"CLAY_STROKE_PREVIEW":"META_CURVE_CLAY_SURFACE";
+ strokes.forEach(stroke=>{
+  if(!stroke.points||stroke.points.length<2)return;
+  const weight=THREE.MathUtils.clamp(Number(stroke.weight)||.045,.015,.16);
+  const curve=new THREE.CatmullRomCurve3(stroke.points.map(point=>new THREE.Vector3(...point)),false,"centripetal");
+  const spacing=Math.max(.012,weight*.34),steps=Math.max(2,Math.ceil(curve.getLength()/spacing));
+  const samples=curve.getPoints(steps),strength=1.18*Math.pow(weight/.045,2);
+  samples.forEach(point=>field.addBall(THREE.MathUtils.clamp(.5+point.x/(2*domain),.015,.985),THREE.MathUtils.clamp(.5+point.y/(2*domain),.015,.985),THREE.MathUtils.clamp(.5+point.z/(2*domain),.015,.985),strength,12));
+ });
+ field.update();field.scale.setScalar(domain);field.geometry.computeVertexNormals();field.geometry.computeBoundingBox();field.geometry.computeBoundingSphere();return field;
+}
 function rebuildCurve3DPreview(){
  if(!curve3DInitialized)return;
  const old=curve3DScene.getObjectByName("CURVE_PREVIEW");
@@ -639,9 +652,9 @@ function rebuildCurve3DPreview(){
   const curve=new THREE.CatmullRomCurve3(points,false,"centripetal");
   const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(Math.max(12,stroke.points.length*4))),new THREE.LineBasicMaterial({color:0xe8ffff,depthTest:false,depthWrite:false}));
   line.renderOrder=30;group.add(line);
-  const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(12,stroke.points.length*4),.026,8,false),new THREE.MeshBasicMaterial({color:0x36d9ed,depthTest:false,depthWrite:false}));
-  tube.renderOrder=31;group.add(tube);
  });
+ const clayStrokes=[...metaCurve3DStrokes,...(curve3DCurrent?[curve3DCurrent]:[])];
+ if(clayStrokes.some(stroke=>stroke.points.length>1)){const clay=buildMetaCurveClayField(clayStrokes,48,true);clay.renderOrder=20;group.add(clay);}
  curve3DScene.add(group);drawMetaCurveCanvas();
 }
 function installMetaCurveDrawing(){initMetaCurve3D();$("curve-mode-free").addEventListener("click",()=>setMetaCurveMode("free"));$("curve-mode-line").addEventListener("click",()=>setMetaCurveMode("line"));$("curve-mode-erase").addEventListener("click",()=>setMetaCurveMode("erase"));$("curve-undo").addEventListener("click",()=>{metaCurve3DStrokes.pop();rebuildCurve3DPreview()});$("curve-clear").addEventListener("click",()=>{metaCurve3DStrokes.length=0;rebuildCurve3DPreview()});$("curve-undo-surface").addEventListener("click",()=>{$("curve-status").textContent="Use Undo stroke to remove a 3D curve."});$("curve-clear-surface").addEventListener("click",()=>{$("curve-clear").click()});$("curve-build").addEventListener("click",buildMetaCurveMesh);}
@@ -700,9 +713,10 @@ function buildAnchoredMetaCurveMesh(){
 
 function buildMetaCurveMesh(){
  if(metaCurve3DStrokes.length){
-  const positions=[],normals=[],uvs=[],indices=[];let offset=0;const material=new THREE.MeshStandardMaterial({color:0x91bfc0,roughness:.46,metalness:.06});
-  metaCurve3DStrokes.forEach(stroke=>{if(stroke.points.length<2)return;const curve=new THREE.CatmullRomCurve3(stroke.points.map(p=>new THREE.Vector3(...p)),false,"centripetal"),tube=new THREE.TubeGeometry(curve,Math.max(8,stroke.points.length*3),THREE.MathUtils.clamp(Number($("curve-radius").value)||.045,.008,.16),8,false),p=tube.getAttribute("position"),no=tube.getAttribute("normal"),uv=tube.getAttribute("uv"),idx=tube.index;for(let i=0;i<p.count;i++){positions.push(p.getX(i),p.getY(i),p.getZ(i));normals.push(no.getX(i),no.getY(i),no.getZ(i));uvs.push(uv.getX(i),uv.getY(i));}for(let i=0;i<idx.count;i++)indices.push(idx.getX(i)+offset);offset+=p.count;tube.dispose();});
-  if(!positions.length){$("curve-status").textContent="Draw at least one surface stroke.";return;}const geometry=new THREE.BufferGeometry();geometry.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute("normal",new THREE.Float32BufferAttribute(normals,3));geometry.setAttribute("uv",new THREE.Float32BufferAttribute(uvs,2));geometry.setIndex(indices);geometry.computeBoundingBox();geometry.computeBoundingSphere();const mesh=new THREE.Mesh(geometry,material);mesh.name="META_CURVE_"+String(++metaSerial).padStart(3,"0");mesh.userData.isMetaObject=true;mesh.userData.isMetaCurve=true;metaGroup.add(mesh);selectedMetaObject=mesh;transformControls.attach(mesh);$("meta-sculpt-mode").disabled=false;$("delete-primitive").disabled=false;$("export-glb").disabled=false;updateMeshStats(mesh);updateTextureTarget();$("curve-status").textContent="Built "+mesh.name+" from "+metaCurve3DStrokes.length+" 3D surface strokes.";return;
+  const field=buildMetaCurveClayField(metaCurve3DStrokes,72,false);
+  field.name="META_CURVE_CLAY_"+String(++metaSerial).padStart(3,"0");field.userData.isMetaObject=true;field.userData.isMetaCurve=true;field.userData.metaKind="meta-curve-clay";field.castShadow=true;field.receiveShadow=true;
+  if(!field.geometry.getAttribute("uv"))autoUnwrapMesh(field);
+  metaGroup.add(field);selectedMetaObject=field;transformControls.attach(field);$("meta-sculpt-mode").disabled=false;$("delete-primitive").disabled=false;$("export-glb").disabled=false;updateMeshStats(field);updateTextureTarget();$("curve-status").textContent="Built "+field.name+" as one fused clay surface from "+metaCurve3DStrokes.length+" editable strokes. Strokes remain available for rebuilding.";return;
  }
  if(metaCurveSurfaceStrokes.length){buildAnchoredMetaCurveMesh();return}
  if(!metaGroup||!metaCurveStrokes.length){$("curve-status").textContent="Draw at least one stroke or add a shape first.";return}
