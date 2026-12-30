@@ -49,6 +49,17 @@ Health check: `http://127.0.0.1:8001/health`
 
 Interactive API documentation: `http://127.0.0.1:8001/docs`
 
+## Browser-only procedural creature preview
+
+The GitHub Pages workshop can load the existing runtime Yōma geometry directly, without starting the Python API or configuring an AI key. The browser imports:
+
+- `../CREATURE_LIBRARY/runtime/yoma/YOMA_ROSTER.js` for canonical creature definitions.
+- `../CREATURE_LIBRARY/runtime/yoma/YOMA_GENERATOR.js` for the same procedural model builders used by the game.
+
+Choose an implemented Yōma from **Existing procedural creature** and select **Load runtime creature**. The Workshop displays a cloned instance of the cached procedural template in its Three.js turntable and can export that model as a binary GLB. The generator's cached template is not modified; geometry and materials are cloned for the authoring view.
+
+This path currently covers the 13 registered Yōma builders, including the two Talkers. It previews existing procedural creatures; it does not yet invent a new creature from a reference image or expose all procedural parameters as editable controls. The AI-assisted reference-to-skeleton workflow below remains separate and still requires the Python API.
+
 ## Creature Workshop (alpha)
 
 The root page is now a Substance Painter-inspired authoring workspace with a reference-image input, design brief, interactive Three.js rig turntable, generated bone list, a first-pass rig-derived surface proxy blockout, and rig JSON export.
