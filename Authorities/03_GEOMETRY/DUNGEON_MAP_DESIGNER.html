@@ -1471,8 +1471,7 @@ function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
   const types=new Set(["torch","candle","chest","pillar","oldHag","obelisk","bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","rustyKey","silverKey","bossKey"]);
   if(placementItems.filter(item=>item.type==="obelisk").length>1)throw new Error("Only one Obelisk may be placed on a floor.");
   const placements=new Map(),chestSettings=new Map(),walls=new Map(),seen=new Set();
-  const backdropItems=data.backdrops==null?[]:data.backdrops;
-  if(!Array.isArray(backdropItems))throw new Error("JSON sidecar backdrops must be an array.");
+  const backdropItems=Array.isArray(data.backdrops)?data.backdrops:[];
   const roomTypes=new Set(["bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","rustyKey","silverKey","bossKey"]);
   const centerTypes=new Set(["candle","chest","oldHag","obelisk",...roomTypes]);
   const edgeDirections=new Set(["N","E","S","W","north","east","south","west"]);
@@ -1565,7 +1564,7 @@ function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
     }
   }
   const backdropGeometry={village:{kind:"box",width:0.72,height:1.05,depth:0.62},mountains:{kind:"cone",radius:0.78,height:2.1,segments:5},forest:{kind:"cone",radius:0.38,height:1.8,segments:6},ruins:{kind:"box",width:0.65,height:1.35,depth:0.48},clutter:{kind:"dodecahedron",radius:0.42,detail:0}};
-  const backdrops=new Map();for(let i=0;i<backdropItems.length;i++){const item=backdropItems[i];if(!item||!Number.isInteger(item.x)||!Number.isInteger(item.z)||item.x<0||item.z<0||item.x>=mapWidth||item.z>=mapHeight||!Number.isFinite(item.height)||item.height< -20||item.height>50||!Number.isFinite(item.depth)||item.depth< -50||item.depth>50||!Object.prototype.hasOwnProperty.call(backdropGeometry,item.preset))throw new Error("Invalid backdrop paint record at entry "+i+".");const key=item.x+","+item.z;if(backdrops.has(key))throw new Error("Duplicate backdrop paint tile.");backdrops.set(key,{...item,geometry:backdropGeometry[item.preset]});}
+  const backdrops=new Map();for(let i=0;i<backdropItems.length;i++){const item=backdropItems[i];if(!item||!Number.isInteger(item.x)||!Number.isInteger(item.z)||item.x<0||item.z<0||item.x>=mapWidth||item.z>=mapHeight||!Number.isFinite(item.height)||item.height< -20||item.height>50||!Number.isFinite(item.depth)||item.depth< -50||item.depth>50)continue;const key=item.x+","+item.z;if(backdrops.has(key))continue;backdrops.set(key,{...item,geometry:backdropGeometry[item.preset]??null});}
   return {placements,chestSettings,walls,deceptions,backdrops,startPosition,transitions:new Map(transitionItems.map(t=>[t.id,t])),voidSettings,wallHeight};
 }
 
