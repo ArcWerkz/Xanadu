@@ -126,6 +126,36 @@ A gameplay event should identify what happened and relevant context; it should n
 - `getStatus()`
 - `shutdown()`
 
+## Sampled and Procedural SFX
+
+Sampled files and procedural synthesis are two providers behind the same SFX API. They do not create separate gameplay integrations.
+
+### Source precedence
+
+For every SFX cue request, the Audio Authority applies this order:
+
+1. If the manifest contains a sampled asset for the cue, attempt to load and play that asset.
+2. If no sampled asset is registered, or the registered asset fails to load/decode/play, attempt the procedural implementation registered for the same cue identifier.
+3. If neither provider can satisfy the cue, return an unsuccessful playback result without interrupting gameplay.
+
+A valid sampled asset always takes precedence over its procedural counterpart. Adding a real file to the manifest automatically replaces the procedural fallback for that cue; gameplay event names and routes do not need to change. A missing/empty manifest namespace is not an error and is a normal reason to use procedural audio.
+
+Procedural SFX are generated through the existing Web Audio context and SFX bus. They are short one-shots, do not create a second audio engine, and do not own gameplay state. The initial procedural library includes menu navigation/selection/confirmation/back/disabled feedback, a generic footfall, and generic attack, Burn application, ability, and hurt effects. These are functional placeholders intended for iteration, not final sound-design assets.
+
+### Front-end menu events
+
+The scene controller registers the following semantic routes to procedural-first menu cues:
+
+| Semantic event | Cue |
+|---|---|
+| `presentation.front-end.menu.navigated` | Menu navigation |
+| `presentation.front-end.menu.item.selected` | Menu selection |
+| `presentation.front-end.menu.confirmed` | Menu confirmation |
+| `presentation.front-end.menu.back` | Back/cancel |
+| `presentation.front-end.menu.item.disabled` | Disabled-item feedback |
+
+The UI should dispatch these events only at the corresponding accepted interaction boundary. In particular, navigation should play when the active item changes, confirmation when a valid action is activated, and disabled feedback only when the user attempts to activate an unavailable item. These routes are registered infrastructure; individual menu controls still need to call the router at their owning interaction points.
+
 ## Audio Event Router
 
 `AUDIO_EVENT_ROUTER.js` is the boundary between semantic game events and playback requests. It has no imports from CORE, combat, movement, player, map or other gameplay authorities, and it registers no global listeners. Gameplay integration, when separately authorized, must explicitly dispatch semantic event names.
