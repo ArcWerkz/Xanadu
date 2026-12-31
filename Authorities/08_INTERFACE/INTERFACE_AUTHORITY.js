@@ -9104,6 +9104,8 @@ function render() {
     renderPressTurns();
     const deathScreen = state.root.querySelector('[data-role="death-screen"]');
     if (deathScreen) deathScreen.hidden = !state.deathScreenVisible;
+    const resultReason = state.root.querySelector('[data-role="battle-result-reason"]');
+    if (resultReason) resultReason.textContent = state.battleResultReason || "The party was defeated.";
 }
 
 /* =========================================================
