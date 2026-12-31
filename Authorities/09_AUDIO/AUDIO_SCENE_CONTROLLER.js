@@ -38,6 +38,14 @@ const SCENES = Object.freeze({
     })
 });
 
+const UI_ROUTES = Object.freeze([
+    ["presentation.front-end.menu.navigated", { kind: "sfx", cue: "frontEnd.sfx.ui.menu.navigate" }],
+    ["presentation.front-end.menu.item.selected", { kind: "sfx", cue: "frontEnd.sfx.ui.menu.select" }],
+    ["presentation.front-end.menu.confirmed", { kind: "sfx", cue: "frontEnd.sfx.ui.menu.confirm" }],
+    ["presentation.front-end.menu.back", { kind: "sfx", cue: "frontEnd.sfx.ui.menu.back" }],
+    ["presentation.front-end.menu.item.disabled", { kind: "sfx", cue: "frontEnd.sfx.ui.menu.disabled" }]
+]);
+
 let initialized = false;
 let activeScene = null;
 let requestedScene = null;
@@ -48,6 +56,9 @@ function installRoutes() {
         if (!registerRoute(scene.event, scene.route)) {
             throw new Error("[XANADU] Could not register audio scene route: " + scene.event);
         }
+    }
+    for (const [event, route] of UI_ROUTES) {
+        if (!registerRoute(event, route)) throw new Error("[XANADU] Could not register audio UI route: " + event);
     }
 }
 
