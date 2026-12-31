@@ -4447,7 +4447,7 @@ function startCombatTargeting(command) {
 
 function startCombatCommandSelection(clientX, clientY) {
     if (state.battle?.getState?.()?.phase !== "active" ||
-        !["player", "dog", "hound", "soul_etcher_clone"].includes(state.activeCombatTurn?.kind) ||
+        !["dog", "hound", "soul_etcher_clone"].includes(state.activeCombatTurn?.kind) ||
         state.talkEncounter?.active || state.menuActive || !state.worldCanvas) return false;
 
     endCombatTargeting();
@@ -4979,10 +4979,8 @@ function renderTurnMenu() {
         menu.hidden = true;
         return;
     }
-    if (turn.kind === "player" && !commandSelection && !state.talkEncounter?.active) {
-        menu.hidden = true;
-        return;
-    }
+    // Player commands are presented before target selection. The menu is
+    // positioned against the Player card below, not against a hovered enemy.
 
     const card = [...state.root.querySelectorAll("[data-party-slot]")]
         .find(slot => slot.dataset.actorId === turn.actorId);
