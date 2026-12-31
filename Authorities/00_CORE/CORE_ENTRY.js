@@ -5753,6 +5753,26 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     return { damage, remainingHP, splash: [] };
 }
 
+function getCompanionAutomaticActionId(companion) {
+    const profileId = companion?.metadata?.profileId;
+    if (profileId === "inugami") {
+        const target = getLivingEnemies()[0];
+        return target && target.vitals.hp / (target.vitals.maxHp || target.vitals.hp || 1) <= 0.3 &&
+            (companion.abilities || []).includes("devour") ? "devour" : "gnash";
+    }
+    if (profileId === "raven") {
+        const enemies = getLivingEnemies();
+        if (enemies.length >= 2 && (companion.abilities || []).includes("needle_rain")) return "needle_rain";
+        if ((companion.abilities || []).includes("snipe")) return "snipe";
+    }
+    return "attack";
+}
+
+function getCompanionAutomaticActionName(companion) {
+    const id = getCompanionAutomaticActionId(companion);
+    return id.replace(/[_-]+/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
+}
+
 async function resolveCompanionSlot(companion) {
     const current = BATTLE_AUTHORITY.getParticipant(companion.id);
     if (!current || current.vitals?.hp <= 0) return;
@@ -6178,6 +6198,17 @@ function expireHoundFrenzyTurn() {
 async function executeSoulEtcherCloneAction(skillId, targetId = null) {
     const turn = companionTurnState;
     const clone = turn?.companions?.[turn.index];
+    const target = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
+    return TURN_AUTHORITY.runDeclaredAction(clone?.id, {
+        actionId: skillId,
+        actionName: skillId,
+        targetName: target?.name || null
+    }, () => executeSoulEtcherCloneActionInternal(skillId, targetId));
+}
+
+async function executeSoulEtcherCloneActionInternal(skillId, targetId = null) {
+    const turn = companionTurnState;
+    const clone = turn?.companions?.[turn.index];
     if (!TURN_AUTHORITY.isDogTurn() || !turn || turn.processing || !turn.awaitingCompanion ||
         !clone || clone.metadata?.soulEtcherClone !== true || clone.metadata?.soulEtcherStage !== "perfect_clone") {
         logCombat("Perfect Clone commands can only resolve during its active Companion turn.");
@@ -6237,6 +6268,15 @@ async function executeSoulEtcherCloneAction(skillId, targetId = null) {
 
 async function executeActiveCompanionGuard() {
     const turn = companionTurnState;
+    const companion = turn?.companions?.[turn.index];
+    return TURN_AUTHORITY.runDeclaredAction(companion?.id, {
+        actionId: "guard",
+        actionName: "Guard"
+    }, () => executeActiveCompanionGuardInternal());
+}
+
+async function executeActiveCompanionGuardInternal() {
+    const turn = companionTurnState;
     if (!TURN_AUTHORITY.isDogTurn() || !turn || turn.processing) return false;
     const companion = turn.companions[turn.index];
     if (!companion || companion.id === "dog" || !turn.awaitingCompanion) {
@@ -6264,6 +6304,15 @@ async function executeActiveCompanionGuard() {
 }
 
 async function executeHoundTurnAction(skillId, targetId = null) {
+    const target = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
+    return TURN_AUTHORITY.runDeclaredAction("hound", {
+        actionId: skillId,
+        actionName: skillId,
+        targetName: target?.name || null
+    }, () => executeHoundTurnActionInternal(skillId, targetId));
+}
+
+async function executeHoundTurnActionInternal(skillId, targetId = null) {
     const turn = companionTurnState;
     if (!TURN_AUTHORITY.isDogTurn() || !turn || turn.processing || !turn.awaitingCompanion ||
         turn.companions[turn.index]?.id !== "hound") {
@@ -6278,7 +6327,7 @@ async function executeHoundTurnAction(skillId, targetId = null) {
         logCombat("Hound cannot use " + skillId.toUpperCase() + " in its current form.");
         return false;
     }
-    if (skillId === "guard") return executeActiveCompanionGuard();
+    if (skillId === "guard") return executeActiveCompanionGuardInternal();
     if (skillId === "revert") {
         const threshold = Math.ceil(hound.maxHp * 0.5);
         if (!hound.humanForm || hound.hp < threshold) {
@@ -6342,10 +6391,16 @@ async function resolveActiveCompanionAction() {
         logCombat("No non-Dog companion is awaiting its normal action.");
         return false;
     }
-    if (!TURN_AUTHORITY.consumePressTurnAction("party", companion.id)) return false;
     turn.awaitingCompanion = false;
     try {
-        await resolveCompanionSlot(companion);
+        await TURN_AUTHORITY.runDeclaredAction(companion.id, {
+            actionId: getCompanionAutomaticActionId(companion),
+            actionName: getCompanionAutomaticActionName(companion)
+        }, async () => {
+            if (!TURN_AUTHORITY.consumePressTurnAction("party", companion.id)) return false;
+            await resolveCompanionSlot(companion);
+            return true;
+        });
     } catch (error) {
         logCombat(companion.name + " could not complete its automatic action: " + error.message);
     }
@@ -6360,6 +6415,13 @@ async function resolveActiveCompanionAction() {
 }
 
 async function executeDogBrace() {
+    return TURN_AUTHORITY.runDeclaredAction("dog", {
+        actionId: "brace",
+        actionName: "Brace"
+    }, () => executeDogBraceInternal());
+}
+
+async function executeDogBraceInternal() {
     const turn = companionTurnState;
     if (!TURN_AUTHORITY.isDogTurn() || !turn || !turn.awaitingDog || turn.companions[turn.index]?.id !== "dog") throw new Error("Brace can only be used during Dog's active Companion turn.");
     const dog = BATTLE_AUTHORITY.getParticipant("dog");
@@ -6385,6 +6447,15 @@ async function executeDogBrace() {
 }
 
 async function executeDogAction(skillId, options = {}) {
+    const target = options.targetId ? BATTLE_AUTHORITY.getParticipant(options.targetId) : null;
+    return TURN_AUTHORITY.runDeclaredAction("dog", {
+        actionId: skillId,
+        actionName: skillId,
+        targetName: target?.name || null
+    }, () => executeDogActionInternal(skillId, options));
+}
+
+async function executeDogActionInternal(skillId, options = {}) {
     const turn = companionTurnState;
     if (!TURN_AUTHORITY.isDogTurn() || !turn || !turn.awaitingDog || turn.dogActionsRemaining <= 0) {
         logCombat("Dog abilities can only resolve during Dog's active companion slot.");
