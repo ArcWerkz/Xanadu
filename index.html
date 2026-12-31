@@ -598,7 +598,9 @@
                 failed: false,
                 branchSelected: false,
                 sourceBranch: null,
-                sourceCommit: null
+                sourceCommit: null,
+                audioContext: null,
+                audioSourceCommit: null
             };
 
             const branchScreen = document.getElementById("branch-screen");
@@ -647,6 +649,32 @@
                         return;
                     }
 
+                    if (source.audioSourceAvailable === true) {
+                        const requiredAudioModules = [
+                            "AUDIO_AUTHORITY.js",
+                            "AUDIO_EVENT_ROUTER.js",
+                            "AUDIO_MANIFEST.js",
+                            "AUDIO_PROCEDURAL_SFX.js",
+                            "AUDIO_SCENE_CONTROLLER.js"
+                        ];
+                        const validAudioPath = name => typeof name === "string" &&
+                            name.length > 0 && !name.startsWith("/") &&
+                            !name.split("/").includes("..") && !name.includes("\\\\");
+                        if (!/^[a-f0-9]{40}$/i.test(String(source.audioSourceCommit || "")) ||
+                            typeof source.audioSourceRef !== "string" ||
+                            !Array.isArray(source.audioModuleFiles) ||
+                            source.audioModuleFiles.some(name => !validAudioPath(name) || !name.endsWith(".js")) ||
+                            !Array.isArray(source.audioAssetFiles) ||
+                            source.audioAssetFiles.some(name => !validAudioPath(name)) ||
+                            !requiredAudioModules.every(name => source.audioModuleFiles.includes(name))) {
+                            branchStatus.textContent = "The source index has an invalid or incomplete Audio inventory for " + ref + ".";
+                            return;
+                        }
+                    } else if (source.audioSourceAvailable !== false) {
+                        branchStatus.textContent = "The source index has no valid Audio availability declaration for " + ref + ".";
+                        return;
+                    }
+
                     branchStart.disabled = true;
                     branchSelect.disabled = true;
                     runtimeState.branchSelected = false;
@@ -654,6 +682,7 @@
                     runtimeState.sourceBranch = ref;
                     runtimeState.sourceCommit = source.commit;
                     runtimeState.mapSourceCommit = source.mapSourceCommit;
+                    runtimeState.audioSourceCommit = source.audioSourceAvailable === true ? source.audioSourceCommit : null;
 
                     try {
                         const entryUrl = new URL(
@@ -665,6 +694,11 @@
                         entryUrl.searchParams.set("mapSourceCommit", source.mapSourceCommit);
                         entryUrl.searchParams.set("xmapArchives", JSON.stringify(source.xmapArchives));
                         entryUrl.searchParams.set("legacyBmpMaps", JSON.stringify(source.legacyBmpMaps));
+                        entryUrl.searchParams.set("audioSourceRef", source.audioSourceRef || "");
+                        entryUrl.searchParams.set("audioSourceCommit", source.audioSourceCommit || "");
+                        entryUrl.searchParams.set("audioSourceAvailable", source.audioSourceAvailable === true ? "true" : "false");
+                        entryUrl.searchParams.set("audioModuleFiles", JSON.stringify(source.audioModuleFiles || []));
+                        entryUrl.searchParams.set("audioAssetFiles", JSON.stringify(source.audioAssetFiles || []));
 
                         branchStatus.textContent = "LOADING " + ref + " (" + source.commit.slice(0, 7) + ")";
                         await import(entryUrl.href);
@@ -739,7 +773,25 @@
                 }
             };
 
+            function primeAudioContextFromGesture() {
+                if (runtimeState.audioContext) return;
+                const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextConstructor) return;
+                try {
+                    runtimeState.audioContext = new AudioContextConstructor();
+                    if (runtimeState.audioContext.state === "suspended") {
+                        runtimeState.audioContext.resume().catch(error =>
+                            console.warn("[XANADU] Audio context could not be resumed from launch gesture.", error)
+                        );
+                    }
+                } catch (error) {
+                    console.warn("[XANADU] Audio context could not be created from launch gesture.", error);
+                    runtimeState.audioContext = null;
+                }
+            }
+
             branchStart.addEventListener("click", () => {
+                primeAudioContextFromGesture();
                 window.XANADU_BOOT.start(branchSelect.value);
             });
 
