@@ -8947,10 +8947,10 @@ function restoreExplorationAfterBattle() {
             context.dungeonBundle,
             context.floorIndex
         );
+        WORLD_AUTHORITY.setMovementLocked(false);
         activeBattleWorldContext = null;
         activeBattleRoomTileKeys = null;
         activeBattleRoomTiles = null;
-        WORLD_AUTHORITY.setMovementLocked(false);
 
         const materialTask = RENDERING_AUTHORITY.applyWorldMaterials();
         Promise.resolve(materialTask).catch(error => {
