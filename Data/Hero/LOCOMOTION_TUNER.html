@@ -328,6 +328,16 @@ input[type=checkbox]{accent-color:#2867a4}
  .preview-panes{flex:0 0 36%;min-height:180px}
  .timeline-editor{min-height:260px!important}
 }
+
+/* Parameter effectors live in their track-head rows, not the general controls panel. */
+.controls .group[id^="section-"],#internal-toggle{display:none!important}
+.controls .profile-strip{display:grid!important;position:static;height:auto;min-height:0;max-height:none;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:4px;padding:4px;background:#c8c8c8;border:1px solid #888;overflow:visible}
+.controls .profile-strip label{white-space:normal;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.controls .profile-strip input,.controls .profile-strip select{width:100%;max-width:100%}
+.track-child-row{display:grid!important;grid-template-columns:minmax(54px,1fr) 45px 65px 30px;gap:3px!important}
+.track-child-row input[type=range]{width:100%;min-width:0;height:10px;margin:0;padding:0}
+.track-child-row output{font:8px Consolas,monospace;color:#173f69;text-align:right}
+@media(max-width:1000px){.controls .profile-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -347,17 +357,7 @@ input[type=checkbox]{accent-color:#2867a4}
 </section>
 <section class="group timeline-editor" id="timeline-editor">
   <div class="section-head"><strong>Movement Tracks · Editing</strong><span class="tag">IMPULSE / PARAMETER EFFECTORS</span><span class="cache-state" id="cache-state">CACHE 0</span></div>
-  <div class="profile-strip">
-   <label>Cycle length <input id="cycle-length" type="number" min="1" max="16" step="1" value="2"> steps</label>
-   <label>Profile A <select id="profile-from"><option value="walk">Walk</option><option value="jog">Jog</option><option value="turn-left">Turn left</option><option value="turn-right">Turn right</option><option value="turn-back">Turn back</option><option value="idle">Idle</option></select></label>
-   <label>Profile B <select id="profile-to"><option value="walk">Walk</option><option value="jog" selected>Jog</option><option value="turn-left">Turn left</option><option value="turn-right">Turn right</option><option value="turn-back">Turn back</option><option value="idle">Idle</option></select></label>
-   <label>Fade start <input id="profile-start-step" type="number" min="0" max="16" step=".1" value="0"> step</label>
-   <label>Fade length <input id="profile-fade-steps" type="number" min=".1" max="16" step=".1" value="2"> steps</label>
-   <label>Curve <select id="profile-curve"><option value="bezier">Bezier / Smooth</option><option value="linear">Linear</option><option value="ease-in">Ease in</option><option value="ease-out">Ease out</option></select></label>
-   <label><input id="profile-auto" type="checkbox" checked> Timeline crossfade</label>
-   <label>Manual blend <input id="profile-mix" type="range" min="0" max="1" step=".01" value="0"></label><strong id="profile-mix-read">0%</strong>
-   <button id="confirm-profile">Confirm blend profile</button>
-  </div>
+
   <div class="timeline-workspace"><aside class="channel-sidebar" id="channel-sidebar" aria-label="Impulse and parameter lists"></aside><div class="timeline-tracks" id="timeline-tracks"></div></div>
   <div class="timeline-actions"><span class="hint">Edit keyframes and preview-only procedural attachments on the selected tracks.</span><span class="status" id="status" role="status">Ready. Expand an impulse or parameter to edit its effectors.</span></div>
  </section>
@@ -371,6 +371,17 @@ input[type=checkbox]{accent-color:#2867a4}
    <div class="button-row"><button id="walk-btn">Walk</button><button id="jog-btn">Jog</button><button id="stop-btn" class="primary">Stop</button></div>
    <div class="two"><label class="hint">Walk cycle<select id="walk-cycle"><option value="natural">Natural walk</option><option value="brisk">Brisk walk</option><option value="cautious">Cautious / quiet</option></select></label><label class="hint">Jog cycle<select id="jog-cycle"><option value="natural">Natural jog</option><option value="heavy">Heavy jog</option><option value="urgent">Urgent run-up</option></select></label></div>
    <label class="hint">Motion blend<select id="blend"><option value="balanced">Balanced</option><option value="loose">Loose / unrestrained</option><option value="controlled">Controlled / damped</option></select></label>
+   <div class="profile-strip">
+    <label>Cycle length <input id="cycle-length" type="number" min="1" max="16" step="1" value="2"> steps</label>
+    <label>Profile A <select id="profile-from"><option value="walk">Walk</option><option value="jog">Jog</option><option value="turn-left">Turn left</option><option value="turn-right">Turn right</option><option value="turn-back">Turn back</option><option value="idle">Idle</option></select></label>
+    <label>Profile B <select id="profile-to"><option value="walk">Walk</option><option value="jog" selected>Jog</option><option value="turn-left">Turn left</option><option value="turn-right">Turn right</option><option value="turn-back">Turn back</option><option value="idle">Idle</option></select></label>
+    <label>Fade start <input id="profile-start-step" type="number" min="0" max="16" step=".1" value="0"> step</label>
+    <label>Fade length <input id="profile-fade-steps" type="number" min=".1" max="16" step=".1" value="2"> steps</label>
+    <label>Curve <select id="profile-curve"><option value="bezier">Bezier / Smooth</option><option value="linear">Linear</option><option value="ease-in">Ease in</option><option value="ease-out">Ease out</option></select></label>
+    <label><input id="profile-auto" type="checkbox" checked> Timeline crossfade</label>
+    <label>Manual blend <input id="profile-mix" type="range" min="0" max="1" step=".01" value="0"></label><strong id="profile-mix-read">0%</strong>
+    <button id="confirm-profile">Confirm blend profile</button>
+   </div>
   </div>
  </details>
  <details class="group" id="modifier-authoring" open>
@@ -728,7 +739,18 @@ function renderTracks(){
    const childRow=document.createElement('div');childRow.className='track-list-row track-child-row';childRow.dataset.trackId=child.id;
    const childName=document.createElement('strong');childName.textContent=child.label;
    const childType=document.createElement('small');childType.textContent='EFFECTOR';
-   childRow.append(childName,childType);childRow.onclick=()=>{sidebar.querySelectorAll('.track-list-row').forEach(x=>x.classList.remove('selected'));childRow.classList.add('selected')};sidebar.append(childRow);
+   childRow.append(childName,childType);
+   if(meta==='PARAMETER'){
+    const source=document.querySelector('[data-param="'+child.section+'.'+child.key+'"]');
+    if(source){
+     const slider=document.createElement('input');slider.type='range';slider.min=source.min;slider.max=source.max;slider.step=source.step;slider.value=params[child.section][child.key];slider.title=child.label;
+     const output=document.createElement('output');output.textContent=(+slider.value).toFixed(2);
+     slider.oninput=()=>{params[child.section][child.key]=+slider.value;output.textContent=(+slider.value).toFixed(2);source.value=slider.value;source.parentElement.querySelector('output').value=output.textContent;evaluateRuntimeCache()};
+     childRow.append(slider,output);
+    }
+   }
+   childRow.onclick=e=>{if(e.target===childRow||e.target===childName||e.target===childType){sidebar.querySelectorAll('.track-list-row').forEach(x=>x.classList.remove('selected'));childRow.classList.add('selected')}};
+   sidebar.append(childRow);
    host.append(addLane([{track:child}],{track:child,impulse:meta==='IMPULSE'?label.toLowerCase():null,kind:'parameter'}));
   });
  };
