@@ -93,6 +93,42 @@
 .body-part-effects{background:#101214}.body-part-lanes{background:#101214}
 .body-part-effects .effect-control{padding-left:25px}.body-part-lanes .effect-lane-only{height:38px}
 @media(max-width:560px){.body-part-head{grid-template-columns:12px minmax(0,1fr) 48px;padding-left:7px}}
+
+/* Compact application chrome: AE6 hierarchy with Windows-era density. */
+header{height:42px;padding:0 9px;background:#17191a;gap:10px}
+header .brand{display:flex;align-items:center;gap:12px;white-space:nowrap}
+header .brand span{font:9px ui-monospace,monospace;color:var(--muted)}
+.app-toolbar{display:flex;gap:4px;align-items:center}
+.app-toolbar button,.mini-tools button{padding:3px 7px;font-size:10px;border-radius:2px}
+main{height:calc(100vh - 42px);min-height:650px;padding:6px;gap:6px;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:minmax(300px,44%) minmax(300px,1fr)}
+.preview-panel{grid-column:1;grid-row:1}.controls{grid-column:2;grid-row:1 / span 2;gap:5px;padding:0;overflow:auto}.timeline-editor{grid-column:1;grid-row:2}
+.preview-head,.section-head{padding:5px 7px}.preview-panes{grid-template-columns:minmax(0,1.6fr) minmax(210px,1fr)}
+.preview-pane-head{height:26px;padding:3px 6px}.mini-tools{display:flex;gap:4px;align-items:center}.mini-tools label{font-size:9px}
+.preview-pane canvas{min-height:180px}.readout{padding:4px 7px;gap:5px 12px}
+.group-body{padding:6px 7px;gap:6px}.group{margin:0}.controls .section-head{padding:5px 7px}
+button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-columns:minmax(78px,1fr) minmax(75px,1.5fr) 35px}
+.modifier-card{padding:5px;font-size:10px}.modifier-card small{font-size:8px}
+.timeline-editor{display:flex;flex-direction:column;min-height:0}.timeline-editor>.section-head{height:27px;flex:none}
+.transport-strip{height:42px;min-height:42px;display:flex;align-items:center;gap:8px;padding:4px 7px}
+.transport-strip label{font-size:9px}.transport-strip input,.transport-strip select{padding:2px 4px}
+.profile-strip{height:120px;min-height:120px;max-height:120px;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,1fr);align-items:center;gap:4px 8px;padding:6px 8px;border-top:1px solid #292d30;border-bottom:1px solid var(--line);background:#171a1c;overflow:hidden}
+.profile-strip label{display:flex;align-items:center;gap:5px;min-width:0;font-size:9px;color:var(--muted)}
+.profile-strip select,.profile-strip input{max-width:100%;min-width:0;padding:3px 4px;font-size:10px}
+.profile-strip button{font-size:9px;padding:4px 6px}.profile-strip #profile-mix{width:85px}
+.timeline-workspace{grid-template-columns:230px minmax(0,1fr);flex:1;min-height:0;overflow:auto}
+.channel-sidebar{width:230px;min-width:230px}.timeline-tracks{min-width:0;overflow:auto}
+.timeline-actions{padding:4px 6px;gap:4px}.timeline-actions button{padding:3px 6px}
+.track-section-label,.track-section-spacer{height:25px;padding:5px 7px;background:#242729;border-bottom:1px solid #414547;color:#c9b98f;font:9px ui-monospace,monospace;letter-spacing:.08em}
+.track-list-row{height:34px;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 7px;border-bottom:1px solid #292d30;background:#151819;cursor:pointer}
+.track-list-row strong{font-size:10px;font-weight:600}.track-list-row small{font:8px ui-monospace,monospace;color:var(--muted)}
+.track-list-row.selected{background:#28251e;border-left:2px solid var(--gold);padding-left:5px}
+.modifier-track-lane{height:34px;position:relative;border-bottom:1px solid #292d30;background-color:#111416;background-image:linear-gradient(to right,rgba(255,255,255,.07) 1px,transparent 1px);background-size:calc(100% / var(--steps,2)) 100%;cursor:crosshair}
+.modifier-track-lane.drag-over{background-color:#28251e;outline:1px dashed var(--gold);outline-offset:-2px}
+.attached-modifier{position:absolute;top:7px;transform:translateX(-50%);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 5px!important;border:1px solid #8a744c!important;background:#30291e!important;color:#f1d7a4!important;font:9px ui-monospace,monospace;z-index:5}
+.modifier-instance{padding:5px;gap:4px}
+@media(max-width:900px){main{height:auto;min-height:0;grid-template-columns:1fr;grid-template-rows:minmax(420px,58vh) minmax(420px,auto) auto;overflow:visible}.preview-panel{grid-column:1;grid-row:1;min-height:420px}.timeline-editor{grid-column:1;grid-row:2;min-height:420px}.controls{grid-column:1;grid-row:3}.profile-strip{height:auto;min-height:120px;max-height:none}.app-toolbar{overflow:auto}}
+@media(max-width:560px){.profile-strip{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,auto)}.preview-panes{grid-template-columns:minmax(0,1.4fr) minmax(150px,1fr)}.timeline-workspace{grid-template-columns:190px minmax(180px,1fr)}.channel-sidebar{width:190px;min-width:190px}}
+
 </style>
 </head>
 <body>
@@ -262,7 +298,7 @@ import { LOCOMOTION_MODIFIER_DEFINITIONS } from '../../Authorities/02_SPATIAL/LO
 const $=id=>document.getElementById(id);
 const defaults={gait:{cadence:1.65,stride:.72,alternation:1,armSwing:.68},impact:{force:.65,compression:.58,recoil:.72,damping:.48},sway:{hip:.34,shoulder:.24,twist:.28,headPitch:.22},stabilize:{pitch:.78,roll:.82,damping:.24,lag:.3},turn:{pelvisLead:.28,torsoFollow:.48,headTrail:.48,settle:.28},idle:{breath:.16,balance:.12}};
 let params=structuredClone(defaults),mode='idle',cyclePhase=0,turnTarget=0,heading=0,turnVelocity=0,elapsed=0,last=performance.now(),analogX=0,analogY=0;
-const modifierDefinitions=structuredClone(LOCOMOTION_MODIFIER_DEFINITIONS);const previewStacks={walk:[],jog:[]};let activePreviewCycle='walk';
+const modifierDefinitions=structuredClone(LOCOMOTION_MODIFIER_DEFINITIONS);const previewStacks={walk:[],jog:[]};let activePreviewCycle='walk';const modifierAttachments=[];let attachmentSerial=0;
 const cycleMods={natural:{cadence:1,stride:1,impact:1},brisk:{cadence:1.25,stride:.92,impact:.86},cautious:{cadence:.78,stride:.65,impact:.52},heavy:{cadence:.92,stride:1.12,impact:1.35},urgent:{cadence:1.4,stride:1.18,impact:1.18}};
 const canvas=$('viewport'),gameCanvas=$('game-viewport');
 function makeRenderer(target){const r=new THREE.WebGLRenderer({canvas:target,antialias:true,alpha:false});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.outputColorSpace=THREE.SRGBColorSpace;return r}
@@ -309,7 +345,7 @@ window.addEventListener('pagehide',()=>gameWorld.shutdown(),{once:true});
 $('dummy-enabled').onchange=e=>{$('dummy-pane').classList.toggle('off',!e.target.checked);resize()};
 $('game-enabled').onchange=e=>{$('game-pane').classList.toggle('off',!e.target.checked);resize()};
 function setStatus(s){$('status').textContent=s}
-function effective(){const cycle=mode==='jog'?'jog':'walk',preset=cycleMods[cycle==='jog'?$('jog-cycle').value:$('walk-cycle').value]||cycleMods.natural,result={cadence:runtimeParams.gait.cadence*preset.cadence,stride:runtimeParams.gait.stride*preset.stride,impact:runtimeParams.impact.force*preset.impact,sway:1,stabilize:1,walkJog:cycle==='jog'?1:0};for(const instance of previewStacks[cycle]||[]){const def=modifierDefinitions[instance.id];if(!def)continue;const weight=Math.max(0,Math.min(1,instance.influence));for(const key of ['cadence','stride','impact','sway','stabilize']){const target=def.controls[key]??1;result[key]*=1+(target-1)*weight}}return result}
+function effective(){const cycle=mode==='jog'?'jog':'walk',preset=cycleMods[cycle==='jog'?$('jog-cycle').value:$('walk-cycle').value]||cycleMods.natural,result={cadence:runtimeParams.gait.cadence*preset.cadence,stride:runtimeParams.gait.stride*preset.stride,impact:runtimeParams.impact.force*preset.impact,sway:1,stabilize:1,walkJog:cycle==='jog'?1:0};for(const a of modifierAttachments){const def=modifierDefinitions[a.modifierId];if(!def||a.impulse!==mode||timelineStep<a.startStep||timelineStep>a.endStep)continue;const span=Math.max(.001,a.endStep-a.startStep),edge=Math.min(1,(timelineStep-a.startStep)/span,(a.endStep-timelineStep)/span),weight=Math.max(0,Math.min(1,a.influence*Math.max(.05,edge*4+.05)));for(const key of ['cadence','stride','impact','sway','stabilize']){const target=def.controls[key]??1;result[key]*=1+(target-1)*weight}}return result}
 function setMode(next,preserveProfile=false){mode=next;currentImpulse=next==='walk'?'walk':next==='jog'?'jog':'idle';cyclePhase=0;timelineStep=0;$('timeline-step').value='0';$('timeline-scrub').value='0';syncPlayheadVisual();if(!preserveProfile&&(next==='walk'||next==='jog')){$('profile-from').value=next;$('profile-to').value=next;$('profile-auto').checked=false;$('profile-mix').value=0}timelinePlaying=next!=='idle';$('timeline-play').textContent=timelinePlaying?'Pause cycle':'Play cycle';$('mode-label').textContent=next.toUpperCase()+' · STATIC TRACK';$('state-read').textContent=next.toUpperCase();$('transport-state').textContent=next==='idle'?'STOPPED':'PLAYING';$('walk-btn').classList.toggle('active',next==='walk');$('jog-btn').classList.toggle('active',next==='jog');setStatus(next==='idle'?'Playback stopped. Scrubbing and profile preview remain available.':(next==='walk'?'Walking cycle started on the static track.':'Jog cycle started on the static track.'))}
 $('walk-btn').onclick=()=>setMode('walk');$('jog-btn').onclick=()=>setMode('jog');$('stop-btn').onclick=()=>{setMode('idle');turnTarget=0;};
 function turn(direction){currentImpulse=Math.abs(direction)>=Math.PI*.9?'turn-back':direction<0?'turn-left':'turn-right';$('profile-from').value=currentImpulse;$('profile-to').value=currentImpulse;$('profile-auto').checked=false;$('profile-mix').value=0;turnTarget+=direction;setStatus(direction<0?'Left-turn impulse applied.':direction>0?'Right-turn impulse applied.':'Back-turn impulse applied.')}
@@ -454,49 +490,16 @@ const bodyPartGroups=[
 const expandedBodyParts=new Set();
 function renderTracks(){
  const sidebar=$('channel-sidebar'),host=$('timeline-tracks');sidebar.innerHTML='';host.innerHTML='';
- for(const impulse of Object.keys(impulseNames)){
-  const expanded=expandedChannels.has(impulse),channel=document.createElement('section');channel.className='channel';
-  const head=document.createElement('button');head.className='channel-head';head.type='button';
-  const count=tracks.filter(t=>t.effects[impulse].markers.length).length;
-  head.innerHTML='<span>'+(expanded?'▾':'▸')+'</span><strong>'+impulseNames[impulse]+'</strong><small>'+count+' timed</small>';
-  head.onclick=()=>{expandedChannels.has(impulse)?expandedChannels.delete(impulse):expandedChannels.add(impulse);renderTracks()};
-  const effects=document.createElement('div');effects.className='channel-effects';effects.style.display=expanded?'block':'none';
-  const laneGroup=document.createElement('div');laneGroup.className='channel-lanes';laneGroup.style.display=expanded?'block':'none';
-  const ruler=document.createElement('div');ruler.className='channel-ruler-label';ruler.textContent=impulseNames[impulse]+' · EFFECT TIMING';laneGroup.append(ruler);
-  for(const part of bodyPartGroups){
-   const partTracks=tracks.filter(t=>part.keys.includes(t.key));if(!partTracks.length)continue;
-   const partKey=impulse+':'+part.id,partOpen=expandedBodyParts.has(partKey);
-   const partHead=document.createElement('button');partHead.type='button';partHead.className='body-part-head';
-   partHead.innerHTML='<span>'+(partOpen?'▾':'▸')+'</span><strong>'+part.label+'</strong><small>'+partTracks.length+' effects</small>';
-   partHead.onclick=()=>{expandedBodyParts.has(partKey)?expandedBodyParts.delete(partKey):expandedBodyParts.add(partKey);renderTracks()};
-   effects.append(partHead);
-   const controls=document.createElement('div');controls.className='body-part-effects';controls.style.display=partOpen?'block':'none';
-   const lanes=document.createElement('div');lanes.className='body-part-lanes';lanes.style.display=partOpen?'block':'none';
-   for(const t of partTracks){
-    const effect=t.effects[impulse],row=document.createElement('div');row.className='effect-control';
-    const label=document.createElement('label');label.textContent=t.label;
-    const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max=String(Math.max(1.5,t.value*2));slider.step='.01';slider.value=effect.value;slider.setAttribute('aria-label',part.label+' '+t.label);
-    const read=document.createElement('output');read.textContent=Number(effect.value).toFixed(2);
-    slider.oninput=()=>{effect.value=Number(slider.value);read.textContent=effect.value.toFixed(2);activeRuntimeCache=compileRuntimeCache();evaluateRuntimeCache()};
-    slider.onchange=()=>activateCache('effect value changed');
-    const global=document.createElement('label');global.className='global-toggle';const check=document.createElement('input');check.type='checkbox';check.checked=effect.global;check.setAttribute('aria-label','Apply '+t.label+' across the whole animation');
-    check.onchange=()=>{effect.global=check.checked;if(check.checked)effect.markers=[];activateCache('effect scope changed');renderTracks()};
-    global.append(check,document.createTextNode('Global'));row.append(label,slider,read,global);controls.append(row);
-    const lane=document.createElement('div');lane.className='effect-lane-only';lane.style.setProperty('--steps',cycleLength());
-    lane.title=t.label+' · click to place start/stop glyphs';
-    const ph=document.createElement('span');ph.className='lane-playhead';ph.style.left=(timelineStep/cycleLength()*100)+'%';lane.append(ph);
-    lane.onclick=e=>{if(e.target.closest('.effect-glyph'))return;const r=lane.getBoundingClientRect(),v=Math.round(Math.max(0,Math.min(cycleLength(),(e.clientX-r.left)/r.width*cycleLength()))*100)/100;effect.global=false;if(effect.markers.length>=2)effect.markers=[];effect.markers.push(v);activateCache('effect timing placed');renderTracks()};
-    effect.markers.forEach((step,index)=>{const g=document.createElement('button');g.type='button';g.className='effect-glyph';g.textContent='◆';g.title=(index?'Stop':'Start')+' · '+t.label+' · step '+step.toFixed(2);g.setAttribute('aria-label',(index?'Stop':'Start')+' '+t.label+' at step '+step.toFixed(2));g.style.left=(step/cycleLength()*100)+'%';
-     g.onpointerdown=e=>{e.stopPropagation();e.preventDefault();g.setPointerCapture(e.pointerId);const move=ev=>{const r=lane.getBoundingClientRect(),v=Math.round(Math.max(0,Math.min(cycleLength(),(ev.clientX-r.left)/r.width*cycleLength()))*100)/100;effect.markers[index]=v;g.style.left=(v/cycleLength()*100)+'%';timelineStep=v;$('timeline-step').value=v.toFixed(2);$('timeline-scrub').value=v;syncPlayheadVisual()};
-      const up=()=>{g.removeEventListener('pointermove',move);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);effect.markers.sort((a,b)=>a-b);activateCache('effect glyph moved');renderTracks()};
-      g.addEventListener('pointermove',move);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)};
-     lane.append(g)});
-    lanes.append(lane);
-   }
-   effects.append(controls);laneGroup.append(lanes);
-  }
-  channel.append(head,effects);sidebar.append(channel);host.append(laneGroup);
- }
+ const section=(name)=>{const l=document.createElement('div');l.className='track-section-label';l.textContent=name;sidebar.append(l);const spacer=document.createElement('div');spacer.className='track-section-spacer';spacer.textContent='TIMELINE / '+name;host.append(spacer)};
+ const track=(label,id,kind,impulse,partId)=>{const row=document.createElement('div');row.className='track-list-row';row.innerHTML='<strong>'+label+'</strong><small>'+(kind==='impulse'?'IMPULSE':'BODY')+'</small>';row.onclick=()=>{currentImpulse=impulse||currentImpulse;document.querySelectorAll('.track-list-row').forEach(x=>x.classList.remove('selected'));row.classList.add('selected')};sidebar.append(row);
+ const lane=document.createElement('div');lane.className='modifier-track-lane';lane.style.setProperty('--steps',cycleLength());lane.dataset.trackId=id;const ph=document.createElement('span');ph.className='lane-playhead';ph.style.left=(timelineStep/cycleLength()*100)+'%';lane.append(ph);
+ modifierAttachments.filter(x=>x.trackId===id).forEach(x=>{const chip=document.createElement('button');chip.className='attached-modifier';chip.textContent='◆ '+(modifierDefinitions[x.modifierId]?.label||x.modifierId);chip.style.left=(x.startStep/cycleLength()*100)+'%';chip.title='Remove attached preview effect';chip.onclick=e=>{e.stopPropagation();modifierAttachments.splice(modifierAttachments.indexOf(x),1);renderTracks();renderModifierStack();evaluateRuntimeCache()};lane.append(chip)});
+ lane.ondragover=e=>{if(e.dataTransfer.types.includes('text/x-xanadu-modifier')){e.preventDefault();lane.classList.add('drag-over')}};
+ lane.ondragleave=()=>lane.classList.remove('drag-over');
+ lane.ondrop=e=>{e.preventDefault();lane.classList.remove('drag-over');const modifierId=e.dataTransfer.getData('text/x-xanadu-modifier');if(!modifierDefinitions[modifierId])return;const rect=lane.getBoundingClientRect(),step=Math.max(0,Math.min(cycleLength(),(e.clientX-rect.left)/rect.width*cycleLength()));modifierAttachments.push({id:'preview-effect-'+(++attachmentSerial),modifierId,trackId:id,trackKind:kind,impulse:impulse||currentImpulse,partId:partId||null,startStep:Math.round(step*100)/100,endStep:cycleLength(),influence:1});renderTracks();renderModifierStack();evaluateRuntimeCache();setStatus(modifierDefinitions[modifierId].label+' attached to '+label+' at step '+step.toFixed(2)+' (preview only).')};
+ lane.onclick=e=>{if(e.target.closest('.attached-modifier'))return;const rect=lane.getBoundingClientRect();timelineStep=Math.max(0,Math.min(cycleLength(),(e.clientX-rect.left)/rect.width*cycleLength()));$('timeline-step').value=timelineStep.toFixed(2);$('timeline-scrub').value=timelineStep;evaluateRuntimeCache();syncPlayheadVisual()};host.append(lane)};
+ section('IMPULSES');for(const [key,label] of Object.entries(impulseNames))track(label,'impulse:'+key,'impulse',key,null);
+ section('ANATOMY');for(const part of bodyPartGroups)track(part.label,'anatomy:'+part.id,'anatomy',null,part.id);
  syncPlayheadVisual();
 }
 $('timeline-play').onclick=()=>{timelinePlaying=!timelinePlaying;if(timelinePlaying&&mode==='idle'&&['walk','jog'].includes($('profile-from').value))setMode($('profile-from').value,true);$('timeline-play').textContent=timelinePlaying?'Pause cycle':'Play cycle'};
@@ -552,7 +555,9 @@ $('file-input').onchange=async e=>{
  }catch(err){setStatus('Could not load movement data: '+err.message)}
  pendingLoadSection=null;e.target.value='';
 };
-function renderModifierStack(){const host=$('modifier-stack');host.innerHTML='';$('modifier-cycle-label').textContent=activePreviewCycle.toUpperCase();$('walk-drop').classList.toggle('active',activePreviewCycle==='walk');$('jog-drop').classList.toggle('active',activePreviewCycle==='jog');const stack=previewStacks[activePreviewCycle];if(!stack.length){const empty=document.createElement('div');empty.className='modifier-empty';empty.textContent='Drop a modifier here, or drag one from the library.';host.append(empty);return}stack.forEach((instance,index)=>{const def=modifierDefinitions[instance.id];if(!def)return;const card=document.createElement('div');card.className='modifier-instance';const head=document.createElement('div');head.className='modifier-instance-head';const title=document.createElement('strong');title.textContent=def.label;const remove=document.createElement('button');remove.textContent='Remove';remove.onclick=()=>{stack.splice(index,1);renderModifierStack()};head.append(title,remove);card.append(head);const description=document.createElement('div');description.className='hint';description.textContent=def.description||'Movement modifier';card.append(description);for(const key of ['cadence','stride','impact','sway','stabilize']){const field=document.createElement('div');field.className='field';const label=document.createElement('label');label.textContent=key[0].toUpperCase()+key.slice(1);const slider=document.createElement('input');slider.type='range';slider.min='.25';slider.max='1.75';slider.step='.01';slider.value=def.controls[key]??1;const output=document.createElement('output');output.textContent=(+slider.value).toFixed(2)+'×';slider.oninput=()=>{def.controls[key]=+slider.value;output.textContent=(+slider.value).toFixed(2)+'×'};field.append(label,slider,output);card.append(field)}for(const key of ['fadeInSeconds','fadeOutSeconds']){const field=document.createElement('div');field.className='field';const label=document.createElement('label');label.textContent=key==='fadeInSeconds'?'Blend in':'Blend out';const input=document.createElement('input');input.type='range';input.min='0';input.max='2';input.step='.05';input.value=def[key]??.35;const output=document.createElement('output');output.textContent=(+input.value).toFixed(2)+'s';input.oninput=()=>{def[key]=+input.value;output.textContent=(+input.value).toFixed(2)+'s'};field.append(label,input,output);card.append(field)}const field=document.createElement('div');field.className='field';const label=document.createElement('label');label.textContent='Influence';const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='1';slider.step='.01';slider.value=instance.influence;const output=document.createElement('output');output.textContent=Math.round(instance.influence*100)+'%';slider.oninput=()=>{instance.influence=+slider.value;output.textContent=Math.round(instance.influence*100)+'%'};field.append(label,slider,output);card.append(field);host.append(card)})}function addModifier(id,cycle=activePreviewCycle){if(!modifierDefinitions[id])return;const stack=previewStacks[cycle],existing=stack.find(x=>x.id===id);if(existing)existing.influence=Math.min(1,existing.influence+.1);else stack.push({id,influence:1});activePreviewCycle=cycle;setMode(cycle);renderModifierStack();setStatus(modifierDefinitions[id].label+' added to '+cycle+' preview stack.')}document.querySelectorAll('[data-modifier]').forEach(card=>{card.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/x-xanadu-modifier',card.dataset.modifier);e.dataTransfer.effectAllowed='copy'});card.addEventListener('click',()=>addModifier(card.dataset.modifier))});['walk','jog'].forEach(cycle=>{const zone=$(cycle+'-drop');zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('drag-over')});zone.addEventListener('dragleave',()=>zone.classList.remove('drag-over'));zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('drag-over');const id=e.dataTransfer.getData('text/x-xanadu-modifier');if(id)addModifier(id,cycle)});zone.addEventListener('click',()=>{activePreviewCycle=cycle;setMode(cycle);renderModifierStack();setStatus(cycle.toUpperCase()+' selected for modifier preview.')})});$('clear-modifiers').onclick=()=>{previewStacks[activePreviewCycle]=[];renderModifierStack();setStatus(activePreviewCycle.toUpperCase()+' preview stack cleared.')};$('save-modifiers').onclick=()=>download({schema:'xanadu.locomotion.modifiers',version:1,createdAt:new Date().toISOString(),definitions:modifierDefinitions},'hero-locomotion-modifiers.json');renderModifierStack();$('blend').onchange=()=>{const v=$('blend').value;if(v==='loose'){params.stabilize.damping=.48;params.stabilize.pitch=.42;params.stabilize.roll=.4}else if(v==='controlled'){params.stabilize.damping=.12;params.stabilize.pitch=1.05;params.stabilize.roll=1.08}else{params.stabilize.damping=.24;params.stabilize.pitch=.78;params.stabilize.roll=.82}document.querySelectorAll('[data-param^="stabilize."]').forEach(i=>{const k=i.dataset.param.split('.')[1];i.value=params.stabilize[k];i.parentElement.querySelector('output').value=params.stabilize[k].toFixed(2)})};
+function renderModifierStack(){const host=$('modifier-stack');host.innerHTML='';if(!modifierAttachments.length){const empty=document.createElement('div');empty.className='modifier-empty';empty.textContent='No effects attached to timeline tracks.';host.append(empty);return}modifierAttachments.forEach(a=>{const def=modifierDefinitions[a.modifierId];if(!def)return;const card=document.createElement('div');card.className='modifier-instance';const head=document.createElement('div');head.className='modifier-instance-head';const title=document.createElement('strong');title.textContent=def.label+' · '+a.impulse;const remove=document.createElement('button');remove.textContent='Detach';remove.onclick=()=>{modifierAttachments.splice(modifierAttachments.indexOf(a),1);renderTracks();renderModifierStack();evaluateRuntimeCache()};head.append(title,remove);card.append(head);const field=document.createElement('div');field.className='field';const label=document.createElement('label');label.textContent='Influence';const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max='1';slider.step='.01';slider.value=a.influence;const output=document.createElement('output');output.textContent=Math.round(a.influence*100)+'%';slider.oninput=()=>{a.influence=+slider.value;output.textContent=Math.round(a.influence*100)+'%';evaluateRuntimeCache()};field.append(label,slider,output);card.append(field);host.append(card)})}
+document.querySelectorAll('[data-modifier]').forEach(card=>{card.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/x-xanadu-modifier',card.dataset.modifier);e.dataTransfer.effectAllowed='copy'});card.addEventListener('click',()=>setStatus('Drag '+modifierDefinitions[card.dataset.modifier]?.label+' onto a timeline track to attach it.'))});
+renderModifierStack();$('blend').onchange=()=>{const v=$('blend').value;if(v==='loose'){params.stabilize.damping=.48;params.stabilize.pitch=.42;params.stabilize.roll=.4}else if(v==='controlled'){params.stabilize.damping=.12;params.stabilize.pitch=1.05;params.stabilize.roll=1.08}else{params.stabilize.damping=.24;params.stabilize.pitch=.78;params.stabilize.roll=.82}document.querySelectorAll('[data-param^="stabilize."]').forEach(i=>{const k=i.dataset.param.split('.')[1];i.value=params.stabilize[k];i.parentElement.querySelector('output').value=params.stabilize[k].toFixed(2)})};
 </script>
 </body>
 </html>
