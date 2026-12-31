@@ -156,13 +156,20 @@ function createPlayerCombatAuthority(dependencies = {}) {
                 };
             }
 
-            // Reserve the Party icon as the Player action begins, before
-            // hit, miss, dodge, or other action outcomes are resolved.
-            if (!state.turnAuthority.consumePressTurnAction("party", "player")) {
-                throw new Error("Turn Authority did not accept the Player action's Press Turn.");
-            }
-
-            const resolution = await state.resolveAction(action);
+            // Declaration is a first-class stage. Reserve the Press Turn only
+            // after the announcement has been presented and execution begins.
+            const execute = async () => {
+                if (!state.turnAuthority.consumePressTurnAction("party", "player")) {
+                    throw new Error("Turn Authority did not accept the Player action's Press Turn.");
+                }
+                return state.resolveAction(action);
+            };
+            const resolution = typeof state.turnAuthority.runDeclaredAction === "function"
+                ? await state.turnAuthority.runDeclaredAction("player", {
+                    actionId: action.actionId,
+                    actionName: action.actionName || action.name || action.actionId
+                }, execute)
+                : await execute();
 
             const resolutionValidation =
                 validateResolutionResult(resolution);
@@ -177,6 +184,7 @@ function createPlayerCombatAuthority(dependencies = {}) {
                 resolution.status !== RESOLUTION_STATUSES.RESOLVED
             ) {
                 state.turnAuthority.refundPressTurnAction("party", "player");
+                state.turnAuthority.setActionStage?.("action_selection");
                 return {
                     success: false,
                     status: resolution.status,
@@ -248,6 +256,7 @@ function createPlayerCombatAuthority(dependencies = {}) {
 
         } catch (error) {
             state.turnAuthority?.refundPressTurnAction?.("party", "player");
+            if (state.turnAuthority?.isBattleActive?.() !== false) state.turnAuthority?.setActionStage?.("action_selection");
             setError(error);
             publish();
 
