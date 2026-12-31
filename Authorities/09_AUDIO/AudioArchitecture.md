@@ -60,6 +60,7 @@ Assets/Audio/
   Map/
     Music/
     SFX/
+      Interactions/
     Ambience/
   Death/
     Music/
@@ -255,3 +256,26 @@ All long-form scene beds, including tracks historically called music, are stored
 The runtime signatures are playAmbience(key, options = {}) and stopAmbience(options = {}). playAmbience resolves the cue, applies its manifest profile, loops according to the cue loop flag, and stores the profile with active playback so stopAmbience() uses the cue's fade-out setting. playMusic/stopMusic remain available for future foreground music, but current scene beds do not use that channel.
 
 Current scene ambience cues: FrontEnd, Map, Mob, Stalker, Boss, Victory, and both Death/Run Results variants. This profile mechanism does not change the sampled/procedural SFX fallback contract.
+
+
+## World interaction SFX — initial implementation
+
+World/environment-owned interaction sounds are organized under `Assets/Audio/Map/SFX/Interactions/`. Player-owned sounds remain under Player, even when the Player triggers the interaction.
+
+The Audio Event Catalogue defines these committed events:
+
+| Semantic event | Meaning | Procedural fallback |
+|---|---|---|
+| `world.door.unlocked` | A valid key or world action unlocks a door | Short metallic latch/key turn |
+| `world.door.opened` | A door opens, including a hidden/sealed door released by a world action | Low wooden/stone creak and movement |
+| `world.door.damaged` | A door becomes damaged and impassable | Sharp impact/crack |
+| `world.chest.opened` | A chest is depleted/opened after a successful outcome | Chest latch and lid movement |
+| `world.chest.destroyed` | A chest is destroyed | Impact and debris |
+| `world.structure.false-wall.destroyed` | A false wall is removed | Heavy masonry break |
+| `world.candle.extinguished` | A lit candle is extinguished | Short wick/gust |
+
+CORE subscribes to World Authority's committed persistence operations and dispatches the matching semantic event. It does not dispatch on button presses, failed interactions, restore operations, or repeated state reads. World Authority remains the sole owner of object state; audio dispatch is fire-and-forget and cannot gate the state change.
+
+The Map interaction cue namespaces are reserved in the manifest. They currently have no sampled `src`, so the matching procedural one-shots are used. When a sample is supplied, add its path to the matching manifest cue and pinned asset inventory; sampled playback automatically takes precedence without changing the event ID or World integration.
+
+Unlock and open are intentionally separate events. A keyed door can therefore produce a brief latch sound followed by the opening sound. A successful chest reward/mimic outcome emits the chest-open cue; failed outcomes do not. Hidden doors released by candle links use the same door-open event as ordinary doors.
