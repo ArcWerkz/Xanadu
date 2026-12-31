@@ -3,18 +3,19 @@
 import { AUDIO_MANIFEST } from "./AUDIO_MANIFEST.js";
 import { playProceduralSFX } from "./AUDIO_PROCEDURAL_SFX.js";
 
-const DEFAULT_VOLUME = Object.freeze({ master: 1, music: 0.7, sfx: 0.8, ambience: 0.65 });
+const DEFAULT_VOLUME = Object.freeze({ master: 1, battle: 0.7, world: 0.7, sfx: 0.8 });
 const buffers = new Map();
 const pendingLoads = new Map();
 const volumes = { ...DEFAULT_VOLUME };
 
 let audioContext = null;
 let masterGain = null;
-let musicGain = null;
+let battleGain = null;
+let worldGain = null;
 let sfxGain = null;
-let ambienceGain = null;
 let musicPlayback = null;
 let ambiencePlayback = null;
+let muted = false;
 let initialized = false;
 
 function getAudioContextConstructor() {
@@ -30,10 +31,10 @@ function clamp(value, fallback = 0) {
 function applyVolumes() {
     if (!initialized) return;
     const now = audioContext.currentTime;
-    masterGain.gain.setTargetAtTime(volumes.master, now, 0.025);
-    musicGain.gain.setTargetAtTime(volumes.music, now, 0.025);
+    masterGain.gain.setTargetAtTime(muted ? 0 : volumes.master, now, 0.025);
+    battleGain.gain.setTargetAtTime(volumes.battle, now, 0.025);
+    worldGain.gain.setTargetAtTime(volumes.world, now, 0.025);
     sfxGain.gain.setTargetAtTime(volumes.sfx, now, 0.025);
-    ambienceGain.gain.setTargetAtTime(volumes.ambience, now, 0.025);
 }
 
 export async function initializeFromGesture(suppliedContext = null) {
@@ -51,12 +52,12 @@ export async function initializeFromGesture(suppliedContext = null) {
     try {
         audioContext = adoptedContext || new Constructor();
         masterGain = audioContext.createGain();
-        musicGain = audioContext.createGain();
+        battleGain = audioContext.createGain();
+        worldGain = audioContext.createGain();
         sfxGain = audioContext.createGain();
-        ambienceGain = audioContext.createGain();
-        musicGain.connect(masterGain);
+        battleGain.connect(masterGain);
+        worldGain.connect(masterGain);
         sfxGain.connect(masterGain);
-        ambienceGain.connect(masterGain);
         masterGain.connect(audioContext.destination);
         initialized = true;
         applyVolumes();
@@ -164,7 +165,10 @@ async function startLoop(kind, key, options = {}) {
         source.loop = entry.loop !== false;
         gain.gain.setValueAtTime(0, audioContext.currentTime);
         source.connect(gain);
-        gain.connect(slot === "music" ? musicGain : ambienceGain);
+        const categoryGain = String(key).toLowerCase().startsWith("battle.")
+            ? battleGain
+            : worldGain;
+        gain.connect(categoryGain);
         source.start();
 
         const fadeSeconds = Math.max(0, Number(options.fadeSeconds ?? 0.8) || 0);
@@ -232,11 +236,18 @@ export function setVolume(bus, value) {
     return true;
 }
 
+export function setMuted(value) {
+    muted = Boolean(value);
+    applyVolumes();
+    return true;
+}
+
 export function getStatus() {
     return Object.freeze({
         available: Boolean(getAudioContextConstructor()),
         initialized,
         state: audioContext?.state || "uninitialized",
+        muted,
         musicKey: musicPlayback?.key || null,
         ambienceKey: ambiencePlayback?.key || null,
         volumes: Object.freeze({ ...volumes }),
@@ -251,9 +262,9 @@ export function shutdown() {
     const context = audioContext;
     audioContext = null;
     masterGain = null;
-    musicGain = null;
+    battleGain = null;
+    worldGain = null;
     sfxGain = null;
-    ambienceGain = null;
     musicPlayback = null;
     ambiencePlayback = null;
     buffers.clear();
@@ -273,6 +284,7 @@ export const AUDIO_AUTHORITY = Object.freeze({
     stopAmbience,
     playSFX,
     setVolume,
+    setMuted,
     getStatus,
     shutdown
 });
