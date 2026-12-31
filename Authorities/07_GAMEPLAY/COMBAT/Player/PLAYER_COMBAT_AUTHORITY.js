@@ -171,6 +171,19 @@ function createPlayerCombatAuthority(dependencies = {}) {
                 }, execute)
                 : await execute();
 
+            if (!resolution && state.turnAuthority.isBattleActive?.() === false) {
+                return {
+                    success: true,
+                    status: RESOLUTION_STATUSES.RESOLVED,
+                    turnAdvanced: true,
+                    battleEnded: true,
+                    resolution: null
+                };
+            }
+            if (!resolution) {
+                throw new Error("Player action declaration was interrupted before execution.");
+            }
+
             const resolutionValidation =
                 validateResolutionResult(resolution);
 
