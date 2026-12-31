@@ -8656,6 +8656,11 @@ function handleClick(event) {
         return;
     }
 
+    const menuSelectionButton = target.closest(".xan-main-menu button:not([data-menu-action])");
+    if (menuSelectionButton && state.root.contains(menuSelectionButton) && !menuSelectionButton.disabled) {
+        dispatchMenuAudio("presentation.front-end.menu.item.selected");
+    }
+
     const menuButton = target.closest("[data-menu-action]");
     if (menuButton && state.root.contains(menuButton)) {
         const action = menuButton.dataset.menuAction;
