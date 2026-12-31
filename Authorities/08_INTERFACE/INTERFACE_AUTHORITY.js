@@ -1190,6 +1190,7 @@ function createStyles() {
             border: 1px solid var(--xan-border);
             background: rgba(12, 11, 9, .48);
         }
+        .xan-audio-controls{display:flex;flex-direction:column;gap:12px}.xan-audio-row{display:grid;grid-template-columns:82px minmax(70px,1fr) 42px;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(120,105,82,.2);color:#d6c9ae;font:10px monospace;letter-spacing:1px}.xan-audio-row input[type="range"]{width:100%;accent-color:#c29a54;cursor:pointer}.xan-audio-value{color:#d6ad58;text-align:right;font:10px monospace}.xan-audio-mute{align-self:flex-start;min-width:112px;padding:8px 12px;color:#b8aa91;background:#211f1a;border:1px solid #494238;font:10px monospace;letter-spacing:1px;cursor:pointer}.xan-audio-mute[aria-pressed="true"],.xan-audio-mute:hover{color:#fff0c9;border-color:#c29a54;background:#29251e}.xan-audio-unavailable{color:#a99b83;font:11px/1.5 monospace}
 
         @media (max-width: 600px) {
             .xan-options-tabs { gap: 4px; }
@@ -1722,7 +1723,8 @@ function createStyles() {
 
         .xan-logbook-glyph{position:absolute;z-index:30;top:8px;left:48px;width:34px;height:32px;display:grid;place-items:center;padding:0;color:#d6ad58;background:rgba(8,8,7,.92);border:1px solid #494238;cursor:pointer;pointer-events:auto}.xan-logbook-glyph svg{width:23px;height:23px;display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
         .xan-logbook-glyph:hover,.xan-logbook-glyph[aria-expanded="true"]{color:#fff0c9;border-color:#c29a54;background:#29251e}
-        .xan-diagnostics-fps{position:absolute;z-index:30;top:8px;left:86px;padding:8px 9px;background:rgba(8,8,7,.92);border:1px solid #494238;color:#d6ad58;font:10px monospace;pointer-events:none}
+        .xan-audio-glyph{position:absolute;z-index:30;top:8px;left:88px;width:34px;height:32px;display:grid;place-items:center;padding:0;color:#d6ad58;background:rgba(8,8,7,.92);border:1px solid #494238;cursor:pointer;pointer-events:auto}.xan-audio-glyph svg{width:23px;height:23px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.xan-audio-glyph:hover,.xan-audio-glyph[aria-expanded="true"]{color:#fff0c9;border-color:#c29a54;background:#29251e}
+        .xan-diagnostics-fps{position:absolute;z-index:30;top:8px;left:128px;padding:8px 9px;background:rgba(8,8,7,.92);border:1px solid #494238;color:#d6ad58;font:10px monospace;pointer-events:none}
         .xan-logbook{position:absolute;z-index:29;top:56px;left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 28px));height:min(560px,calc(100% - 90px));display:flex;flex-direction:column;background:rgba(17,16,14,.98);border:1px solid #8c7045;box-shadow:0 12px 38px rgba(0,0,0,.72);pointer-events:auto}
         .xan-logbook[hidden]{display:none!important}.xan-logbook-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;color:#d6ad58;border-bottom:1px solid #494238;letter-spacing:3px;font:12px monospace}
         .xan-logbook-close{background:none;border:0;color:#d6ad58;font-size:23px;cursor:pointer}.xan-logbook-tabs,.xan-logbook-subtabs{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid #39342b;flex-wrap:wrap}
@@ -3417,6 +3419,7 @@ function createInterface(mount) {
             </section>
         </section>
         <button class="xan-logbook-glyph" type="button" data-logbook-toggle aria-label="Open Log Book" title="Log Book" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C9.5 4.8 6.3 4.5 2.8 5.6v13c3.5-1.1 6.7-.8 9.2.6 2.5-1.4 5.7-1.7 9.2-.6v-13c-3.5-1.1-6.7-.8-9.2.6Z"/><path d="M12 6.2v13M5.5 8.6c1.7-.3 3.3-.2 4.8.4M18.5 8.6c-1.7-.3-3.3-.2-4.8.4M5.5 12c1.7-.3 3.3-.2 4.8.4M18.5 12c-1.7-.3-3.3-.2-4.8.4"/></svg></button>
+        <button class="xan-audio-glyph" type="button" data-audio-toggle aria-label="Open Audio Options" title="Audio Options" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.2 20.2c-2.4-1.5-3.5-3.5-3.3-6.1.1-1.7.9-2.7 1.8-3.8 1.1-1.3 1.6-2.5 1.1-4.1-.6-2-2.4-3.2-4.5-3.2-3.1 0-5.7 2.1-6.7 5.1-.5 1.4-.4 3.1-.8 4.2-.4 1.1-1.1 1.7-2.2 2.1-1.1.4-1.8 1.2-1.8 2.3 0 1.3 1 2.2 2.4 2.2h2.1c1.6 0 2.7-.8 3.2-2.2l1-2.7c.3-.8.8-1.2 1.4-1.2"/><path d="M11.1 7.1c1.2-.8 2.8-.4 3.2.8.4 1.1-.2 2.1-1.2 2.7-.8.5-1.2 1.1-1.3 2"/></svg></button>
         <section class="xan-logbook" data-role="logbook" aria-label="Log Book" hidden>
             <header class="xan-logbook-head"><span>FIELD RECORDS</span><button class="xan-logbook-close" type="button" data-logbook-close aria-label="Close Log Book">×</button></header>
             <nav class="xan-logbook-tabs" aria-label="Log categories">
@@ -7406,7 +7409,38 @@ function renderOptions(panel) {
     const title = options.find(([id]) => id === activeTab)?.[1] || "OPTIONS";
     content.appendChild(element("h3", "xan-section-title", title));
 
-    if (activeTab === "AUDIO" || activeTab === "VISUAL") {
+    if (activeTab === "AUDIO") {
+        const audio = window.XANADU_AUDIO_AUTHORITY;
+        const status = audio?.getStatus?.() || null;
+        if (!audio) {
+            content.appendChild(element("p", "xan-audio-unavailable", "AUDIO AUTHORITY UNAVAILABLE. GAMEPLAY WILL CONTINUE WITHOUT AUDIO."));
+        } else {
+            const controls = element("div", "xan-audio-controls");
+            for (const [bus, label] of [["master", "MASTER"], ["battle", "BATTLE"], ["world", "WORLD"], ["sfx", "SFX"]]) {
+                const row = element("label", "xan-audio-row");
+                row.appendChild(element("span", "", label));
+                const slider = element("input", "");
+                slider.type = "range";
+                slider.min = "0";
+                slider.max = "100";
+                slider.step = "1";
+                slider.value = String(Math.round((status?.volumes?.[bus] ?? ({master:1,battle:0.7,world:0.7,sfx:0.8})[bus]) * 100));
+                slider.dataset.audioVolume = bus;
+                slider.setAttribute("aria-label", label + " volume");
+                row.appendChild(slider);
+                const value = element("output", "xan-audio-value", slider.value + "%");
+                value.dataset.audioVolumeValue = bus;
+                row.appendChild(value);
+                controls.appendChild(row);
+            }
+            const mute = element("button", "xan-audio-mute", status?.muted ? "MUTED" : "MUTE");
+            mute.type = "button";
+            mute.dataset.audioMute = "true";
+            mute.setAttribute("aria-pressed", String(Boolean(status?.muted)));
+            controls.appendChild(mute);
+            content.appendChild(controls);
+        }
+    } else if (activeTab === "VISUAL") {
         content.appendChild(element("p", "xan-help-text", "TBD"));
     } else if (activeTab === "CONTROLS") {
         const rows = [
@@ -8526,6 +8560,27 @@ function handleClick(event) {
     }
     const logBookToggle = target.closest("[data-logbook-toggle]");
     if (logBookToggle && state.root.contains(logBookToggle)) { state.logBookOpen = !state.logBookOpen; renderLogBook(); return; }
+    const audioToggle = target.closest("[data-audio-toggle]");
+    if (audioToggle && state.root.contains(audioToggle)) {
+        state.logBookOpen = false;
+        state.activeService = "OPTIONS";
+        state.optionsSubmenu = "AUDIO";
+        state.serviceTrayOpen = true;
+        renderPanel();
+        audioToggle.setAttribute("aria-expanded", "true");
+        return;
+    }
+    const audioMute = target.closest("[data-audio-mute]");
+    if (audioMute && state.root.contains(audioMute)) {
+        const audio = window.XANADU_AUDIO_AUTHORITY;
+        if (audio?.setMuted) {
+            const muted = !Boolean(audio.getStatus?.()?.muted);
+            audio.setMuted(muted);
+            audioMute.textContent = muted ? "MUTED" : "MUTE";
+            audioMute.setAttribute("aria-pressed", String(muted));
+        }
+        return;
+    }
     if (target.closest("[data-logbook-close]") && state.root.contains(target.closest("[data-logbook-close]"))) { state.logBookOpen = false; renderLogBook(); return; }
     const logBookTab = target.closest("[data-logbook-tab]");
     if (logBookTab && state.root.contains(logBookTab)) { state.logBookTab = logBookTab.dataset.logbookTab; renderLogBook(); if (state.logBookTab === "UI/UX") loadUiuxLogs().catch(error => console.warn("[XANADU] UI/UX log could not be loaded.", error)); return; }
@@ -8944,6 +8999,16 @@ function handleFusionDrop(event) {
 function handleInput(event) {
     const target = event.target;
 
+    if (target instanceof HTMLInputElement && target.matches("[data-audio-volume]")) {
+        const audio = window.XANADU_AUDIO_AUTHORITY;
+        const bus = target.dataset.audioVolume;
+        const value = Math.max(0, Math.min(1, Number(target.value) / 100));
+        if (audio?.setVolume && audio.setVolume(bus, value)) {
+            const output = target.parentElement?.querySelector("[data-audio-volume-value]");
+            if (output) output.textContent = Math.round(value * 100) + "%";
+        }
+        return;
+    }
     if (target instanceof HTMLInputElement && target.matches("[data-message-speed]")) { state.messageSpeed = Math.max(0.5, Math.min(2, Number(target.value) || 1)); const label=target.parentElement?.querySelector("span"); if(label) label.textContent="MESSAGE SPEED "+state.messageSpeed.toFixed(1)+"× "; for(const row of state.root.querySelectorAll(".xan-logbook-entry")) row.style.animationDuration=(350/state.messageSpeed)+"ms"; return; }
     if (target instanceof HTMLInputElement && target.matches("[data-minimap-opacity]")) {
         state.minimapOpacity = Math.max(0.25, Math.min(1, Number(target.value) / 100));
