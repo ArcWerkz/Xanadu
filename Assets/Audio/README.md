@@ -28,6 +28,10 @@ Player-owned sounds stay under `Player/SFX/` even when triggered in Battle or on
 
 These folders are organizational only. They do not imply separate audio engines or require every category to be populated immediately.
 
+## Sampled and procedural SFX
+
+A committed sampled file is the preferred source for a cue. When the manifest has no sample for that cue, or the sample cannot be loaded, the Audio Authority uses the matching procedural one-shot if one exists. Adding a real file and registering it in the manifest automatically takes precedence over the procedural fallback. Procedural effects are generated at runtime and do not need placeholder files in these folders.
+
 ## Event and playback conventions
 
 - Footsteps are one-shots synchronized to actual footfall/contact events, not arbitrary timers.
