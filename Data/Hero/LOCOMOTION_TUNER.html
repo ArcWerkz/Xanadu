@@ -47,6 +47,7 @@
 .timeline-actions{display:flex;gap:6px;flex-wrap:wrap;padding:8px;border-top:1px solid var(--line)}
 .timeline-actions button{font-size:10px}
 .cache-state{margin-left:auto;color:var(--gold);font:10px ui-monospace,monospace}
+.group[id^="section-"]{display:none}.show-internals .group[id^="section-"]{display:block}.internal-toggle{width:100%;text-align:left;color:var(--gold)}
 @media(max-width:900px){.preview-panes{min-height:520px}.preview-pane canvas{min-height:230px}}
 @media(max-width:560px){.preview-panes{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.preview-panes{min-height:680px}.track-head{grid-template-columns:18px minmax(80px,1fr) 58px 75px}.impulse-row{grid-template-columns:70px minmax(0,1fr) 40px}}
 </style>
@@ -173,6 +174,7 @@
   </div>
  </section>
 
+ <button id="internal-toggle" class="internal-toggle">＋ Show internal movement parameters</button>
  <section class="group" id="pose-editor">
   <div class="section-head"><strong>Pose & camera recorder</strong><span class="tag">BODY DRIVES CAMERA</span></div>
   <div class="group-body">
@@ -246,6 +248,7 @@ let posePaused=false,poseOverrideEnabled=false,manualPose={},poseKeys=[],cameraS
 const jointMap=()=>({head,neck,torso,pelvis,leftShoulder:arms[0].shoulder,leftElbow:arms[0].elbow,rightShoulder:arms[1].shoulder,rightElbow:arms[1].elbow,leftHip:legs[0].hip,leftKnee:legs[0].knee,leftFoot:legs[0].foot,rightHip:legs[1].hip,rightKnee:legs[1].knee,rightFoot:legs[1].foot});
 function selectedJoint(){return jointMap()[$('pose-joint').value]||head}
 
+$('internal-toggle').onclick=()=>{const shown=document.body.classList.toggle('show-internals');$('internal-toggle').textContent=shown?'− Hide internal movement parameters':'＋ Show internal movement parameters'};
 const poseRaycaster=new THREE.Raycaster(),posePointer=new THREE.Vector2(),poseHandleMeshes=[],limbVisuals=[];
 for(const [name,obj] of Object.entries(jointMap())){const h=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),new THREE.MeshBasicMaterial({color:0xd8b777,transparent:true,opacity:.72,depthTest:true}));h.position.set(0,0,0);h.userData.jointName=name;obj.add(h);poseHandleMeshes.push(h)}
 for(const [name,group] of [['leftArm',arms[0].shoulder],['rightArm',arms[1].shoulder],['leftLeg',legs[0].hip],['rightLeg',legs[1].hip]]){const mats=[];group.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();if(o.material.emissive){o.material.emissive.set(0x000000);o.material.emissiveIntensity=0}mats.push(o.material)}});limbVisuals.push({name,mats})}
