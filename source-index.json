@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-31T17:31:59.127Z",
+  "generatedAt": "2026-12-31T17:32:15.917Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -139,7 +139,7 @@
       "audioAssetFiles": []
     },
     "Performance/garbage-collection": {
-      "commit": "79de71cc4fb90dd26624f362711a7db6fa55d7aa",
+      "commit": "6f4f2540ac11a3af647c040d4177706b2e9d9beb",
       "mapSourceRef": "Designer/map-suite",
       "mapSourceCommit": "c9e1a0c916371bdd0d255a861f1a7787396320bd",
       "mapSourceAvailable": true,
@@ -159,7 +159,14 @@
         "AUDIO_PROCEDURAL_SFX.js",
         "AUDIO_SCENE_CONTROLLER.js"
       ],
-      "audioAssetFiles": []
+      "audioAssetFiles": [
+        "Battle/Stalker/Music/true form.wav",
+        "Battle/Victory/fate of the novice.wav",
+        "Death/Music/bitter winds.wav",
+        "Death/Music/path to obscurity.wav",
+        "FrontEnd/Music/plight of the nomad.wav",
+        "Map/Music/the lurking beast.wav"
+      ]
     },
     "archive/pre-map-reset-2026-12-30": {
       "commit": "111e87e8025773e16423cec745bbcfdb12e72be0",
