@@ -12,7 +12,6 @@ let audioContext = null;
 let masterGain = null;
 let battleGain = null;
 let worldGain = null;
-let sfxGain = null;
 let musicPlayback = null;
 let ambiencePlayback = null;
 let muted = false;
@@ -34,7 +33,6 @@ function applyVolumes() {
     masterGain.gain.setTargetAtTime(muted ? 0 : volumes.master, now, 0.025);
     battleGain.gain.setTargetAtTime(volumes.battle, now, 0.025);
     worldGain.gain.setTargetAtTime(volumes.world, now, 0.025);
-    sfxGain.gain.setTargetAtTime(volumes.sfx, now, 0.025);
 }
 
 export async function initializeFromGesture(suppliedContext = null) {
@@ -54,10 +52,8 @@ export async function initializeFromGesture(suppliedContext = null) {
         masterGain = audioContext.createGain();
         battleGain = audioContext.createGain();
         worldGain = audioContext.createGain();
-        sfxGain = audioContext.createGain();
         battleGain.connect(masterGain);
         worldGain.connect(masterGain);
-        sfxGain.connect(masterGain);
         masterGain.connect(audioContext.destination);
         initialized = true;
         applyVolumes();
@@ -211,9 +207,12 @@ export async function playSFX(key, options = {}) {
             source.buffer = buffer;
             const rate = Number(options.playbackRate ?? 1);
             source.playbackRate.value = Number.isFinite(rate) ? Math.max(0.5, Math.min(2, rate)) : 1;
-            gain.gain.value = clamp(options.volume, 1);
+            gain.gain.value = clamp(options.volume, 1) * volumes.sfx;
             source.connect(gain);
-            gain.connect(sfxGain);
+            const categoryGain = String(key).toLowerCase().startsWith("battle.")
+                ? battleGain
+                : worldGain;
+            gain.connect(categoryGain);
             source.onended = () => {
                 try { source.disconnect(); gain.disconnect(); } catch {}
             };
@@ -226,7 +225,13 @@ export async function playSFX(key, options = {}) {
 
     // A committed sample always takes precedence. Procedural synthesis is used
     // only when no sample is registered or the registered sample cannot load.
-    return playProceduralSFX(audioContext, sfxGain, key, options);
+    const categoryGain = String(key).toLowerCase().startsWith("battle.")
+        ? battleGain
+        : worldGain;
+    return playProceduralSFX(audioContext, categoryGain, key, {
+        ...options,
+        volume: clamp(options.volume, 1) * volumes.sfx
+    });
 }
 
 export function setVolume(bus, value) {
@@ -264,7 +269,6 @@ export function shutdown() {
     masterGain = null;
     battleGain = null;
     worldGain = null;
-    sfxGain = null;
     musicPlayback = null;
     ambiencePlayback = null;
     buffers.clear();
