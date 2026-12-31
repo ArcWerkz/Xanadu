@@ -213,6 +213,21 @@ main.authoring-collapsed{grid-template-columns:116px 116px 26px minmax(0,1fr)}
 .workspace-subdock{min-width:0;min-height:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
 .workspace-subdock>.workspace-panel{min-width:0;min-height:0}
 @media(max-width:650px){.workspace-grid-resize{display:none!important}.workspace-panel-head{opacity:.8}.workspace-primary.center{min-width:0}}
+
+/* Editor Rack returns to the header as a four-tool tab strip. */
+header{flex-wrap:wrap;align-items:center}
+#editor-header-dock{order:3;flex:1 0 100%;min-width:0;display:flex;flex-direction:column;gap:0;border-top:1px solid #293b49;background:#0d151e}
+#editor-header-dock[hidden]{display:none}
+.editor-header-tabs{display:flex;align-items:stretch;gap:3px;padding:4px 8px 0;border-bottom:1px solid #344454}
+.editor-header-tab{border:0;border-bottom:2px solid transparent;border-radius:4px 4px 0 0;background:transparent;color:#91a0b2;padding:7px 14px;font-size:10px;font-weight:750;cursor:pointer}
+.editor-header-tab.active{color:#bcebf0;border-bottom-color:var(--accent);background:#172631}
+#editor-rack.header-docked-rack{position:relative!important;inset:auto!important;width:100%!important;max-width:none!important;min-width:0!important;height:auto!important;max-height:none!important;overflow:visible!important;resize:none!important;display:flex!important;border:0;border-radius:0;background:transparent;box-shadow:none;z-index:auto!important}
+#editor-rack.header-docked-rack>.workspace-window-head{display:none}
+#editor-rack.header-docked-rack #editor-rack-content{width:100%;min-width:0}
+#editor-rack.header-docked-rack .tabs{display:block;padding:5px 8px;overflow:visible}
+#editor-rack.header-docked-rack .toolbox{display:flex;flex:1 1 auto;min-width:0;max-width:none;flex-wrap:wrap;align-items:center;gap:5px;padding:5px 7px;border:0;border-radius:0;background:transparent;box-shadow:none}
+#editor-rack.header-docked-rack .toolbox[hidden]{display:none!important}
+@media(max-width:760px){#editor-header-dock{flex-basis:100%}.editor-header-tabs{overflow-x:auto}.editor-header-tab{padding:7px 10px;white-space:nowrap}#editor-rack.header-docked-rack .toolbox{gap:4px}}
 </style>
 </head>
 <body>
@@ -1622,9 +1637,39 @@ $('wireframe-all').addEventListener('click',()=>setAllWireframes(!wireframeAllEn
 function initToolboxDock(){
  const rack=$('editor-rack'),rackContent=$('editor-rack-content'),tabs=document.querySelector('.toolbar>.tabs');
  if(!rack||!tabs)return;
- const root=$('workspace-grid');
+ const root=$('workspace-grid'),header=document.querySelector('body>header');
  root.classList.add('freeform-workspace');
  rackContent.appendChild(tabs);
+ const headerDock=document.createElement('div');headerDock.id='editor-header-dock';headerDock.hidden=true;
+ const headerNav=document.createElement('nav');headerNav.className='editor-header-tabs';headerNav.setAttribute('aria-label','Editor tools');
+ const headerSlot=document.createElement('div');headerSlot.className='editor-header-content';
+ headerDock.append(headerNav,headerSlot);header.appendChild(headerDock);
+ const toolboxes=[...tabs.querySelectorAll(':scope>.toolbox')];
+ const toolNames=['Transform','Mesh','Sculpt','Surface'];let activeHeaderTool=0;
+ toolboxes.forEach((toolbox,index)=>{
+  const tab=document.createElement('button');tab.type='button';tab.className='editor-header-tab';tab.textContent=toolNames[index]||toolbox.querySelector('.toolbox-label')?.textContent||('Tool '+(index+1));
+  tab.addEventListener('click',()=>{activeHeaderTool=index;showHeaderTool()});headerNav.appendChild(tab);
+ });
+ function showHeaderTool(){
+  toolboxes.forEach((toolbox,index)=>{toolbox.hidden=index!==activeHeaderTool;});
+  [...headerNav.children].forEach((tab,index)=>{tab.classList.toggle('active',index===activeHeaderTool);tab.setAttribute('aria-selected',String(index===activeHeaderTool));});
+ }
+ function dockRackToHeader(){
+  rack.classList.remove('floating-panel','workspace-panel','workspace-docked-window','workspace-dragging');
+  rack.style.cssText='';rack.hidden=false;headerDock.hidden=false;
+  headerSlot.appendChild(rack);rack.classList.add('header-docked-rack');
+  rackContent.appendChild(tabs);showHeaderTool();
+  $('editor-rack-dock').textContent='Float in workspace';
+  syncToggle(rack,$('toggle-editor-rack'));
+ }
+ function floatRackToWorkspace(){
+  headerDock.hidden=true;rack.classList.remove('header-docked-rack');
+  rack.classList.add('workspace-panel','floating-panel');
+  rack.style.position='fixed';rack.style.left='18%';rack.style.top='72px';rack.style.width='min(980px,78vw)';rack.style.height='';rack.style.zIndex='130';
+  rack.hidden=false;tabs.querySelectorAll('.toolbox').forEach(toolbox=>toolbox.hidden=false);
+  root.appendChild(rack);$('editor-rack-dock').textContent='Dock to header';
+  syncToggle(rack,$('toggle-editor-rack'));
+ }
  const layerTray=$('system-layer-tray'),layerContent=$('system-layer-content');
  ['clay-layer-add','clay-layer-select','clay-layer-visible','clay-layer-opacity','clay-layers-export','clay-layers-import','clay-layers-file'].forEach(id=>{const node=$(id);if(node)layerContent.appendChild(node)});
  const syncToggle=(panel,button)=>{if(button)button.setAttribute('aria-expanded',String(!panel.hidden))};
@@ -1632,10 +1677,10 @@ function initToolboxDock(){
  $('editor-rack-close').addEventListener('click',()=>{rack.hidden=true;syncToggle(rack,$('toggle-editor-rack'))});
  $('toggle-system-layer-tray').addEventListener('click',()=>{layerTray.hidden=!layerTray.hidden;syncToggle(layerTray,$('toggle-system-layer-tray'))});
  $('system-layer-close').addEventListener('click',()=>{layerTray.hidden=true;syncToggle(layerTray,$('toggle-system-layer-tray'))});
- $('editor-rack-dock').textContent='Dock in workspace';
- $('editor-rack-dock').addEventListener('click',()=>dockFloatingWindow(rack,root));
+ $('editor-rack-dock').textContent='Dock to header';
+ $('editor-rack-dock').addEventListener('click',()=>{if(rack.classList.contains('header-docked-rack'))floatRackToWorkspace();else dockRackToHeader()});
  function dockFloatingWindow(panel,target){
-  const rect=target.getBoundingClientRect();panel.classList.remove('floating-panel','workspace-dragging');
+  panel.classList.remove('floating-panel','workspace-dragging','header-docked-rack');
   panel.classList.add('workspace-panel','workspace-docked-window');
   panel.style.left='';panel.style.top='';panel.style.width='';panel.style.height='';
   target.appendChild(panel);
