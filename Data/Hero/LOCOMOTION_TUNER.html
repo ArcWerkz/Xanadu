@@ -246,10 +246,11 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import { createWorldInstance } from '../../Authorities/01_WORLD/WORLD_INSTANCE.js';
+import { LOCOMOTION_MODIFIER_DEFINITIONS } from '../../Authorities/02_SPATIAL/LOCOMOTION_MODIFIER_DEFINITIONS.js';
 const $=id=>document.getElementById(id);
 const defaults={gait:{cadence:1.65,stride:.72,alternation:1,armSwing:.68},impact:{force:.65,compression:.58,recoil:.72,damping:.48},sway:{hip:.34,shoulder:.24,twist:.28,headPitch:.22},stabilize:{pitch:.78,roll:.82,damping:.24,lag:.3},turn:{pelvisLead:.28,torsoFollow:.48,headTrail:.48,settle:.28},idle:{breath:.16,balance:.12}};
 let params=structuredClone(defaults),mode='idle',cyclePhase=0,turnTarget=0,heading=0,turnVelocity=0,elapsed=0,last=performance.now(),analogX=0,analogY=0;
-const modifierDefinitions={wounded:{id:'wounded',label:'Wounded',description:'Protective, uneven movement under injury.',fadeInSeconds:.35,fadeOutSeconds:.55,controls:{cadence:.78,stride:1.12,impact:.72,sway:.78,stabilize:.72}},pressured:{id:'pressured',label:'Pressured',description:'Urgent movement under immediate threat.',fadeInSeconds:.2,fadeOutSeconds:.4,controls:{cadence:1.18,stride:1.08,impact:1.08,sway:1.16,stabilize:.82}},exhausted:{id:'exhausted',label:'Exhausted',description:'Heavy, depleted movement.',fadeInSeconds:.6,fadeOutSeconds:.8,controls:{cadence:.72,stride:.82,impact:.88,sway:1.18,stabilize:.68}},injured_leg:{id:'injured_leg',label:'Injured leg',description:'Protective stride and reduced impact.',fadeInSeconds:.35,fadeOutSeconds:.65,controls:{cadence:.86,stride:.76,impact:.64,sway:1.24,stabilize:.76}}};const previewStacks={walk:[],jog:[]};let activePreviewCycle='walk';
+const modifierDefinitions=structuredClone(LOCOMOTION_MODIFIER_DEFINITIONS);const previewStacks={walk:[],jog:[]};let activePreviewCycle='walk';
 const cycleMods={natural:{cadence:1,stride:1,impact:1},brisk:{cadence:1.25,stride:.92,impact:.86},cautious:{cadence:.78,stride:.65,impact:.52},heavy:{cadence:.92,stride:1.12,impact:1.35},urgent:{cadence:1.4,stride:1.18,impact:1.18}};
 const canvas=$('viewport'),gameCanvas=$('game-viewport');
 function makeRenderer(target){const r=new THREE.WebGLRenderer({canvas:target,antialias:true,alpha:false});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.outputColorSpace=THREE.SRGBColorSpace;return r}
