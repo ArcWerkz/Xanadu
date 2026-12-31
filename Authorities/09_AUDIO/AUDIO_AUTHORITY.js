@@ -35,15 +35,20 @@ function applyVolumes() {
     ambienceGain.gain.setTargetAtTime(volumes.ambience, now, 0.025);
 }
 
-export async function initializeFromGesture() {
+export async function initializeFromGesture(suppliedContext = null) {
     if (initialized) {
         if (audioContext.state === "suspended") await audioContext.resume();
         return getStatus();
     }
     const Constructor = getAudioContextConstructor();
-    if (!Constructor) return { available: false, initialized: false, reason: "Web Audio API unavailable." };
+    const adoptedContext = suppliedContext &&
+        typeof suppliedContext.createGain === "function" &&
+        typeof suppliedContext.decodeAudioData === "function"
+        ? suppliedContext
+        : null;
+    if (!adoptedContext && !Constructor) return { available: false, initialized: false, reason: "Web Audio API unavailable." };
     try {
-        audioContext = new Constructor();
+        audioContext = adoptedContext || new Constructor();
         masterGain = audioContext.createGain();
         musicGain = audioContext.createGain();
         sfxGain = audioContext.createGain();
@@ -147,7 +152,11 @@ async function startLoop(kind, key, options = {}) {
         const buffer = await loadBuffer(entry.src);
         if (!initialized || audioContext.state !== "running") return false;
         const slot = kind === "music" ? "music" : "ambience";
-        stopPlayback(slot, { fadeSeconds: 0 });
+        const currentPlayback = slot === "music" ? musicPlayback : ambiencePlayback;
+        if (currentPlayback?.key === key) return true;
+        stopPlayback(slot, {
+            fadeSeconds: options.fadeOutSeconds ?? options.fadeSeconds ?? 0.4
+        });
         const source = audioContext.createBufferSource();
         const gain = audioContext.createGain();
         source.buffer = buffer;
