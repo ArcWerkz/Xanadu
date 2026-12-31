@@ -9210,6 +9210,10 @@ function renderBattleResults() {
             ["Experience earned", (Number(rewards.experience) || 0) + " XP"],
             ["Gold earned", Number(rewards.gold) || 0]
         ]);
+        const chronicle = (Array.isArray(runtime.log) ? runtime.log : [])
+            .map(entry => [entry.type || "EVENT", entry.text || ""])
+            .filter(([, message]) => Boolean(message));
+        addGroup("SESSION CHRONICLE", chronicle);
     }
 }
 
