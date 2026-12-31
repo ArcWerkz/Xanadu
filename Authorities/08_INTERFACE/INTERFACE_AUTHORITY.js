@@ -8506,6 +8506,10 @@ function handleMenuAudioDisabledAttempt(event) {
 function handleClick(event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    const menuSelectionButton = target.closest(".xan-main-menu button:not([data-menu-action])");
+    if (menuSelectionButton && state.root.contains(menuSelectionButton) && !menuSelectionButton.disabled) {
+        dispatchMenuAudio("presentation.front-end.menu.item.selected");
+    }
     const utilityTab = target.closest("[data-utility-tab]");
     if (utilityTab && state.root.contains(utilityTab)) {
         state.utilityBoxTab = utilityTab.dataset.utilityTab === "COMBAT_DATA" ? "COMBAT_DATA" : "EVENT_LOG";
@@ -8662,10 +8666,6 @@ function handleClick(event) {
         return;
     }
 
-    const menuSelectionButton = target.closest(".xan-main-menu button:not([data-menu-action])");
-    if (menuSelectionButton && state.root.contains(menuSelectionButton) && !menuSelectionButton.disabled) {
-        dispatchMenuAudio("presentation.front-end.menu.item.selected");
-    }
 
     const menuButton = target.closest("[data-menu-action]");
     if (menuButton && state.root.contains(menuButton)) {
