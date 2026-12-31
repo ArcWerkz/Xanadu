@@ -116,7 +116,7 @@ async function loadBuffer(key, url) {
     }
 }
 
-export async function playMusic(key, { loop = true, fadeSeconds = 0.8 } = {}) {
+export async function playMusic(key, { fadeSeconds = 0.8 } = {}) {
     if (!initialized || !audioContext || audioContext.state !== "running") return false;
     const entry = resolveCue("music", key);
     if (!entry?.src) return false;
@@ -129,7 +129,7 @@ export async function playMusic(key, { loop = true, fadeSeconds = 0.8 } = {}) {
         const source = audioContext.createBufferSource();
         const gain = audioContext.createGain();
         source.buffer = buffer;
-        source.loop = Boolean(loop);
+        source.loop = entry.loop !== false;
         gain.gain.setValueAtTime(0, audioContext.currentTime);
         source.connect(gain);
         gain.connect(musicGain);
