@@ -82,7 +82,7 @@ const TRANSITION_ROUTES = Object.freeze([
     ["presentation.front-end.ambience.stopped", {
         kind: "ambience",
         operation: "stop",
-        options: { fadeSeconds: 0.9 }
+        options: {}
     }]
 ]);
 
