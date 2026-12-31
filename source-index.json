@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-31T18:45:00.000Z",
+  "generatedAt": "2026-12-31T18:55:19.958Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -99,9 +99,9 @@
       "audioAssetFiles": []
     },
     "Feature/audio-system": {
-      "commit": "9bd044fa3cfc55270ed5532be587d627be203459",
+      "commit": "9a0173359dd586470ea5787fd22184631e6fe27f",
       "mapSourceRef": "Feature/audio-system",
-      "mapSourceCommit": "a2c87b764e21d17713ee8e179f6ba5f039b88db7",
+      "mapSourceCommit": "9a0173359dd586470ea5787fd22184631e6fe27f",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "prison-tester1-map.xmap"
@@ -148,7 +148,7 @@
       ]
     },
     "Performance/garbage-collection": {
-      "commit": "4656a21d1ac61c4f7a718b56a614c02cafaf9806",
+      "commit": "037d958adacf8864915adfcd514788b7960ba062",
       "mapSourceRef": "Designer/map-suite",
       "mapSourceCommit": "c9e1a0c916371bdd0d255a861f1a7787396320bd",
       "mapSourceAvailable": true,
