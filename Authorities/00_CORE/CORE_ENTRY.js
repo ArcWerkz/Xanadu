@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.216
+   Version: 1.9.217
 
    Responsibilities:
    - Register all runtime authorities.
@@ -241,6 +241,8 @@ let activeBattleWorldContext = null;
 let pendingBattleResults = null;
 let loggedEncounterId = null;
 let encounterFinalizationInProgress = false;
+let encounterRewardBaseline = null;
+let encounterExperienceAwarded = 0;
 let activeBattleRoomTileKeys = null;
 let activeBattleRoomTiles = null;
 let stalkerEncounterNumber = 0;
@@ -1669,6 +1671,8 @@ function resetEncounterRuntimeState() {
     abilityCooldowns.clear();
     recordedEnemyDefeats.clear();
     pendingEnemyRewardTransactions.length = 0;
+    encounterRewardBaseline = null;
+    encounterExperienceAwarded = 0;
     dogBonusActions = 0;
     spectreProtectionStepsRemaining = 0;
     hunterPoachSkipNextPlayerTurn = false;
@@ -2043,6 +2047,7 @@ function awardEnemyExperience(enemy) {
     );
     const experience = cursedMirrorActive ? baseExperience * 0.5 : baseExperience;
     const progression = GAME_STATE_AUTHORITY.awardPlayerExperience(experience);
+    encounterExperienceAwarded += experience;
     const messages = [
         `${enemy.name} granted ${experience} XP${cursedMirrorActive ? " (Cursed Mirror: 50%)" : ""}.`
     ];
@@ -2103,12 +2108,14 @@ let enemyDeathPhaseGateToken = null;
 let enemyRewardDrainPromise = Promise.resolve();
 
 function queueEnemyDefeatRewards(enemy, eventMessage = null) {
-    const messages = [
-        eventMessage,
-        awardEnemyKey(enemy),
-        awardEnemyGold(enemy),
-        ...awardEnemyExperience(enemy)
-    ].filter(message => typeof message === "string" && message.length > 0);
+    // Apply reward mechanics immediately, but do not publish per-enemy reward
+    // messages. The consolidated result screen is the sole reward report.
+    awardEnemyKey(enemy);
+    awardEnemyGold(enemy);
+    awardEnemyExperience(enemy);
+    const messages = [eventMessage].filter(message =>
+        typeof message === "string" && message.length > 0
+    );
     pendingEnemyRewardTransactions.push({ enemyId: enemy.id, messages });
 }
 
@@ -3418,6 +3425,73 @@ function removeEncounterTemporaryCompanions() {
     return temporaryClones.length;
 }
 
+function summarizeInventoryDelta(before = [], after = []) {
+    const keyFor = (item, index) => String(item?.id || [
+        item?.category || item?.type || item?.itemType || "item",
+        item?.name || "unnamed",
+        index
+    ].join(":"));
+    const previous = new Map((Array.isArray(before) ? before : []).map((item, index) => [keyFor(item, index), item]));
+    const current = new Map((Array.isArray(after) ? after : []).map((item, index) => [keyFor(item, index), item]));
+    const changes = [];
+    for (const key of new Set([...previous.keys(), ...current.keys()])) {
+        const oldItem = previous.get(key) || null;
+        const newItem = current.get(key) || null;
+        if (JSON.stringify(oldItem) === JSON.stringify(newItem)) continue;
+        const item = newItem || oldItem;
+        const oldQuantity = Number(oldItem?.quantity ?? oldItem?.count ?? (oldItem ? 1 : 0));
+        const newQuantity = Number(newItem?.quantity ?? newItem?.count ?? (newItem ? 1 : 0));
+        changes.push({
+            id: item?.id || null,
+            name: item?.name || "Unknown item",
+            category: item?.category || item?.type || item?.itemType || "ITEM",
+            quantity: Math.abs(newQuantity - oldQuantity) || 1,
+            change: !oldItem ? "added" : !newItem ? "removed" : "changed"
+        });
+    }
+    return changes;
+}
+
+function buildBattleResultsRecord(outcome, reason) {
+    const current = GAME_STATE_AUTHORITY.getState();
+    const baseline = encounterRewardBaseline || {};
+    const beforePlayer = baseline.player || {};
+    const player = current.player || {};
+    const loot = summarizeInventoryDelta(baseline.inventory, current.inventory);
+    const rewards = {
+        experience: Math.max(0, Number(encounterExperienceAwarded) || 0),
+        gold: Math.max(0, Number(player.gold || 0) - Number(beforePlayer.gold || 0)),
+        loot,
+        levelsGained: Math.max(0, Number(player.level || 1) - Number(beforePlayer.level || 1)),
+        level: Number(player.level) || 1
+    };
+    if (outcome === "victory") {
+        return { kind: "combat", outcome, reason, rewards };
+    }
+    return {
+        kind: "run",
+        outcome,
+        reason,
+        runtime: {
+            session: current.session || {},
+            player: {
+                level: Number(player.level) || 1,
+                experience: Number(player.experience) || 0,
+                gold: Number(player.gold) || 0,
+                hp: Number(player.hp) || 0,
+                maxHp: Number(player.maxHp) || 0,
+                mp: Number(player.mp) || 0,
+                maxMp: Number(player.maxMp) || 0,
+                stats: player.stats || {}
+            },
+            dog: current.dog || null,
+            inventory: Array.isArray(current.inventory) ? current.inventory : [],
+            equipment: Array.isArray(current.equipment) ? current.equipment : [],
+            encounterRewards: rewards
+        }
+    };
+}
+
 function finishBattleIfResolved() {
     if (encounterFinalizationInProgress) return false;
     flushPendingEnemyRewards();
@@ -3441,13 +3515,16 @@ function finishBattleIfResolved() {
         resolveCharmDurabilityForBattle();
         activateUnstableTalismanExpiry();
         removeEncounterTemporaryCompanions();
+        const reason = outcome === "victory"
+            ? "No hostile Yōma remain."
+            : !player || player.vitals?.hp <= 0
+                ? "The Player was defeated."
+                : "The party was defeated.";
+        const results = buildBattleResultsRecord(outcome, reason);
         BATTLE_AUTHORITY.finishBattle({
             outcome,
-            reason: outcome === "victory"
-                ? "No hostile Yōma remain."
-                : !player || player.vitals?.hp <= 0
-                    ? "The Player was defeated."
-                    : "The party was defeated."
+            reason,
+            metadata: { results }
         });
         logCombat(outcome === "victory"
             ? "VICTORY — no hostile Yōma remain."
@@ -9134,6 +9211,8 @@ function connectBattleSystems(runtime) {
                 };
             }
             resetEncounterRuntimeState();
+            encounterRewardBaseline = GAME_STATE_AUTHORITY.getState();
+            encounterExperienceAwarded = 0;
         }
         if (snapshot?.phase === "active" && snapshot.encounterId !== loggedEncounterId) {
             loggedEncounterId = snapshot.encounterId;
@@ -9206,27 +9285,25 @@ function connectBattleSystems(runtime) {
                 INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");
             }
 
-            if (!isTalkEncounter && outcome === "defeat") {
-                // Keep the battle-map context intact until the player has
-                // reviewed the result and explicitly returns to exploration.
+            if (!isTalkEncounter && (outcome === "victory" || outcome === "defeat")) {
+                // Keep the encounter context until the player has reviewed the
+                // appropriate terminal report and explicitly continues.
                 pendingBattleResults = {
                     encounterId: snapshot.encounterId,
                     endedRoomId,
-                    wasStalkerFollowUp
+                    wasStalkerFollowUp,
+                    outcome
                 };
-                GAME_STATE_AUTHORITY.addLog("Defeat recorded. Review the encounter result before returning to the world.", "combat");
+                encounterRewardBaseline = null;
                 return;
             }
 
             if (!isTalkEncounter) {
-                if (outcome === "victory" && encounterPersistenceSnapshot?.encounterId === snapshot.encounterId) {
-                    encounterPersistenceSnapshot = null;
-                }
                 try {
                     completeBattleWorldReturn({
                         endedRoomId,
                         wasStalkerFollowUp,
-                        allowStalkerFollowUp: outcome === "victory"
+                        allowStalkerFollowUp: false
                     });
                 } catch (error) {
                     console.error("[XANADU] Battle ended without a successful exploration-floor restore.", error);
@@ -10834,13 +10911,14 @@ console.info(
             if (command === "battle.returnToWorld") {
                 try {
                     if (!pendingBattleResults ||
-                        pendingBattleResults.encounterId !== BATTLE_AUTHORITY.getState().encounterId) {
-                        throw new Error("There is no pending defeat result to return from.");
+                        pendingBattleResults.encounterId !== BATTLE_AUTHORITY.getState().encounterId ||
+                        !["victory", "defeat"].includes(pendingBattleResults.outcome)) {
+                        throw new Error("There is no pending battle result to return from.");
                     }
                     completeBattleWorldReturn({
                         endedRoomId: pendingBattleResults.endedRoomId,
                         wasStalkerFollowUp: pendingBattleResults.wasStalkerFollowUp,
-                        allowStalkerFollowUp: false
+                        allowStalkerFollowUp: pendingBattleResults.outcome === "victory"
                     });
                 } catch (error) {
                     GAME_STATE_AUTHORITY.addLog("The world transition could not be completed: " + error.message, "system");
