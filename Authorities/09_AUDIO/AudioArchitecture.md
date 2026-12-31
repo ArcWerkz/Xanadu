@@ -184,7 +184,7 @@ Routes are in-memory configuration and are not pre-populated with placeholder as
 
 ## Infrastructure boundary
 
-The authority provides independent Master, Battle, World and SFX volume controls. Master is the final output gain; Battle and World are category gains for looped music/ambience (cue keys beginning with `battle.` use Battle; other scene music uses World); SFX is the shared one-shot effects gain. Mute attenuates the master output without changing stored slider values. Music and ambience have separate active playback slots and stop/fade controls; SFX are independent one-shot sources and may overlap. Decoded assets are cached by URL, and cue resolution validates the requested media category. Player SFX may use nested manifest namespaces such as `player.sfx.movement.footsteps`.
+The authority provides independent Master, Battle, World and SFX volume controls. Master is the final output gain; Battle and World are category gains for music, ambience and SFX (cue keys beginning with `battle.` use Battle; other gameplay-area cues use World); SFX is the shared one-shot effects gain. Mute attenuates the master output without changing stored slider values. Music and ambience have separate active playback slots and stop/fade controls; SFX are independent one-shot sources and may overlap. Decoded assets are cached by URL, and cue resolution validates the requested media category. Player SFX may use nested manifest namespaces such as `player.sfx.movement.footsteps`.
 
 No gameplay authority is wired to audio. This remains intentional. The router is infrastructure only; it does not subscribe to or modify gameplay systems.
 
