@@ -113,6 +113,38 @@ const CUES = Object.freeze({
     "player.sfx.combat.reactions.hurt": (context, bus, volume) => {
         noise(context, bus, { duration: 0.12, volume: 0.1 * volume, frequency: 420, type: "lowpass" });
         tone(context, bus, { frequency: 150, endFrequency: 82, duration: 0.11, volume: 0.07 * volume });
+    },
+    "map.sfx.interactions.door.open": (context, bus, volume) => {
+        noise(context, bus, { duration: 0.34, volume: 0.13 * volume, frequency: 680, type: "bandpass" });
+        tone(context, bus, { frequency: 118, endFrequency: 62, type: "sawtooth", duration: 0.31, volume: 0.055 * volume });
+        tone(context, bus, { frequency: 720, endFrequency: 310, type: "triangle", duration: 0.22, volume: 0.025 * volume, delay: 0.045 });
+    },
+    "map.sfx.interactions.door.unlock": (context, bus, volume) => {
+        tone(context, bus, { frequency: 1180, endFrequency: 840, type: "triangle", duration: 0.075, volume: 0.07 * volume });
+        tone(context, bus, { frequency: 690, endFrequency: 520, type: "sine", duration: 0.09, volume: 0.06 * volume, delay: 0.055 });
+    },
+    "map.sfx.interactions.door.damage": (context, bus, volume) => {
+        noise(context, bus, { duration: 0.18, volume: 0.2 * volume, frequency: 1250, type: "highpass" });
+        tone(context, bus, { frequency: 190, endFrequency: 48, type: "sawtooth", duration: 0.16, volume: 0.1 * volume });
+    },
+    "map.sfx.interactions.chest.open": (context, bus, volume) => {
+        noise(context, bus, { duration: 0.2, volume: 0.12 * volume, frequency: 920, type: "bandpass" });
+        tone(context, bus, { frequency: 260, endFrequency: 145, type: "triangle", duration: 0.22, volume: 0.055 * volume });
+        tone(context, bus, { frequency: 980, endFrequency: 720, type: "sine", duration: 0.065, volume: 0.025 * volume, delay: 0.13 });
+    },
+    "map.sfx.interactions.chest.break": (context, bus, volume) => {
+        noise(context, bus, { duration: 0.24, volume: 0.22 * volume, frequency: 740, type: "lowpass" });
+        noise(context, bus, { duration: 0.12, volume: 0.075 * volume, frequency: 2300, type: "highpass", delay: 0.025 });
+        tone(context, bus, { frequency: 135, endFrequency: 42, type: "sawtooth", duration: 0.19, volume: 0.085 * volume });
+    },
+    "map.sfx.interactions.structure.falseWallBreak": (context, bus, volume) => {
+        noise(context, bus, { duration: 0.42, volume: 0.2 * volume, frequency: 540, type: "lowpass" });
+        noise(context, bus, { duration: 0.25, volume: 0.09 * volume, frequency: 1800, type: "highpass", delay: 0.06 });
+        tone(context, bus, { frequency: 92, endFrequency: 34, type: "sawtooth", duration: 0.3, volume: 0.085 * volume });
+    },
+    "map.sfx.interactions.candle.extinguish": (context, bus, volume) => {
+        noise(context, bus, { duration: 0.16, volume: 0.07 * volume, frequency: 1850, type: "highpass" });
+        tone(context, bus, { frequency: 520, endFrequency: 180, type: "sine", duration: 0.14, volume: 0.035 * volume });
     }
 });
 
