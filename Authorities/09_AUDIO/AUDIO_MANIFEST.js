@@ -4,14 +4,32 @@
  * Central catalogue of audio assets.
  * Paths are relative to the runtime page's origin.
  * Add entries only when the corresponding asset has been committed.
+ *
+ * Gameplay-area ownership:
+ *   frontEnd, battle, map, death
+ * Each area may define music, sfx and ambience cue collections.
  */
 
 export const AUDIO_MANIFEST = Object.freeze({
-    music: Object.freeze({
-        // exploration: Object.freeze({ src: "Assets/Audio/Music/Exploration/exploration.ogg" })
+    frontEnd: Object.freeze({
+        music: Object.freeze({}),
+        sfx: Object.freeze({}),
+        ambience: Object.freeze({})
     }),
-    sfx: Object.freeze({
-        // footstep_stone: Object.freeze({ src: "Assets/Audio/SFX/Footsteps/stone_01.ogg" })
+    battle: Object.freeze({
+        music: Object.freeze({}),
+        sfx: Object.freeze({}),
+        ambience: Object.freeze({})
+    }),
+    map: Object.freeze({
+        music: Object.freeze({}),
+        sfx: Object.freeze({}),
+        ambience: Object.freeze({})
+    }),
+    death: Object.freeze({
+        music: Object.freeze({}),
+        sfx: Object.freeze({}),
+        ambience: Object.freeze({})
     })
 });
 
