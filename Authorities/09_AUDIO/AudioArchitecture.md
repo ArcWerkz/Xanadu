@@ -189,7 +189,7 @@ The authority provides independent Master, Battle, World and SFX volume controls
 
 CORE currently connects scene and encounter transitions plus Player ability and damage feedback. The router remains infrastructure only: it does not subscribe to or modify gameplay systems.
 
-## Integration sequence\n\nThe current runtime integration connects FrontEnd ambience, Map music, Stalker encounter music, Victory music, Death results music, Player ability activation and Player damage reactions. Mob and Boss encounters correctly fade exploration music because no category-specific tracks are registered yet. Footsteps remain routed but are not emitted from logical tile steps; they await a genuine movement-animation contact marker. Player attack, status, equipment, interaction and enemy-specific SFX remain subsequent integration stages.
+## Integration sequence\n\nThe current runtime integration connects FrontEnd ambience, Map music, Stalker encounter music, Victory music, Death results music, Player ability activation and Player damage reactions. Mob and Boss encounters now route to their own looping category tracks. Footsteps remain routed but are not emitted from logical tile steps; they await a genuine movement-animation contact marker. Player attack, status, equipment, interaction and enemy-specific SFX remain subsequent integration stages.
 
 
 ## Semantic Audio Event Catalogue
