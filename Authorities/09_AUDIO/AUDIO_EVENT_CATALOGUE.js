@@ -32,6 +32,41 @@ export const AUDIO_EVENT_CATALOGUE = Object.freeze({
             "world.player.turn.committed", "world", "sfx",
             "After a valid stationary quarter-turn or 180-degree turn is committed.",
             "Discrete facing change; do not emit for rejected input or camera-only Eye movement."
+        ),
+        doorUnlocked: EVENT(
+            "world.door.unlocked", "world", "sfx",
+            "After World Authority commits a locked door becoming unlocked.",
+            "A key or valid world action changed the door state; not emitted for a wrong key or failed attempt."
+        ),
+        doorOpened: EVENT(
+            "world.door.opened", "world", "sfx",
+            "After World Authority commits a door opening or a sealed/hidden door being released.",
+            "One-shot world door movement cue; not emitted for blocked, damaged, or already-open doors."
+        ),
+        doorDamaged: EVENT(
+            "world.door.damaged", "world", "sfx",
+            "After World Authority commits a door becoming damaged and impassable.",
+            "A discrete impact/crack cue; not emitted for failed lockpicks or repeat damage."
+        ),
+        chestOpened: EVENT(
+            "world.chest.opened", "world", "sfx",
+            "After World Authority commits a chest being depleted/opened.",
+            "Covers successful loot opening and chest-triggered manifestation; not a generic interaction attempt."
+        ),
+        chestDestroyed: EVENT(
+            "world.chest.destroyed", "world", "sfx",
+            "After World Authority commits chest destruction.",
+            "One-shot break/debris cue; not emitted for a failed destruction attempt."
+        ),
+        falseWallDestroyed: EVENT(
+            "world.structure.false-wall.destroyed", "world", "sfx",
+            "After World Authority removes a registered false wall.",
+            "One-shot masonry/structure break cue."
+        ),
+        candleExtinguished: EVENT(
+            "world.candle.extinguished", "world", "sfx",
+            "After World Authority commits a candle being extinguished.",
+            "Small one-shot wick/gust cue; not emitted for an already-extinguished candle."
         )
     }),
 
