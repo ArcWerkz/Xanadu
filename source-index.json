@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-31T02:46:28.689Z",
+  "generatedAt": "2026-12-31T04:23:31.229Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -79,7 +79,7 @@
       "legacyBmpMaps": []
     },
     "Performance/garbage-collection": {
-      "commit": "d8a08e13cd51e3cc96d73cc3309f410a00ad3eea",
+      "commit": "2303d149c7131e57f10977209e9b35b82e9736d3",
       "mapSourceRef": "Designer/map-suite",
       "mapSourceCommit": "c9e1a0c916371bdd0d255a861f1a7787396320bd",
       "mapSourceAvailable": true,
