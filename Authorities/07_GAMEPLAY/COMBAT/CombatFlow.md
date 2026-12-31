@@ -482,7 +482,7 @@ This section records the required architecture and behavior; runtime changes and
 
 
 ## Current runtime versions
-Battle Authority **1.1.5** · Turn Authority **1.3.25** · Player Combat Authority **1.2.2** · CORE_ENTRY **1.9.216** · Interface Authority **1.27.30**.
+Battle Authority **1.1.5** · Turn Authority **1.3.25** · Player Combat Authority **1.2.2** · CORE_ENTRY **1.9.217** · Interface Authority **1.27.31**.
 
 The Battle/Turn Node suite covers actor-linked glyph consumption, action sequencing, the dedicated loss/results state, restoration, and centralized terminal resolution. GitHub Actions run **52909929130** passed all model Node regression suites and all six Chromium IndexedDB integration suites, including Battle and Interact UI/UX. Live in-game visual verification remains outstanding.
 
@@ -527,8 +527,10 @@ CORE is the single owner of encounter outcome resolution. Turn Authority reconci
 
 Defeat is represented as a dedicated Turn Authority terminal phase, `loss`, with the `results` stage. It clears the active actor, action, and Press Turn pools and cannot advance back into the ordinary Player / Companion / Enemy loop. The Battle Authority's ended result remains available while the result screen is shown.
 
-On defeat, the battle-map context is retained while the Player reviews the result. The result panel displays the outcome and reason and offers Return to World, Retry Encounter, and Return to Main Menu. Returning to the world restores the saved exploration map and player position, releases the world movement lock, clears combat targeting and actor commands, and resets the interaction button to Inspect. Retry restores the original pre-encounter state and exploration map before recreating the encounter.
+Enemy rewards are applied to authoritative gameplay state as enemies are defeated, but individual XP, Gold, and loot reward messages are not reported during combat. CORE captures the pre-encounter inventory, Gold, and Player progression baseline, then builds one consolidated reward record after death processing and pending reward transactions have drained.
 
-Victory returns to exploration immediately after the same terminal cleanup. All temporary Soul Etcher clone participants are removed before the Battle Authority is finished; they cannot remain in a Companion slot or retain a command menu after the encounter. Terminal handling clears the active Companion turn and Interface command selection for every outcome.
+Victory opens the Combat Results screen before returning to exploration. It reports encounter XP, Gold, level progression, and acquired loot. The battle-map context remains in place until the Player chooses Continue; that action restores the saved exploration map and position, releases the movement lock, clears combat targeting and actor commands, resets the interaction button to Inspect, and permits the existing post-victory Stalker follow-up check.
+
+Loss opens the Run Results screen. It reports the session-wide runtime counters, Player progression and resources, Dog state, equipment, and loot currently held in inventory, in addition to the final encounter's reward totals. The Player may return to the world, retry the encounter from its original pre-encounter snapshot, or return to the Main Menu. All temporary Soul Etcher clone participants are removed before the Battle Authority is finished; they cannot remain in a Companion slot or retain a command menu after the encounter. Terminal handling clears the active Companion turn and Interface command selection for every outcome.
 
 The world restore retains its battle context until the exploration world has been rebound and movement has been successfully unlocked. If there was no map replacement context, the terminal return still releases the movement lock for scripted encounters that stayed on the current map.
