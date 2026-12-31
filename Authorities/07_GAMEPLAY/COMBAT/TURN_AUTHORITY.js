@@ -2,7 +2,16 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.22";
+const AUTHORITY_VERSION = "1.3.23";
+
+const TURN_STAGES = Object.freeze({
+    IDLE: "idle",
+    TURN_PROMPT: "turn_prompt",
+    ACTION_SELECTION: "action_selection",
+    ACTION_DECLARATION: "action_declaration",
+    ACTION_EXECUTION: "action_execution",
+    ACTION_RESOLUTION: "action_resolution"
+});
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -20,6 +29,9 @@ function createTurnAuthority(dependencies = {}) {
         unsubscribeBattle: null,
 
         phase: TURN_PHASES.IDLE,
+        stage: TURN_STAGES.IDLE,
+        currentAction: null,
+        actionSequence: 0,
         round: 0,
         activeActorId: null,
         activeActorIds: [],
@@ -47,7 +59,9 @@ function createTurnAuthority(dependencies = {}) {
         onDogTurn: null,
         onEnemyTurn: null,
         onRoundEnd: null,
-        onPhaseChange: null
+        onPhaseChange: null,
+        onActorPrompt: null,
+        onActionDeclaration: null
     };
 
     /* =====================================================
@@ -219,8 +233,96 @@ function createTurnAuthority(dependencies = {}) {
         if (!state.activeActorIds.includes(actorId)) return false;
         if (state.activeActorId === actorId) return true;
         state.activeActorId = actorId;
+        state.stage = TURN_STAGES.TURN_PROMPT;
+        state.currentAction = null;
+        state.actionSequence += 1;
         publish();
         return true;
+    }
+
+    function setActionStage(stage) {
+        if (!Object.values(TURN_STAGES).includes(stage)) return false;
+        state.stage = stage;
+        if (stage !== TURN_STAGES.ACTION_DECLARATION && stage !== TURN_STAGES.ACTION_EXECUTION && stage !== TURN_STAGES.ACTION_RESOLUTION) {
+            state.currentAction = null;
+        }
+        publish();
+        return true;
+    }
+
+    async function presentActorPrompt(participant = getActiveActor()) {
+        if (!participant || !isBattleActive() || participant.id !== state.activeActorId) return false;
+        const sequence = ++state.actionSequence;
+        state.stage = TURN_STAGES.TURN_PROMPT;
+        state.currentAction = null;
+        publish();
+        if (typeof callbacks.onActorPrompt === "function") {
+            try {
+                await callbacks.onActorPrompt({
+                    round: state.round,
+                    phase: state.phase,
+                    stage: TURN_STAGES.TURN_PROMPT,
+                    participant: clone(participant),
+                    participantId: participant.id
+                });
+            } catch (error) {
+                console.warn("[XANADU] Actor turn prompt presentation failed:", error);
+            }
+        }
+        if (sequence !== state.actionSequence || !isBattleActive()) return false;
+        state.stage = TURN_STAGES.ACTION_SELECTION;
+        publish();
+        return true;
+    }
+
+    async function runDeclaredAction(actorId, action = {}, executor) {
+        if (typeof executor !== "function") throw new TypeError("Declared combat action requires an executor.");
+        if (!isBattleActive() || actorId !== state.activeActorId) throw new Error("Declared combat action does not belong to the active actor.");
+        if (state.stage !== TURN_STAGES.ACTION_SELECTION) throw new Error("Combat action cannot be declared outside the action-selection stage.");
+        const participant = getParticipants().find(item => item.id === actorId);
+        if (!participant) throw new Error("Declared combat action actor is unavailable.");
+        const sequence = ++state.actionSequence;
+        const actionId = String(action.actionId || action.id || "action");
+        const actionName = String(action.actionName || action.name || actionId.replace(/[_-]+/g, " ").replace(/\b\w/g, letter => letter.toUpperCase()));
+        state.currentAction = {
+            actorId,
+            actorName: participant.name || actorId,
+            side: participant.side || null,
+            actionId,
+            actionName,
+            targetName: action.targetName ? String(action.targetName) : null
+        };
+        state.stage = TURN_STAGES.ACTION_DECLARATION;
+        publish();
+        if (typeof callbacks.onActionDeclaration === "function") {
+            try {
+                await callbacks.onActionDeclaration({
+                    ...state.currentAction,
+                    round: state.round,
+                    phase: state.phase,
+                    stage: TURN_STAGES.ACTION_DECLARATION
+                });
+            } catch (error) {
+                console.warn("[XANADU] Combat action declaration presentation failed:", error);
+            }
+        }
+        if (sequence !== state.actionSequence || !isBattleActive() || state.activeActorId !== actorId) return null;
+        state.stage = TURN_STAGES.ACTION_EXECUTION;
+        publish();
+        try {
+            const result = await executor();
+            if (sequence === state.actionSequence && isBattleActive()) {
+                state.stage = TURN_STAGES.ACTION_RESOLUTION;
+                publish();
+            }
+            return result;
+        } catch (error) {
+            if (sequence === state.actionSequence && isBattleActive()) {
+                state.stage = TURN_STAGES.ACTION_RESOLUTION;
+                publish();
+            }
+            throw error;
+        }
     }
 
     function grantCompanionBonusAction(count = 1, actorId = state.activeActorId) {
@@ -263,6 +365,9 @@ function createTurnAuthority(dependencies = {}) {
         actionRequired = false
     ) {
         state.phase = phase;
+        state.stage = phase === TURN_PHASES.IDLE ? TURN_STAGES.IDLE : TURN_STAGES.TURN_PROMPT;
+        state.currentAction = null;
+        state.actionSequence += 1;
         state.activeActorId = activeActorId;
         state.activeActorIds = [...activeActorIds];
         state.actionRequired = Boolean(actionRequired);
@@ -273,6 +378,9 @@ function createTurnAuthority(dependencies = {}) {
     function resetTurnState() {
         cancelPhaseEntry();
         state.phase = TURN_PHASES.IDLE;
+        state.stage = TURN_STAGES.IDLE;
+        state.currentAction = null;
+        state.actionSequence += 1;
         state.round = 0;
         state.activeActorId = null;
         state.activeActorIds = [];
@@ -783,6 +891,12 @@ function createTurnAuthority(dependencies = {}) {
             if (typeof dependencies.onPhaseChange === "function") {
                 callbacks.onPhaseChange = dependencies.onPhaseChange;
             }
+            if (typeof dependencies.onActorPrompt === "function") {
+                callbacks.onActorPrompt = dependencies.onActorPrompt;
+            }
+            if (typeof dependencies.onActionDeclaration === "function") {
+                callbacks.onActionDeclaration = dependencies.onActionDeclaration;
+            }
 
             state.unsubscribeBattle = battle.subscribe(
                 handleBattleUpdate
@@ -840,6 +954,8 @@ function createTurnAuthority(dependencies = {}) {
     function getState() {
         return Object.freeze({
             phase: state.phase,
+            stage: state.stage,
+            currentAction: state.currentAction ? Object.freeze({ ...state.currentAction }) : null,
             round: state.round,
             activeActorId: state.activeActorId,
             activeActorIds: Object.freeze([
@@ -990,6 +1106,7 @@ function createTurnAuthority(dependencies = {}) {
                 state.status === "initialized" ||
                 state.status === "started",
             phase: state.phase,
+            stage: state.stage,
             round: state.round,
             activeActorId: state.activeActorId,
             activeActorCount: state.activeActorIds.length,
@@ -1019,10 +1136,15 @@ function createTurnAuthority(dependencies = {}) {
             onDogTurn: null,
             onEnemyTurn: null,
             onRoundEnd: null,
-            onPhaseChange: null
+            onPhaseChange: null,
+            onActorPrompt: null,
+            onActionDeclaration: null
         };
 
         state.phase = TURN_PHASES.IDLE;
+        state.stage = TURN_STAGES.IDLE;
+        state.currentAction = null;
+        state.actionSequence += 1;
         state.round = 0;
         state.activeActorId = null;
         state.activeActorIds = [];
@@ -1056,6 +1178,9 @@ function createTurnAuthority(dependencies = {}) {
         getActiveActor,
         getActiveParticipants,
         setActiveActor,
+        setActionStage,
+        presentActorPrompt,
+        runDeclaredAction,
 
         isPlayerTurn,
         isBattleActive,
@@ -1079,6 +1204,7 @@ function createTurnAuthority(dependencies = {}) {
 
 export {
     TURN_PHASES,
+    TURN_STAGES,
     createTurnAuthority
 };
 
