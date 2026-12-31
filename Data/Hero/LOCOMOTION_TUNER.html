@@ -206,10 +206,10 @@ window.addEventListener('pagehide',()=>gameWorld.shutdown(),{once:true});
 $('dummy-enabled').onchange=e=>{$('dummy-pane').classList.toggle('off',!e.target.checked);resize()};
 $('game-enabled').onchange=e=>{$('game-pane').classList.toggle('off',!e.target.checked);resize()};
 function setStatus(s){$('status').textContent=s}
-function effective(){const c=stateMods[$('condition').value]||stateMods.normal,cy=cycleMods[mode==='jog'?$('jog-cycle').value:$('walk-cycle').value]||cycleMods.natural;return {cadence:runtimeParams.gait.cadence*c.cadence*cy.cadence,stride:runtimeParams.gait.stride*c.stride*cy.stride,impact:runtimeParams.impact.force*c.impact*cy.impact,sway:c.sway,stabilize:c.stabilize}}
-function setMode(next){mode=next;currentImpulse=next==='walk'?'walk':next==='jog'?'jog':'idle';cyclePhase=0;$('mode-label').textContent=next.toUpperCase()+' · TRACK LOCKED';$('state-read').textContent=next.toUpperCase();$('transport-state').textContent=next==='idle'?'STOPPED':'PLAYING';$('walk-btn').classList.toggle('active',next==='walk');$('jog-btn').classList.toggle('active',next==='jog');setStatus(next==='idle'?'Playback stopped. Turn impulses and direct input remain available.':(next==='walk'?'Walking cycle started.':'Jog cycle started.'))}
+function effective(){const c=stateMods[$('condition').value]||stateMods.normal,cy=cycleMods[mode==='jog'?$('jog-cycle').value:$('walk-cycle').value]||cycleMods.natural,blend=getProfileBlend(),from=$('profile-from').value,to=$('profile-to').value;const gaitA=from==='jog'?1:0,gaitB=to==='jog'?1:0;return {cadence:runtimeParams.gait.cadence*c.cadence*cy.cadence,stride:runtimeParams.gait.stride*c.stride*cy.stride,impact:runtimeParams.impact.force*c.impact*cy.impact,sway:c.sway,stabilize:c.stabilize,walkJog:gaitA+(gaitB-gaitA)*blend}}
+function setMode(next){mode=next;currentImpulse=next==='walk'?'walk':next==='jog'?'jog':'idle';cyclePhase=0;if(next==='walk'||next==='jog'){$('profile-from').value=next;$('profile-to').value=next;$('profile-auto').checked=false;$('profile-mix').value=0}timelinePlaying=next!=='idle';$('timeline-play').textContent=timelinePlaying?'Pause cycle':'Play cycle';$('mode-label').textContent=next.toUpperCase()+' · STATIC TRACK';$('state-read').textContent=next.toUpperCase();$('transport-state').textContent=next==='idle'?'STOPPED':'PLAYING';$('walk-btn').classList.toggle('active',next==='walk');$('jog-btn').classList.toggle('active',next==='jog');setStatus(next==='idle'?'Playback stopped. Scrubbing and profile preview remain available.':(next==='walk'?'Walking cycle started on the static track.':'Jog cycle started on the static track.'))}
 $('walk-btn').onclick=()=>setMode('walk');$('jog-btn').onclick=()=>setMode('jog');$('stop-btn').onclick=()=>{setMode('idle');turnTarget=0;};
-function turn(direction){currentImpulse=Math.abs(direction)>=Math.PI*.9?'turn-back':direction<0?'turn-left':'turn-right';turnTarget+=direction;setStatus(direction<0?'Left-turn impulse applied.':direction>0?'Right-turn impulse applied.':'Back-turn impulse applied.')}
+function turn(direction){currentImpulse=Math.abs(direction)>=Math.PI*.9?'turn-back':direction<0?'turn-left':'turn-right';$('profile-from').value=currentImpulse;$('profile-to').value=currentImpulse;$('profile-auto').checked=false;$('profile-mix').value=0;turnTarget+=direction;setStatus(direction<0?'Left-turn impulse applied.':direction>0?'Right-turn impulse applied.':'Back-turn impulse applied.')}
 $('turn-left').onclick=()=>turn(-Math.PI/2);$('turn-right').onclick=()=>turn(Math.PI/2);$('turn-back').onclick=()=>turn(Math.PI);
 function gameInput(k){if(k==='forward'){if(mode==='idle')setMode('walk')}else if(k==='back'){turn(Math.PI)}else if(k==='left')turn(-Math.PI/2);else if(k==='right')turn(Math.PI/2)}
 document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>gameInput(b.dataset.game));
@@ -218,7 +218,46 @@ $('analog-x').oninput=e=>{analogX=+e.target.value;if(Math.abs(analogX)>.55)turnT
 document.querySelectorAll('[data-param]').forEach(input=>{const path=input.dataset.param.split('.'),out=input.parentElement.querySelector('output');input.oninput=()=>{params[path[0]][path[1]]=+input.value;out.value=(+input.value).toFixed(2)}}); 
 function damp(current,target,rate,dt){return current+(target-current)*(1-Math.exp(-rate*dt))}
 let pelvisYaw=0,torsoYaw=0,headYaw=0,headPitch=0,headRoll=0;
-function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;elapsed+=dt;const p=effective(),active=mode!=='idle';if(Math.abs(analogX)>.08)turnTarget+=analogX*dt*1.25;if(active&&analogY<-.05){const throttle=Math.min(1,Math.abs(analogY));p.cadence*=.65+throttle*.65;p.stride*=.7+throttle*.45}if(active)cyclePhase+=dt*p.cadence*(mode==='jog'?2.65:1.65)*Math.PI*2;
+function animate(now){
+ requestAnimationFrame(animate);
+ const dt=Math.min((now-last)/1000,.05);last=now;elapsed+=dt;
+ const length=Math.max(1,Math.min(16,+$('cycle-length').value||2));
+ if(timelinePlaying){
+  const stepRate=Math.max(.1,params.gait.cadence)*(mode==='jog'?1.65:1);
+  timelineStep+=dt*stepRate;
+  if(timelineStep>=length){if($('timeline-loop').checked)timelineStep%=length;else{timelineStep=length;timelinePlaying=false;$('timeline-play').textContent='Play cycle'}}
+  $('timeline-step').value=timelineStep.toFixed(2);$('timeline-scrub').value=timelineStep;
+ }
+ evaluateRuntimeCache();
+ const p=effective(),active=mode!=='idle',phase=(timelineStep/length)*Math.PI*2;cyclePhase=phase;
+ if(Math.abs(analogX)>.08)turnTarget+=analogX*dt*1.25;
+ if(active&&analogY<-.05){const throttle=Math.min(1,Math.abs(analogY));p.cadence*=.65+throttle*.65;p.stride*=.7+throttle*.45}
+ const side=Math.sin(phase),lift=Math.max(0,Math.cos(phase)),walk=1+(p.walkJog*.48),impactPulse=Math.pow(Math.max(0,Math.cos(phase*2)),8)*p.impact;
+ const gait=active?p.stride:0,vertical=active?(-impactPulse*runtimeParams.impact.compression*.075+Math.max(0,Math.sin(phase*2))*runtimeParams.impact.recoil*.035):0;
+ const impactPitch=-impactPulse*.055*runtimeParams.stabilize.pitch*p.stabilize;
+ pelvis.position.y=1.02+vertical+Math.sin(elapsed*1.4)*runtimeParams.idle.breath*.012;
+ pelvis.position.x=active?side*runtimeParams.sway.hip*.045*p.sway:Math.sin(elapsed*1.2)*runtimeParams.idle.balance*.015;
+ pelvis.rotation.z=active?side*runtimeParams.sway.hip*.10*p.sway:Math.sin(elapsed*1.2)*runtimeParams.idle.balance*.018;
+ pelvis.rotation.y=pelvisYaw;
+ torso.rotation.z=active?-side*runtimeParams.sway.shoulder*.085*p.sway:0;torso.rotation.x=active?Math.sin(phase*2)*runtimeParams.sway.twist*.035*p.sway:0;torso.rotation.y=torsoYaw+(active?side*runtimeParams.sway.twist*.055*p.sway:0);
+ arms.forEach(a=>{a.shoulder.rotation.x=active?Math.sin(phase+Math.PI*(a.sign<0?0:1))*runtimeParams.gait.armSwing*.72*gait:Math.sin(elapsed*1.4)*.025;a.shoulder.rotation.z=a.sign*-.12;a.elbow.rotation.x=active?-.18-Math.max(0,Math.sin(phase+(a.sign<0?0:Math.PI)))*.32*walk:-.12});
+ legs.forEach(l=>{const ph=phase+(l.sign>0?Math.PI:0);l.hip.rotation.x=active?Math.sin(ph)*.48*gait:0;l.knee.rotation.x=active?Math.max(0,Math.cos(ph))*(.42+.48*p.walkJog)*gait:0;l.foot.rotation.x=active?-Math.max(0,Math.cos(ph))*.18:0});
+ const targetYaw=turnTarget;pelvisYaw=damp(pelvisYaw,targetYaw,1/Math.max(.05,runtimeParams.turn.pelvisLead),dt);torsoYaw=damp(torsoYaw,pelvisYaw,1/Math.max(.05,runtimeParams.turn.torsoFollow),dt);headYaw=damp(headYaw,torsoYaw,1/Math.max(.05,runtimeParams.turn.headTrail),dt);
+ if(Math.abs(turnTarget-pelvisYaw)<.012&&Math.abs(pelvisYaw)>.01&&Math.abs(torsoYaw-pelvisYaw)<.018&&Math.abs(headYaw-torsoYaw)<.018){heading+=pelvisYaw;root.rotation.y=heading;turnTarget=0;pelvisYaw=0;torsoYaw=0;headYaw=0;head.rotation.y=0;}
+ const rawPitch=active?impactPitch+Math.sin(phase*2)*runtimeParams.sway.headPitch*.06*p.sway:impactPitch;
+ headPitch=damp(headPitch,rawPitch,1/Math.max(.02,runtimeParams.stabilize.damping),dt);
+ headRoll=damp(headRoll,active?-side*runtimeParams.sway.shoulder*.035*(1-runtimeParams.stabilize.roll*p.stabilize):0,1/Math.max(.02,runtimeParams.stabilize.damping),dt);
+ head.rotation.set(headPitch,headYaw,headRoll);
+ $('cadence-read').textContent=active?(p.cadence*(1+p.walkJog*.65)).toFixed(2)+' steps/s':'0.0 steps/s';
+ $('phase-read').textContent=(timelineStep.toFixed(2)+' / '+length+' steps');
+ $('heading-read').textContent=(heading*180/Math.PI+headYaw*180/Math.PI).toFixed(0)+'°';
+ $('pitch-read').textContent=(headPitch*180/Math.PI).toFixed(1)+'°';$('roll-read').textContent=(headRoll*180/Math.PI).toFixed(1)+'°';
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h&&$('dummy-enabled').checked)renderer.render(scene,camera);
+ gameCamera.position.set(active?side*runtimeParams.sway.hip*.035:0,1.65+vertical*.45+(active?Math.sin(phase*2)*runtimeParams.impact.recoil*.012:0),active?-impactPulse*.012:0);
+ gameCamera.rotation.order='YXZ';gameCamera.rotation.x=headPitch;gameCamera.rotation.y=heading+headYaw;gameCamera.rotation.z=headRoll;
+ if(gameCanvas.clientWidth&&gameCanvas.clientHeight&&$('game-enabled').checked)gameRenderer.render(gameWorld.scene,gameCamera);
+}
+const dt=Math.min((now-last)/1000,.05);last=now;elapsed+=dt;const p=effective(),active=mode!=='idle';if(Math.abs(analogX)>.08)turnTarget+=analogX*dt*1.25;if(active&&analogY<-.05){const throttle=Math.min(1,Math.abs(analogY));p.cadence*=.65+throttle*.65;p.stride*=.7+throttle*.45}if(active)cyclePhase+=dt*p.cadence*(mode==='jog'?2.65:1.65)*Math.PI*2;
 const phase=cyclePhase,side=Math.sin(phase),lift=Math.max(0,Math.cos(phase)),walk=mode==='jog'?1.48:1,impactPulse=Math.pow(Math.max(0,Math.cos(phase*2)),8)*p.impact;
 const gait=active?p.stride:0,vertical=active?(-impactPulse*params.impact.compression*.075+Math.max(0,Math.sin(phase*2))*params.impact.recoil*.035):0;
 const impactPitch=-impactPulse*.055*params.stabilize.pitch*p.stabilize;
@@ -238,40 +277,39 @@ gameCamera.rotation.order='YXZ';gameCamera.rotation.x=headPitch;gameCamera.rotat
 if(gameCanvas.clientWidth&&gameCanvas.clientHeight&&$('game-enabled').checked)gameRenderer.render(gameWorld.scene,gameCamera)}
 requestAnimationFrame(animate);
 
-/* After Effects-style parameter tracks and revisioned runtime cache. */
+/* Step-based timeline, keyframe interpolation, and revisioned crossfade cache. */
 const impulseNames={walk:'Walk',jog:'Jog','turn-left':'Turn left','turn-right':'Turn right','turn-back':'Turn back',idle:'Idle'};
 const trackLabels={cadence:'Cadence',stride:'Stride amplitude',alternation:'Alternation',armSwing:'Arm counter-swing',force:'Impact force',compression:'Compression',recoil:'Recoil / rebound',damping:'Recovery damping',hip:'Hip lateral',shoulder:'Shoulder counter-roll',twist:'Torso twist',headPitch:'Head pitch from sway',pitch:'Pitch compensation',roll:'Roll compensation',lag:'Head lag',pelvisLead:'Pelvis lead',torsoFollow:'Torso follow',headTrail:'Head trailing',settle:'Settle damping',breath:'Breathing',balance:'Balance correction'};
 const tracks=Object.entries(defaults).flatMap(([section,values])=>Object.entries(values).map(([key,value])=>({id:section+'.'+key,section,key,label:trackLabels[key]||key,value,nodes:[]})));
-let stagedNode=null,cacheRevision=0,runtimeParams=structuredClone(params),currentImpulse='idle';
-let timelinePlaying=false;
-$('timeline-play').onclick=()=>{timelinePlaying=!timelinePlaying;$('timeline-play').textContent=timelinePlaying?'Pause timeline':'Play timeline'};
-$('timeline-time').oninput=e=>{$('timeline-scrub').value=e.target.value};
-$('timeline-scrub').oninput=e=>{$('timeline-time').value=e.target.value};
+let stagedNode=null,cacheRevision=0,runtimeParams=structuredClone(params),currentImpulse='idle',timelineStep=0,timelinePlaying=false;
+const cacheHistory=[];
+const initialProfile={from:'walk',to:'jog',startStep:0,fadeLengthSteps:2,curve:'bezier',followTimeline:true,manualMix:0};
+function readProfileSettings(){return {from:$('profile-from').value,to:$('profile-to').value,startStep:Math.max(0,+$('profile-start-step').value||0),fadeLengthSteps:Math.max(.1,+$('profile-fade-steps').value||2),curve:$('profile-curve').value,followTimeline:$('profile-auto').checked,manualMix:Math.max(0,Math.min(1,+$('profile-mix').value||0))}}
+function writeProfileSettings(value){$('profile-from').value=value.from;$('profile-to').value=value.to;$('profile-start-step').value=value.startStep;$('profile-fade-steps').value=value.fadeLengthSteps;$('profile-curve').value=value.curve;$('profile-auto').checked=value.followTimeline;$('profile-mix').value=value.manualMix}
+function easeValue(t,curve){t=Math.max(0,Math.min(1,t));if(curve==='hold')return t>=1?1:0;if(curve==='linear')return t;if(curve==='ease-in')return t*t;if(curve==='ease-out')return 1-(1-t)*(1-t);return t*t*(3-2*t)}
+function getProfileBlend(profile=readProfileSettings()){const length=profile.fadeLengthSteps||1;const raw=profile.followTimeline?(timelineStep-profile.startStep)/length:profile.manualMix;const value=easeValue(raw,profile.followTimeline?profile.curve:'linear');$('profile-mix-read').textContent=Math.round(value*100)+'%';return value}
+function cycleLength(){return Math.max(1,Math.min(16,+$('cycle-length').value||2))}
+function syncTimelineRange(){const length=cycleLength();$('timeline-step').max=String(length);$('timeline-scrub').max=String(length);timelineStep=Math.min(timelineStep,length);$('timeline-step').value=timelineStep.toFixed(2);$('timeline-scrub').value=timelineStep;renderTimelineRuler()}
+function renderTimelineRuler(){const length=cycleLength(),host=$('timeline-ruler');host.innerHTML='';for(let i=0;i<=length;i++){const tick=document.createElement('span');tick.textContent='STEP '+i;host.append(tick)}}
+function evaluateNodes(nodes,step,baseValue){
+ const ordered=(nodes||[]).slice().sort((a,b)=>a.step-b.step);if(!ordered.length||step<ordered[0].step)return baseValue;
+ let previous=ordered[0];if(step<=previous.step)return previous.value;
+ for(let i=1;i<ordered.length;i++){const next=ordered[i];if(step<=next.step){if(previous.interpolation==='hold')return previous.value;const t=(step-previous.step)/Math.max(.0001,next.step-previous.step),e=easeValue(t,previous.interpolation||'bezier');return previous.value+(next.value-previous.value)*e}previous=next}
+ return previous.value;
+}
 function evaluateRuntimeCache(){
- runtimeParams=structuredClone(params);
- const time=Math.max(0,Math.min(10,+$('timeline-time').value||0));
- for(const entry of (activeRuntimeCache?.tracks||[])){
-  const nodes=(entry.impulses?.[currentImpulse]||[]).slice().sort((a,b)=>a.time-b.time);
-  if(!nodes.length)continue;
-  if(time<nodes[0].time)continue;
-  let value=nodes[0].value;
-  if(time>=nodes[nodes.length-1].time)value=nodes[nodes.length-1].value;
-  else if(time>nodes[0].time){for(let i=0;i<nodes.length-1;i++){const a=nodes[i],b=nodes[i+1];if(time>=a.time&&time<=b.time){const mix=(time-a.time)/Math.max(.0001,b.time-a.time);value=a.value+(b.value-a.value)*mix;break}}}
-  else value=nodes[0].value;
-  runtimeParams[entry.section][entry.parameter]=value;
+ runtimeParams=structuredClone(params);const step=Math.max(0,Math.min(cycleLength(),timelineStep)),profile=readProfileSettings(),blend=getProfileBlend(profile);
+ for(const entry of(activeRuntimeCache?.tracks||[])){
+  const from=evaluateNodes(entry.impulses?.[profile.from],step,entry.baseValue),to=evaluateNodes(entry.impulses?.[profile.to],step,entry.baseValue);
+  runtimeParams[entry.section][entry.parameter]=from+(to-from)*blend;
  }
 }
-const cacheHistory=[];
 function compileRuntimeCache(){
- const normalized=tracks.map(t=>({track:t.id,section:t.section,parameter:t.key,baseValue:params[t.section][t.key],impulses:Object.fromEntries(Object.keys(impulseNames).map(name=>[name,t.nodes.filter(n=>n.impulse===name).map(n=>({time:n.time,value:n.value,nodeId:n.id}))]))}));
- return Object.freeze({schema:'xanadu.runtime.movement-cache',version:1,syntax:'xanadu.movedata.track-keynode',dependencies:['xanadu.hero.locomotion-authority','xanadu.hero.camera-rig','xanadu.hero.movement-state'],revision:cacheRevision,createdAt:new Date().toISOString(),tracks:normalized});
+ const normalized=tracks.map(t=>({track:t.id,section:t.section,parameter:t.key,baseValue:params[t.section][t.key],impulses:Object.fromEntries(Object.keys(impulseNames).map(name=>[name,t.nodes.filter(n=>n.impulse===name).map(n=>({step:n.step,value:n.value,interpolation:n.interpolation,nodeId:n.id}))]))}));
+ return Object.freeze({schema:'xanadu.runtime.movement-cache',version:2,syntax:'xanadu.movedata.track-keynode',timelineUnit:'step',cycleLengthSteps:cycleLength(),crossfadeProfile:readProfileSettings(),dependencies:['xanadu.hero.locomotion-authority','xanadu.hero.camera-rig','xanadu.hero.movement-state'],revision:cacheRevision,createdAt:new Date().toISOString(),tracks:normalized});
 }
 let activeRuntimeCache=compileRuntimeCache();
-function activateCache(reason,change){
- cacheRevision++;activeRuntimeCache=null;activeRuntimeCache=Object.freeze({...compileRuntimeCache(),reason});if(change)cacheHistory.push(change);$('cache-state').textContent='CACHE '+cacheRevision;setStatus('Runtime movement cache '+cacheRevision+' compiled from confirmed timeline nodes ('+reason+').');
-}
-function snapshotTracks(){return tracks.map(t=>({...t,nodes:t.nodes.map(n=>({...n}))}))}
-function restoreTracks(snap){for(let i=0;i<tracks.length;i++){tracks[i].nodes=(snap[i]?.nodes||[]).map(n=>({...n}))}renderTracks()}
+function activateCache(reason,change){cacheRevision++;activeRuntimeCache=null;activeRuntimeCache=Object.freeze({...compileRuntimeCache(),reason});if(change)cacheHistory.push(change);$('cache-state').textContent='CACHE '+cacheRevision;setStatus('Runtime movement cache '+cacheRevision+' compiled ('+reason+').')}
 function renderTracks(){
  const host=$('timeline-tracks');host.innerHTML='';
  for(const t of tracks){
@@ -281,23 +319,29 @@ function renderTracks(){
   const children=document.createElement('div');children.className='track-children';
   for(const impulse of Object.keys(impulseNames)){
    const row=document.createElement('div');row.className='impulse-row';const name=document.createElement('span');name.textContent=impulseNames[impulse];
-   const nodeList=document.createElement('div');const nodes=t.nodes.filter(n=>n.impulse===impulse).sort((a,b)=>a.time-b.time);
+   const nodeList=document.createElement('div');const nodes=t.nodes.filter(n=>n.impulse===impulse).sort((a,b)=>a.step-b.step);
    if(!nodes.length){const empty=document.createElement('span');empty.className='muted';empty.textContent='No key nodes';nodeList.append(empty)}
-   if(stagedNode&&stagedNode.track===t.id&&stagedNode.impulse===impulse){const chip=document.createElement('span');chip.className='node-chip staged';chip.textContent=stagedNode.time.toFixed(2)+'s · '+stagedNode.value.toFixed(2)+' · STAGED';nodeList.append(chip)}
-   for(const n of nodes){const chip=document.createElement('span');chip.className='node-chip confirmed';chip.textContent=n.time.toFixed(2)+'s · '+n.value.toFixed(2);const del=document.createElement('button');del.textContent='×';del.title='Delete node and rebuild runtime cache';del.onclick=e=>{e.stopPropagation();t.nodes=t.nodes.filter(x=>x.id!==n.id);activateCache('node deletion',{type:'delete',trackId:t.id,node:{...n}});renderTracks()};chip.append(del);nodeList.append(chip)}
-   const add=document.createElement('button');add.textContent='Select';add.onclick=()=>{$('node-track').value=t.id;$('node-impulse').value=impulse;$('node-value').value=t.value};row.append(name,nodeList,add);children.append(row);
+   if(stagedNode&&stagedNode.track===t.id&&stagedNode.impulse===impulse){const chip=document.createElement('span');chip.className='node-chip staged';chip.textContent='STEP '+stagedNode.step.toFixed(2)+' · '+stagedNode.value.toFixed(2)+' · STAGED';nodeList.append(chip)}
+   for(const n of nodes){const chip=document.createElement('span');chip.className='node-chip confirmed';chip.textContent='STEP '+n.step.toFixed(2)+' · '+n.value.toFixed(2)+' · '+n.interpolation;const del=document.createElement('button');del.textContent='×';del.title='Delete node and rebuild active runtime cache';del.onclick=e=>{e.stopPropagation();t.nodes=t.nodes.filter(x=>x.id!==n.id);activateCache('node deletion',{type:'delete',trackId:t.id,node:{...n}});renderTracks()};chip.append(del);nodeList.append(chip)}
+   const add=document.createElement('button');add.textContent='Select';add.onclick=()=>{$('node-track').value=t.id;$('node-impulse').value=impulse;$('node-value').value=t.value;currentImpulse=impulse;$('profile-from').value=impulse;$('profile-to').value=impulse;$('profile-auto').checked=false;$('profile-mix').value=0};row.append(name,nodeList,add);children.append(row);
   }
   wrap.append(head,children);host.append(wrap);
  }
 }
 for(const t of tracks){const o=document.createElement('option');o.value=t.id;o.textContent=t.label+' · '+t.section;$('node-track').append(o)}
-$('stage-node').onclick=()=>{const t=tracks.find(x=>x.id===$('node-track').value);if(!t)return;stagedNode={id:'node-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),track:t.id,impulse:$('node-impulse').value,time:Math.max(0,Math.min(10,+$('timeline-time').value||0)),value:+$('node-value').value};$('confirm-node').disabled=false;$('timeline-scrub').value=stagedNode.time;renderTracks();setStatus('Node staged at '+stagedNode.time.toFixed(2)+'s. Confirm placement to compile it into runtime data.');};
+$('timeline-play').onclick=()=>{timelinePlaying=!timelinePlaying;if(timelinePlaying&&mode==='idle'&&['walk','jog'].includes($('profile-from').value))mode=$('profile-from').value;$('timeline-play').textContent=timelinePlaying?'Pause cycle':'Play cycle'};
+$('timeline-step').oninput=e=>{timelineStep=Math.max(0,Math.min(cycleLength(),+e.target.value||0));$('timeline-scrub').value=timelineStep;evaluateRuntimeCache()};
+$('timeline-scrub').oninput=e=>{timelineStep=Math.max(0,Math.min(cycleLength(),+e.target.value||0));$('timeline-step').value=timelineStep.toFixed(2);evaluateRuntimeCache()};
+$('cycle-length').onchange=()=>{const previous=activeRuntimeCache.cycleLengthSteps;syncTimelineRange();activateCache('cycle length change',{type:'cycle',previous,next:cycleLength()})};
+$('profile-mix').oninput=()=>{if($('profile-auto').checked)$('profile-auto').checked=false;getProfileBlend()};
+$('profile-auto').onchange=()=>getProfileBlend();
+$('confirm-profile').onclick=()=>{const previous=activeRuntimeCache.crossfadeProfile||initialProfile,next=readProfileSettings();activateCache('confirmed crossfade profile',{type:'profile',previous:{...previous},next:{...next}})};
+$('stage-node').onclick=()=>{const t=tracks.find(x=>x.id===$('node-track').value);if(!t)return;stagedNode={id:'node-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),track:t.id,impulse:$('node-impulse').value,step:Math.max(0,Math.min(cycleLength(),timelineStep)),value:+$('node-value').value,interpolation:$('node-interpolation').value};$('confirm-node').disabled=false;setStatus('Key node staged at step '+stagedNode.step.toFixed(2)+'. Confirm placement to compile it into runtime data.');renderTracks()};
 $('confirm-node').onclick=()=>{if(!stagedNode)return;const t=tracks.find(x=>x.id===stagedNode.track);const confirmed={...stagedNode};t.nodes.push(confirmed);stagedNode=null;$('confirm-node').disabled=true;activateCache('confirmed key-node placement',{type:'add',trackId:t.id,node:confirmed});renderTracks()};
-$('undo-cache').onclick=()=>{const change=cacheHistory.pop();if(!change){setStatus('No runtime cache revision to undo.');return}const t=tracks.find(x=>x.id===change.trackId);if(t){if(change.type==='add')t.nodes=t.nodes.filter(n=>n.id!==change.node.id);else if(change.type==='delete'&&!t.nodes.some(n=>n.id===change.node.id))t.nodes.push({...change.node})}activeRuntimeCache=null;cacheRevision++;activeRuntimeCache=compileRuntimeCache();$('cache-state').textContent='CACHE '+cacheRevision;renderTracks();setStatus('Removed the latest runtime cache instance, reversed its node operation, and rebuilt the active cache.');};
+$('undo-cache').onclick=()=>{const change=cacheHistory.pop();if(!change){setStatus('No runtime cache revision to undo.');return}if(change.type==='add'||change.type==='delete'){const t=tracks.find(x=>x.id===change.trackId);if(t){if(change.type==='add')t.nodes=t.nodes.filter(n=>n.id!==change.node.id);else if(!t.nodes.some(n=>n.id===change.node.id))t.nodes.push({...change.node})}}else if(change.type==='profile'){writeProfileSettings(change.previous)}else if(change.type==='cycle'){$('cycle-length').value=change.previous;syncTimelineRange()}activeRuntimeCache=null;cacheRevision++;activeRuntimeCache=compileRuntimeCache();$('cache-state').textContent='CACHE '+cacheRevision;renderTracks();setStatus('Removed the latest runtime cache instance, reversed its operation, and rebuilt the active cache.')};
 $('rebuild-cache').onclick=()=>activateCache('full timeline rebuild');
 $('export-cache').onclick=()=>download(activeRuntimeCache,'hero-runtime-movement-cache.json');
-renderTracks();
-
+syncTimelineRange();renderTracks();writeProfileSettings(initialProfile);
 let pendingLoadSection=null;
 document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{pendingLoadSection=b.dataset.load;$('file-input').click()});
 function payload(section){return {schema:'xanadu.movedata.impulse',version:1,section,createdAt:new Date().toISOString(),parameters:section==='turn'?{turn:params.turn}:section==='gait'?{gait:params.gait}:section==='impact'?{impact:params.impact}:section==='sway'?{sway:params.sway}:section==='stabilize'?{stabilize:params.stabilize}:section==='idle'?{idle:params.idle}:{...params},context:{mode,walkCycle:$('walk-cycle').value,jogCycle:$('jog-cycle').value,condition:$('condition').value,blend:$('blend').value}}}
