@@ -482,9 +482,9 @@ This section records the required architecture and behavior; runtime changes and
 
 
 ## Current runtime versions
-Battle Authority **1.1.5** · Turn Authority **1.3.24** · Player Combat Authority **1.2.2** · CORE_ENTRY **1.9.213** · Interface Authority **1.27.28**.
+Battle Authority **1.1.5** · Turn Authority **1.3.25** · Player Combat Authority **1.2.2** · CORE_ENTRY **1.9.216** · Interface Authority **1.27.30**.
 
-The Battle/Turn Node suite now includes actor-linked glyph consumption, bonus-action ownership, active actor updates, validation, and restoration coverage. GitHub Actions run **52451973065** passed all model Node regression suites and all six Chromium IndexedDB integration suites, including Battle. Live in-game visual verification remains outstanding.
+The Battle/Turn Node suite covers actor-linked glyph consumption, action sequencing, the dedicated loss/results state, restoration, and centralized terminal resolution. GitHub Actions run **52909929130** passed all model Node regression suites and all six Chromium IndexedDB integration suites, including Battle and Interact UI/UX. Live in-game visual verification remains outstanding.
 
 - Interface Authority **1.27.14** treats active DoT metadata and the full disabling-condition set as yellow-pulse ailments; zero-duration conditions do not pulse.
 
