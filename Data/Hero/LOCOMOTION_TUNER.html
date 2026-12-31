@@ -131,7 +131,7 @@
  <section class="group timeline-editor" id="timeline-editor">
   <div class="section-head"><strong>Movement timeline · After Effects layout</strong><span class="tag">TRACKS / IMPULSES / KEY NODES</span><span class="cache-state" id="cache-state">CACHE 0</span></div>
   <div class="timeline-toolbar">
-   <label>Playhead <input id="timeline-time" type="number" min="0" max="10" step=".05" value="0.00"> s</label>
+   <label>Playhead <input id="timeline-time" type="number" min="0" max="10" step=".05" value="0.00"> s</label><input id="timeline-scrub" aria-label="Timeline playhead" type="range" min="0" max="10" step=".01" value="0"><button id="timeline-play">Play timeline</button>
    <label>Track <select id="node-track"></select></label>
    <label>Impulse <select id="node-impulse"><option value="walk">Walk</option><option value="jog">Jog</option><option value="turn-left">Turn left</option><option value="turn-right">Turn right</option><option value="turn-back">Turn back</option><option value="idle">Idle</option></select></label>
    <label>Node value <input id="node-value" type="number" step=".01" value="1"></label>
@@ -218,12 +218,17 @@ const impulseNames={walk:'Walk',jog:'Jog','turn-left':'Turn left','turn-right':'
 const trackLabels={cadence:'Cadence',stride:'Stride amplitude',alternation:'Alternation',armSwing:'Arm counter-swing',force:'Impact force',compression:'Compression',recoil:'Recoil / rebound',damping:'Recovery damping',hip:'Hip lateral',shoulder:'Shoulder counter-roll',twist:'Torso twist',headPitch:'Head pitch from sway',pitch:'Pitch compensation',roll:'Roll compensation',lag:'Head lag',pelvisLead:'Pelvis lead',torsoFollow:'Torso follow',headTrail:'Head trailing',settle:'Settle damping',breath:'Breathing',balance:'Balance correction'};
 const tracks=Object.entries(defaults).flatMap(([section,values])=>Object.entries(values).map(([key,value])=>({id:section+'.'+key,section,key,label:trackLabels[key]||key,value,nodes:[]})));
 let stagedNode=null,cacheRevision=0,runtimeParams=structuredClone(params),currentImpulse='idle';
+let timelinePlaying=false;
+$('timeline-play').onclick=()=>{timelinePlaying=!timelinePlaying;$('timeline-play').textContent=timelinePlaying?'Pause timeline':'Play timeline'};
+$('timeline-time').oninput=e=>{$('timeline-scrub').value=e.target.value};
+$('timeline-scrub').oninput=e=>{$('timeline-time').value=e.target.value};
 function evaluateRuntimeCache(){
  runtimeParams=structuredClone(params);
  const time=Math.max(0,Math.min(10,+$('timeline-time').value||0));
  for(const entry of (activeRuntimeCache?.tracks||[])){
   const nodes=(entry.impulses?.[currentImpulse]||[]).slice().sort((a,b)=>a.time-b.time);
   if(!nodes.length)continue;
+  if(time<nodes[0].time)continue;
   let value=nodes[0].value;
   if(time>=nodes[nodes.length-1].time)value=nodes[nodes.length-1].value;
   else if(time>nodes[0].time){for(let i=0;i<nodes.length-1;i++){const a=nodes[i],b=nodes[i+1];if(time>=a.time&&time<=b.time){const mix=(time-a.time)/Math.max(.0001,b.time-a.time);value=a.value+(b.value-a.value)*mix;break}}}
@@ -253,6 +258,7 @@ function renderTracks(){
    const row=document.createElement('div');row.className='impulse-row';const name=document.createElement('span');name.textContent=impulseNames[impulse];
    const nodeList=document.createElement('div');const nodes=t.nodes.filter(n=>n.impulse===impulse).sort((a,b)=>a.time-b.time);
    if(!nodes.length){const empty=document.createElement('span');empty.className='muted';empty.textContent='No key nodes';nodeList.append(empty)}
+   if(stagedNode&&stagedNode.track===t.id&&stagedNode.impulse===impulse){const chip=document.createElement('span');chip.className='node-chip staged';chip.textContent=stagedNode.time.toFixed(2)+'s · '+stagedNode.value.toFixed(2)+' · STAGED';nodeList.append(chip)}
    for(const n of nodes){const chip=document.createElement('span');chip.className='node-chip confirmed';chip.textContent=n.time.toFixed(2)+'s · '+n.value.toFixed(2);const del=document.createElement('button');del.textContent='×';del.title='Delete node and rebuild runtime cache';del.onclick=e=>{e.stopPropagation();const before=snapshotTracks();t.nodes=t.nodes.filter(x=>x.id!==n.id);activateCache('node deletion');renderTracks()};chip.append(del);nodeList.append(chip)}
    const add=document.createElement('button');add.textContent='Select';add.onclick=()=>{$('node-track').value=t.id;$('node-impulse').value=impulse;$('node-value').value=t.value};row.append(name,nodeList,add);children.append(row);
   }
@@ -260,7 +266,7 @@ function renderTracks(){
  }
 }
 for(const t of tracks){const o=document.createElement('option');o.value=t.id;o.textContent=t.label+' · '+t.section;$('node-track').append(o)}
-$('stage-node').onclick=()=>{const t=tracks.find(x=>x.id===$('node-track').value);if(!t)return;stagedNode={id:'node-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),track:t.id,impulse:$('node-impulse').value,time:Math.max(0,Math.min(10,+$('timeline-time').value||0)),value:+$('node-value').value};$('confirm-node').disabled=false;setStatus('Node staged at '+stagedNode.time.toFixed(2)+'s. Confirm placement to compile it into runtime data.');};
+$('stage-node').onclick=()=>{const t=tracks.find(x=>x.id===$('node-track').value);if(!t)return;stagedNode={id:'node-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),track:t.id,impulse:$('node-impulse').value,time:Math.max(0,Math.min(10,+$('timeline-time').value||0)),value:+$('node-value').value};$('confirm-node').disabled=false;$('timeline-scrub').value=stagedNode.time;renderTracks();setStatus('Node staged at '+stagedNode.time.toFixed(2)+'s. Confirm placement to compile it into runtime data.');};
 $('confirm-node').onclick=()=>{if(!stagedNode)return;const t=tracks.find(x=>x.id===stagedNode.track);t.nodes.push({...stagedNode});stagedNode=null;$('confirm-node').disabled=true;activateCache('confirmed key-node placement');renderTracks()};
 $('undo-cache').onclick=()=>{if(!cacheHistory.length){setStatus('No runtime cache revision to undo.');return}cacheHistory.pop();cacheRevision=Math.max(0,cacheRevision-1);const previous=cacheHistory[cacheHistory.length-1];if(previous){activeRuntimeCache=previous;const valid=new Set(previous.tracks.flatMap(t=>Object.values(t.impulses).flat().map(n=>n.nodeId)));for(const t of tracks)t.nodes=t.nodes.filter(n=>valid.has(n.id));}else{for(const t of tracks)t.nodes=[];activeRuntimeCache=compileRuntimeCache()}$('cache-state').textContent='CACHE '+cacheRevision;renderTracks();setStatus('Undid the latest runtime cache instance and restored the previous compiled dependency snapshot.');};
 $('rebuild-cache').onclick=()=>activateCache('full timeline rebuild');
