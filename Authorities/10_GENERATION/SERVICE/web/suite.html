@@ -129,10 +129,22 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
 .primitive-shelf,.meta-shelf,.authoring-sidebar,.lower>div,.component-pane{resize:both;overflow:auto}.primitive-shelf,.meta-shelf,.authoring-sidebar{position:relative}
 @media(max-width:700px){#editor-rack{left:8px;top:58px;width:calc(100vw - 16px)}#system-layer-tray{left:8px;top:120px;width:calc(100vw - 16px)}}
 
-/* Freeform modular workspace: a bounded grid below the application chrome. */
-#workspace-grid.freeform-workspace{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(150px,1fr);gap:7px;padding:7px;align-items:stretch;overflow:auto;background:#090f15}
-#workspace-grid.freeform-workspace>.workspace-primary{grid-column:span 2;min-width:0;min-height:0;max-height:none}
-#workspace-grid.freeform-workspace>.center.workspace-primary{grid-column:span 6;min-height:520px}
+/* Adaptive 12 × 8 workspace grid. Primary panels occupy explicit cell spans. */
+#workspace-grid.freeform-workspace{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(8,minmax(64px,1fr));grid-auto-rows:minmax(100px,auto);gap:7px;padding:7px;align-items:stretch;overflow:auto;background:#090f15}
+#workspace-grid.freeform-workspace>.workspace-primary{grid-column:span 2;grid-row:1 / span 8;min-width:0;min-height:0;max-height:none}
+#workspace-grid.freeform-workspace>.center.workspace-primary{grid-column:span 6;grid-row:1 / span 8;min-height:520px}
+.workspace-grid-resize{position:absolute;z-index:12;display:block;touch-action:none;user-select:none}
+.workspace-grid-resize.east{right:0;top:27px;bottom:0;width:7px;cursor:col-resize}
+.workspace-grid-resize.south{left:27px;right:0;bottom:0;height:7px;cursor:row-resize}
+.workspace-grid-resize.east:after,.workspace-grid-resize.south:after{content:"";position:absolute;background:#83cbd655;border-radius:4px;opacity:.0;transition:opacity .12s}
+.workspace-grid-resize.east:after{right:1px;top:45%;bottom:45%;width:3px}
+.workspace-grid-resize.south:after{bottom:1px;left:45%;right:45%;height:3px}
+.workspace-primary:hover>.workspace-grid-resize:after,.workspace-grid-resize:focus-visible:after{opacity:1}
+.workspace-grid-resize:focus-visible{outline:1px solid var(--accent);outline-offset:-2px}
+#workspace-grid.grid-resizing{cursor:col-resize;user-select:none}
+#workspace-grid.grid-resizing.rows{cursor:row-resize}
+#workspace-grid.grid-resizing>*{pointer-events:none}
+#workspace-grid.grid-resizing>.workspace-primary>.workspace-grid-resize{pointer-events:auto}
 .workspace-panel{position:relative;min-width:0;min-height:90px;resize:both;overflow:auto;border:1px solid #344454;border-radius:7px;background:#101923;box-shadow:0 5px 18px #0005}
 .workspace-panel-head{height:27px;min-height:27px;display:flex;align-items:center;justify-content:space-between;gap:7px;padding:0 7px;background:#1a2936;border-bottom:1px solid #35495a;color:#bcebf0;font-size:8px;letter-spacing:.1em;font-weight:850;cursor:grab;touch-action:none;user-select:none}
 .workspace-panel-head:active{cursor:grabbing}.workspace-panel-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -150,8 +162,8 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
 #workspace-grid.freeform-workspace>.workspace-primary.center{display:flex;flex-direction:column}
 #workspace-grid.freeform-workspace>.workspace-primary.center>.viewport{flex:1;min-height:300px}
 #workspace-grid.freeform-workspace>.workspace-primary.center>.lower{flex:0 0 120px}
-@media(max-width:900px){#workspace-grid.freeform-workspace{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(130px,auto)}#workspace-grid.freeform-workspace>.workspace-primary{grid-column:span 2}#workspace-grid.freeform-workspace>.workspace-primary.center{grid-column:span 4;min-height:480px}}
-@media(max-width:650px){#workspace-grid.freeform-workspace{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(120px,auto)}#workspace-grid.freeform-workspace>.workspace-primary{grid-column:span 1}#workspace-grid.freeform-workspace>.workspace-primary.center{grid-column:1/-1;min-height:520px}.workspace-panel-head{font-size:7px}}
+@media(max-width:900px){#workspace-grid.freeform-workspace{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(8,minmax(58px,1fr));grid-auto-rows:minmax(110px,auto)}#workspace-grid.freeform-workspace>.workspace-primary{grid-column:span 1}#workspace-grid.freeform-workspace>.workspace-primary.center{grid-column:span 3;min-height:480px}.workspace-grid-resize.east{width:9px}}
+@media(max-width:650px){#workspace-grid.freeform-workspace{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(8,minmax(54px,1fr));grid-auto-rows:minmax(120px,auto)}#workspace-grid.freeform-workspace>.workspace-primary{grid-column:span 1;grid-row:auto / span 8}#workspace-grid.freeform-workspace>.workspace-primary.center{grid-column:1/-1;grid-row:auto / span 8;min-height:520px}.workspace-grid-resize.east{display:none}.workspace-panel-head{font-size:7px}}
 
 /* Narrow authoring rail: the vertical label has 8px clearance on each side. */
 main.authoring-collapsed{grid-template-columns:116px 116px 26px minmax(0,1fr)}
@@ -1650,7 +1662,52 @@ function initToolboxDock(){
  }
  // The primary shelves and viewport are modules inside the bounded workspace.
  const primary=[...root.children].filter(el=>el.matches('aside,.center'));
- primary.forEach((panel,i)=>{addPanelControls(panel);panel.classList.add('workspace-primary');panel.style.setProperty('--workspace-order',String(i));});
+ const gridColumns=()=>matchMedia('(max-width:650px)').matches?2:matchMedia('(max-width:900px)').matches?6:12;
+ const gridRows=8;
+ const minSpan=()=>matchMedia('(max-width:900px)').matches?1:2;
+ const primarySpans=primary.map((panel,i)=>i===primary.length-1?(gridColumns()-primary.slice(0,-1).reduce((n,p)=>n+(Number(p.dataset.gridSpan)||2),0)):Number(panel.dataset.gridSpan)||2);
+ primary.forEach((panel,i)=>{
+  addPanelControls(panel);panel.classList.add('workspace-primary');
+  panel.dataset.gridSpan=String(Math.max(1,primarySpans[i]));panel.dataset.gridRowSpan=String(gridRows);
+  panel.style.gridColumn='span '+panel.dataset.gridSpan;
+  panel.style.gridRow='1 / span '+gridRows;
+  panel.style.setProperty('--workspace-order',String(i));
+  const east=document.createElement('span');east.className='workspace-grid-resize east';east.tabIndex=0;east.setAttribute('role','separator');east.setAttribute('aria-label','Resize panel width');east.title='Drag to resize to grid columns';
+  const south=document.createElement('span');south.className='workspace-grid-resize south';south.tabIndex=0;south.setAttribute('role','separator');south.setAttribute('aria-label','Resize panel height');south.title='Drag to resize to grid rows';
+  panel.append(east,south);
+  const startResize=(handle,axis,event)=>{
+   if(event.button!==0)return;event.preventDefault();event.stopPropagation();
+   const start=axis==='columns'?event.clientX:event.clientY;
+   const rect=root.getBoundingClientRect(),gap=7,pad=14;
+   const unit=axis==='columns'?(rect.width-pad-gap*(gridColumns()-1))/gridColumns():(rect.height-pad-gap*(gridRows-1))/gridRows;
+   const original=Number(axis==='columns'?panel.dataset.gridSpan:panel.dataset.gridRowSpan)||1;
+   const colIndex=primary.indexOf(panel);
+   root.classList.add('grid-resizing');if(axis==='rows')root.classList.add('rows');
+   handle.setPointerCapture(event.pointerId);
+   const move=e=>{
+    const delta=(axis==='columns'?e.clientX:e.clientY)-start;
+    const next=Math.max(axis==='columns'?minSpan():1,Math.min(axis==='columns'?gridColumns():gridRows,original+Math.round(delta/Math.max(1,unit))));
+    if(axis==='columns'){
+     if(colIndex===primary.length-1)return;
+     const later=primary.slice(colIndex+1),last=later[later.length-1];
+     const available=gridColumns()-primary.slice(0,colIndex).reduce((n,p)=>n+(Number(p.dataset.gridSpan)||1),0);
+     const nextSpan=Math.min(next,available-minSpan());
+     panel.dataset.gridSpan=String(nextSpan);panel.style.gridColumn='span '+nextSpan;
+     let cursor=primary.slice(0,colIndex+1).reduce((n,p)=>n+(Number(p.dataset.gridSpan)||1),1);
+     for(const p of later.slice(0,-1)){p.style.gridColumn='span '+p.dataset.gridSpan;cursor+=Number(p.dataset.gridSpan)||1}
+     const remaining=Math.max(minSpan(),gridColumns()-cursor);
+     last.dataset.gridSpan=String(remaining);last.style.gridColumn='span '+remaining;
+    }else{panel.dataset.gridRowSpan=String(next);panel.style.gridRow='1 / span '+next}
+    panel.dispatchEvent(new CustomEvent('workspace-grid-resize',{bubbles:true,detail:{axis,span:next}}));
+   };
+   const end=()=>{handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',end);handle.removeEventListener('pointercancel',end);root.classList.remove('grid-resizing','rows')};
+   handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);
+  };
+  east.addEventListener('pointerdown',e=>startResize(east,'columns',e));
+  south.addEventListener('pointerdown',e=>startResize(south,'rows',e));
+  east.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const d=e.key==='ArrowRight'?1:-1;const current=Number(panel.dataset.gridSpan)||2;const next=Math.max(minSpan(),Math.min(gridColumns()-1,current+d));panel.dataset.gridSpan=String(next);panel.style.gridColumn='span '+next;const later=primary.slice(i+1);if(later.length){const last=later[later.length-1];const used=primary.slice(0,-1).reduce((n,p)=>n+(Number(p.dataset.gridSpan)||1),0);last.dataset.gridSpan=String(Math.max(minSpan(),gridColumns()-used));last.style.gridColumn='span '+last.dataset.gridSpan}}});
+  south.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const d=e.key==='ArrowDown'?1:-1;const next=Math.max(1,Math.min(gridRows,(Number(panel.dataset.gridRowSpan)||gridRows)+d));panel.dataset.gridRowSpan=String(next);panel.style.gridRow='1 / span '+next}});
+ });
  const secondary=[...document.querySelectorAll('.lower>div,.component-pane,.toolbar,.source-panel,.texture-panel,.uv-panel,.meta-curve-panel')];
  secondary.forEach(panel=>addPanelControls(panel));
  // Editor Rack and System Layer Tray are free-floating modules too.
