@@ -298,7 +298,7 @@ function animate(now){
  $('heading-read').textContent=(heading*180/Math.PI+headYaw*180/Math.PI).toFixed(0)+'°';
  $('pitch-read').textContent=(headPitch*180/Math.PI).toFixed(1)+'°';$('roll-read').textContent=(headRoll*180/Math.PI).toFixed(1)+'°';
  const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h&&$('dummy-enabled').checked)renderer.render(scene,camera);
- const mounted=mountCamera();gameCamera.position.fromArray(mounted.position);gameCamera.quaternion.fromArray(mounted.quaternion);
+ const mounted=mountCamera();gameCamera.position.set(mounted.position[0],1.65+(mounted.position[1]-2.12),mounted.position[2]);gameCamera.quaternion.fromArray(mounted.quaternion);gameCamera.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI));
  if(recording)cameraSamples.push({time:elapsed-recordStart,step:timelineStep,position:mounted.position,quaternion:mounted.quaternion,mode,heading:heading+headYaw});
  if(gameCanvas.clientWidth&&gameCanvas.clientHeight&&$('game-enabled').checked)gameRenderer.render(gameWorld.scene,gameCamera);
 }
