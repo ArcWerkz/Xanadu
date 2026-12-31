@@ -740,6 +740,26 @@
             };
 
             branchStart.addEventListener("click", () => {
+                // Create/resume Web Audio synchronously inside the launch gesture.
+                // CORE adopts this context after the selected runtime module loads.
+                if (!window.__XANADU_AUDIO_CONTEXT) {
+                    const AudioContextConstructor =
+                        window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextConstructor) {
+                        try {
+                            const context = new AudioContextConstructor();
+                            window.__XANADU_AUDIO_CONTEXT = context;
+                            if (context.state === "suspended") {
+                                context.resume().catch(error => {
+                                    console.warn("[XANADU] Audio context resume was deferred by the browser.", error);
+                                });
+                            }
+                        } catch (error) {
+                            console.warn("[XANADU] Audio initialization is unavailable; runtime will continue silently.", error);
+                        }
+                    }
+                }
+
                 window.XANADU_BOOT.start(branchSelect.value);
             });
 
