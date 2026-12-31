@@ -86,6 +86,13 @@
 @media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:minmax(520px,60vh) auto minmax(360px,auto);height:auto;min-height:0;overflow:visible}.preview-panel{grid-column:1;grid-row:1}.controls{grid-column:1;grid-row:2}.timeline-editor{grid-column:1;grid-row:3;min-height:360px}.timeline-workspace{grid-template-columns:230px minmax(180px,1fr);min-height:220px}}
 @media(max-width:560px){.timeline-workspace{grid-template-columns:190px minmax(150px,1fr)}.effect-control{grid-template-columns:70px minmax(35px,1fr) 28px 48px;padding-left:7px}.channel-head{grid-template-columns:15px minmax(0,1fr) 45px}}
 
+
+/* Anatomical grouping within each impulse channel. */
+.body-part-head{width:100%;display:grid;grid-template-columns:14px minmax(0,1fr) 58px;align-items:center;gap:5px;padding:7px 8px 7px 13px;border:0;border-top:1px solid #303335;border-radius:0;background:#1b1e20;text-align:left;color:#e3ded3}
+.body-part-head strong{font-size:9px;letter-spacing:.04em}.body-part-head small{font:9px ui-monospace,monospace;color:var(--muted);text-align:right}
+.body-part-effects{background:#101214}.body-part-lanes{background:#101214}
+.body-part-effects .effect-control{padding-left:25px}.body-part-lanes .effect-lane-only{height:38px}
+@media(max-width:560px){.body-part-head{grid-template-columns:12px minmax(0,1fr) 48px;padding-left:7px}}
 </style>
 </head>
 <body>
@@ -441,30 +448,56 @@ function compileRuntimeCache(){
 let activeRuntimeCache=compileRuntimeCache();
 function activateCache(reason,change){cacheRevision++;activeRuntimeCache=null;activeRuntimeCache=Object.freeze({...compileRuntimeCache(),reason});if(change){cacheHistory.push(change);if(cacheHistory.length>80)cacheHistory.shift()}$('cache-state').textContent='CACHE '+cacheRevision;setStatus('Runtime movement cache '+cacheRevision+' compiled ('+reason+').')}
 let selectedNodeId=null,draggingNode=null;
+const bodyPartGroups=[
+ {id:'head',label:'Head',keys:['headPitch','pitch','roll','lag','headTrail']},
+ {id:'torso',label:'Torso / Shoulders',keys:['shoulder','twist','torsoFollow','breath']},
+ {id:'core',label:'Core / Pelvis',keys:['hip','pelvisLead','balance','settle']},
+ {id:'arms',label:'Arms',keys:['armSwing']},
+ {id:'legs',label:'Legs / Footfall',keys:['cadence','stride','alternation','force','compression','recoil','damping']}
+];
+const expandedBodyParts=new Set();
 function renderTracks(){
  const sidebar=$('channel-sidebar'),host=$('timeline-tracks');sidebar.innerHTML='';host.innerHTML='';
  for(const impulse of Object.keys(impulseNames)){
   const expanded=expandedChannels.has(impulse),channel=document.createElement('section');channel.className='channel';
-  const head=document.createElement('button');head.className='channel-head';head.type='button';const count=tracks.filter(t=>t.effects[impulse].markers.length).length;
+  const head=document.createElement('button');head.className='channel-head';head.type='button';
+  const count=tracks.filter(t=>t.effects[impulse].markers.length).length;
   head.innerHTML='<span>'+(expanded?'▾':'▸')+'</span><strong>'+impulseNames[impulse]+'</strong><small>'+count+' timed</small>';
   head.onclick=()=>{expandedChannels.has(impulse)?expandedChannels.delete(impulse):expandedChannels.add(impulse);renderTracks()};
   const effects=document.createElement('div');effects.className='channel-effects';effects.style.display=expanded?'block':'none';
-  const laneGroup=document.createElement('div');laneGroup.className='channel-lanes';
+  const laneGroup=document.createElement('div');laneGroup.className='channel-lanes';laneGroup.style.display=expanded?'block':'none';
   const ruler=document.createElement('div');ruler.className='channel-ruler-label';ruler.textContent=impulseNames[impulse]+' · EFFECT TIMING';laneGroup.append(ruler);
-  for(const t of tracks){
-   const effect=t.effects[impulse],row=document.createElement('div');row.className='effect-control';
-   const label=document.createElement('label');label.textContent=t.label;
-   const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max=String(Math.max(1.5,t.value*2));slider.step='.01';slider.value=effect.value;
-   const read=document.createElement('output');read.textContent=Number(effect.value).toFixed(2);
-   slider.oninput=()=>{effect.value=Number(slider.value);read.textContent=effect.value.toFixed(2);activeRuntimeCache=compileRuntimeCache();evaluateRuntimeCache()};
-   slider.onchange=()=>activateCache('effect value changed');
-   const global=document.createElement('label');global.className='global-toggle';const check=document.createElement('input');check.type='checkbox';check.checked=effect.global;
-   check.onchange=()=>{effect.global=check.checked;if(check.checked)effect.markers=[];activateCache('effect scope changed');renderTracks()};
-   global.append(check,document.createTextNode('Global'));row.append(label,slider,read,global);effects.append(row);
-   const lane=document.createElement('div');lane.className='effect-lane-only';const ph=document.createElement('span');ph.className='lane-playhead';ph.style.left=(timelineStep/cycleLength()*100)+'%';lane.append(ph);
-   lane.onclick=e=>{if(e.target.closest('.effect-glyph'))return;const r=lane.getBoundingClientRect(),v=Math.round(Math.max(0,Math.min(cycleLength(),(e.clientX-r.left)/r.width*cycleLength()))*100)/100;effect.global=false;if(effect.markers.length>=2)effect.markers=[];effect.markers.push(v);activateCache('effect timing placed');renderTracks()};
-   effect.markers.forEach((step,index)=>{const g=document.createElement('button');g.type='button';g.className='effect-glyph';g.textContent='◆';g.title=(index?'Stop':'Start')+' · step '+step.toFixed(2);g.style.left=(step/cycleLength()*100)+'%';g.onpointerdown=e=>{e.stopPropagation();e.preventDefault();g.setPointerCapture(e.pointerId);const move=ev=>{const r=lane.getBoundingClientRect(),v=Math.round(Math.max(0,Math.min(cycleLength(),(ev.clientX-r.left)/r.width*cycleLength()))*100)/100;effect.markers[index]=v;g.style.left=(v/cycleLength()*100)+'%';timelineStep=v;$('timeline-step').value=v.toFixed(2);$('timeline-scrub').value=v;syncPlayheadVisual()};const up=()=>{g.removeEventListener('pointermove',move);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);effect.markers.sort((a,b)=>a-b);activateCache('effect glyph moved');renderTracks()};g.addEventListener('pointermove',move);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)};lane.append(g)});
-   if(expanded)laneGroup.append(lane);
+  for(const part of bodyPartGroups){
+   const partTracks=tracks.filter(t=>part.keys.includes(t.key));if(!partTracks.length)continue;
+   const partKey=impulse+':'+part.id,partOpen=expandedBodyParts.has(partKey);
+   const partHead=document.createElement('button');partHead.type='button';partHead.className='body-part-head';
+   partHead.innerHTML='<span>'+(partOpen?'▾':'▸')+'</span><strong>'+part.label+'</strong><small>'+partTracks.length+' effects</small>';
+   partHead.onclick=()=>{expandedBodyParts.has(partKey)?expandedBodyParts.delete(partKey):expandedBodyParts.add(partKey);renderTracks()};
+   effects.append(partHead);
+   const controls=document.createElement('div');controls.className='body-part-effects';controls.style.display=partOpen?'block':'none';
+   const lanes=document.createElement('div');lanes.className='body-part-lanes';lanes.style.display=partOpen?'block':'none';
+   for(const t of partTracks){
+    const effect=t.effects[impulse],row=document.createElement('div');row.className='effect-control';
+    const label=document.createElement('label');label.textContent=t.label;
+    const slider=document.createElement('input');slider.type='range';slider.min='0';slider.max=String(Math.max(1.5,t.value*2));slider.step='.01';slider.value=effect.value;slider.setAttribute('aria-label',part.label+' '+t.label);
+    const read=document.createElement('output');read.textContent=Number(effect.value).toFixed(2);
+    slider.oninput=()=>{effect.value=Number(slider.value);read.textContent=effect.value.toFixed(2);activeRuntimeCache=compileRuntimeCache();evaluateRuntimeCache()};
+    slider.onchange=()=>activateCache('effect value changed');
+    const global=document.createElement('label');global.className='global-toggle';const check=document.createElement('input');check.type='checkbox';check.checked=effect.global;check.setAttribute('aria-label','Apply '+t.label+' across the whole animation');
+    check.onchange=()=>{effect.global=check.checked;if(check.checked)effect.markers=[];activateCache('effect scope changed');renderTracks()};
+    global.append(check,document.createTextNode('Global'));row.append(label,slider,read,global);controls.append(row);
+    const lane=document.createElement('div');lane.className='effect-lane-only';lane.style.setProperty('--steps',cycleLength());
+    lane.title=t.label+' · click to place start/stop glyphs';
+    const ph=document.createElement('span');ph.className='lane-playhead';ph.style.left=(timelineStep/cycleLength()*100)+'%';lane.append(ph);
+    lane.onclick=e=>{if(e.target.closest('.effect-glyph'))return;const r=lane.getBoundingClientRect(),v=Math.round(Math.max(0,Math.min(cycleLength(),(e.clientX-r.left)/r.width*cycleLength()))*100)/100;effect.global=false;if(effect.markers.length>=2)effect.markers=[];effect.markers.push(v);activateCache('effect timing placed');renderTracks()};
+    effect.markers.forEach((step,index)=>{const g=document.createElement('button');g.type='button';g.className='effect-glyph';g.textContent='◆';g.title=(index?'Stop':'Start')+' · '+t.label+' · step '+step.toFixed(2);g.setAttribute('aria-label',(index?'Stop':'Start')+' '+t.label+' at step '+step.toFixed(2));g.style.left=(step/cycleLength()*100)+'%';
+     g.onpointerdown=e=>{e.stopPropagation();e.preventDefault();g.setPointerCapture(e.pointerId);const move=ev=>{const r=lane.getBoundingClientRect(),v=Math.round(Math.max(0,Math.min(cycleLength(),(ev.clientX-r.left)/r.width*cycleLength()))*100)/100;effect.markers[index]=v;g.style.left=(v/cycleLength()*100)+'%';timelineStep=v;$('timeline-step').value=v.toFixed(2);$('timeline-scrub').value=v;syncPlayheadVisual()};
+      const up=()=>{g.removeEventListener('pointermove',move);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);effect.markers.sort((a,b)=>a-b);activateCache('effect glyph moved');renderTracks()};
+      g.addEventListener('pointermove',move);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up)};
+     lane.append(g)});
+    lanes.append(lane);
+   }
+   effects.append(controls);laneGroup.append(lanes);
   }
   channel.append(head,effects);sidebar.append(channel);host.append(laneGroup);
  }
