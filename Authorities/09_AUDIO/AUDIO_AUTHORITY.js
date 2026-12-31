@@ -120,8 +120,12 @@ function fadeOutPlayback(playback, duration, now = audioContext?.currentTime || 
     if (!playback || !audioContext) return false;
     const fadeSeconds = Math.max(0, Number(duration) || 0);
     try {
-        playback.gain.gain.cancelScheduledValues(now);
-        playback.gain.gain.setValueAtTime(playback.gain.gain.value, now);
+        if (typeof playback.gain.gain.cancelAndHoldAtTime === "function") {
+            playback.gain.gain.cancelAndHoldAtTime(now);
+        } else {
+            playback.gain.gain.cancelScheduledValues(now);
+            playback.gain.gain.setValueAtTime(playback.gain.gain.value, now);
+        }
         if (fadeSeconds === 0) {
             playback.source.stop();
             playback.source.disconnect();
