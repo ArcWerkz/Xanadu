@@ -220,7 +220,6 @@ details.group>.group-body{padding:4px 5px;gap:4px;background:#2d3235;border-top:
    <label>Playhead <input id="timeline-step" type="number" min="0" max="2" step=".05" value="0.00"> step</label><input id="timeline-scrub" aria-label="Timeline playhead in steps" type="range" min="0" max="2" step=".01" value="0"><button id="timeline-play">Play cycle</button><label><input id="timeline-loop" type="checkbox" checked> Loop</label>
    <span class="hint">Click an effect lane to place a glyph. One glyph starts the effect; two define start and stop.</span>
   </div>
-  <div class="timeline-ruler" id="timeline-ruler"><span></span><div class="ruler-track" id="ruler-track"></div><span></span></div>
   <div class="profile-strip">
    <label>Cycle length <input id="cycle-length" type="number" min="1" max="16" step="1" value="2"> steps</label>
    <label>Profile A <select id="profile-from"><option value="walk">Walk</option><option value="jog">Jog</option><option value="turn-left">Turn left</option><option value="turn-right">Turn right</option><option value="turn-back">Turn back</option><option value="idle">Idle</option></select></label>
@@ -232,6 +231,7 @@ details.group>.group-body{padding:4px 5px;gap:4px;background:#2d3235;border-top:
    <label>Manual blend <input id="profile-mix" type="range" min="0" max="1" step=".01" value="0"></label><strong id="profile-mix-read">0%</strong>
    <button id="confirm-profile">Confirm blend profile</button>
   </div>
+  <div class="timeline-ruler" id="timeline-ruler"><span></span><div class="ruler-track" id="ruler-track"></div><span></span></div>
   <div class="timeline-workspace"><aside class="channel-sidebar" id="channel-sidebar" aria-label="Impulse channels"></aside><div class="timeline-tracks" id="timeline-tracks"></div></div>
   <div class="timeline-actions"><span class="hint">Confirmed edits create immutable runtime cache instances. Procedural modifier attachments remain preview-only.</span><span class="status" id="status" role="status">Ready. Select an impulse or scrub the playhead.</span></div>
  </section>
