@@ -4582,12 +4582,11 @@ function commitCombatTargeting(candidate = null) {
     const skillName = String(targeting.policy.actionId || "skill").replace(/_/g, " ").toUpperCase();
     const targetName = selected.participant?.name || selected.id;
     try {
-        state.battle?.addParticipantLog?.(
+        addLog(
             targeting.policy.mode === "multiple"
                 ? `${actorName} uses ${skillName}.`
                 : `${actorName} uses ${skillName} on ${targetName}.`,
-            "combat",
-            { actorId: targeting.actorId, actionId: targeting.policy.actionId, targetIds: targeting.policy.mode === "multiple" ? targeting.candidates.map(entry => entry.id) : [selected.id] }
+            "combat"
         );
     } catch (error) {
         console.warn("[XANADU] Could not publish combat action message:", error);
