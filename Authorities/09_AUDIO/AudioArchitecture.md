@@ -25,6 +25,10 @@ Assets/Audio/
     Music/
     SFX/
     Ambience/
+  Player/
+    Music/
+    SFX/
+    Ambience/
   Battle/
     Music/
     SFX/
@@ -42,9 +46,12 @@ Assets/Audio/
 ### Area ownership
 
 - **FrontEnd** — title screen, menus, settings, character selection and front-end UI.
+- **Player** — player-character identity and feedback: vocalizations, exertion, reactions, equipment handling and player-specific cues that follow the character across gameplay areas.
 - **Battle** — combat music, actions, abilities, impacts, enemies and combat UI.
-- **Map** — exploration music, footsteps, movement, interactions and environmental ambience.
+- **Map** — exploration music, world movement, interactions and environmental ambience.
 - **Death** — death/defeat transitions, defeat stingers and run-results presentation.
+
+Player-specific sounds belong in Player even when triggered during Battle or Map. The owning gameplay system emits a semantic event; the audio routing layer selects the appropriate Player cue. Area-specific environmental and encounter sounds remain with Battle or Map.
 
 Keep cue identifiers stable and area-scoped in the manifest. Shared sounds should be referenced deliberately rather than duplicated across folders.
 
@@ -68,4 +75,4 @@ Keep cue identifiers stable and area-scoped in the manifest. Shared sounds shoul
 
 ## Integration sequence
 
-No gameplay authority is wired to audio in this scaffold. First integrate a user-gesture music test, then connect Map footfalls after movement/animation contact timing is inspected. Expand the other areas as their events and assets become available.
+No gameplay authority is wired to audio in this scaffold. First integrate a user-gesture music test, then connect Map movement cues after movement/animation contact timing is inspected. Expand the other areas as their events and assets become available.
