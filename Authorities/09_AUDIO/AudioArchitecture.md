@@ -126,4 +126,4 @@ A gameplay event should identify what happened and relevant context; it should n
 
 ## Integration sequence
 
-No gameplay authority is wired to audio in this scaffold. This remains intentional. After this reference is reviewed and implementation is authorized, integrate in controlled stages: first verify user-gesture initialization and music playback, then inspect movement/animation contact timing for footsteps, and subsequently connect Action Command and other semantic events. Do not implement gameplay hooks as part of documentation work.
+No gameplay authority is wired to audio in this scaffold. This remains intentional. After the audio infrastructure is verified in a browser, integrate in controlled stages: first verify user-gesture initialization and music playback, then inspect movement/animation contact timing for footsteps, and subsequently connect Action Command and other semantic events. Gameplay hooks remain out of scope for this infrastructure pass.
