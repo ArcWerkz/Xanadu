@@ -10211,7 +10211,7 @@ console.info(
         runtime.registerAuthority(
             "spatial",
             SPATIAL_AUTHORITY,
-            { requires: ["world"] }
+            { requires: ["world", "gameplay"] }
         );
 
 
