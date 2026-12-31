@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-31T18:10:00.000Z",
+  "generatedAt": "2026-12-31T18:11:00.000Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -99,7 +99,7 @@
       "audioAssetFiles": []
     },
     "Feature/audio-system": {
-      "commit": "a2c87b764e21d17713ee8e179f6ba5f039b88db7",
+      "commit": "9bd044fa3cfc55270ed5532be587d627be203459",
       "mapSourceRef": "Feature/audio-system",
       "mapSourceCommit": "a2c87b764e21d17713ee8e179f6ba5f039b88db7",
       "mapSourceAvailable": true,
@@ -126,7 +126,7 @@
         "test-002.bmp"
       ],
       "audioSourceRef": "Feature/audio-system",
-      "audioSourceCommit": "a2c87b764e21d17713ee8e179f6ba5f039b88db7",
+      "audioSourceCommit": "9bd044fa3cfc55270ed5532be587d627be203459",
       "audioSourceAvailable": true,
       "audioModuleFiles": [
         "AUDIO_AUTHORITY.js",
@@ -156,7 +156,7 @@
       ],
       "legacyBmpMaps": [],
       "audioSourceRef": "Feature/audio-system",
-      "audioSourceCommit": "a2c87b764e21d17713ee8e179f6ba5f039b88db7",
+      "audioSourceCommit": "9bd044fa3cfc55270ed5532be587d627be203459",
       "audioSourceAvailable": true,
       "audioModuleFiles": [
         "AUDIO_AUTHORITY.js",
