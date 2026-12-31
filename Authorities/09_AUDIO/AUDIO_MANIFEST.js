@@ -6,12 +6,17 @@
  * Add entries only when the corresponding asset has been committed.
  *
  * Gameplay-area ownership:
- *   frontEnd, battle, map, death
+ *   frontEnd, player, battle, map, death
  * Each area may define music, sfx and ambience cue collections.
  */
 
 export const AUDIO_MANIFEST = Object.freeze({
     frontEnd: Object.freeze({
+        music: Object.freeze({}),
+        sfx: Object.freeze({}),
+        ambience: Object.freeze({})
+    }),
+    player: Object.freeze({
         music: Object.freeze({}),
         sfx: Object.freeze({}),
         ambience: Object.freeze({})
