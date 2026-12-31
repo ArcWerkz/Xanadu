@@ -13,7 +13,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.30";
+const AUTHORITY_VERSION = "1.27.31";
 
 const xmapPreviewTasks = new Map();
 
@@ -137,6 +137,7 @@ const state = {
     doorKeyInventoryMode: false,
     deathScreenVisible: false,
     battleResultReason: "",
+    battleResultData: null,
     persistenceSubscribers: new Set(),
     persistenceRevision: 0,
     lastPersistenceSnapshotKey: null,
@@ -3289,8 +3290,16 @@ function createStyles() {
         .xan-combat-stim-skull.is-fire { color:#ed1828; text-shadow:0 0 12px rgba(237,24,40,.62); }
         .xan-combat-stim-skull.is-ice { color:#4ca8f2; text-shadow:0 0 12px rgba(76,168,242,.62); }
         .xan-combat-stim-skull.is-neutral { color:#9c927f; text-shadow:none; }
-        .xan-death-screen { position:absolute; z-index:1000; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; padding:24px; background:rgba(5,3,3,.97); text-align:center; pointer-events:auto; }
-        .xan-death-skull { width:clamp(150px,24vw,250px); height:auto; filter:drop-shadow(0 0 18px rgba(180,0,12,.55)); }
+        .xan-death-screen { position:absolute; z-index:1000; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; background:rgba(5,3,3,.98); text-align:center; pointer-events:auto; overflow-y:auto; }
+        .xan-death-skull { width:clamp(90px,15vw,150px); height:auto; filter:drop-shadow(0 0 18px rgba(180,0,12,.55)); }
+        .xan-results-subtitle { margin:0; color:rgba(228,217,208,.72); font:11px monospace; letter-spacing:3px; }
+        .xan-results-content { width:min(620px,100%); max-height:min(42vh,420px); overflow-y:auto; padding:12px 16px; border-top:1px solid rgba(205,20,30,.35); border-bottom:1px solid rgba(205,20,30,.35); text-align:left; }
+        .xan-results-group { margin:0 0 14px; }
+        .xan-results-group:last-child { margin-bottom:0; }
+        .xan-results-group h2 { margin:0 0 7px; color:#d7bda6; font:11px monospace; letter-spacing:2px; }
+        .xan-results-row { display:flex; justify-content:space-between; gap:16px; padding:3px 0; color:rgba(228,217,208,.82); font:11px/1.45 monospace; }
+        .xan-results-row span:last-child { color:#fff; text-align:right; }
+        .xan-results-empty { color:rgba(228,217,208,.5); font:11px monospace; }
         .xan-death-title { margin:0; color:#e00016; font:900 clamp(38px,8vw,76px)/1 Georgia,serif; letter-spacing:.12em; text-shadow:0 0 22px rgba(220,0,18,.45); }
         .xan-death-actions { width:min(360px,100%); display:grid; gap:10px; }
         .xan-death-reason { max-width:min(520px,90%); margin:0; color:rgba(228,217,208,.76); font:12px/1.6 monospace; letter-spacing:.6px; text-align:center; }
@@ -3390,8 +3399,10 @@ function createInterface(mount) {
                 <path d="M68 177 L88 168 L101 181 L114 169 L128 181 L141 169 L155 181 L172 171" fill="none" stroke="#ff2634" stroke-width="7"/>
                 <path d="M78 218 L78 237 M98 218 L98 241 M120 218 L120 244 M142 218 L142 241 M162 218 L162 237" stroke="#e20b1b" stroke-width="8"/>
             </svg>
-            <h1 class="xan-death-title" id="xan-death-title">DEFEAT</h1>
+            <h1 class="xan-death-title" id="xan-death-title">RUN RESULTS</h1>
+            <p class="xan-results-subtitle" data-role="battle-results-subtitle">SESSION RECORD</p>
             <p class="xan-death-reason" data-role="battle-result-reason">The party was defeated.</p>
+            <section class="xan-results-content" data-role="battle-results-content" aria-live="polite"></section>
             <div class="xan-death-actions">
                 <button class="xan-death-button" type="button" data-death-action="RETURN">RETURN TO WORLD</button>
                 <button class="xan-death-button" type="button" data-death-action="RETRY">RETRY ENCOUNTER</button>
@@ -3988,8 +3999,9 @@ function connectBattle(context) {
     state.soulEtcherHeartFlash = null;
     if (state.soulEtcherHeartFlashTimer !== null) clearTimeout(state.soulEtcherHeartFlashTimer);
     state.soulEtcherHeartFlashTimer = null;
-    state.deathScreenVisible = initial?.phase === "ended" && initial.result?.outcome === "defeat";
+    state.deathScreenVisible = initial?.phase === "ended" && ["victory", "defeat"].includes(initial.result?.outcome);
     state.battleResultReason = initial?.result?.reason || "";
+    state.battleResultData = initial?.result?.metadata?.results || null;
     state.unsubscribeBattle = battle.subscribe((snapshot, eventType) => {
         const participants = Array.isArray(snapshot?.participants) ? snapshot.participants : [];
         const playerParticipant = participants.find(participant => participant.id === "player") || null;
@@ -4026,10 +4038,13 @@ function connectBattle(context) {
             if (snapshot?.phase !== "active") endCombatTargeting();
             else refreshCombatTargetingCandidates();
         }
-        state.deathScreenVisible = snapshot?.phase === "ended" && snapshot.result?.outcome === "defeat";
+        state.deathScreenVisible = snapshot?.phase === "ended" && ["victory", "defeat"].includes(snapshot.result?.outcome);
         state.battleResultReason = state.deathScreenVisible
             ? String(snapshot.result?.reason || "The party was defeated.")
             : "";
+        state.battleResultData = state.deathScreenVisible
+            ? snapshot.result?.metadata?.results || null
+            : null;
 
         // The terminal event only needs to refresh combat-facing UI. A full
         // interface render also rebuilds the open panel, logbook, and message
@@ -4043,8 +4058,7 @@ function connectBattle(context) {
             renderPressTurns();
             const deathScreen = state.root?.querySelector('[data-role="death-screen"]');
             if (deathScreen) deathScreen.hidden = !state.deathScreenVisible;
-            const resultReason = state.root?.querySelector('[data-role="battle-result-reason"]');
-            if (resultReason) resultReason.textContent = state.battleResultReason;
+            renderBattleResults();
             return;
         }
 
@@ -4062,6 +4076,7 @@ function connectBattle(context) {
 function dismissBattleResults() {
     state.deathScreenVisible = false;
     state.battleResultReason = "";
+    state.battleResultData = null;
     const screen = state.root?.querySelector('[data-role="death-screen"]');
     if (screen) screen.hidden = true;
     return true;
@@ -9097,6 +9112,96 @@ function renderDoorPrompt() {
     if (!existing) state.root.appendChild(overlay);
 }
 
+function renderBattleResults() {
+    const screen = state.root?.querySelector('[data-role="death-screen"]');
+    if (!screen) return;
+    const data = state.battleResultData || {};
+    const outcome = data.outcome || "defeat";
+    const victory = outcome === "victory";
+    const title = screen.querySelector("#xan-death-title");
+    const skull = screen.querySelector(".xan-death-skull");
+    const subtitle = screen.querySelector('[data-role="battle-results-subtitle"]');
+    const reason = screen.querySelector('[data-role="battle-result-reason"]');
+    const content = screen.querySelector('[data-role="battle-results-content"]');
+    const returnButton = screen.querySelector('[data-death-action="RETURN"]');
+    const retryButton = screen.querySelector('[data-death-action="RETRY"]');
+    if (title) title.textContent = victory ? "VICTORY" : "RUN RESULTS";
+    if (skull) skull.hidden = victory;
+    if (subtitle) subtitle.textContent = victory ? "COMBAT RESULTS" : "SESSION RECORD";
+    if (reason) reason.textContent = state.battleResultReason || "";
+    if (returnButton) returnButton.textContent = victory ? "CONTINUE" : "RETURN TO WORLD";
+    if (retryButton) retryButton.hidden = victory;
+    if (!content) return;
+    content.replaceChildren();
+
+    const addGroup = (heading, rows) => {
+        const group = document.createElement("section");
+        group.className = "xan-results-group";
+        const label = document.createElement("h2");
+        label.textContent = heading;
+        group.appendChild(label);
+        if (!rows.length) {
+            const empty = document.createElement("p");
+            empty.className = "xan-results-empty";
+            empty.textContent = "None recorded.";
+            group.appendChild(empty);
+        } else {
+            for (const [left, right] of rows) {
+                const row = document.createElement("div");
+                row.className = "xan-results-row";
+                const name = document.createElement("span");
+                const value = document.createElement("span");
+                name.textContent = String(left);
+                value.textContent = String(right);
+                row.append(name, value);
+                group.appendChild(row);
+            }
+        }
+        content.appendChild(group);
+    };
+
+    if (victory) {
+        const rewards = data.rewards || {};
+        addGroup("REWARDS", [
+            ["Experience earned", "+" + (Number(rewards.experience) || 0) + " XP"],
+            ["Gold earned", "+" + (Number(rewards.gold) || 0)],
+            ["Levels gained", Number(rewards.levelsGained) || 0],
+            ["Current level", Number(rewards.level) || 1]
+        ]);
+        const loot = (Array.isArray(rewards.loot) ? rewards.loot : [])
+            .filter(item => item.change !== "removed")
+            .map(item => [item.name || "Unknown item", "+" + (Number(item.quantity) || 1)]);
+        addGroup("LOOT ACQUIRED", loot);
+    } else {
+        const runtime = data.runtime || {};
+        const session = runtime.session || {};
+        const player = runtime.player || {};
+        addGroup("SESSION ACTIVITY", [
+            ["Steps taken", Number(session.steps) || 0],
+            ["Enemies defeated", Number(session.enemiesKilled) || 0],
+            ["Skills used", Number(session.skillsUsed) || 0],
+            ["Spells cast", Number(session.spellsCast) || 0],
+            ["Spells learned", Number(session.spellsLearned) || 0],
+            ["Chests opened", Number(session.chestsOpened) || 0]
+        ]);
+        addGroup("PLAYER RECORD", [
+            ["Level", Number(player.level) || 1],
+            ["Experience", Number(player.experience) || 0],
+            ["Gold", Number(player.gold) || 0],
+            ["HP", (Number(player.hp) || 0) + " / " + (Number(player.maxHp) || 0)],
+            ["MP", (Number(player.mp) || 0) + " / " + (Number(player.maxMp) || 0)]
+        ]);
+        const inventory = (Array.isArray(runtime.inventory) ? runtime.inventory : [])
+            .map(item => [item.name || item.id || "Unknown item", Number(item.quantity ?? item.count ?? 1)]);
+        addGroup("LOOT ON HAND", inventory);
+        const rewards = runtime.encounterRewards || {};
+        addGroup("FINAL ENCOUNTER", [
+            ["Experience earned", (Number(rewards.experience) || 0) + " XP"],
+            ["Gold earned", Number(rewards.gold) || 0]
+        ]);
+    }
+}
+
 function render() {
     if (!state.root || !state.data) return;
     renderVitals();
@@ -9109,8 +9214,7 @@ function render() {
     renderPressTurns();
     const deathScreen = state.root.querySelector('[data-role="death-screen"]');
     if (deathScreen) deathScreen.hidden = !state.deathScreenVisible;
-    const resultReason = state.root.querySelector('[data-role="battle-result-reason"]');
-    if (resultReason) resultReason.textContent = state.battleResultReason || "The party was defeated.";
+    renderBattleResults();
 }
 
 /* =========================================================
