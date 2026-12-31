@@ -1654,7 +1654,7 @@ function initToolboxDock(){
  });
  function showHeaderTool(){
   toolboxes.forEach((toolbox,index)=>{toolbox.hidden=index!==activeHeaderTool;});
-  [...headerNav.children].forEach((tab,index)=>{tab.classList.toggle('active',index===activeHeaderTool);tab.setAttribute('aria-selected',String(index===activeHeaderTool));});
+  [...headerNav.querySelectorAll('.editor-header-tab')].forEach((tab,index)=>{tab.classList.toggle('active',index===activeHeaderTool);tab.setAttribute('aria-selected',String(index===activeHeaderTool));});
  }
  function dockRackToHeader(){
   rack.classList.remove('floating-panel','workspace-panel','workspace-docked-window','workspace-dragging');
