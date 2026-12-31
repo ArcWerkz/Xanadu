@@ -604,13 +604,14 @@ function animate(now){
  const dt=posePaused?0:Math.min((now-last)/1000,.05);last=now;elapsed+=dt;
  const length=Math.max(1,Math.min(16,+$('cycle-length').value||2));
  evaluateRuntimeCache();const prePlayback=effective();
- if(timelinePlaying){
+ const playbackAdvancing=timelinePlaying;
+ if(playbackAdvancing){
   const stepRate=Math.max(.1,prePlayback.cadence)*(1+prePlayback.walkJog*.65);
   timelineStep+=dt*stepRate;
   if(timelineStep>=length){if($('timeline-loop').checked)timelineStep%=length;else{timelineStep=length;timelinePlaying=false;$('timeline-play').textContent='Play cycle';$('transport-state').textContent='STOPPED'}}
   $('timeline-step').value=timelineStep.toFixed(2);$('timeline-scrub').value=timelineStep;syncPlayheadVisual();
  }
- if(timelinePlaying)evaluateRuntimeCache();
+ if(playbackAdvancing)evaluateRuntimeCache();
  const p=effective(),active=mode!=='idle',phase=(timelineStep/length)*Math.PI*2;cyclePhase=phase;
  if(Math.abs(analogX)>.08)turnTarget+=analogX*dt*1.25;
  if(active&&analogY<-.05){const throttle=Math.min(1,Math.abs(analogY));p.cadence*=.65+throttle*.65;p.stride*=.7+throttle*.45}
