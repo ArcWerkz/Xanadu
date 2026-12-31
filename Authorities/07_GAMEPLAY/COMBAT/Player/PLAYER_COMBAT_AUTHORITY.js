@@ -203,7 +203,19 @@ function createPlayerCombatAuthority(dependencies = {}) {
                 };
             }
 
+            // A lethal action may finish the battle synchronously from
+            // the Battle Authority vitals update. That is a successful
+            // terminal resolution, not a lost turn or a Press Turn hang.
             if (!isPlayerTurn()) {
+                if (state.turnAuthority.isBattleActive?.() === false) {
+                    return {
+                        success: true,
+                        status: resolution.status,
+                        turnAdvanced: true,
+                        battleEnded: true,
+                        resolution
+                    };
+                }
                 throw new Error(
                     "Player turn changed before action completion."
                 );
