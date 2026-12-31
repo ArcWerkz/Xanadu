@@ -10858,6 +10858,10 @@ console.info(
                         throw new Error("The battle map could not be exited before retry.");
                     }
                     pendingBattleResults = null;
+                    pendingDoorUnlock = null;
+                    pendingDeceptivePrompt = null;
+                    INTERFACE_AUTHORITY.setDoorPrompt(null);
+                    INTERFACE_AUTHORITY.closeDoorKeyInventory();
                     INTERFACE_AUTHORITY.dismissBattleResults?.();
                     loggedEncounterId = null;
                     activeBattleRoomId = null;
