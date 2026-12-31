@@ -4147,7 +4147,7 @@ function connectBattle(context) {
         state.battleResultReason = hasTerminalResults
             ? String(snapshot.result?.reason || "The party was defeated.")
             : "";
-        state.battleResultData = state.deathScreenVisible
+        state.battleResultData = hasTerminalResults
             ? snapshot.result?.metadata?.results || null
             : null;
 
