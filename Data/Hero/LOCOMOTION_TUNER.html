@@ -130,6 +130,7 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
 @media(max-width:560px){.profile-strip{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto)}.preview-panes{grid-template-columns:minmax(0,1.4fr) minmax(150px,1fr)}.timeline-workspace{grid-template-columns:190px minmax(180px,1fr)}.channel-sidebar{width:190px;min-width:190px}}
 
 .track-list-row .track-save{padding:2px 5px;font-size:8px;margin-left:auto;flex:none}.track-list-row{justify-content:flex-start}.track-list-row>strong{flex:1}
+.camera-tools{height:38px;min-height:38px;flex-wrap:wrap;align-content:center;gap:3px}.camera-tools .mini-tools{gap:5px;flex-wrap:wrap}.camera-tools label{font-size:8px}.camera-tools input[type=range]{width:45px;padding:0;height:10px;accent-color:var(--gold)}
 </style>
 </head>
 <body>
@@ -139,7 +140,7 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
  <div class="preview-head"><strong>Composition / Camera Viewer</strong><small id="mode-label">CAMERA READY · DISCONNECTED</small></div>
  <div class="preview-panes">
   <div class="preview-pane" id="dummy-pane"><div class="preview-pane-head"><span>DUMMY GIMBAL · OPTIONAL</span><div class="mini-tools"><button id="pose-reset">Reset pose</button><button id="pose-pause">Pause pose</button><label><input id="dummy-enabled" type="checkbox" checked> On</label></div></div><canvas id="viewport" aria-label="Procedural humanoid dummy preview"></canvas></div>
-  <div class="preview-pane" id="game-pane"><div class="preview-pane-head"><span>CAMERA VIEW · PRIMARY</span><div class="mini-tools"><button id="camera-reset">Reset</button><label><input id="game-enabled" type="checkbox" checked> On</label></div></div><canvas id="game-viewport" aria-label="In-game first-person camera preview"></canvas></div>
+  <div class="preview-pane" id="game-pane"><div class="preview-pane-head camera-tools"><span>CAMERA · PRIMARY</span><div class="mini-tools"><button id="camera-reset">Reset</button><label><input id="game-enabled" type="checkbox" checked> On</label><label>Pitch <input id="camera-pitch" type="range" min="-89" max="89" step="1" value="0"></label><label>Yaw <input id="camera-yaw" type="range" min="-180" max="180" step="1" value="0"></label><label>Roll <input id="camera-roll" type="range" min="-180" max="180" step="1" value="0"></label><label>X <input id="camera-x" type="range" min="-3" max="3" step=".01" value="0"></label><label>Y <input id="camera-y" type="range" min="-1" max="2" step=".01" value="0"></label><label>Z <input id="camera-z" type="range" min="-3" max="3" step=".01" value="0"></label></div></div><canvas id="game-viewport" aria-label="In-game first-person camera preview"></canvas></div>
  </div>
  <div class="readout"><span>STATE <b id="state-read">IDLE</b></span><span>CADENCE <b id="cadence-read">0.0 Hz</b></span><span>GAIT <b id="phase-read">0°</b></span><span>HEADING <b id="heading-read">0°</b></span><span>CAMERA PITCH <b id="pitch-read">0°</b></span><span>CAMERA ROLL <b id="roll-read">0°</b></span></div>
  <div class="status" id="status" role="status">Ready. Select Walk or Jog to begin a cycle. Camera is initialized independently. Connect the dummy only when you want it to drive camera orientation.</div>
@@ -149,14 +150,8 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
   <div class="section-head"><strong>Camera controls</strong><span class="tag" id="camera-link-state">INDEPENDENT</span></div>
   <div class="group-body">
    <div class="button-row"><button id="camera-connect">Connect dummy</button></div>
-   <div class="hint">The camera is the primary object. When disconnected, these controls remain authoritative. Connecting the dummy temporarily delegates camera orientation to the gimbal.</div>
-   <div class="field"><label>Pitch</label><input id="camera-pitch" type="range" min="-89" max="89" step="1" value="0"><output>0°</output></div>
-   <div class="field"><label>Yaw</label><input id="camera-yaw" type="range" min="-180" max="180" step="1" value="0"><output>0°</output></div>
-   <div class="field"><label>Roll</label><input id="camera-roll" type="range" min="-180" max="180" step="1" value="0"><output>0°</output></div>
-   <div class="subhead">Camera position offset</div>
-   <div class="field"><label>Horizontal X</label><input id="camera-x" type="range" min="-3" max="3" step=".01" value="0"><output>0.00</output></div>
-   <div class="field"><label>Height Y</label><input id="camera-y" type="range" min="-1" max="2" step=".01" value="0"><output>0.00</output></div>
-   <div class="field"><label>Depth Z</label><input id="camera-z" type="range" min="-3" max="3" step=".01" value="0"><output>0.00</output></div>
+   <div class="hint">Camera remains independent unless connected to the dummy gimbal.</div>
+   
   </div>
  </section>
  <section class="group">
@@ -180,7 +175,7 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
  <section class="group">
   <div class="section-head"><strong>Turn response</strong><span class="tag">PELVIS → TORSO → HEAD</span><button class="save" data-save="turn">Save impulse</button><button class="save" data-load="turn">Load input</button></div>
   <div class="group-body">
-   <div class="button-row"><button id="turn-left">Turn left</button><button id="turn-right">Turn right</button><button id="turn-back">Turn back</button></div><div class="button-row"><button data-save-mode="turn-left">Save left-turn</button><button data-save-mode="turn-right">Save right-turn</button><button data-save-mode="turn-back">Save back-turn</button></div>
+   <div class="button-row"><button id="turn-left">Turn left</button><button id="turn-right">Turn right</button><button id="turn-back">Turn back</button></div>
    <div class="hint">Turns are impulses, not continuous rotations. Repeated input can be used to test directional chaining and settling.</div>
   </div>
  </section>
@@ -492,7 +487,7 @@ function saveImpulseTrack(kind){const data={schema:'xanadu.movedata.impulse',ver
 function renderTracks(){
  const sidebar=$('channel-sidebar'),host=$('timeline-tracks');sidebar.innerHTML='';host.innerHTML='';
  const section=(name)=>{const l=document.createElement('div');l.className='track-section-label';l.textContent=name;sidebar.append(l);const spacer=document.createElement('div');spacer.className='track-section-spacer';spacer.textContent='TIMELINE / '+name;host.append(spacer)};
- const track=(label,id,kind,impulse,partId)=>{const row=document.createElement('div');row.className='track-list-row';row.innerHTML='<strong>'+label+'</strong><small>'+(kind==='impulse'?'IMPULSE':'BODY')+'</small>';row.onclick=()=>{currentImpulse=impulse||currentImpulse;if(impulse){$('profile-from').value=impulse;$('profile-to').value=impulse;$('profile-auto').checked=false;}document.querySelectorAll('.track-list-row').forEach(x=>x.classList.remove('selected'));row.classList.add('selected')};if(kind==='impulse'){const save=document.createElement('button');save.type='button';save.className='track-save';save.textContent='Save';save.onclick=e=>{e.stopPropagation();saveImpulseTrack(impulse)};row.append(save)}else{const tune=document.createElement('button');tune.type='button';tune.className='track-save';tune.textContent='Tune';tune.onclick=e=>{e.stopPropagation();document.body.classList.add('show-internals');const target=partId==='legs'?'section-gait':partId==='head'?'section-stabilize':partId==='torso'||partId==='core'?'section-sway':'section-gait';$(target).scrollIntoView({behavior:'smooth',block:'nearest'});setStatus('Tuning controls for '+label+'.')};row.append(tune)}sidebar.append(row);
+ const track=(label,id,kind,impulse,partId)=>{const row=document.createElement('div');row.className='track-list-row';row.innerHTML='<strong>'+label+'</strong><small>'+(kind==='impulse'?'IMPULSE':'BODY')+'</small>';row.onclick=()=>{currentImpulse=impulse||currentImpulse;if(impulse){$('profile-from').value=impulse;$('profile-to').value=impulse;$('profile-auto').checked=false;}document.querySelectorAll('.track-list-row').forEach(x=>x.classList.remove('selected'));row.classList.add('selected')};if(kind==='impulse'){const tune=document.createElement('button');tune.type='button';tune.className='track-save';tune.textContent='Tune';tune.onclick=e=>{e.stopPropagation();document.body.classList.add('show-internals');const target=impulse==='walk'||impulse==='jog'?'section-gait':impulse.startsWith('turn-')?'section-turn':'section-idle';$(target)?.scrollIntoView({behavior:'smooth',block:'nearest'});setStatus('Tuning '+label+' impulse.')};const save=document.createElement('button');save.type='button';save.className='track-save';save.textContent='Save';save.onclick=e=>{e.stopPropagation();saveImpulseTrack(impulse)};row.append(tune,save)}else{const tune=document.createElement('button');tune.type='button';tune.className='track-save';tune.textContent='Tune';tune.onclick=e=>{e.stopPropagation();document.body.classList.add('show-internals');const target=partId==='legs'?'section-gait':partId==='head'?'section-stabilize':partId==='torso'||partId==='core'?'section-sway':'section-gait';$(target).scrollIntoView({behavior:'smooth',block:'nearest'});setStatus('Tuning controls for '+label+'.')};row.append(tune)}sidebar.append(row);
  const lane=document.createElement('div');lane.className='modifier-track-lane';lane.style.setProperty('--steps',cycleLength());lane.dataset.trackId=id;const ph=document.createElement('span');ph.className='lane-playhead';ph.style.left=(timelineStep/cycleLength()*100)+'%';lane.append(ph);
  modifierAttachments.filter(x=>x.trackId===id).forEach(x=>{const chip=document.createElement('button');chip.className='attached-modifier';chip.textContent='◆ '+(modifierDefinitions[x.modifierId]?.label||x.modifierId);chip.style.left=(x.startStep/cycleLength()*100)+'%';chip.title='Remove attached preview effect';chip.onclick=e=>{e.stopPropagation();modifierAttachments.splice(modifierAttachments.indexOf(x),1);renderTracks();renderModifierStack();evaluateRuntimeCache()};lane.append(chip)});
  lane.ondragover=e=>{if(e.dataTransfer.types.includes('text/x-xanadu-modifier')){e.preventDefault();lane.classList.add('drag-over')}};
