@@ -1653,6 +1653,20 @@ function initToolboxDock(){
   dock.addEventListener('click',()=>{if(panel.classList.contains('floating-panel'))dockFloatingWindow(panel,root);else floatPanel(panel);});
   lock.addEventListener('click',()=>{const locked=panel.classList.toggle('workspace-locked');lock.textContent=locked?'▣':'⌑';lock.title=locked?'Unlock panel':'Lock panel';lock.setAttribute('aria-pressed',String(locked));});
   (handle||head).classList.add('workspace-drag-handle');makeDockable(panel,handle||head);
+  if(panel.parentElement?.id!=='workspace-grid'){
+   ['north','east','south','west'].forEach(side=>{
+    const grip=document.createElement('span');grip.className='workspace-grid-resize '+side;grip.tabIndex=0;grip.setAttribute('role','separator');grip.setAttribute('aria-label','Resize '+side);panel.append(grip);
+    grip.addEventListener('pointerdown',event=>{
+     if(event.button!==0||panel.classList.contains('workspace-locked'))return;
+     event.preventDefault();event.stopPropagation();const rect=panel.getBoundingClientRect(),horizontal=side==='east'||side==='west';
+     const start=horizontal?event.clientX:event.clientY,base=horizontal?rect.width:rect.height;
+     grip.setPointerCapture(event.pointerId);panel.classList.add('workspace-resizing');
+     const move=e=>{const delta=(horizontal?e.clientX:e.clientY)-start;const size=Math.max(horizontal?100:70,base+((side==='west'||side==='north')?-delta:delta));panel.style[horizontal?'width':'height']=size+'px'};
+     const finish=()=>{grip.removeEventListener('pointermove',move);grip.removeEventListener('pointerup',finish);grip.removeEventListener('pointercancel',finish);panel.classList.remove('workspace-resizing')};
+     grip.addEventListener('pointermove',move);grip.addEventListener('pointerup',finish);grip.addEventListener('pointercancel',finish);
+    });
+   });
+  }
  }
  function floatPanel(panel){
   if(panel.classList.contains('workspace-locked'))return;
@@ -1738,7 +1752,7 @@ function initToolboxDock(){
       panel.dataset.gridRowSpan=String(nextSpan);panel.dataset.gridRowStart=String(nextStart);
       panel.style.gridRow=nextStart+' / span '+nextSpan;
      }else{
-      let shift=(side==='west')?-delta:delta;
+      let shift=delta;
       const max= i===primary.length-2&&side==='east'?Math.min(initialSecond*.22,initialSecond-.35):initialSecond-.35;
       shift=Math.max(-initial+.35,Math.min(max,shift));
       weights[first]=initial+shift;weights[second]=initialSecond-shift;applyWeights();
