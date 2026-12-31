@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.24";
+const AUTHORITY_VERSION = "1.3.25";
 
 const TURN_STAGES = Object.freeze({
     IDLE: "idle",
@@ -11,7 +11,8 @@ const TURN_STAGES = Object.freeze({
     ACTION_DECLARATION: "action_declaration",
     ACTION_EXECUTION: "action_execution",
     ACTION_RESOLUTION: "action_resolution",
-    ROUND_END: "round_end"
+    ROUND_END: "round_end",
+    RESULTS: "results"
 });
 
 const TURN_PHASES = Object.freeze({
@@ -19,7 +20,8 @@ const TURN_PHASES = Object.freeze({
     PLAYER: "player",
     DOG: "dog",
     ENEMY: "enemy",
-    ROUND_END: "round_end"
+    ROUND_END: "round_end",
+    LOSS: "loss"
 });
 
 function createTurnAuthority(dependencies = {}) {
@@ -374,7 +376,8 @@ function createTurnAuthority(dependencies = {}) {
     ) {
         state.phase = phase;
         state.stage = phase === TURN_PHASES.IDLE ? TURN_STAGES.IDLE :
-            phase === TURN_PHASES.ROUND_END ? TURN_STAGES.ROUND_END : TURN_STAGES.TURN_PROMPT;
+            phase === TURN_PHASES.ROUND_END ? TURN_STAGES.ROUND_END :
+            phase === TURN_PHASES.LOSS ? TURN_STAGES.RESULTS : TURN_STAGES.TURN_PROMPT;
         state.currentAction = null;
         state.actionSequence += 1;
         state.activeActorId = activeActorId;
@@ -676,8 +679,34 @@ function createTurnAuthority(dependencies = {}) {
         }
     }
 
+    function enterLossState() {
+        if (state.phase === TURN_PHASES.LOSS && state.stage === TURN_STAGES.RESULTS) return false;
+        cancelPhaseEntry();
+        state.phase = TURN_PHASES.LOSS;
+        state.stage = TURN_STAGES.RESULTS;
+        state.currentAction = null;
+        state.actionSequence += 1;
+        state.activeActorId = null;
+        state.activeActorIds = [];
+        state.actionRequired = false;
+        state.playerBonusActions = 0;
+        state.playerActionConsumed = false;
+        clearPressTurnPools();
+        state.advancing = false;
+        state.endingBattle = false;
+        clearError();
+        publish();
+        return true;
+    }
+
     function handleBattleUpdate(snapshot, eventType = "") {
         if (!snapshot || typeof snapshot !== "object") return;
+
+        if (snapshot.result?.outcome === "defeat" &&
+            (snapshot.phase === "defeat" || snapshot.phase === "ended")) {
+            enterLossState();
+            return;
+        }
 
         if (snapshot.phase !== "active") {
             if (state.phase !== TURN_PHASES.IDLE) resetTurnState();
@@ -692,19 +721,8 @@ function createTurnAuthority(dependencies = {}) {
             const livingEnemies = (snapshot.participants || []).filter(isEnemyAlive);
             reconcileEnemyPressTurns(livingEnemies);
 
-            if (livingEnemies.length === 0 && !state.endingBattle &&
-                typeof state.battle?.finishBattle === "function") {
-                state.endingBattle = true;
-                try {
-                    state.battle.finishBattle({
-                        outcome: "victory",
-                        reason: "All hostile Yōma defeated."
-                    });
-                } finally {
-                    state.endingBattle = false;
-                }
-                return;
-            }
+            // CORE owns encounter resolution so pending rewards and terminal
+            // effects drain before Battle Authority is allowed to finish.
             publish();
         }
 
@@ -1044,7 +1062,8 @@ function createTurnAuthority(dependencies = {}) {
         Object.assign(state, {
             phase: value.phase,
             stage: value.phase === TURN_PHASES.IDLE ? TURN_STAGES.IDLE :
-                value.phase === TURN_PHASES.ROUND_END ? TURN_STAGES.ROUND_END : TURN_STAGES.TURN_PROMPT,
+                value.phase === TURN_PHASES.ROUND_END ? TURN_STAGES.ROUND_END :
+                value.phase === TURN_PHASES.LOSS ? TURN_STAGES.RESULTS : TURN_STAGES.TURN_PROMPT,
             currentAction: null,
             actionSequence: state.actionSequence + 1,
             round: value.round, activeActorId: value.activeActorId,
