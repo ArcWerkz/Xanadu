@@ -30,9 +30,18 @@ Assets/Audio/
     SFX/
     Ambience/
   Battle/
-    Music/
-    SFX/
-    Ambience/
+    Mob/
+      Music/
+      SFX/
+      Ambience/
+    Stalker/
+      Music/
+      SFX/
+      Ambience/
+    Boss/
+      Music/
+      SFX/
+      Ambience/
   Map/
     Music/
     SFX/
@@ -47,7 +56,7 @@ Assets/Audio/
 
 - **FrontEnd** — title screen, menus, settings, character selection and front-end UI.
 - **Player** — player-character identity and feedback: vocalizations, exertion, reactions, equipment handling and player-specific cues that follow the character across gameplay areas.
-- **Battle** — combat music, actions, abilities, impacts, enemies and combat UI.
+- **Battle** — encounter audio grouped by enemy category: **Mob**, **Stalker** and **Boss**. Each category contains Music, SFX and Ambience. Player-character sounds remain under Player.
 - **Map** — exploration music, world movement, interactions and environmental ambience.
 - **Death** — death/defeat transitions, defeat stingers and run-results presentation.
 
