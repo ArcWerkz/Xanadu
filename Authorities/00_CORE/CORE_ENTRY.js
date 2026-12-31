@@ -115,7 +115,13 @@ function installPinnedAudioAssetResolver() {
             ? input
             : input instanceof URL ? input.href : null;
         if (requestUrl && requestUrl.startsWith("./Assets/Audio/")) {
-            return nativeFetch(new URL(requestUrl, assetBaseUrl).href, init);
+            const relativePath = requestUrl.slice(2);
+            const rawUrl = new URL(relativePath, assetBaseUrl).href;
+            const cdnUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
+                AUDIO_SOURCE_COMMIT + "/" + relativePath;
+            return nativeFetch(rawUrl, init).then(response =>
+                response.ok ? response : nativeFetch(cdnUrl, init)
+            ).catch(() => nativeFetch(cdnUrl, init));
         }
         return nativeFetch(input, init);
     };
@@ -123,9 +129,14 @@ function installPinnedAudioAssetResolver() {
     window[marker] = true;
 }
 
-if (AUDIO_SOURCE_AVAILABLE) {
+const AUDIO_SETUP_PROMISE = (async () => {
+    if (!AUDIO_SOURCE_AVAILABLE) {
+        console.info("[XANADU] No Audio source is published for this runtime branch; audio remains optional.");
+        return null;
+    }
     const requiredAudioModules = [
         "AUDIO_AUTHORITY.js",
+        "AUDIO_EVENT_CATALOGUE.js",
         "AUDIO_EVENT_ROUTER.js",
         "AUDIO_MANIFEST.js",
         "AUDIO_PROCEDURAL_SFX.js",
@@ -135,33 +146,63 @@ if (AUDIO_SOURCE_AVAILABLE) {
         !requiredAudioModules.every(filename => AUDIO_MODULE_FILES.includes(filename))) {
         throw new Error("[XANADU] The selected Audio source is missing a valid immutable revision or required module inventory.");
     }
-    try {
-        const [sceneModule, routerModule] = await Promise.all([
-            importPinnedAudioModule("AUDIO_SCENE_CONTROLLER.js"),
-            importPinnedAudioModule("AUDIO_EVENT_ROUTER.js")
-        ]);
-        AUDIO_SCENE_CONTROLLER = sceneModule.default || sceneModule.AUDIO_SCENE_CONTROLLER || null;
-        AUDIO_EVENT_ROUTER = routerModule.default || routerModule.AUDIO_EVENT_ROUTER || null;
-        if (!AUDIO_SCENE_CONTROLLER || typeof AUDIO_SCENE_CONTROLLER.initializeFromGesture !== "function" ||
-            !AUDIO_EVENT_ROUTER || typeof AUDIO_EVENT_ROUTER.dispatch !== "function") {
-            throw new Error("Pinned Audio modules did not expose the expected public API.");
-        }
-        installPinnedAudioAssetResolver();
-        window.XANADU_AUDIO_EVENT_ROUTER = AUDIO_EVENT_ROUTER;
-        console.info("[XANADU] Pinned Audio source acquired and substantiated.", {
-            audioSourceRef: AUDIO_SOURCE_REF,
-            audioSourceCommit: AUDIO_SOURCE_COMMIT,
-            audioModuleCount: AUDIO_MODULE_FILES.length,
-            audioAssetCount: AUDIO_ASSET_FILES.length
-        });
-    } catch (error) {
-        AUDIO_SCENE_CONTROLLER = null;
-        AUDIO_EVENT_ROUTER = null;
-        console.warn("[XANADU] Pinned Audio source could not be initialized; gameplay will continue without audio.", error);
+    const [sceneModule, routerModule, manifestModule] = await Promise.all([
+        importPinnedAudioModule("AUDIO_SCENE_CONTROLLER.js"),
+        importPinnedAudioModule("AUDIO_EVENT_ROUTER.js"),
+        importPinnedAudioModule("AUDIO_MANIFEST.js")
+    ]);
+    AUDIO_SCENE_CONTROLLER = sceneModule.default || sceneModule.AUDIO_SCENE_CONTROLLER || null;
+    AUDIO_EVENT_ROUTER = routerModule.default || routerModule.AUDIO_EVENT_ROUTER || null;
+    const audioManifest = manifestModule.default || manifestModule.AUDIO_MANIFEST || null;
+    if (!AUDIO_SCENE_CONTROLLER || typeof AUDIO_SCENE_CONTROLLER.initializeFromGesture !== "function" ||
+        !AUDIO_EVENT_ROUTER || typeof AUDIO_EVENT_ROUTER.dispatch !== "function" ||
+        !audioManifest || typeof audioManifest !== "object") {
+        throw new Error("Pinned Audio modules did not expose the expected public API or manifest.");
     }
-} else {
-    console.info("[XANADU] No Audio source is published for this runtime branch; audio remains optional.");
-}
+
+    const referencedAssets = [];
+    const inspectManifest = value => {
+        if (!value || typeof value !== "object") return;
+        if (typeof value.src === "string") {
+            const prefix = "./Assets/Audio/";
+            if (!value.src.startsWith(prefix)) {
+                referencedAssets.push(value.src);
+            } else {
+                try {
+                    const relativePath = decodeURIComponent(value.src.slice(prefix.length));
+                    if (!AUDIO_ASSET_FILES.includes(relativePath)) referencedAssets.push(relativePath);
+                } catch {
+                    referencedAssets.push(value.src);
+                }
+            }
+        }
+        for (const child of Object.values(value)) {
+            if (child && typeof child === "object") inspectManifest(child);
+        }
+    };
+    inspectManifest(audioManifest);
+    if (referencedAssets.length) {
+        console.warn("[XANADU] Audio manifest references assets absent from the pinned Audio inventory.", {
+            audioSourceCommit: AUDIO_SOURCE_COMMIT,
+            missingAssets: referencedAssets
+        });
+    }
+
+    installPinnedAudioAssetResolver();
+    window.XANADU_AUDIO_EVENT_ROUTER = AUDIO_EVENT_ROUTER;
+    console.info("[XANADU] Pinned Audio source acquired and substantiated.", {
+        audioSourceRef: AUDIO_SOURCE_REF,
+        audioSourceCommit: AUDIO_SOURCE_COMMIT,
+        audioModuleCount: AUDIO_MODULE_FILES.length,
+        audioAssetCount: AUDIO_ASSET_FILES.length
+    });
+    return AUDIO_SCENE_CONTROLLER;
+})().catch(error => {
+    AUDIO_SCENE_CONTROLLER = null;
+    AUDIO_EVENT_ROUTER = null;
+    console.warn("[XANADU] Pinned Audio source could not be initialized; gameplay will continue without audio.", error);
+    return null;
+});
 
 console.info("[XANADU] Explicit MAPS source selected.", {
     runtimeBranch: XANADU_SOURCE_REF,
@@ -10485,14 +10526,6 @@ async function startXanadu() {
             ? "dosa"
             : requestedClassParameter;
         const requestedMapId = launchParameters.get("map");
-        if (AUDIO_SCENE_CONTROLLER && shell?.audioContext) {
-            try {
-                const audioStatus = await AUDIO_SCENE_CONTROLLER.initializeFromGesture(shell.audioContext);
-                console.info("[XANADU] Audio initialization result.", audioStatus);
-            } catch (error) {
-                console.warn("[XANADU] Audio initialization failed; gameplay will continue without audio.", error);
-            }
-        }
         const classNames = {
             dosa: "Dosa",
             mercenary: "Mercenary",
@@ -10782,11 +10815,16 @@ console.info(
 
         await runtime.start();
 
-        if (AUDIO_SCENE_CONTROLLER) {
-            AUDIO_SCENE_CONTROLLER.enterFrontEnd().catch(error =>
-                console.warn("[XANADU] Front-end audio scene transition failed.", error)
-            );
-        }
+        AUDIO_SETUP_PROMISE.then(async audioController => {
+            if (!audioController || !shell?.audioContext) return;
+            try {
+                const audioStatus = await audioController.initializeFromGesture(shell.audioContext);
+                console.info("[XANADU] Audio initialization result.", audioStatus);
+                if (audioStatus?.initialized) await audioController.enterFrontEnd();
+            } catch (error) {
+                console.warn("[XANADU] Audio initialization or front-end scene transition failed; gameplay will continue without audio.", error);
+            }
+        });
 
         installWorldInvestigator({
             worldAuthority: WORLD_AUTHORITY,
