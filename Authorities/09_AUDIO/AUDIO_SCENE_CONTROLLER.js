@@ -32,8 +32,8 @@ const SCENES = Object.freeze({
         event: "battle.encounter.started",
         route: {
             kind: "music",
-            operation: "stop",
-            options: { fadeSeconds: 0.9 }
+            cue: "battle.mob.music.shadowyFigures",
+            options: { fadeSeconds: 1.1, fadeOutSeconds: 1.1 }
         }
     }),
     battleStalker: Object.freeze({
@@ -41,15 +41,15 @@ const SCENES = Object.freeze({
         route: {
             kind: "music",
             cue: "battle.stalker.music.trueForm",
-            options: { fadeSeconds: 1.1, fadeOutSeconds: 1.1 }
+            options: { fadeSeconds: 1.1, fadeOutSeconds: 1.9 }
         }
     }),
     battleBoss: Object.freeze({
         event: "battle.encounter.boss.started",
         route: {
             kind: "music",
-            operation: "stop",
-            options: { fadeSeconds: 0.9 }
+            cue: "battle.boss.music.theUpperHand",
+            options: { fadeSeconds: 1.1, fadeOutSeconds: 1.9 }
         }
     }),
     victory: Object.freeze({
