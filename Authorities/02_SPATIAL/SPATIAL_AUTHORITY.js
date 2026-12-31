@@ -43,6 +43,10 @@ import {
     createMovement
 } from "./MOVEMENT.js";
 
+import {
+    createLocomotionModifierRuntime
+} from "./LOCOMOTION_MODIFIER_RUNTIME.js";
+
 /* =========================================================
    AUTHORITY IDENTITY
    ========================================================= */
@@ -60,6 +64,7 @@ const state = {
     grid: null,
     collision: null,
     movement: null,
+    locomotionModifiers: null,
     error: null
 };
 
@@ -128,18 +133,19 @@ function initialize(context = {}) {
 
         const collision = createCollision(grid);
 
-        const movement = createMovement(
-            world,
-            grid,
-            collision
-        );
+        const movement = createMovement(world, grid, collision);
+        const gameplayAuthority = context.getAuthority("gameplay");
+        const locomotionModifiers = createLocomotionModifierRuntime({
+            gameStateAuthority: gameplayAuthority || null
+        });
+        locomotionModifiers.initialize();
 
-        // Commit the initialized systems only after
-        // all three factories have succeeded.
+        // Commit only after every dependent system initializes.
         state.world = world;
         state.grid = grid;
         state.collision = collision;
         state.movement = movement;
+        state.locomotionModifiers = locomotionModifiers;
 
         state.status = "initialized";
         state.error = null;
@@ -160,6 +166,8 @@ function initialize(context = {}) {
         state.status = "failed";
         state.error = error;
 
+        state.locomotionModifiers?.shutdown();
+        state.locomotionModifiers = null;
         shutdownSystems();
 
         throw error;
@@ -246,12 +254,17 @@ function getMovement() {
     return state.movement;
 }
 
+function getLocomotionModifiers() {
+    return state.locomotionModifiers;
+}
+
 function getSystems() {
     return Object.freeze({
         world: state.world,
         grid: state.grid,
         collision: state.collision,
-        movement: state.movement
+        movement: state.movement,
+        locomotionModifiers: state.locomotionModifiers
     });
 }
 
@@ -271,7 +284,8 @@ function getStatus() {
             world: Boolean(state.world),
             grid: Boolean(state.grid),
             collision: Boolean(state.collision),
-            movement: Boolean(state.movement)
+            movement: Boolean(state.movement),
+            locomotionModifiers: Boolean(state.locomotionModifiers)
         }),
         error: state.error
             ? state.error.message
@@ -308,6 +322,8 @@ function shutdownSystems() {
    ========================================================= */
 
 function shutdown() {
+    state.locomotionModifiers?.shutdown();
+    state.locomotionModifiers = null;
     shutdownSystems();
 
     state.status = "uninitialized";
@@ -336,6 +352,7 @@ export const SPATIAL_AUTHORITY = Object.freeze({
     getGrid,
     getCollision,
     getMovement,
+    getLocomotionModifiers,
     getSystems,
 
     getStatus,
