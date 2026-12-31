@@ -148,7 +148,7 @@
       ]
     },
     "Performance/garbage-collection": {
-      "commit": "d93f4a3d2e3b5e3920b3eeef1fa1894794851f6c",
+      "commit": "e48852a74a7199a29fb79b56712763edf1d55ee6",
       "mapSourceRef": "Designer/map-suite",
       "mapSourceCommit": "c9e1a0c916371bdd0d255a861f1a7787396320bd",
       "mapSourceAvailable": true,
