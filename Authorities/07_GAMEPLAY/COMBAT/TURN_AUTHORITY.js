@@ -1059,6 +1059,7 @@ function createTurnAuthority(dependencies = {}) {
         setActiveActor,
 
         isPlayerTurn,
+        isBattleActive,
         grantPlayerBonusAction,
         grantCompanionBonusAction,
         consumePressTurnAction,
