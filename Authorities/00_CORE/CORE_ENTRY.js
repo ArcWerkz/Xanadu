@@ -11317,34 +11317,37 @@ console.info(
                         if (!commandState) throw new Error("Osmose requires active Dosa battle charges.");
                         const lanternCharges = Math.min(3, Number(commandState.lanternCharges) + 1);
                         const mirrorCharges = Math.min(2, Number(commandState.mirrorCharges) + 1);
-                        if (!TURN_AUTHORITY.consumePressTurnAction("party", "player")) {
-                            throw new Error("Osmose could not consume the Player's Press Turn icon.");
-                        }
-                        GAME_STATE_AUTHORITY.updatePlayer({ hp: current.hp - 1, mp: current.mp - 1 });
-                        syncDosaPlayerBattleVitals();
-                        updateDosaCommandState({
-                            lanternCharges,
-                            mirrorCharges,
-                            ...(mirrorCharges <= 0 ? { reflectMultiplier: 1, successfulDogHits: 0 } : {})
-                        });
-                        if (isDosaLightDominant()) {
-                            const playerAfterCost = GAME_STATE_AUTHORITY.getPlayerState();
-                            GAME_STATE_AUTHORITY.updatePlayer({ hp: Math.min(playerAfterCost.maxHp, playerAfterCost.hp + 2) });
-                            const dog = GAME_STATE_AUTHORITY.getDogState();
-                            GAME_STATE_AUTHORITY.updateDog({
-                                hp: Math.min(dog.maxHp, dog.hp + 1),
-                                mp: Math.min(dog.maxMp, dog.mp + 1)
-                            });
-                            const dogParticipant = BATTLE_AUTHORITY.getParticipant("dog");
-                            const dogAfter = GAME_STATE_AUTHORITY.getDogState();
-                            if (dogParticipant) BATTLE_AUTHORITY.updateParticipant("dog", {
-                                vitals: { ...dogParticipant.vitals, hp: dogAfter.hp, mp: dogAfter.mp }
-                            });
+await TURN_AUTHORITY.runDeclaredAction("player", {"actionId":"osmose","actionName":"Osmose"}, async () => {
+                            if (!TURN_AUTHORITY.consumePressTurnAction("party", "player")) {
+                                throw new Error("Osmose could not consume the Player's Press Turn icon.");
+                            }
+                            GAME_STATE_AUTHORITY.updatePlayer({ hp: current.hp - 1, mp: current.mp - 1 });
                             syncDosaPlayerBattleVitals();
-                            logCombat("Light Balance empowered Osmose: +2 Player HP, +1 Dog HP, and +1 Dog MP.");
-                        }
-                        logCombat("Dosa used Osmose: sacrificed 1 HP and 1 MP to restore 1 Lantern charge and 1 Mirror charge.");
-                        await TURN_AUTHORITY.completeAction("player");
+                            updateDosaCommandState({
+                                lanternCharges,
+                                mirrorCharges,
+                                ...(mirrorCharges <= 0 ? { reflectMultiplier: 1, successfulDogHits: 0 } : {})
+                            });
+                            if (isDosaLightDominant()) {
+                                const playerAfterCost = GAME_STATE_AUTHORITY.getPlayerState();
+                                GAME_STATE_AUTHORITY.updatePlayer({ hp: Math.min(playerAfterCost.maxHp, playerAfterCost.hp + 2) });
+                                const dog = GAME_STATE_AUTHORITY.getDogState();
+                                GAME_STATE_AUTHORITY.updateDog({
+                                    hp: Math.min(dog.maxHp, dog.hp + 1),
+                                    mp: Math.min(dog.maxMp, dog.mp + 1)
+                                });
+                                const dogParticipant = BATTLE_AUTHORITY.getParticipant("dog");
+                                const dogAfter = GAME_STATE_AUTHORITY.getDogState();
+                                if (dogParticipant) BATTLE_AUTHORITY.updateParticipant("dog", {
+                                    vitals: { ...dogParticipant.vitals, hp: dogAfter.hp, mp: dogAfter.mp }
+                                });
+                                syncDosaPlayerBattleVitals();
+                                logCombat("Light Balance empowered Osmose: +2 Player HP, +1 Dog HP, and +1 Dog MP.");
+                            }
+                            logCombat("Dosa used Osmose: sacrificed 1 HP and 1 MP to restore 1 Lantern charge and 1 Mirror charge.");
+    
+});
+                                                await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
 
@@ -11363,18 +11366,21 @@ console.info(
                         if (!target) throw new Error(eligibleTargets.length === 0
                             ? "Embalm requires a living enemy without an active Embalm mark."
                             : "Select an eligible Embalm target using occult.embalm.<participantId>.");
-                        if (!TURN_AUTHORITY.consumePressTurnAction("party", "player")) {
-                            throw new Error("Embalm could not consume the Player's Press Turn icon.");
-                        }
-                        BATTLE_AUTHORITY.updateParticipant(target.id, {
-                            conditions: [
-                                ...(target.conditions || []),
-                                { type: "embalm_mark", sourceId: "player", damagePerTurn: 1, remainingTurns: 2, unstableTalismanOnDeath: true }
-                            ]
-                        });
-                        gainDosaBalance("dark", 2);
-                        logCombat("Dosa used Embalm on " + target.name + ". It will deal 1 damage per turn for 2 turns; a death from any source during that window leaves an Unstable Talisman. Dark Balance increased.");
-                        await TURN_AUTHORITY.completeAction("player");
+await TURN_AUTHORITY.runDeclaredAction("player", {"actionId":"embalm","actionName":"Embalm"}, async () => {
+                            if (!TURN_AUTHORITY.consumePressTurnAction("party", "player")) {
+                                throw new Error("Embalm could not consume the Player's Press Turn icon.");
+                            }
+                            BATTLE_AUTHORITY.updateParticipant(target.id, {
+                                conditions: [
+                                    ...(target.conditions || []),
+                                    { type: "embalm_mark", sourceId: "player", damagePerTurn: 1, remainingTurns: 2, unstableTalismanOnDeath: true }
+                                ]
+                            });
+                            gainDosaBalance("dark", 2);
+                            logCombat("Dosa used Embalm on " + target.name + ". It will deal 1 damage per turn for 2 turns; a death from any source during that window leaves an Unstable Talisman. Dark Balance increased.");
+    
+});
+                                                await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
 
@@ -11393,79 +11399,82 @@ console.info(
                             ? getLivingEnemies().find(enemy => enemy.id === requestedTargetId)
                             : getLivingEnemies()[0];
                         if (!target) throw new Error("Purify requires a living enemy target.");
-                        if (!TURN_AUTHORITY.consumePressTurnAction("party", "player")) {
-                            throw new Error("Purify could not consume the Player's Press Turn icon.");
-                        }
-
-                        const currentRound = Number(TURN_AUTHORITY.getState().round) || 1;
-                        GAME_STATE_AUTHORITY.updatePlayer({ mp: 0 });
-                        syncDosaPlayerBattleVitals();
-                        updateDosaBalance({ light: 0, capTurns: 0, capSide: null });
-
-                        const playerParticipant = BATTLE_AUTHORITY.getParticipant("player");
-                        BATTLE_AUTHORITY.updateParticipant("player", {
-                            conditions: [
-                                ...(playerParticipant?.conditions || []).filter(condition => condition.type !== "dosa_purify_cooldown"),
-                                { type: "dosa_purify_cooldown", remainingTurns: 3, createdRound: currentRound }
-                            ]
-                        });
-
-                        // Resolve both chance branches independently before applying either effect.
-                        const instantKillSucceeded = Math.random() < MEDIUM_CHANCE;
-                        const yomaBacklashSucceeded = Math.random() < LOW_CHANCE;
-                        let purifyKilled = false;
-
-                        if (instantKillSucceeded) {
-                            const latestTarget = BATTLE_AUTHORITY.getParticipant(target.id);
-                            if (latestTarget?.vitals?.hp > 0) {
-                                BATTLE_AUTHORITY.updateParticipant(target.id, {
-                                    vitals: { ...latestTarget.vitals, hp: 0 }
-                                });
-                                recordEnemyDefeat(target.id);
-                                purifyKilled = true;
-                                logCombat("Purify transformed fortune: " + target.name + " was instantly destroyed.");
+await TURN_AUTHORITY.runDeclaredAction("player", {"actionId":"purify","actionName":"Purify"}, async () => {
+                            if (!TURN_AUTHORITY.consumePressTurnAction("party", "player")) {
+                                throw new Error("Purify could not consume the Player's Press Turn icon.");
                             }
-                        } else {
-                            logCombat("Purify's instant destruction did not manifest against " + target.name + ".");
-                        }
-
-                        if (yomaBacklashSucceeded) {
-                            const yomaTargets = [
-                                ...BATTLE_AUTHORITY.getParticipants("enemy").filter(participant => participant.vitals?.hp > 0),
-                                BATTLE_AUTHORITY.getParticipant("dog")
-                            ].filter((participant, index, all) =>
-                                participant && participant.vitals?.hp > 0 &&
-                                all.findIndex(item => item.id === participant.id) === index
-                            );
-                            for (const yoma of yomaTargets) {
-                                const beforeHp = Number(yoma.vitals.hp) || 0;
-                                const maxHp = Number(yoma.vitals.maxHp) || beforeHp;
-                                if (maxHp <= 0) continue;
-                                applyCombatDamage(yoma.id, maxHp * 0.5, null, true, true, false, true);
-                                const after = BATTLE_AUTHORITY.getParticipant(yoma.id);
-                                if (yoma.side === "enemy" && beforeHp > 0 && Number(after?.vitals?.hp) <= 0) {
-                                    recordEnemyDefeat(yoma.id);
-                                    purifyKilled = true;
-                                }
-                            }
-                            logCombat("Purify's misfortune spread through every living Yōma, including Dog, for 50% MAX HP.");
-                        } else {
-                            logCombat("Purify's Yōma backlash did not manifest.");
-                        }
-
-                        flushPendingEnemyRewards();
-                        if (purifyKilled && Math.random() < HIGH_CHANCE) {
-                            const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+    
+                            const currentRound = Number(TURN_AUTHORITY.getState().round) || 1;
+                            GAME_STATE_AUTHORITY.updatePlayer({ mp: 0 });
+                            syncDosaPlayerBattleVitals();
+                            updateDosaBalance({ light: 0, capTurns: 0, capSide: null });
+    
+                            const playerParticipant = BATTLE_AUTHORITY.getParticipant("player");
                             BATTLE_AUTHORITY.updateParticipant("player", {
                                 conditions: [
-                                    ...(latestPlayer?.conditions || []).filter(condition => condition.type !== "dosa_bakaneko_coin"),
-                                    { type: "dosa_bakaneko_coin", sourceId: "purify", createdRound: currentRound, rolled: false }
+                                    ...(playerParticipant?.conditions || []).filter(condition => condition.type !== "dosa_purify_cooldown"),
+                                    { type: "dosa_purify_cooldown", remainingTurns: 3, createdRound: currentRound }
                                 ]
                             });
-                            logCombat("Purify left a Bakaneko Coin: a fleeting reversal of fortune waits for the coming Enemy turn.");
-                        }
-
-                        await TURN_AUTHORITY.completeAction("player");
+    
+                            // Resolve both chance branches independently before applying either effect.
+                            const instantKillSucceeded = Math.random() < MEDIUM_CHANCE;
+                            const yomaBacklashSucceeded = Math.random() < LOW_CHANCE;
+                            let purifyKilled = false;
+    
+                            if (instantKillSucceeded) {
+                                const latestTarget = BATTLE_AUTHORITY.getParticipant(target.id);
+                                if (latestTarget?.vitals?.hp > 0) {
+                                    BATTLE_AUTHORITY.updateParticipant(target.id, {
+                                        vitals: { ...latestTarget.vitals, hp: 0 }
+                                    });
+                                    recordEnemyDefeat(target.id);
+                                    purifyKilled = true;
+                                    logCombat("Purify transformed fortune: " + target.name + " was instantly destroyed.");
+                                }
+                            } else {
+                                logCombat("Purify's instant destruction did not manifest against " + target.name + ".");
+                            }
+    
+                            if (yomaBacklashSucceeded) {
+                                const yomaTargets = [
+                                    ...BATTLE_AUTHORITY.getParticipants("enemy").filter(participant => participant.vitals?.hp > 0),
+                                    BATTLE_AUTHORITY.getParticipant("dog")
+                                ].filter((participant, index, all) =>
+                                    participant && participant.vitals?.hp > 0 &&
+                                    all.findIndex(item => item.id === participant.id) === index
+                                );
+                                for (const yoma of yomaTargets) {
+                                    const beforeHp = Number(yoma.vitals.hp) || 0;
+                                    const maxHp = Number(yoma.vitals.maxHp) || beforeHp;
+                                    if (maxHp <= 0) continue;
+                                    applyCombatDamage(yoma.id, maxHp * 0.5, null, true, true, false, true);
+                                    const after = BATTLE_AUTHORITY.getParticipant(yoma.id);
+                                    if (yoma.side === "enemy" && beforeHp > 0 && Number(after?.vitals?.hp) <= 0) {
+                                        recordEnemyDefeat(yoma.id);
+                                        purifyKilled = true;
+                                    }
+                                }
+                                logCombat("Purify's misfortune spread through every living Yōma, including Dog, for 50% MAX HP.");
+                            } else {
+                                logCombat("Purify's Yōma backlash did not manifest.");
+                            }
+    
+                            flushPendingEnemyRewards();
+                            if (purifyKilled && Math.random() < HIGH_CHANCE) {
+                                const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+                                BATTLE_AUTHORITY.updateParticipant("player", {
+                                    conditions: [
+                                        ...(latestPlayer?.conditions || []).filter(condition => condition.type !== "dosa_bakaneko_coin"),
+                                        { type: "dosa_bakaneko_coin", sourceId: "purify", createdRound: currentRound, rolled: false }
+                                    ]
+                                });
+                                logCombat("Purify left a Bakaneko Coin: a fleeting reversal of fortune waits for the coming Enemy turn.");
+                            }
+    
+    
+});
+                                                await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
 
