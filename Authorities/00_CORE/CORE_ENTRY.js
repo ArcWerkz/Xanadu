@@ -90,6 +90,7 @@ const AUDIO_ASSET_FILES = (() => {
 })();
 let AUDIO_SCENE_CONTROLLER = null;
 let AUDIO_EVENT_ROUTER = null;
+let AUDIO_AUTHORITY = null;
 
 async function importPinnedAudioModuleSet(filenames) {
     const cdnBase = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
@@ -151,16 +152,20 @@ const AUDIO_SETUP_PROMISE = (async () => {
         !requiredAudioModules.every(filename => AUDIO_MODULE_FILES.includes(filename))) {
         throw new Error("[XANADU] The selected Audio source is missing a valid immutable revision or required module inventory.");
     }
-    const [sceneModule, routerModule, manifestModule] = await importPinnedAudioModuleSet([
+    const [sceneModule, routerModule, manifestModule, authorityModule] = await importPinnedAudioModuleSet([
         "AUDIO_SCENE_CONTROLLER.js",
         "AUDIO_EVENT_ROUTER.js",
-        "AUDIO_MANIFEST.js"
+        "AUDIO_MANIFEST.js",
+        "AUDIO_AUTHORITY.js"
     ]);
     AUDIO_SCENE_CONTROLLER = sceneModule.default || sceneModule.AUDIO_SCENE_CONTROLLER || null;
     AUDIO_EVENT_ROUTER = routerModule.default || routerModule.AUDIO_EVENT_ROUTER || null;
+    AUDIO_AUTHORITY = authorityModule.default || authorityModule.AUDIO_AUTHORITY || null;
     const audioManifest = manifestModule.default || manifestModule.AUDIO_MANIFEST || null;
     if (!AUDIO_SCENE_CONTROLLER || typeof AUDIO_SCENE_CONTROLLER.initializeFromGesture !== "function" ||
         !AUDIO_EVENT_ROUTER || typeof AUDIO_EVENT_ROUTER.dispatch !== "function" ||
+        !AUDIO_AUTHORITY || typeof AUDIO_AUTHORITY.setVolume !== "function" ||
+        typeof AUDIO_AUTHORITY.setMuted !== "function" || typeof AUDIO_AUTHORITY.getStatus !== "function" ||
         !audioManifest || typeof audioManifest !== "object") {
         throw new Error("Pinned Audio modules did not expose the expected public API or manifest.");
     }
@@ -195,6 +200,7 @@ const AUDIO_SETUP_PROMISE = (async () => {
 
     installPinnedAudioAssetResolver();
     window.XANADU_AUDIO_EVENT_ROUTER = AUDIO_EVENT_ROUTER;
+    window.XANADU_AUDIO_AUTHORITY = AUDIO_AUTHORITY;
     console.info("[XANADU] Pinned Audio source acquired and substantiated.", {
         audioSourceRef: AUDIO_SOURCE_REF,
         audioSourceCommit: AUDIO_SOURCE_COMMIT,
@@ -205,6 +211,8 @@ const AUDIO_SETUP_PROMISE = (async () => {
 })().catch(error => {
     AUDIO_SCENE_CONTROLLER = null;
     AUDIO_EVENT_ROUTER = null;
+    AUDIO_AUTHORITY = null;
+    window.XANADU_AUDIO_AUTHORITY = null;
     console.warn("[XANADU] Pinned Audio source could not be initialized; gameplay will continue without audio.", error);
     return null;
 });
