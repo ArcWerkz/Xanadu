@@ -7525,7 +7525,7 @@ function closeServiceTray() {
 
 function handleServiceTrayDocumentClick(event) {
     if (!state.serviceTrayOpen || !(event.target instanceof Element)) return;
-    if (event.target.closest(".xan-header, [data-service-gear]")) return;
+    if (event.target.closest(".xan-header, .xan-service-pane, [data-service-gear], [data-audio-toggle]")) return;
     closeServiceTray();
 }
 
