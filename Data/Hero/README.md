@@ -6,11 +6,14 @@ A browser-based movement authoring and simulation toolkit for XANADU. It uses th
 
 Serve the repository root over HTTP (for example, `python -m http.server` from the repository root), then open `/Data/Hero/LOCOMOTION_TUNER.html`. WebGL and network access for the Three.js ES module are required. Opening the file directly with `file://` may block module imports.
 
-## Dual preview
+## Dual preview and pose authoring
 
-- **Dummy / Rig View** is the faceless procedural pelvis → torso → head rig in the checkerboard room.
-- **In-Game / Camera View** uses `createWorldInstance({ previewOnly: true })` with a small, static 3×17 corridor track. It renders through the World Instance's own scene, camera, and renderer.
-- Both panes are driven by the same evaluated movement parameters. The in-game camera receives the matching bob, sway, pitch, roll, and heading response while the test track and logical player tile remain stationary.
+- **The dummy is the driver; the camera is the recorder.** The procedural articulated rig is the authoritative pose source. The camera is mounted to a selected body segment and inherits its world transform; it is not animated by a separate camera-bob approximation.
+- **Dummy / Rig View** displays the articulated skeleton and joint handles. Click-drag a joint handle to pose it, or select a joint and use pitch/yaw/roll controls. Engaged limbs illuminate according to gait phase.
+- **In-Game / Camera View** uses `createWorldInstance({ previewOnly: true })` with a small, static 3×17 corridor track. It renders through the World Instance's own scene, camera, and renderer. The wearable camera mount defaults to head/eye and can be changed to chest or either shoulder.
+- Pause freezes the pose for inspection and manual placement. A manual pose remains a temporary override unless **Store tween key** is explicitly selected at the current timeline step.
+- Camera recording captures time, timeline step, mount, position, orientation, heading, and movement mode. Saving creates a `.plyrmv` ZIP container with manifest, skeleton, locomotion, camera recording, and metadata JSON entries.
+- Either preview pane can be disabled independently. The preview World Instance is shut down when the tuner page is left.
 - Either pane can be disabled independently. The preview World Instance is shut down when the tuner page is left.
 
 The static track follows the isolated-preview pattern used by `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html` and `MAP_SNAPSHOT_CACHE.js`; it does not create a second renderer or alter the live game world.
@@ -36,6 +39,10 @@ The editor borrows its hierarchy from After Effects: parameter tracks expand int
 - Supported interpolation: Bezier/Smooth, Linear, Ease In, Ease Out, and Hold.
 - Each scalar movement parameter is a track. Expand it to inspect Walk, Jog, Turn Left, Turn Right, Turn Back, and Idle lanes.
 - A crossfade profile defines Profile A, Profile B, fade start step, fade length in steps, and easing curve. Timeline playback/scrubbing drives the blend; manual blend is available for direct comparison. Confirm the profile to commit it to the active runtime cache.
+
+## PLYRMV recording container
+
+`.plyrmv` is the custom Hero locomotion container. Version 1 is a ZIP archive using uncompressed ZIP entries for broad browser compatibility. It currently contains `manifest.json`, `skeleton/humanoid.json`, `motion/locomotion.json`, `camera/recording.json`, and `metadata/version.json`. The camera recording stores the wearable camera's sampled transforms, while motion data retains the editable profile, runtime cache, and explicit pose tween keys. This first version exports recordings; importing `.plyrmv` is a subsequent step.
 
 ## Runtime cache and undo
 
