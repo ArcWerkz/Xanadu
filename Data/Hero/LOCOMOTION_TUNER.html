@@ -111,7 +111,7 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
 .timeline-editor{display:flex;flex-direction:column;min-height:0}.timeline-editor>.section-head{height:27px;flex:none}
 .transport-strip{height:42px;min-height:42px;display:flex;align-items:center;gap:8px;padding:4px 7px}
 .transport-strip label{font-size:9px}.transport-strip input,.transport-strip select{padding:2px 4px}
-.profile-strip{height:120px;min-height:120px;max-height:120px;box-sizing:border-box;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,1fr);align-items:center;gap:4px 8px;padding:6px 8px;border-top:1px solid #292d30;border-bottom:1px solid var(--line);background:#171a1c;overflow:hidden}
+.profile-strip{height:120px;min-height:120px;max-height:120px;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,1fr);align-items:center;gap:4px 8px;padding:6px 8px;border-top:1px solid #292d30;border-bottom:1px solid var(--line);background:#171a1c;overflow:hidden}
 .profile-strip label{display:flex;align-items:center;gap:5px;min-width:0;font-size:9px;color:var(--muted)}
 .profile-strip select,.profile-strip input{max-width:100%;min-width:0;padding:3px 4px;font-size:10px}
 .profile-strip button{font-size:9px;padding:4px 6px}.profile-strip #profile-mix{width:85px}
@@ -127,7 +127,7 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
 .attached-modifier{position:absolute;top:7px;transform:translateX(-50%);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 5px!important;border:1px solid #8a744c!important;background:#30291e!important;color:#f1d7a4!important;font:9px ui-monospace,monospace;z-index:5}
 .modifier-instance{padding:5px;gap:4px}
 @media(max-width:900px){main{height:auto;min-height:0;grid-template-columns:1fr;grid-template-rows:minmax(420px,58vh) minmax(420px,auto) auto;overflow:visible}.preview-panel{grid-column:1;grid-row:1;min-height:420px}.timeline-editor{grid-column:1;grid-row:2;min-height:420px}.controls{grid-column:1;grid-row:3}.profile-strip{height:auto;min-height:120px;max-height:none}.app-toolbar{overflow:auto}}
-@media(max-width:560px){.profile-strip{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,auto)}.preview-panes{grid-template-columns:minmax(0,1.4fr) minmax(150px,1fr)}.timeline-workspace{grid-template-columns:190px minmax(180px,1fr)}.channel-sidebar{width:190px;min-width:190px}}
+@media(max-width:560px){.profile-strip{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,auto)}.preview-panes{grid-template-columns:minmax(0,1.4fr) minmax(150px,1fr)}.timeline-workspace{grid-template-columns:190px minmax(180px,1fr)}.channel-sidebar{width:190px;min-width:190px}}
 
 .track-list-row .track-save{padding:2px 5px;font-size:8px;margin-left:auto;flex:none}.track-list-row{justify-content:flex-start}.track-list-row>strong{flex:1}
 </style>
@@ -256,7 +256,6 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
  <section class="group" id="pose-editor">
   <div class="section-head"><strong>Pose & camera recorder</strong><span class="tag">BODY DRIVES CAMERA</span></div>
   <div class="group-body">
-   <div class="button-row"><button id="pose-pause">Pause pose</button><button id="pose-reset">Clear manual pose</button></div>
    <label class="hint">Selected joint<select id="pose-joint"><option value="head">Head</option><option value="neck">Neck</option><option value="torso">Upper torso</option><option value="pelvis">Pelvis</option><option value="leftShoulder">Left shoulder</option><option value="leftElbow">Left elbow</option><option value="rightShoulder">Right shoulder</option><option value="rightElbow">Right elbow</option><option value="leftHip">Left hip</option><option value="leftKnee">Left knee</option><option value="leftFoot">Left ankle / foot</option><option value="rightHip">Right hip</option><option value="rightKnee">Right knee</option><option value="rightFoot">Right ankle / foot</option></select></label>
    <div class="field"><label>Joint pitch</label><input id="pose-pitch" type="range" min="-180" max="180" value="0"><output>0°</output></div>
    <div class="field"><label>Joint roll</label><input id="pose-roll" type="range" min="-180" max="180" value="0"><output>0°</output></div>
@@ -273,12 +272,12 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
  <section class="group timeline-editor" id="timeline-editor">
   <div class="section-head"><strong>Movement timeline · After Effects layout</strong><span class="tag">TRACKS / IMPULSES / KEY NODES</span><span class="cache-state" id="cache-state">CACHE 0</span></div>
   <div class="timeline-toolbar">
-   <label>Cycle length <input id="cycle-length" type="number" min="1" max="16" step="1" value="2"> steps</label>
    <label>Playhead <input id="timeline-step" type="number" min="0" max="2" step=".05" value="0.00"> step</label><input id="timeline-scrub" aria-label="Timeline playhead in steps" type="range" min="0" max="2" step=".01" value="0"><button id="timeline-play">Play cycle</button><label><input id="timeline-loop" type="checkbox" checked> Loop</label>
    <span class="hint">Click an effect lane to place a glyph. One glyph starts the effect; two define start and stop.</span>
   </div>
   <div class="timeline-ruler" id="timeline-ruler"><span></span><div class="ruler-track" id="ruler-track"></div><span></span></div>
   <div class="profile-strip">
+   <label>Cycle length <input id="cycle-length" type="number" min="1" max="16" step="1" value="2"> steps</label>
    <label>Profile A <select id="profile-from"><option value="walk">Walk</option><option value="jog">Jog</option><option value="turn-left">Turn left</option><option value="turn-right">Turn right</option><option value="turn-back">Turn back</option><option value="idle">Idle</option></select></label>
    <label>Profile B <select id="profile-to"><option value="walk">Walk</option><option value="jog" selected>Jog</option><option value="turn-left">Turn left</option><option value="turn-right">Turn right</option><option value="turn-back">Turn back</option><option value="idle">Idle</option></select></label>
    <label>Fade start <input id="profile-start-step" type="number" min="0" max="16" step=".1" value="0"> step</label>
