@@ -3,9 +3,9 @@
 /*
  * XANADU AUDIO SCENE CONTROLLER
  *
- * Owns the default music routes for the currently implemented scenes.
- * It does not own scene state, subscribe to gameplay, or block gameplay.
- * CORE calls its explicit scene-entry methods at committed scene boundaries.
+ * Owns default audio routes for committed presentation and encounter
+ * boundaries. Gameplay calls its explicit entry methods; this module does
+ * not own gameplay state or subscribe to gameplay authorities.
  */
 
 import { initializeFromGesture as initializeAudioFromGesture } from "./AUDIO_AUTHORITY.js";
@@ -35,6 +35,46 @@ const SCENES = Object.freeze({
             operation: "stop",
             options: { fadeSeconds: 0.9 }
         }
+    }),
+    battleStalker: Object.freeze({
+        event: "battle.encounter.stalker.started",
+        route: {
+            kind: "music",
+            cue: "battle.stalker.music.trueForm",
+            options: { fadeSeconds: 1.1, fadeOutSeconds: 1.1 }
+        }
+    }),
+    battleBoss: Object.freeze({
+        event: "battle.encounter.boss.started",
+        route: {
+            kind: "music",
+            operation: "stop",
+            options: { fadeSeconds: 0.9 }
+        }
+    }),
+    victory: Object.freeze({
+        event: "battle.encounter.victory.presented",
+        route: {
+            kind: "music",
+            cue: "battle.victory.music.fateOfTheNovice",
+            options: { fadeSeconds: 1.25, fadeOutSeconds: 0.9 }
+        }
+    }),
+    deathResults: Object.freeze({
+        event: "presentation.death-results.entered",
+        route: {
+            kind: "music",
+            cue: "death.music.pathToObscurity",
+            options: { fadeSeconds: 1.25, fadeOutSeconds: 0.9 }
+        }
+    }),
+    deathBitterWinds: Object.freeze({
+        event: "battle.encounter.defeat.presented",
+        route: {
+            kind: "music",
+            cue: "death.music.bitterWinds",
+            options: { fadeSeconds: 1.25, fadeOutSeconds: 0.9 }
+        }
     })
 });
 
@@ -54,6 +94,12 @@ const UI_ROUTES = Object.freeze([
     ["presentation.front-end.menu.item.disabled", { kind: "sfx", cue: "frontEnd.sfx.ui.menu.disabled" }]
 ]);
 
+const PLAYER_ROUTES = Object.freeze([
+    ["player.footfall.contact", { kind: "sfx", cue: "player.sfx.movement.footsteps.generic" }],
+    ["player.ability.activated", { kind: "sfx", cue: "player.sfx.combat.abilities.generic" }],
+    ["player.reaction.hurt", { kind: "sfx", cue: "player.sfx.combat.reactions.hurt" }]
+]);
+
 let initialized = false;
 let activeScene = null;
 let requestedScene = null;
@@ -65,8 +111,10 @@ function installRoutes() {
             throw new Error("[XANADU] Could not register audio scene route: " + scene.event);
         }
     }
-    for (const [event, route] of [...TRANSITION_ROUTES, ...UI_ROUTES]) {
-        if (!registerRoute(event, route)) throw new Error("[XANADU] Could not register audio route: " + event);
+    for (const [event, route] of [...TRANSITION_ROUTES, ...UI_ROUTES, ...PLAYER_ROUTES]) {
+        if (!registerRoute(event, route)) {
+            throw new Error("[XANADU] Could not register audio route: " + event);
+        }
     }
 }
 
@@ -143,8 +191,22 @@ export function enterMap() {
     return transitionTo("map");
 }
 
-export function enterBattle() {
-    return transitionTo("battle");
+export function enterBattle(category = "mob") {
+    const normalized = String(category || "mob").trim().toLowerCase();
+    const sceneName = normalized === "stalker"
+        ? "battleStalker"
+        : normalized === "boss"
+            ? "battleBoss"
+            : "battle";
+    return transitionTo(sceneName);
+}
+
+export function enterVictory() {
+    return transitionTo("victory");
+}
+
+export function enterDeathResults(track = "pathToObscurity") {
+    return transitionTo(track === "bitterWinds" ? "deathBitterWinds" : "deathResults");
 }
 
 export function getState() {
@@ -160,6 +222,8 @@ export const AUDIO_SCENE_CONTROLLER = Object.freeze({
     enterFrontEnd,
     enterMap,
     enterBattle,
+    enterVictory,
+    enterDeathResults,
     getState
 });
 
