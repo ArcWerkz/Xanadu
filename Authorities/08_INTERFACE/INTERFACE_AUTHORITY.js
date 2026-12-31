@@ -3979,6 +3979,103 @@ function renderPressTurns() {
         display.appendChild(group);
     }
 }
+let presentationGateToken = 0;
+let presentationGateElement = null;
+let presentationGateKeyHandler = null;
+
+function cancelPresentationGate() {
+    presentationGateToken += 1;
+    if (presentationGateKeyHandler) {
+        document.removeEventListener("keydown", presentationGateKeyHandler, true);
+        presentationGateKeyHandler = null;
+    }
+    presentationGateElement?.remove();
+    presentationGateElement = null;
+}
+
+function runPresentationGate(kind, outcome = null) {
+    if (!state.root) return Promise.resolve(false);
+    const key = kind === "terminal" ? "terminal:" + outcome : "encounter";
+    if (presentationGateElement?.dataset.gateKey === key) return Promise.resolve(false);
+
+    cancelPresentationGate();
+    const token = presentationGateToken;
+    const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true;
+    const terminal = kind === "terminal";
+    const victory = outcome === "victory";
+    const duration = reducedMotion ? 120 : terminal ? (victory ? 2050 : 2350) : 1120;
+    const overlay = document.createElement("div");
+    overlay.className = "xan-presentation-gate";
+    overlay.dataset.gateKey = key;
+    overlay.setAttribute("role", "presentation");
+    overlay.setAttribute("aria-live", "assertive");
+    Object.assign(overlay.style, {
+        position: "absolute", inset: "0", zIndex: "2000", display: "grid",
+        placeItems: "center", overflow: "hidden", pointerEvents: "auto",
+        background: "#050504", opacity: "1",
+        color: victory ? "#d8c49b" : terminal ? "#a52a30" : "#d8c49b",
+        font: "900 clamp(28px, 7vw, 68px)/1 Georgia, serif",
+        letterSpacing: terminal ? ".18em" : ".28em",
+        textAlign: "center", textShadow: "0 3px 24px rgba(0,0,0,.9)"
+    });
+    const title = document.createElement("div");
+    title.textContent = terminal ? (victory ? "VICTORY" : "DEFEAT") : "";
+    Object.assign(title.style, {
+        position: "relative", zIndex: "2", opacity: terminal ? "0" : "0",
+        transform: "translateY(12px)", padding: "20px",
+        transition: "opacity 420ms ease, transform 620ms cubic-bezier(.2,.8,.2,1)"
+    });
+    const texture = document.createElement("div");
+    Object.assign(texture.style, {
+        position: "absolute", inset: "-20%", opacity: terminal ? ".16" : ".22",
+        background: "repeating-linear-gradient(132deg, transparent 0 34px, rgba(210,190,150,.16) 35px 37px, transparent 38px 72px)",
+        transform: terminal ? "scale(1.08)" : "translateX(-18%) skewX(-12deg)",
+        transition: "transform 900ms cubic-bezier(.2,.7,.2,1), opacity 700ms ease"
+    });
+    overlay.append(texture, title);
+    state.root.appendChild(overlay);
+    presentationGateElement = overlay;
+
+    presentationGateKeyHandler = event => {
+        if (event.key === "Tab" || event.key.startsWith("Arrow") || event.key === " " || event.key === "Enter" || event.key === "Escape") {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+    };
+    document.addEventListener("keydown", presentationGateKeyHandler, true);
+
+    return new Promise(resolve => {
+        const finish = () => {
+            if (token !== presentationGateToken) return resolve(false);
+            if (presentationGateKeyHandler) {
+                document.removeEventListener("keydown", presentationGateKeyHandler, true);
+                presentationGateKeyHandler = null;
+            }
+            overlay.remove();
+            if (presentationGateElement === overlay) presentationGateElement = null;
+            resolve(true);
+        };
+        if (reducedMotion) {
+            window.setTimeout(finish, duration);
+            return;
+        }
+        requestAnimationFrame(() => {
+            if (token !== presentationGateToken) return finish();
+            texture.style.transform = terminal ? "scale(1)" : "translateX(18%) skewX(-12deg)";
+            if (terminal) {
+                title.style.opacity = "1";
+                title.style.transform = "translateY(0)";
+            }
+            window.setTimeout(() => {
+                if (token !== presentationGateToken) return finish();
+                overlay.style.transition = "opacity 560ms ease";
+                overlay.style.opacity = "0";
+                window.setTimeout(finish, 590);
+            }, terminal ? duration - 650 : duration - 580);
+        });
+    });
+}
+
 function connectBattle(context) {
     const battle =
         context.getAuthority?.("battle") ||
@@ -4011,6 +4108,7 @@ function connectBattle(context) {
         const playerHp = playerParticipant ? Number(playerParticipant.vitals?.hp) : null;
         const battleRestarted = eventType === "battle-initializing" || eventType === "battle-started";
         if (battleRestarted) {
+            if (eventType === "battle-initializing") void runPresentationGate("encounter");
             state.soulEtcherHeartFlash = null;
             if (state.soulEtcherHeartFlashTimer !== null) clearTimeout(state.soulEtcherHeartFlashTimer);
             state.soulEtcherHeartFlashTimer = null;
@@ -4041,8 +4139,12 @@ function connectBattle(context) {
             if (snapshot?.phase !== "active") endCombatTargeting();
             else refreshCombatTargetingCandidates();
         }
-        state.deathScreenVisible = snapshot?.phase === "ended" && ["victory", "defeat"].includes(snapshot.result?.outcome);
-        state.battleResultReason = state.deathScreenVisible
+        const terminalOutcome = snapshot?.result?.outcome;
+        const hasTerminalResults = snapshot?.phase === "ended" && ["victory", "defeat"].includes(terminalOutcome);
+        // A terminal result is staged behind its own full-screen gate. The report
+        // is populated now, but remains hidden until the presentation completes.
+        state.deathScreenVisible = hasTerminalResults && eventType !== "battle-ended";
+        state.battleResultReason = hasTerminalResults
             ? String(snapshot.result?.reason || "The party was defeated.")
             : "";
         state.battleResultData = state.deathScreenVisible
@@ -4060,8 +4162,25 @@ function connectBattle(context) {
             renderTurnMenu();
             renderPressTurns();
             const deathScreen = state.root?.querySelector('[data-role="death-screen"]');
-            if (deathScreen) deathScreen.hidden = !state.deathScreenVisible;
-            renderBattleResults();
+            if (deathScreen) {
+                deathScreen.hidden = true;
+                deathScreen.style.opacity = "0";
+            }
+            if (hasTerminalResults) {
+                void runPresentationGate("terminal", terminalOutcome).then(completed => {
+                    if (!completed || state.battle?.getState?.()?.encounterId !== snapshot.encounterId) return;
+                    state.deathScreenVisible = true;
+                    const screen = state.root?.querySelector('[data-role="death-screen"]');
+                    if (screen) {
+                        screen.hidden = false;
+                        screen.style.transition = "opacity 420ms ease";
+                        requestAnimationFrame(() => { screen.style.opacity = "1"; });
+                    }
+                    renderBattleResults();
+                });
+            } else {
+                state.deathScreenVisible = false;
+            }
             return;
         }
 
@@ -9788,6 +9907,7 @@ function getStatus() {
    ========================================================= */
 
 function shutdown() {
+    cancelPresentationGate();
     cancelBattlePhaseTransition();
     if (state.diagnosticsFrameHandle !== null) cancelAnimationFrame(state.diagnosticsFrameHandle);
     state.diagnosticsFrameHandle = null;
