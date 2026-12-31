@@ -4017,6 +4017,22 @@ function connectBattle(context) {
             else refreshCombatTargetingCandidates();
         }
         state.deathScreenVisible = snapshot?.phase === "ended" && snapshot.result?.outcome === "defeat";
+
+        // The terminal event only needs to refresh combat-facing UI. A full
+        // interface render also rebuilds the open panel, logbook, and message
+        // history, none of which change when a battle ends. Avoid that work
+        // on the defeat path (and on victory/escape) to keep the transition
+        // from competing with the death-screen paint.
+        if (eventType === "battle-ended") {
+            renderVitals();
+            renderCombatData();
+            renderTurnMenu();
+            renderPressTurns();
+            const deathScreen = state.root?.querySelector('[data-role="death-screen"]');
+            if (deathScreen) deathScreen.hidden = !state.deathScreenVisible;
+            return;
+        }
+
         // Battle Authority emits initializing/started and finished/ended
         // synchronously. Skip the intermediate paint; the following event
         // renders the final state before the browser can present a frame.
