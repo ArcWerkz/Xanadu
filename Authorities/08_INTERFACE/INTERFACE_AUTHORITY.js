@@ -4014,7 +4014,7 @@ function runPresentationGate(kind, outcome = null) {
     Object.assign(overlay.style, {
         position: "absolute", inset: "0", zIndex: "2000", display: "grid",
         placeItems: "center", overflow: "hidden", pointerEvents: "auto",
-        background: "#050504", opacity: "1",
+        background: "transparent", opacity: "1",
         color: victory ? "#d8c49b" : terminal ? "#a52a30" : "#d8c49b",
         font: "900 clamp(28px, 7vw, 68px)/1 Georgia, serif",
         letterSpacing: terminal ? ".18em" : ".28em",
@@ -4029,12 +4029,24 @@ function runPresentationGate(kind, outcome = null) {
     });
     const texture = document.createElement("div");
     Object.assign(texture.style, {
-        position: "absolute", inset: "-20%", opacity: terminal ? ".16" : ".22",
+        position: "absolute", inset: "-20%", opacity: terminal ? ".12" : ".18",
         background: "repeating-linear-gradient(132deg, transparent 0 34px, rgba(210,190,150,.16) 35px 37px, transparent 38px 72px)",
-        transform: terminal ? "scale(1.08)" : "translateX(-18%) skewX(-12deg)",
+        transform: "translateX(-12%) skewX(-12deg)",
         transition: "transform 900ms cubic-bezier(.2,.7,.2,1), opacity 700ms ease"
     });
-    overlay.append(texture, title);
+    const curtains = [0, 1, 2].map(index => {
+        const band = document.createElement("div");
+        Object.assign(band.style, {
+            position: "absolute", zIndex: "1", left: "-5%", top: (index * 33.333) + "%",
+            width: "110%", height: "34%", background: "linear-gradient(90deg,#050504 0%,#17150f 52%,#050504 100%)",
+            borderBottom: "1px solid rgba(190,160,105,.12)",
+            transform: "translateX(-112%) skewX(-9deg)",
+            transition: "transform 480ms cubic-bezier(.72,0,.24,1)",
+            transitionDelay: (index * 65) + "ms"
+        });
+        return band;
+    });
+    overlay.append(texture, ...curtains, title);
     state.root.appendChild(overlay);
     presentationGateElement = overlay;
 
@@ -4064,17 +4076,22 @@ function runPresentationGate(kind, outcome = null) {
         }
         requestAnimationFrame(() => {
             if (token !== presentationGateToken) return finish();
-            texture.style.transform = terminal ? "scale(1)" : "translateX(18%) skewX(-12deg)";
+            texture.style.transform = "translateX(12%) skewX(-12deg)";
+            curtains.forEach(band => { band.style.transform = "translateX(0) skewX(-9deg)"; });
             if (terminal) {
+                title.style.transitionDelay = "360ms";
                 title.style.opacity = "1";
                 title.style.transform = "translateY(0)";
             }
             window.setTimeout(() => {
                 if (token !== presentationGateToken) return finish();
-                overlay.style.transition = "opacity 560ms ease";
-                overlay.style.opacity = "0";
-                window.setTimeout(finish, 590);
-            }, terminal ? duration - 650 : duration - 580);
+                title.style.opacity = "0";
+                curtains.forEach((band, index) => {
+                    band.style.transitionDelay = ((2 - index) * 65) + "ms";
+                    band.style.transform = "translateX(112%) skewX(-9deg)";
+                });
+                window.setTimeout(finish, 680);
+            }, duration);
         });
     });
     return presentationGatePromise;
