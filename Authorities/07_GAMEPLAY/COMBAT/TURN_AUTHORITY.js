@@ -103,21 +103,28 @@ function createTurnAuthority(dependencies = {}) {
         ) || null;
     }
 
+    function isEnemyAlive(participant) {
+        return participant?.side === "enemy" &&
+            Number.isFinite(participant.vitals?.hp) &&
+            participant.vitals.hp > 0;
+    }
+
     function getLivingEnemies() {
-        return getParticipants().filter(participant =>
-            participant.side === "enemy" && isAlive(participant)
-        );
+        return getParticipants().filter(isEnemyAlive);
     }
 
     function getLivingSideCount(side) {
         return getParticipants().filter(participant =>
-            participant.side === side && isAlive(participant)
+            participant.side === side &&
+            (side === "enemy" ? isEnemyAlive(participant) : isAlive(participant))
         ).length;
     }
 
     function getLivingActorIds(side) {
-        return getParticipants().filter(participant => participant.side === side && isAlive(participant))
-            .map(participant => participant.id);
+        return getParticipants().filter(participant =>
+            participant.side === side &&
+            (side === "enemy" ? isEnemyAlive(participant) : isAlive(participant))
+        ).map(participant => participant.id);
     }
 
     function resetPressTurnPool(side, count = 0, actorIds = null) {
@@ -563,12 +570,9 @@ function createTurnAuthority(dependencies = {}) {
         // Participant vitals are authoritative. Reconcile enemy Press Turn
         // glyphs on each vitals/removal update instead of waiting for the
         // next enemy phase to discover that an actor has died.
-        if (!snapshot.metadata?.encounterType === "talk") {
-            // Keep this branch deliberately side-effect free for talk encounters.
-        } else if (eventType === "participant-updated" || eventType === "participant-removed") {
-            const livingEnemies = (snapshot.participants || []).filter(participant =>
-                participant.side === "enemy" && isAlive(participant)
-            );
+        if (snapshot.metadata?.encounterType !== "talk" &&
+            (eventType === "participant-updated" || eventType === "participant-removed")) {
+            const livingEnemies = (snapshot.participants || []).filter(isEnemyAlive);
             reconcileEnemyPressTurns(livingEnemies);
 
             if (livingEnemies.length === 0 && !state.endingBattle &&
