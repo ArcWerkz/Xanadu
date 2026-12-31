@@ -106,11 +106,13 @@ jobs:
                 .map(item => item.path.slice(modulePrefix.length))
                 .sort();
               const audioAssetFiles = entries
-                .filter(item => item.type === "blob" && item.path.startsWith(assetPrefix))
+                .filter(item => item.type === "blob" && item.path.startsWith(assetPrefix) &&
+                  /\\.(?:wav|mp3|ogg|m4a|aac|flac|opus|webm)$/i.test(item.path))
                 .map(item => item.path.slice(assetPrefix.length))
                 .sort();
               const required = [
                 "AUDIO_AUTHORITY.js",
+                "AUDIO_EVENT_CATALOGUE.js",
                 "AUDIO_EVENT_ROUTER.js",
                 "AUDIO_MANIFEST.js",
                 "AUDIO_PROCEDURAL_SFX.js",
