@@ -91,6 +91,7 @@ const AUDIO_ASSET_FILES = (() => {
 let AUDIO_SCENE_CONTROLLER = null;
 let AUDIO_EVENT_ROUTER = null;
 let AUDIO_AUTHORITY = null;
+let AUDIO_INITIALIZATION_PROMISE = null;
 
 async function importPinnedAudioModuleSet(filenames) {
     const cdnBase = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
@@ -216,6 +217,28 @@ const AUDIO_SETUP_PROMISE = (async () => {
     console.warn("[XANADU] Pinned Audio source could not be initialized; gameplay will continue without audio.", error);
     return null;
 });
+
+function dispatchAudioEvent(eventName) {
+    const task = AUDIO_SETUP_PROMISE.then(async () => {
+        if (!AUDIO_INITIALIZATION_PROMISE || !AUDIO_EVENT_ROUTER) return null;
+        const status = await AUDIO_INITIALIZATION_PROMISE;
+        if (!status?.initialized) return null;
+        return AUDIO_EVENT_ROUTER.dispatch(eventName);
+    });
+    task.catch(error => console.warn("[XANADU] Audio event dispatch failed; gameplay will continue.", eventName, error));
+    return task;
+}
+
+function transitionAudioScene(method, ...args) {
+    const task = AUDIO_SETUP_PROMISE.then(async controller => {
+        if (!controller || !AUDIO_INITIALIZATION_PROMISE) return null;
+        const status = await AUDIO_INITIALIZATION_PROMISE;
+        if (!status?.initialized || typeof controller[method] !== "function") return null;
+        return controller[method](...args);
+    });
+    task.catch(error => console.warn("[XANADU] Audio scene transition failed; gameplay will continue.", method, error));
+    return task;
+}
 
 console.info("[XANADU] Explicit MAPS source selected.", {
     runtimeBranch: XANADU_SOURCE_REF,
@@ -399,6 +422,7 @@ let activeBattleRoomId = null;
 let activeBattleIsStalkerFollowUp = false;
 let activeBattleWorldContext = null;
 let pendingBattleResults = null;
+let lastAudioPlayerHp = null;
 let loggedEncounterId = null;
 let encounterFinalizationInProgress = false;
 let encounterRewardBaseline = null;
@@ -8005,6 +8029,7 @@ async function executePlayerActionWithFoolBonus(handler, action) {
                 conditions: (player.conditions || []).filter(condition => condition.type !== "chamber_fool_bonus")
             });
         }
+        if (result?.turnConsumed) void dispatchAudioEvent("player.ability.activated");
         return battleEnded ? { ...result, turnConsumed: false } : result;
     } finally {
         flushPendingEnemyRewards();
@@ -9367,6 +9392,21 @@ function connectBattleSystems(runtime) {
             return;
         }
 
+        if (snapshot.phase === "initializing") {
+            lastAudioPlayerHp = null;
+        } else if (snapshot.phase === "active") {
+            const currentPlayer = battle.getParticipant("player");
+            const currentHp = Number(currentPlayer?.vitals?.hp);
+            if (Number.isFinite(currentHp)) {
+                if (lastAudioPlayerHp !== null && currentHp < lastAudioPlayerHp) {
+                    void dispatchAudioEvent("player.reaction.hurt");
+                }
+                lastAudioPlayerHp = currentHp;
+            }
+        } else if (snapshot.phase === "ended") {
+            lastAudioPlayerHp = null;
+        }
+
         if (snapshot?.phase === "initializing" && snapshot.encounterId) {
             if (!encounterPersistenceSnapshot || encounterPersistenceSnapshot.encounterId !== snapshot.encounterId) {
                 encounterPersistenceSnapshot = {
@@ -9428,6 +9468,8 @@ function connectBattleSystems(runtime) {
             }
             const enemy = snapshot.participants?.find(participant => participant.side === "enemy");
             if (!isTalkEncounter) {
+                const encounterCategory = String(enemy?.metadata?.yomaCategory || "Mob");
+                void transitionAudioScene("enterBattle", encounterCategory);
                 logCombat(`Encounter started: ${enemy?.name || "Hostile Yōma"}.`);
             }
         } else if (snapshot?.phase === "ended" && loggedEncounterId) {
@@ -9450,6 +9492,11 @@ function connectBattleSystems(runtime) {
             }
 
             if (!isTalkEncounter && (outcome === "victory" || outcome === "defeat")) {
+                // Terminal presentation music begins with the corresponding
+                // results screen; it never changes the resolved battle outcome.
+                if (outcome === "victory") void transitionAudioScene("enterVictory");
+                else void transitionAudioScene("enterDeathResults");
+
                 // Keep the encounter context until the player has reviewed the
                 // appropriate terminal report and explicitly continues.
                 pendingBattleResults = {
@@ -10028,6 +10075,9 @@ function activateMapContent(mapData, persistence = null) {
             spans: nurikabeRuns.map(run => run.length)
         });
     }
+
+    // Exploration music follows successful map-content activation and restore.
+    void transitionAudioScene("enterMap");
 }
 
 
@@ -10828,7 +10878,7 @@ console.info(
 
         await runtime.start();
 
-        AUDIO_SETUP_PROMISE.then(async audioController => {
+        AUDIO_SETUP_PROMISE.then(audioController => {
             const launchAudioContext = shell?.state?.audioContext || null;
             if (!audioController || !launchAudioContext) {
                 console.warn("[XANADU] Audio initialization skipped: launcher did not provide its gesture-primed AudioContext.", {
@@ -10836,15 +10886,21 @@ console.info(
                     contextAvailable: Boolean(launchAudioContext),
                     launcherStateAvailable: Boolean(shell?.state)
                 });
-                return;
+                return null;
             }
-            try {
-                const audioStatus = await audioController.initializeFromGesture(launchAudioContext);
-                console.info("[XANADU] Audio initialization result.", audioStatus);
-                if (audioStatus?.initialized) await audioController.enterFrontEnd();
-            } catch (error) {
-                console.warn("[XANADU] Audio initialization or front-end scene transition failed; gameplay will continue without audio.", error);
-            }
+
+            AUDIO_INITIALIZATION_PROMISE = (async () => {
+                try {
+                    const audioStatus = await audioController.initializeFromGesture(launchAudioContext);
+                    console.info("[XANADU] Audio initialization result.", audioStatus);
+                    if (audioStatus?.initialized) await audioController.enterFrontEnd();
+                    return audioStatus;
+                } catch (error) {
+                    console.warn("[XANADU] Audio initialization or front-end scene transition failed; gameplay will continue without audio.", error);
+                    return { available: false, initialized: false, reason: error?.message || "Audio initialization failed." };
+                }
+            })();
+            return AUDIO_INITIALIZATION_PROMISE;
         });
 
         installWorldInvestigator({
