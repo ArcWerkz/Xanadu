@@ -4063,7 +4063,8 @@ const MULTI_TARGET_RULES = new Set([
 const MANUAL_SINGLE_ENEMY_TARGETS = new Set([
     "fire_shot",
     "ice_shot",
-    "eat"
+    "eat",
+    "bribe"
 ]);
 
 function getCombatTargetPolicy(command) {
@@ -4078,7 +4079,9 @@ function getCombatTargetPolicy(command) {
         actionId = parts[0];
         suffix = parts.slice(1).join(":");
         prefix = "ability";
-        if (actionId === "bribe" && Number.isFinite(Number(parts[2]))) {
+        if (actionId === "bribe" &&
+            ((parts.length === 2 && Number.isFinite(Number(parts[1]))) ||
+             (parts.length >= 3 && Number.isFinite(Number(parts[2]))))) {
             suffix = "";
         }
     } else if (command.startsWith("spell.")) {
@@ -4141,7 +4144,9 @@ function getCombatTargetPolicy(command) {
         side,
         mode: "single",
         targetRule,
-        goldOffer: actionId === "bribe" ? Number(command.split(":")[2]) : null
+        goldOffer: actionId === "bribe"
+            ? Number(command.split(":").length === 2 ? command.split(":")[1] : command.split(":")[2])
+            : null
     };
 }
 
@@ -4153,6 +4158,8 @@ function getCombatTargetParticipants(policy) {
     return candidates.filter(participant => {
         if (!participant || participant.vitals?.targetable === false ||
             participant.metadata?.targetable === false ||
+            (policy.side === "enemy" &&
+                (!Number.isFinite(participant.vitals?.hp) || participant.vitals.hp <= 0)) ||
             (Number.isFinite(participant.vitals?.hp) && participant.vitals.hp <= 0)) {
             return false;
         }
@@ -4241,7 +4248,6 @@ function refreshCombatTargetingCandidates() {
     const models = targeting.policy.side === "enemy" ? getEnemyTargetModels() : [];
     const modelByParticipant = new Map(models.map(record => [record.participantId, record.model]));
     targeting.candidates = participants
-        .filter(participant => targeting.policy.side !== "enemy" || modelByParticipant.has(participant.id))
         .map(participant => ({
             id: participant.id,
             side: participant.side,
@@ -4414,6 +4420,13 @@ function startCombatTargeting(command) {
     }
 
     endCombatTargeting();
+    const announcingActor = state.activeCombatTurn?.participant?.name || "PLAYER";
+    const announcingSkill = String(policy.actionId || "skill").replace(/_/g, " ").toUpperCase();
+    try {
+        addLog(`${announcingActor} selects ${announcingSkill}.`, "combat");
+    } catch (error) {
+        console.warn("[XANADU] Could not publish combat skill message:", error);
+    }
     state.pendingCombatTargeting = {
         command, policy, candidates: [], index: 0, selectedId: null,
         actorId: state.activeCombatTurn.actorId
@@ -4446,7 +4459,7 @@ function startCombatTargeting(command) {
 
 function startCombatCommandSelection(clientX, clientY) {
     if (state.battle?.getState?.()?.phase !== "active" ||
-        !["player", "dog", "hound", "soul_etcher_clone"].includes(state.activeCombatTurn?.kind) ||
+        !["dog", "hound", "soul_etcher_clone"].includes(state.activeCombatTurn?.kind) ||
         state.talkEncounter?.active || state.menuActive || !state.worldCanvas) return false;
 
     endCombatTargeting();
@@ -4466,7 +4479,17 @@ function startCombatCommandSelection(clientX, clientY) {
         selectedId: null,
         mode: "command-select",
         actorId: state.activeCombatTurn.actorId,
-        menuPosition: { x: clientX, y: clientY }
+        // Keep the companion command surface attached to its actor, not
+        // to the clicked enemy. Player commands use the same actor-anchored menu.
+        menuPosition: (() => {
+            const actorCard = [...(state.root?.querySelectorAll(".xan-party-card") || [])]
+                .find(card => card.dataset.actorId === state.activeCombatTurn?.actorId);
+            const rect = actorCard?.getBoundingClientRect();
+            const rootRect = state.root.getBoundingClientRect();
+            return rect
+                ? { x: rect.right, y: rect.top + rect.height / 2 }
+                : { x: rootRect.left + 24, y: rootRect.top + 72 };
+        })()
     };
     state.root?.classList.add("xan-combat-targeting");
     state.targetingLayer = element("div", "xan-targeting-layer");
@@ -4956,10 +4979,8 @@ function renderTurnMenu() {
         menu.hidden = true;
         return;
     }
-    if (turn.kind === "player" && !commandSelection && !state.talkEncounter?.active) {
-        menu.hidden = true;
-        return;
-    }
+    // Player commands are presented before target selection. The menu is
+    // positioned against the Player card below, not against a hovered enemy.
 
     const card = [...state.root.querySelectorAll("[data-party-slot]")]
         .find(slot => slot.dataset.actorId === turn.actorId);
@@ -6303,44 +6324,18 @@ function renderDisciplineGroup(panel, disciplineId) {
         section.appendChild(actions);
 
         if (state.gamblerBribeMenuOpen) {
-            section.appendChild(element("div", "xan-bullet-counter", "BRIBE // SELECT TARGET AND GOLD OFFER"));
+            section.appendChild(element("div", "xan-bullet-counter", "BRIBE // SELECT OFFER, THEN CLICK A VALID TARGET"));
             section.appendChild(element("div", "xan-bullet-counter", "AVAILABLE GOLD // " + playerGold));
             section.appendChild(element("p", "xan-help-text", "Gold is spent on both success and failure. Effective success chance is reduced by current HP / maximum HP."));
             const closeBribe = makeCommand("BACK", "gambler.bribeMenu.close");
             closeBribe.classList.add("xan-gambler-bribe-back");
             section.appendChild(closeBribe);
-            const eligibleTargets = state.combatParticipants.filter(participant => {
-                if (participant.side !== "enemy" || Number(participant.vitals?.hp) <= 0 || participant.vitals?.targetable === false || participant.metadata?.targetable === false) return false;
-                const definition = getYomaDefinition(participant.metadata?.yomaId);
-                const category = String(definition?.combatCategory || participant.metadata?.combatCategory || "").toLowerCase();
-                return ["unit", "swarm", "stalker"].includes(category);
-            });
-            if (!eligibleTargets.length) {
-                section.appendChild(element("div", "xan-bullet-counter", "BRIBE // NO ELIGIBLE UNIT, SWARM, OR STALKER"));
+            const offers = element("div", "xan-gambler-bribe-cost-menu");
+            for (const amount of [333, 666, 999]) {
+                const offerButton = makeCommand(amount + " GOLD", "ability.bribe:" + amount, playerGold < amount);
+                offers.appendChild(offerButton);
             }
-            const baseChances = {
-                333: { unit: "40%", swarm: "20%", stalker: "0%" },
-                666: { unit: "75%", swarm: "40%", stalker: "20%" },
-                999: { unit: "100%", swarm: "75%", stalker: "20%" }
-            };
-            for (const enemy of eligibleTargets) {
-                const definition = getYomaDefinition(enemy.metadata?.yomaId);
-                const category = String(definition?.combatCategory || enemy.metadata?.combatCategory || "").toLowerCase();
-                const targetGroup = element("div", "xan-gambler-bribe-target");
-                targetGroup.appendChild(element("div", "xan-bullet-counter", "TARGET // " + enemy.name + " // " + category.toUpperCase()));
-                const offers = element("div", "xan-gambler-bribe-cost-menu");
-                for (const amount of [333, 666, 999]) {
-                    const offerButton = makeCommand(
-                        amount + " GOLD",
-                        "ability.bribe:" + enemy.id + ":" + amount,
-                        playerGold < amount
-                    );
-                    offerButton.appendChild(element("span", "xan-gambler-bribe-chance", baseChances[amount][category] + " BASE"));
-                    offers.appendChild(offerButton);
-                }
-                targetGroup.appendChild(offers);
-                section.appendChild(targetGroup);
-            }
+            section.appendChild(offers);
         }
     } else if (currentClass === "gambler" && disciplineId === "twelve_chambers") {
         const discipline = element("div", "xan-gambler-discipline");
@@ -8704,10 +8699,22 @@ function handleClick(event) {
             renderPanel();
             return;
         }
-        if (startCombatTargeting(commandButton.dataset.command || "")) return;
+        const selectedCommand = commandButton.dataset.command || "";
+        if (startCombatTargeting(selectedCommand)) return;
         if (state.pendingCombatTargeting) endCombatTargeting();
+        if (
+            state.battle?.getState?.()?.phase === "active" &&
+            state.activeCombatTurn?.kind === "player" &&
+            !state.talkEncounter?.active &&
+            /^(ability|spell)\./.test(selectedCommand)
+        ) {
+            const actorName = state.activeCombatTurn?.participant?.name || "PLAYER";
+            const skillName = selectedCommand.split(/[.:]/)[1]?.replace(/_/g, " ").toUpperCase() || "SKILL";
+            try { addLog(`${actorName} selects ${skillName}.`, "combat"); }
+            catch (error) { console.warn("[XANADU] Could not publish combat skill message:", error); }
+        }
         closeProductContext();
-        emitCommand(commandButton.dataset.command);
+        emitCommand(selectedCommand);
         return;
     }
 
