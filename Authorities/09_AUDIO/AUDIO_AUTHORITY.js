@@ -116,30 +116,35 @@ async function loadBuffer(url) {
     }
 }
 
-function stopPlayback(slot, options = {}) {
-    const playback = slot === "music" ? musicPlayback : ambiencePlayback;
+function fadeOutPlayback(playback, duration, now = audioContext?.currentTime || 0) {
     if (!playback || !audioContext) return false;
-    if (slot === "music") musicPlayback = null;
-    else ambiencePlayback = null;
-
-    const now = audioContext.currentTime;
-    const duration = Math.max(0, Number(options.fadeSeconds ?? playback.profile?.fadeOutSeconds ?? 0.4) || 0);
+    const fadeSeconds = Math.max(0, Number(duration) || 0);
     try {
-        if (duration === 0) {
+        playback.gain.gain.cancelScheduledValues(now);
+        playback.gain.gain.setValueAtTime(playback.gain.gain.value, now);
+        if (fadeSeconds === 0) {
             playback.source.stop();
             playback.source.disconnect();
             playback.gain.disconnect();
         } else {
-            playback.gain.gain.cancelScheduledValues(now);
-            playback.gain.gain.setValueAtTime(playback.gain.gain.value, now);
-            playback.gain.gain.linearRampToValueAtTime(0, now + duration);
-            playback.source.stop(now + duration + 0.02);
+            playback.gain.gain.linearRampToValueAtTime(0, now + fadeSeconds);
+            playback.source.stop(now + fadeSeconds + 0.02);
             playback.source.onended = () => {
                 try { playback.source.disconnect(); playback.gain.disconnect(); } catch {}
             };
         }
     } catch {}
     return true;
+}
+
+function stopPlayback(slot, options = {}) {
+    const playback = slot === "music" ? musicPlayback : ambiencePlayback;
+    if (!playback || !audioContext) return false;
+    if (slot === "music") musicPlayback = null;
+    else ambiencePlayback = null;
+
+    const duration = options.fadeSeconds ?? playback.profile?.fadeOutSeconds ?? 0.4;
+    return fadeOutPlayback(playback, duration);
 }
 
 async function startLoop(kind, key, options = {}) {
@@ -153,29 +158,40 @@ async function startLoop(kind, key, options = {}) {
         const slot = kind === "music" ? "music" : "ambience";
         const currentPlayback = slot === "music" ? musicPlayback : ambiencePlayback;
         if (currentPlayback?.key === key) return true;
-        stopPlayback(slot, {
-            fadeSeconds: options.fadeOutSeconds ?? profile.fadeOutSeconds ?? options.fadeSeconds ?? 0.4
-        });
+
         const source = audioContext.createBufferSource();
         const gain = audioContext.createGain();
         source.buffer = buffer;
         source.loop = entry.loop !== false;
-        gain.gain.setValueAtTime(0, audioContext.currentTime);
+        const now = audioContext.currentTime;
+        const fadeInSeconds = Math.max(0, Number(
+            options.fadeInSeconds ?? options.fadeSeconds ?? profile.fadeInSeconds ?? 0.8
+        ) || 0);
+        const fadeOutSeconds = Math.max(0, Number(
+            options.fadeOutSeconds ?? options.crossfadeSeconds ?? profile.fadeOutSeconds ??
+            currentPlayback?.profile?.fadeOutSeconds ?? fadeInSeconds
+        ) || 0);
+        const targetVolume = clamp(options.volume ?? profile.volume, 1);
+
+        gain.gain.setValueAtTime(fadeInSeconds === 0 ? targetVolume : 0, now);
         source.connect(gain);
         const categoryGain = String(key).toLowerCase().startsWith("battle.")
             ? battleGain
             : worldGain;
         gain.connect(categoryGain);
-        source.start();
-
-        const fadeSeconds = Math.max(0, Number(options.fadeSeconds ?? profile.fadeInSeconds ?? 0.8) || 0);
-        const targetVolume = clamp(options.volume ?? profile.volume, 1);
-        if (fadeSeconds === 0) gain.gain.setValueAtTime(targetVolume, audioContext.currentTime);
-        else gain.gain.linearRampToValueAtTime(targetVolume, audioContext.currentTime + fadeSeconds);
+        source.start(now);
 
         const playback = { source, gain, key, url: entry.src, profile };
         if (slot === "music") musicPlayback = playback;
         else ambiencePlayback = playback;
+
+        // Start the incoming cue and retire the outgoing cue on the same
+        // AudioContext clock so area changes are true crossfades, not gaps.
+        if (currentPlayback) fadeOutPlayback(currentPlayback, fadeOutSeconds, now);
+        if (fadeInSeconds > 0) {
+            gain.gain.linearRampToValueAtTime(targetVolume, now + fadeInSeconds);
+        }
+
         source.onended = () => {
             const current = slot === "music" ? musicPlayback : ambiencePlayback;
             if (current === playback) {
