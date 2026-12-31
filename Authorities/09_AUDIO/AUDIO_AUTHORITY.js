@@ -70,6 +70,31 @@ export async function initializeFromGesture() {
     }
 }
 
+function resolveCue(kind, key) {
+    const parts = String(key || "").split(".").filter(Boolean);
+    if (!parts.length) return null;
+
+    // Explicit dotted paths address an exact gameplay area/category/cue.
+    let node = AUDIO_MANIFEST;
+    for (const part of parts) {
+        node = node?.[part];
+        if (!node) break;
+    }
+    if (node?.src) return node;
+
+    // A bare cue key is accepted when it is unique across the manifest.
+    const matches = [];
+    const visit = value => {
+        if (!value || typeof value !== "object") return;
+        for (const [name, child] of Object.entries(value)) {
+            if (name === parts[0] && child?.src) matches.push(child);
+            else if (child && typeof child === "object") visit(child);
+        }
+    };
+    visit(AUDIO_MANIFEST);
+    return matches.length === 1 ? matches[0] : null;
+}
+
 async function loadBuffer(key, url) {
     if (buffers.has(key)) return buffers.get(key);
     if (pendingLoads.has(key)) return pendingLoads.get(key);
@@ -93,7 +118,7 @@ async function loadBuffer(key, url) {
 
 export async function playMusic(key, { loop = true, fadeSeconds = 0.8 } = {}) {
     if (!initialized || !audioContext || audioContext.state !== "running") return false;
-    const entry = AUDIO_MANIFEST.music[key];
+    const entry = resolveCue("music", key);
     if (!entry?.src) return false;
 
     try {
@@ -155,7 +180,7 @@ export function stopMusic({ fadeSeconds = 0.5 } = {}) {
 
 export async function playSFX(key, { playbackRate = 1, volume = 1 } = {}) {
     if (!initialized || !audioContext || audioContext.state !== "running") return false;
-    const entry = AUDIO_MANIFEST.sfx[key];
+    const entry = resolveCue("sfx", key);
     if (!entry?.src) return false;
 
     try {
