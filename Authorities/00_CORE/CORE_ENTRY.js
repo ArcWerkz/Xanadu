@@ -10929,24 +10929,30 @@ console.info(
                     if (!Number.isFinite(playerMp) || playerMp < callMpCost) {
                         throw new Error("Call requires " + callMpCost + " MP.");
                     }
-                    if (!TURN_AUTHORITY.consumePressTurnAction("party", "player")) {
-                        throw new Error("Charm Call could not consume the Player's Press Turn icon.");
-                    }
-                    const encounterId = BATTLE_AUTHORITY.getState().encounterId;
-                    const participantId = `charm-${encounterId}-${charm.id}-${companionSlot}`;
-                    CHARM_YOMA_AUTHORITY.summonCharm({
-                        charmId: charm.id,
-                        participantId,
-                        metadata: { companionSlot, companionSlotCost: 1 }
+                    await TURN_AUTHORITY.runDeclaredAction("player", {
+                        actionId: "call",
+                        actionName: "Call"
+                    }, async () => {
+                        if (!TURN_AUTHORITY.consumePressTurnAction("party", "player")) {
+                            throw new Error("Charm Call could not consume the Player's Press Turn icon.");
+                        }
+                        const encounterId = BATTLE_AUTHORITY.getState().encounterId;
+                        const participantId = `charm-${encounterId}-${charm.id}-${companionSlot}`;
+                        CHARM_YOMA_AUTHORITY.summonCharm({
+                            charmId: charm.id,
+                            participantId,
+                            metadata: { companionSlot, companionSlotCost: 1 }
+                        });
+                        const updatedInventory = GAME_STATE_AUTHORITY.getInventory();
+                        const summonedCharmIndex = updatedInventory.findIndex(entry => entry.id === item.id && entry.charmId === charmId);
+                        if (summonedCharmIndex >= 0) {
+                            GAME_STATE_AUTHORITY.markCharmSummoned(summonedCharmIndex, encounterId);
+                        }
+                        GAME_STATE_AUTHORITY.updatePlayer({ mp: playerMp - callMpCost });
+                        if (playerMp > 0 && playerMp - callMpCost <= 0) loadSharpshooterRound("fool");
+                        logCombat(`Player called ${charm.name.replace(" Charm", "")} into Companion slot ${companionSlot}. ${callMpCost} MP consumed.`);
+    
                     });
-                    const updatedInventory = GAME_STATE_AUTHORITY.getInventory();
-                    const summonedCharmIndex = updatedInventory.findIndex(entry => entry.id === item.id && entry.charmId === charmId);
-                    if (summonedCharmIndex >= 0) {
-                        GAME_STATE_AUTHORITY.markCharmSummoned(summonedCharmIndex, encounterId);
-                    }
-                    GAME_STATE_AUTHORITY.updatePlayer({ mp: playerMp - callMpCost });
-                    if (playerMp > 0 && playerMp - callMpCost <= 0) loadSharpshooterRound("fool");
-                    logCombat(`Player called ${charm.name.replace(" Charm", "")} into Companion slot ${companionSlot}. ${callMpCost} MP consumed.`);
                     await TURN_AUTHORITY.completeAction("player");
                 } catch (error) {
                     GAME_STATE_AUTHORITY.addLog(error.message, "system");
