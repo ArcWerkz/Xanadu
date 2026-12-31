@@ -202,24 +202,112 @@ details.group>.group-body{padding:4px 5px;gap:4px;background:#2d3235;border-top:
 .internal-toggle{font:9px Tahoma,Arial,sans-serif;padding:3px 5px}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) 245px}.timeline-workspace{grid-template-columns:180px minmax(0,1fr)}.profile-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
+/* Reference-locked chrome: Adobe After Effects 6 workspace + Windows XP Luna/classic controls. */
+:root{color-scheme:light;font:11px Tahoma,Arial,sans-serif;background:#7f858b;color:#111;--panel:#c0c0c0;--line:#777;--muted:#444;--gold:#8b5e18;--white:#111}
+body{background:#7f858b;color:#111;font:11px Tahoma,Arial,sans-serif}
+header{height:28px;min-height:28px;padding:0 6px;background:linear-gradient(180deg,#3c8dde 0%,#1764b5 45%,#0b3f8a 100%);border:1px solid #0b3168;border-bottom-color:#082b5d;color:#fff}
+header strong,header span{color:#fff;font-family:Tahoma,Arial,sans-serif}
+header strong{font-size:11px;letter-spacing:.02em}
+header .brand{gap:8px}
+header .brand span{font-size:9px;color:#e5f1ff}
+.app-toolbar{gap:3px}
+.app-toolbar button{background:linear-gradient(#f9fbfd,#d7e3f1);border:1px solid #456b91;border-radius:2px;color:#142b45;box-shadow:inset 1px 1px #fff;padding:2px 7px;min-height:19px}
+.app-toolbar button:hover{background:linear-gradient(#fff,#c8e3ff);border-color:#1b65a8}
+.ae-menu-bar{height:22px;display:flex;align-items:center;gap:0;padding:0 5px;background:linear-gradient(#f4f4f4,#d5d5d5);border-bottom:1px solid #777;color:#111;font:11px Tahoma,Arial,sans-serif}
+.ae-menu-bar span{padding:3px 9px}
+.ae-menu-bar span:first-child{padding-left:5px}
+main{height:calc(100vh - 52px);min-height:0;padding:3px;gap:3px;grid-template-columns:minmax(0,1fr) 278px;grid-template-rows:minmax(0,1fr);background:#7f858b}
+.panel,.group,.preview-pane,.controls{border:1px solid #686d71;background:#c0c0c0}
+.preview-panel{background:#7f858b}
+.preview-head,.section-head,.preview-pane-head{background:linear-gradient(#f2f2f2,#bfc3c7);color:#111;border-bottom:1px solid #6f7478;padding:3px 5px;min-height:21px}
+.preview-head strong,.section-head strong{font:bold 11px Tahoma,Arial,sans-serif;letter-spacing:0;text-transform:none}
+.preview-head small,.section-head .tag,.pane-state{font:9px Tahoma,Arial,sans-serif;color:#34383c}
+.preview-panes{flex:0 0 36%;min-height:180px;max-height:42%;gap:2px;background:#777d82}
+.preview-pane{background:#25292c;border:1px solid #5e6469}
+.preview-pane-head{height:20px;min-height:20px;padding:2px 5px;font:bold 10px Tahoma,Arial,sans-serif}
+.preview-toolbar{display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:3px 5px;padding:3px 4px;background:linear-gradient(#e8e8e8,#c5c5c5);border-bottom:1px solid #777;min-height:28px;color:#111;font:9px Tahoma,Arial,sans-serif}
+.camera-tools{min-height:56px;height:auto;max-height:76px;overflow:auto}
+.dummy-tools{min-height:48px;height:auto;max-height:70px;overflow:auto}
+.preview-toolbar label{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;color:#222;font:9px Tahoma,Arial,sans-serif}
+.preview-toolbar input[type=range]{width:48px;height:10px;margin:0;accent-color:#245f9e}
+.preview-toolbar select{max-width:105px;min-height:17px;padding:1px 3px;font:9px Tahoma,Arial,sans-serif}
+.preview-toolbar button{min-height:18px;padding:1px 5px;font:9px Tahoma,Arial,sans-serif}
+.toolbar-check input{margin:0}
+.toolbar-separator{height:17px;border-left:1px solid #888;border-right:1px solid #fff;margin:0 2px}
+.toolbar-section-label{font:bold 9px Tahoma,Arial,sans-serif;color:#183e66}
+.record-status{font:9px Tahoma,Arial,sans-serif;color:#333;white-space:nowrap}
+#game-viewport,#viewport{min-height:110px}
+.readout{flex:none;min-height:18px;padding:2px 5px;gap:4px 10px;background:linear-gradient(#dedede,#bcbcbc);border:1px solid #777;color:#222;font:9px Consolas,monospace}
+.readout b{color:#173f69}
+.controls{background:#aeb3b7;border:1px solid #4f555a;gap:2px;padding:2px;overflow:auto}
+details.group{border:1px solid #7c8287;background:#c0c0c0;margin:0}
+details.group>summary{background:linear-gradient(#f3f3f3,#c5c8ca);border-bottom:1px solid #888;padding:3px 5px;min-height:20px}
+details.group>summary:before{color:#173f69}
+details.group>.group-body{background:#d4d4d4;padding:4px 5px;gap:4px;border-top:1px solid #fff}
+.group-body .field label,.field output{font:9px Tahoma,Arial,sans-serif}
+button,select,input[type=number]{font:11px Tahoma,Arial,sans-serif;border-radius:2px;border:1px solid #777;border-top-color:#fff;border-left-color:#fff;background:linear-gradient(#fafafa,#d4d4d4);color:#111;padding:2px 5px;min-height:19px;box-shadow:inset 1px 1px #fff}
+button:hover{border-color:#2d6ca6;background:linear-gradient(#fff,#d7eaff)}
+button:active,button.active,.primary{background:linear-gradient(#c6dff5,#e9f4ff);border-color:#2d6597;color:#102e4c}
+input[type=range]{accent-color:#2867a4}
+input[type=checkbox]{accent-color:#2867a4}
+.timeline-editor{flex:0 0 78px;min-height:78px;display:flex;flex-direction:column;overflow:hidden;border:1px solid #62686d;background:#c0c0c0}
+.timeline-editor>.section-head{height:20px;min-height:20px;flex:none}
+.timeline-toolbar{height:30px;min-height:30px;flex:none;display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:2px 5px;overflow:hidden;background:linear-gradient(#dedede,#bdbdbd);border-bottom:1px solid #777}
+.timeline-toolbar label{font:9px Tahoma,Arial,sans-serif;color:#222;gap:3px}
+.timeline-toolbar input,.timeline-toolbar select{padding:1px 3px;max-width:100px;min-height:17px;font:9px Tahoma,Arial,sans-serif}
+.timeline-toolbar input[type=range]{width:120px}
+.timeline-toolbar button{min-height:18px}
+.timeline-ruler{height:26px;min-height:26px;flex:none;background:#b7b7b7;border-top:1px solid #fff;border-bottom:1px solid #666}
+.ruler-track{height:25px;border-color:#777;background:repeating-linear-gradient(to right,rgba(0,0,0,.18) 0 1px,transparent 1px calc(100% / var(--steps,2)))}
+.ruler-tick{color:#222;border-left-color:#777;font:9px Tahoma,Arial,sans-serif}
+.ruler-playhead:before,.ruler-playhead{background:#155ca5}
+.impulse-editor{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:#c0c0c0;border:1px solid #62686d}
+.impulse-editor>.section-head{height:21px;min-height:21px;flex:none}
+.profile-strip{height:54px;min-height:54px;max-height:54px;flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,1fr);gap:2px 5px;padding:3px 5px;background:#c8c8c8;border-top:1px solid #fff;border-bottom:1px solid #777;overflow:hidden}
+.profile-strip label{font:9px Tahoma,Arial,sans-serif;color:#222}
+.profile-strip input,.profile-strip select{font:9px Tahoma,Arial,sans-serif;padding:1px 3px;min-height:16px}
+.profile-strip button{font:9px Tahoma,Arial,sans-serif;padding:1px 5px;min-height:17px}
+.timeline-workspace{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:220px minmax(0,1fr);overflow:hidden;background:#bdbdbd}
+.channel-sidebar{width:auto;min-width:0;overflow-y:auto;overflow-x:hidden;border-right:1px solid #666;background:#c3c3c3;scrollbar-color:#888 #ddd}
+.timeline-tracks{min-width:0;min-height:0;max-height:none;overflow:auto;background:#bdbdbd;scrollbar-color:#888 #ddd}
+.track-section-label,.track-section-spacer{height:20px;min-height:20px;padding:3px 5px;background:linear-gradient(#e8e8e8,#b6b6b6);border-bottom:1px solid #777;color:#111;font:bold 9px Tahoma,Arial,sans-serif;letter-spacing:0}
+.track-section-spacer{color:#444}
+.track-list-row{height:25px;min-height:25px;display:flex;align-items:center;gap:3px;padding:1px 4px;background:linear-gradient(#e0e0e0,#c3c3c3);border-bottom:1px solid #8a8a8a;color:#111}
+.track-list-row strong{font:bold 10px Tahoma,Arial,sans-serif;flex:1}
+.track-list-row small{font:8px Consolas,monospace;color:#333}
+.track-list-row.selected{background:linear-gradient(#d7eaff,#9dc6e8);border-left:2px solid #155ca5;padding-left:2px}
+.track-save{font:8px Tahoma,Arial,sans-serif!important;min-height:15px!important;padding:0 4px!important}
+.modifier-track-lane{height:25px;min-height:25px;position:relative;border-bottom:1px solid #888;background-color:#c8c8c8;background-image:linear-gradient(to right,rgba(0,0,0,.12) 1px,transparent 1px);background-size:calc(100% / var(--steps,2)) 100%;cursor:crosshair}
+.timeline-node,.timeline-effect-marker{position:absolute;top:4px;transform:translateX(-50%);font:10px Tahoma,Arial,sans-serif;min-height:14px;height:14px;line-height:10px;padding:0 2px!important;border:0!important;background:transparent!important;color:#9b681f!important;box-shadow:none!important;z-index:4}
+.timeline-effect-marker{color:#2676a4!important}
+.lane-playhead{background:#155ca5}
+.attached-modifier{background:#d9e6f1!important;border:1px solid #587b9c!important;color:#183d5c!important}
+.timeline-actions{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 4px;background:linear-gradient(#dedede,#bdbdbd);border-top:1px solid #fff;min-height:20px}
+.timeline-actions .hint,.status{font:8px Tahoma,Arial,sans-serif;color:#222}
+.status{padding:1px 4px;border:0;min-height:16px;white-space:nowrap}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) 245px}.timeline-workspace{grid-template-columns:180px minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <header><div class="brand"><strong>XANADU / HERO LOCOMOTION</strong><span>DATA / HERO · AUTHORING</span></div><nav class="app-toolbar"><button id="save-character" class="primary">Save character</button><button id="load-data">Load data</button><button id="save-modifiers">Export modifiers</button><button id="undo-cache">Undo</button><button id="rebuild-cache">Rebuild</button><button id="export-cache">Export cache</button><input id="file-input" type="file" accept=".json,application/json" hidden></nav></header>
+<nav class="ae-menu-bar"><span>File</span><span>Edit</span><span>Composition</span><span>Layer</span><span>Effect</span><span>Animation</span><span>View</span><span>Window</span><span>Help</span></nav>
 <main>
 <section class="panel preview-panel">
  <div class="preview-head"><strong>Composition / Camera Viewer</strong><small id="mode-label">CAMERA READY · DISCONNECTED</small></div>
  <div class="preview-panes">
-  <div class="preview-pane" id="dummy-pane"><div class="preview-pane-head"><span>DUMMY GIMBAL · OPTIONAL</span><div class="mini-tools"><button id="pose-reset">Reset pose</button><button id="pose-pause">Pause pose</button><label><input id="dummy-enabled" type="checkbox" checked> On</label></div></div><canvas id="viewport" aria-label="Procedural humanoid dummy preview"></canvas></div>
-  <div class="preview-pane" id="game-pane"><div class="preview-pane-head camera-tools"><span>CAMERA · PRIMARY</span><div class="mini-tools"><button id="camera-reset">Reset</button><label><input id="game-enabled" type="checkbox" checked> On</label><label>Pitch <input id="camera-pitch" type="range" min="-89" max="89" step="1" value="0"></label><label>Yaw <input id="camera-yaw" type="range" min="-180" max="180" step="1" value="0"></label><label>Roll <input id="camera-roll" type="range" min="-180" max="180" step="1" value="0"></label><label>X <input id="camera-x" type="range" min="-3" max="3" step=".01" value="0"></label><label>Y <input id="camera-y" type="range" min="-1" max="2" step=".01" value="0"></label><label>Z <input id="camera-z" type="range" min="-3" max="3" step=".01" value="0"></label></div></div><canvas id="game-viewport" aria-label="In-game first-person camera preview"></canvas></div>
+  <div class="preview-pane" id="dummy-pane"><div class="preview-pane-head"><span>DUMMY GIMBAL · OPTIONAL</span><span class="pane-state">POSE / RIG</span></div><div class="preview-toolbar dummy-tools"><button id="pose-reset">Reset pose</button><button id="pose-pause">Pause pose</button><label class="toolbar-check"><input id="dummy-enabled" type="checkbox" checked> Enabled</label><span class="toolbar-separator"></span><label>Joint <select id="pose-joint"><option value="head">Head</option><option value="neck">Neck</option><option value="torso">Upper torso</option><option value="pelvis">Pelvis</option><option value="leftShoulder">Left shoulder</option><option value="leftElbow">Left elbow</option><option value="rightShoulder">Right shoulder</option><option value="rightElbow">Right elbow</option><option value="leftHip">Left hip</option><option value="leftKnee">Left knee</option><option value="leftFoot">Left ankle / foot</option><option value="rightHip">Right hip</option><option value="rightKnee">Right knee</option><option value="rightFoot">Right ankle / foot</option></select></label><label>Pitch <input id="pose-pitch" type="range" min="-180" max="180" value="0"><output>0°</output></label><label>Yaw <input id="pose-yaw" type="range" min="-180" max="180" value="0"><output>0°</output></label><label>Roll <input id="pose-roll" type="range" min="-180" max="180" value="0"><output>0°</output></label><button id="pose-place" class="primary">Place pose</button><button id="pose-key">Store tween key</button></div><canvas id="viewport" aria-label="Procedural humanoid dummy preview"></canvas></div>
+  <div class="preview-pane" id="game-pane"><div class="preview-pane-head"><span>CAMERA · PRIMARY</span><span class="pane-state" id="camera-link-state">INDEPENDENT</span></div><div class="preview-toolbar camera-tools"><button id="camera-reset">Reset</button><label class="toolbar-check"><input id="game-enabled" type="checkbox" checked> Enabled</label><label>Pitch <input id="camera-pitch" type="range" min="-89" max="89" step="1" value="0"></label><label>Yaw <input id="camera-yaw" type="range" min="-180" max="180" step="1" value="0"></label><label>Roll <input id="camera-roll" type="range" min="-180" max="180" step="1" value="0"></label><label>X <input id="camera-x" type="range" min="-3" max="3" step=".01" value="0"></label><label>Y <input id="camera-y" type="range" min="-1" max="2" step=".01" value="0"></label><label>Z <input id="camera-z" type="range" min="-3" max="3" step=".01" value="0"></label><button id="camera-connect">Connect dummy</button><span class="toolbar-separator"></span><strong class="toolbar-section-label">HEAD POSE</strong><label>Pitch <input id="head-pose-pitch" type="range" min="-90" max="90" value="0"><output>0°</output></label><label>Yaw <input id="head-pose-yaw" type="range" min="-90" max="90" value="0"><output>0°</output></label><label>Roll <input id="head-pose-roll" type="range" min="-90" max="90" value="0"><output>0°</output></label><span class="toolbar-separator"></span><strong class="toolbar-section-label">CAMERA RECORDER</strong><label>Mount <select id="camera-mount"><option value="head">Head / eye (default)</option><option value="chest">Chest</option><option value="leftShoulder">Left shoulder</option><option value="rightShoulder">Right shoulder</option></select></label><button id="record-start">Record</button><button id="record-stop">Stop</button><button id="record-save" class="primary">Save .plyrmv</button><span id="record-status" class="record-status">Recorder idle</span></div><canvas id="game-viewport" aria-label="In-game first-person camera preview"></canvas></div>
  </div>
- <div class="readout"><span>STATE <b id="state-read">IDLE</b></span><span>CADENCE <b id="cadence-read">0.0 Hz</b></span><span>GAIT <b id="phase-read">0°</b></span><span>HEADING <b id="heading-read">0°</b></span><span>CAMERA PITCH <b id="pitch-read">0°</b></span><span>CAMERA ROLL <b id="roll-read">0°</b></span></div>
+ 
  <section class="group timeline-editor" id="timeline-editor">
-  <div class="section-head"><strong>Movement timeline · After Effects layout</strong><span class="tag">TRACKS / IMPULSES / KEY NODES</span><span class="cache-state" id="cache-state">CACHE 0</span></div>
+  <div class="section-head"><strong>Timeline · Main playhead</strong><span class="tag">COMPOSITION TIME</span><span class="cache-state" id="cache-state">CACHE 0</span></div>
   <div class="timeline-toolbar">
-   <label>Playhead <input id="timeline-step" type="number" min="0" max="2" step=".05" value="0.00"> step</label><input id="timeline-scrub" aria-label="Timeline playhead in steps" type="range" min="0" max="2" step=".01" value="0"><button id="timeline-play">Play cycle</button><label><input id="timeline-loop" type="checkbox" checked> Loop</label>
-   <span class="hint">Click an effect lane to place a glyph. One glyph starts the effect; two define start and stop.</span>
+   <label>Playhead <input id="timeline-step" type="number" min="0" max="2" step=".05" value="0.00"> step</label><input id="timeline-scrub" aria-label="Timeline playhead in steps" type="range" min="0" max="2" step=".01" value="0"><button id="timeline-play">Play cycle</button><label><input id="timeline-loop" type="checkbox" checked> Loop</label><label>Impulse <select id="timeline-impulse"><option value="walk">Walk</option><option value="jog">Jog</option><option value="turn-left">Turn left</option><option value="turn-right">Turn right</option><option value="turn-back">Turn back</option><option value="idle" selected>Idle</option></select></label>
   </div>
+  <div class="timeline-ruler" id="timeline-ruler"><span></span><div class="ruler-track" id="ruler-track"></div><span></span></div>
+ </section>
+ <section class="group impulse-editor" id="impulse-editor">
+  <div class="section-head"><strong>Impulse channels · Movement tracks</strong><span class="tag">01–06 / KEYFRAMES & EFFECTS</span></div>
   <div class="profile-strip">
    <label>Cycle length <input id="cycle-length" type="number" min="1" max="16" step="1" value="2"> steps</label>
    <label>Profile A <select id="profile-from"><option value="walk">Walk</option><option value="jog">Jog</option><option value="turn-left">Turn left</option><option value="turn-right">Turn right</option><option value="turn-back">Turn back</option><option value="idle">Idle</option></select></label>
@@ -231,21 +319,13 @@ details.group>.group-body{padding:4px 5px;gap:4px;background:#2d3235;border-top:
    <label>Manual blend <input id="profile-mix" type="range" min="0" max="1" step=".01" value="0"></label><strong id="profile-mix-read">0%</strong>
    <button id="confirm-profile">Confirm blend profile</button>
   </div>
-  <div class="timeline-ruler" id="timeline-ruler"><span></span><div class="ruler-track" id="ruler-track"></div><span></span></div>
   <div class="timeline-workspace"><aside class="channel-sidebar" id="channel-sidebar" aria-label="Impulse channels"></aside><div class="timeline-tracks" id="timeline-tracks"></div></div>
   <div class="timeline-actions"><span class="hint">Confirmed edits create immutable runtime cache instances. Procedural modifier attachments remain preview-only.</span><span class="status" id="status" role="status">Ready. Select an impulse or scrub the playhead.</span></div>
  </section>
  
+ <div class="readout"><span>STATE <b id="state-read">IDLE</b></span><span>CADENCE <b id="cadence-read">0.0 Hz</b></span><span>GAIT <b id="phase-read">0°</b></span><span>HEADING <b id="heading-read">0°</b></span><span>CAMERA PITCH <b id="pitch-read">0°</b></span><span>CAMERA ROLL <b id="roll-read">0°</b></span></div>
 </section>
 <aside class="controls">
- <details class="group" id="camera-controls" open>
-  <summary class="section-head"><strong>Camera controls</strong><span class="tag" id="camera-link-state">INDEPENDENT</span></summary>
-  <div class="group-body">
-   <div class="button-row"><button id="camera-connect">Connect dummy</button></div>
-   <div class="hint">Camera remains independent unless connected to the dummy gimbal.</div>
-   
-  </div>
- </details>
  <details class="group" open>
   <summary class="section-head"><strong>Playback transport</strong><span class="tag" id="transport-state">STOPPED</span></summary>
   <div class="group-body">
@@ -340,21 +420,7 @@ details.group>.group-body{padding:4px 5px;gap:4px;background:#2d3235;border-top:
  </details>
 
  <button id="internal-toggle" class="internal-toggle">＋ Show internal movement parameters</button>
- <details class="group" id="pose-editor" open>
-  <summary class="section-head"><strong>Pose & camera recorder</strong><span class="tag">BODY DRIVES CAMERA</span></summary>
-  <div class="group-body">
-   <label class="hint">Selected joint<select id="pose-joint"><option value="head">Head</option><option value="neck">Neck</option><option value="torso">Upper torso</option><option value="pelvis">Pelvis</option><option value="leftShoulder">Left shoulder</option><option value="leftElbow">Left elbow</option><option value="rightShoulder">Right shoulder</option><option value="rightElbow">Right elbow</option><option value="leftHip">Left hip</option><option value="leftKnee">Left knee</option><option value="leftFoot">Left ankle / foot</option><option value="rightHip">Right hip</option><option value="rightKnee">Right knee</option><option value="rightFoot">Right ankle / foot</option></select></label>
-   <div class="field"><label>Joint pitch</label><input id="pose-pitch" type="range" min="-180" max="180" value="0"><output>0°</output></div>
-   <div class="field"><label>Joint roll</label><input id="pose-roll" type="range" min="-180" max="180" value="0"><output>0°</output></div>
-   <div class="field"><label>Joint yaw</label><input id="pose-yaw" type="range" min="-180" max="180" value="0"><output>0°</output></div>
-   <div class="button-row"><button id="pose-place" class="primary">Place temporary pose</button><button id="pose-key">Store tween key</button></div>
-   <div class="hint">Drag a highlighted joint in the dummy view, or use the joint controls. Temporary poses do not change the locomotion profile. Store tween key commits the pose at the current timeline step.</div>
-   <div class="subhead">Camera recorder</div>
-   <label class="hint">Mount<select id="camera-mount"><option value="head">Head / eye (default)</option><option value="chest">Chest</option><option value="leftShoulder">Left shoulder</option><option value="rightShoulder">Right shoulder</option></select></label>
-   <div class="button-row"><button id="record-start">Start recording</button><button id="record-stop">Stop recording</button><button id="record-save" class="primary">Save .plyrmv</button></div>
-   <div class="hint" id="record-status">Camera recorder idle. Records the active camera transform, whether independent or dummy-driven.</div>
-  </div>
- </details>
+
 </aside>
 
 </main>
@@ -413,7 +479,7 @@ $('dummy-enabled').onchange=e=>{$('dummy-pane').classList.toggle('off',!e.target
 $('game-enabled').onchange=e=>{$('game-pane').classList.toggle('off',!e.target.checked);resize()};
 function setStatus(s){$('status').textContent=s}
 function effective(){const cycle=mode==='jog'?'jog':'walk',preset=cycleMods[cycle==='jog'?$('jog-cycle').value:$('walk-cycle').value]||cycleMods.natural,result={cadence:runtimeParams.gait.cadence*preset.cadence,stride:runtimeParams.gait.stride*preset.stride,impact:runtimeParams.impact.force*preset.impact,sway:1,stabilize:1,walkJog:cycle==='jog'?1:0};for(const a of modifierAttachments){const def=modifierDefinitions[a.modifierId];if(!def||a.impulse!==currentImpulse||timelineStep<a.startStep||timelineStep>a.endStep)continue;const span=Math.max(.001,a.endStep-a.startStep),edge=Math.min(1,(timelineStep-a.startStep)/span,(a.endStep-timelineStep)/span),weight=Math.max(0,Math.min(1,a.influence*Math.max(.05,edge*4+.05)));const keys=a.trackKind==='anatomy'?(a.partId==='head'?['sway','stabilize']:a.partId==='torso'||a.partId==='core'?['sway']:a.partId==='arms'?['stride']:['cadence','stride','impact']):['cadence','stride','impact','sway','stabilize'];for(const key of keys){const target=def.controls[key]??1;result[key]*=1+(target-1)*weight}}return result}
-function setMode(next,preserveProfile=false){mode=next;currentImpulse=next==='walk'?'walk':next==='jog'?'jog':'idle';cyclePhase=0;timelineStep=0;$('timeline-step').value='0';$('timeline-scrub').value='0';syncPlayheadVisual();if(!preserveProfile&&(next==='walk'||next==='jog')){$('profile-from').value=next;$('profile-to').value=next;$('profile-auto').checked=false;$('profile-mix').value=0}timelinePlaying=next!=='idle';$('timeline-play').textContent=timelinePlaying?'Pause cycle':'Play cycle';$('mode-label').textContent=next.toUpperCase()+' · STATIC TRACK';$('state-read').textContent=next.toUpperCase();$('transport-state').textContent=next==='idle'?'STOPPED':'PLAYING';$('walk-btn').classList.toggle('active',next==='walk');$('jog-btn').classList.toggle('active',next==='jog');setStatus(next==='idle'?'Playback stopped. Scrubbing and profile preview remain available.':(next==='walk'?'Walking cycle started on the static track.':'Jog cycle started on the static track.'))}
+function setMode(next,preserveProfile=false){mode=next;currentImpulse=next==='walk'?'walk':next==='jog'?'jog':'idle';$('timeline-impulse').value=currentImpulse;cyclePhase=0;timelineStep=0;$('timeline-step').value='0';$('timeline-scrub').value='0';syncPlayheadVisual();if(!preserveProfile&&(next==='walk'||next==='jog')){$('profile-from').value=next;$('profile-to').value=next;$('profile-auto').checked=false;$('profile-mix').value=0}timelinePlaying=next!=='idle';$('timeline-play').textContent=timelinePlaying?'Pause cycle':'Play cycle';$('mode-label').textContent=next.toUpperCase()+' · STATIC TRACK';$('state-read').textContent=next.toUpperCase();$('transport-state').textContent=next==='idle'?'STOPPED':'PLAYING';$('walk-btn').classList.toggle('active',next==='walk');$('jog-btn').classList.toggle('active',next==='jog');setStatus(next==='idle'?'Playback stopped. Scrubbing and profile preview remain available.':(next==='walk'?'Walking cycle started on the static track.':'Jog cycle started on the static track.'))}
 $('walk-btn').onclick=()=>setMode('walk');$('jog-btn').onclick=()=>setMode('jog');$('stop-btn').onclick=()=>{setMode('idle');turnTarget=0;};
 function turn(direction){currentImpulse=Math.abs(direction)>=Math.PI*.9?'turn-back':direction<0?'turn-left':'turn-right';$('profile-from').value=currentImpulse;$('profile-to').value=currentImpulse;$('profile-auto').checked=false;$('profile-mix').value=0;turnTarget+=direction;setStatus(direction<0?'Left-turn impulse applied.':direction>0?'Right-turn impulse applied.':'Back-turn impulse applied.')}
 $('turn-left').onclick=()=>turn(-Math.PI/2);$('turn-right').onclick=()=>turn(Math.PI/2);$('turn-back').onclick=()=>turn(Math.PI);
@@ -442,13 +508,15 @@ function lightLimb(name,intensity){const item=limbVisuals.find(x=>x.name===name)
 
 function applyManualPose(){if(!poseOverrideEnabled)return;for(const [key,v] of Object.entries(manualPose)){const obj=jointMap()[key];if(obj)obj.rotation.set(v[0],v[1],v[2])}}
 function evaluateStoredPose(){if(!poseKeys.length)return;const keys=[...poseKeys].sort((a,b)=>a.step-b.step);for(const [name,obj] of Object.entries(jointMap())){const available=keys.filter(k=>k.joints[name]);if(!available.length)continue;let before=available[0],after=available[available.length-1];for(let i=0;i<available.length;i++){if(available[i].step<=timelineStep)before=available[i];if(available[i].step>=timelineStep){after=available[i];break}}const span=after.step-before.step,t=span>0?Math.max(0,Math.min(1,(timelineStep-before.step)/span)):0;obj.rotation.set(...before.joints[name].map((v,i)=>v+(after.joints[name][i]-v)*t))}}
-function readPoseControls(){poseOverrideEnabled=true;const v=[+$('pose-pitch').value*Math.PI/180,+$('pose-yaw').value*Math.PI/180,+$('pose-roll').value*Math.PI/180];poseOverrideEnabled=true;manualPose[$('pose-joint').value]=v;const j=selectedJoint();j.rotation.set(...v)}
-function syncPoseControls(){const v=manualPose[$('pose-joint').value]||[0,0,0];['pose-pitch','pose-yaw','pose-roll'].forEach((id,i)=>{$(id).value=Math.round(v[i]*180/Math.PI);$(id).parentElement.querySelector('output').value=Math.round(v[i]*180/Math.PI)+'°'})}
+function syncHeadPoseControls(){const v=manualPose.head||[0,0,0];['head-pose-pitch','head-pose-yaw','head-pose-roll'].forEach((id,i)=>{$(id).value=Math.round(v[i]*180/Math.PI);$(id).parentElement.querySelector('output').value=Math.round(v[i]*180/Math.PI)+'°'})}
+function readPoseControls(){poseOverrideEnabled=true;const v=[+$('pose-pitch').value*Math.PI/180,+$('pose-yaw').value*Math.PI/180,+$('pose-roll').value*Math.PI/180];manualPose[$('pose-joint').value]=v;selectedJoint().rotation.set(...v);if($('pose-joint').value==='head')syncHeadPoseControls()}
+function syncPoseControls(){const v=manualPose[$('pose-joint').value]||[0,0,0];['pose-pitch','pose-yaw','pose-roll'].forEach((id,i)=>{$(id).value=Math.round(v[i]*180/Math.PI);$(id).parentElement.querySelector('output').value=Math.round(v[i]*180/Math.PI)+'°'});if($('pose-joint').value==='head')syncHeadPoseControls()}
+['head-pose-pitch','head-pose-yaw','head-pose-roll'].forEach((id,i)=>$(id).oninput=()=>{const v=['head-pose-pitch','head-pose-yaw','head-pose-roll'].map(k=>+$(k).value*Math.PI/180);manualPose.head=v;poseOverrideEnabled=true;head.rotation.set(...v);$(id).parentElement.querySelector('output').value=$(id).value+'°';if($('pose-joint').value==='head')syncPoseControls()});
 $('pose-joint').onchange=syncPoseControls;
 ['pose-pitch','pose-yaw','pose-roll'].forEach(id=>$(id).oninput=()=>{const v=[+$('pose-pitch').value*Math.PI/180,+$('pose-yaw').value*Math.PI/180,+$('pose-roll').value*Math.PI/180];poseOverrideEnabled=true;manualPose[$('pose-joint').value]=v;selectedJoint().rotation.set(...v);$(id).parentElement.querySelector('output').value=$(id).value+'°'});
 $('pose-place').onclick=()=>{readPoseControls();setStatus('Temporary pose placed. It will not be stored in the locomotion profile unless keyed.')};
 $('pose-key').onclick=()=>{readPoseControls();poseKeys.push({step:timelineStep,joints:structuredClone(manualPose),interpolation:'bezier'});manualPose={};poseOverrideEnabled=false;setStatus('Pose stored as a tween key at step '+timelineStep.toFixed(2)+'.')};
-$('pose-reset').onclick=()=>{manualPose={};poseOverrideEnabled=false;for(const j of Object.values(jointMap()))j.rotation.set(0,0,0);syncPoseControls();setStatus('Manual pose overrides cleared.')};
+$('pose-reset').onclick=()=>{manualPose={};poseOverrideEnabled=false;for(const j of Object.values(jointMap()))j.rotation.set(0,0,0);syncPoseControls();syncHeadPoseControls();setStatus('Manual pose overrides cleared.')};
 $('pose-pause').onclick=()=>{posePaused=!posePaused;$('pose-pause').textContent=posePaused?'Resume movement':'Pause pose';setStatus(posePaused?'Pose frozen. You can now grab and place joints.':'Movement resumed.')};
 $('record-start').onclick=()=>{cameraSamples=[];recording=true;recordStart=elapsed;$('record-status').textContent='Recording camera movement…'};
 $('record-stop').onclick=()=>{recording=false;$('record-status').textContent='Recording stopped · '+cameraSamples.length+' samples'};
@@ -558,33 +626,56 @@ const expandedBodyParts=new Set();
 function saveImpulseTrack(kind){const data={schema:'xanadu.movedata.impulse',version:2,section:kind,createdAt:new Date().toISOString(),parameters:params,cycleLengthSteps:cycleLength(),crossfadeProfile:readProfileSettings(),runtimeTracks:activeRuntimeCache.tracks.map(t=>({track:t.track,section:t.section,parameter:t.parameter,baseValue:t.baseValue,keyframes:t.impulses[kind]||[]})),cycle:kind==='walk'?$('walk-cycle').value:kind==='jog'?$('jog-cycle').value:null,direction:kind.startsWith('turn-')?kind.slice(5):null};download(data,'hero-movedata-'+kind+'.json');setStatus('Saved '+kind+' impulse JSON.')}
 function renderTracks(){
  const sidebar=$('channel-sidebar'),host=$('timeline-tracks');sidebar.innerHTML='';host.innerHTML='';
- const addSection=(name)=>{const l=document.createElement('div');l.className='track-section-label';l.textContent=name;sidebar.append(l);const lane=document.createElement('div');lane.className='track-section-spacer';lane.textContent=name+' · TRACKS';host.append(lane)};
- const addLane=(label,id,kind,impulse,part)=>{
-  const row=document.createElement('div');row.className='track-list-row';row.dataset.trackId=id;
-  const name=document.createElement('strong');name.textContent=label;const type=document.createElement('small');type.textContent=kind==='impulse'?'IMPULSE':'BODY';row.append(name,type);
-  const tune=document.createElement('button');tune.type='button';tune.className='track-save';tune.textContent='Tune';tune.onclick=e=>{e.stopPropagation();document.body.classList.add('show-internals');const target=kind==='impulse'?(impulse==='walk'||impulse==='jog'?'section-gait':impulse.startsWith('turn-')?'section-turn':'section-idle'):(part.id==='head'?'section-stabilize':part.id==='torso'?'section-sway':part.id==='core'?'section-sway':part.id==='arms'?'section-gait':'section-impact');$(target)?.scrollIntoView({behavior:'smooth',block:'nearest'});setStatus('Tuning '+label+'.')};
-  row.append(tune);
-  if(kind==='impulse'){const save=document.createElement('button');save.type='button';save.className='track-save';save.textContent='Save';save.onclick=e=>{e.stopPropagation();saveImpulseTrack(impulse)};row.append(save)}
-  row.onclick=()=>{currentImpulse=impulse||currentImpulse;if(impulse){$('profile-from').value=impulse;$('profile-to').value=impulse;$('profile-auto').checked=false}document.querySelectorAll('.track-list-row').forEach(x=>x.classList.remove('selected'));row.classList.add('selected')};sidebar.append(row);
-  const lane=document.createElement('div');lane.className='modifier-track-lane';lane.dataset.trackId=id;lane.style.setProperty('--steps',cycleLength());
-  const relevant=kind==='impulse'?tracks:tracks.filter(t=>part.keys.includes(t.key));
-  for(const t of relevant){
-   const nodes=(t.nodes||[]).filter(n=>n.impulse===impulse);
-   for(const n of nodes){const marker=document.createElement('button');marker.type='button';marker.className='timeline-node';marker.textContent='◆';marker.style.left=(n.step/cycleLength()*100)+'%';marker.title=label+' · '+t.label+' · '+n.step.toFixed(2)+' · '+n.value;marker.onclick=e=>{e.stopPropagation();timelineStep=n.step;$('timeline-step').value=timelineStep.toFixed(2);$('timeline-scrub').value=timelineStep;selectedNodeId=n.id;evaluateRuntimeCache();syncPlayheadVisual()};lane.append(marker)}
-   const effect=t.effects?.[impulse];for(const step of (effect?.markers||[])){const marker=document.createElement('button');marker.type='button';marker.className='timeline-effect-marker';marker.textContent='◆';marker.style.left=(step/cycleLength()*100)+'%';marker.title=label+' · '+t.label+' effect marker · '+step.toFixed(2);marker.onclick=e=>{e.stopPropagation();timelineStep=step;$('timeline-step').value=step.toFixed(2);$('timeline-scrub').value=step;evaluateRuntimeCache();syncPlayheadVisual()};lane.append(marker)}
+ const channels=[
+  {section:'gait',label:'01 · Gait & cadence'},
+  {section:'impact',label:'02 · Footfall & recoil'},
+  {section:'sway',label:'03 · Hip & shoulder sway'},
+  {section:'stabilize',label:'04 · Head stabilization'},
+  {section:'turn',label:'05 · Rotational follow-through'},
+  {section:'idle',label:'06 · Idle & balance'}
+ ];
+ const colors={walk:'#d6a64d',jog:'#cf8752','turn-left':'#68a9ce','turn-right':'#78b78c','turn-back':'#a88ac6',idle:'#777777'};
+ const addSection=(name)=>{const l=document.createElement('div');l.className='track-section-label';l.textContent=name;sidebar.append(l);const lane=document.createElement('div');lane.className='track-section-spacer';lane.textContent='PARAMETER / KEYFRAME';host.append(lane)};
+ for(const channel of channels){
+  addSection(channel.label);
+  for(const t of tracks.filter(x=>x.section===channel.section)){
+   const row=document.createElement('div');row.className='track-list-row';row.dataset.trackId=t.id;
+   const name=document.createElement('strong');name.textContent=t.label;
+   const type=document.createElement('small');type.textContent='PROPERTY';
+   row.append(name,type);
+   const tune=document.createElement('button');tune.type='button';tune.className='track-save';tune.textContent='Tune';
+   tune.onclick=e=>{e.stopPropagation();document.body.classList.add('show-internals');const target=$('section-'+channel.section);if(target){target.open=true;target.scrollIntoView({behavior:'smooth',block:'nearest'})}setStatus('Tuning '+t.label+'.')};
+   row.append(tune);
+   row.onclick=()=>{document.querySelectorAll('.track-list-row').forEach(x=>x.classList.remove('selected'));row.classList.add('selected')};
+   sidebar.append(row);
+   const lane=document.createElement('div');lane.className='modifier-track-lane';lane.dataset.trackId=t.id;lane.style.setProperty('--steps',cycleLength());
+   for(const n of (t.nodes||[])){
+    const marker=document.createElement('button');marker.type='button';marker.className='timeline-node';marker.textContent='◆';marker.style.left=(n.step/cycleLength()*100)+'%';marker.style.color=colors[n.impulse]||'#d6a64d';marker.title=t.label+' · '+(impulseNames[n.impulse]||n.impulse)+' · '+n.step.toFixed(2)+' · '+n.value;
+    marker.onclick=e=>{e.stopPropagation();currentImpulse=n.impulse;$('timeline-impulse').value=currentImpulse;timelineStep=n.step;$('timeline-step').value=timelineStep.toFixed(2);$('timeline-scrub').value=timelineStep;selectedNodeId=n.id;evaluateRuntimeCache();syncPlayheadVisual()};
+    lane.append(marker);
+   }
+   for(const [impulse,effect] of Object.entries(t.effects||{})){
+    for(const step of (effect.markers||[])){
+     const marker=document.createElement('button');marker.type='button';marker.className='timeline-effect-marker';marker.textContent='◆';marker.style.left=(step/cycleLength()*100)+'%';marker.style.color=colors[impulse]||'#68a9ce';marker.title=t.label+' · '+(impulseNames[impulse]||impulse)+' effect marker · '+step.toFixed(2);
+     marker.onclick=e=>{e.stopPropagation();currentImpulse=impulse;$('timeline-impulse').value=impulse;timelineStep=step;$('timeline-step').value=step.toFixed(2);$('timeline-scrub').value=step;evaluateRuntimeCache();syncPlayheadVisual()};
+     lane.append(marker);
+    }
+   }
+   modifierAttachments.filter(x=>x.trackId===t.id).forEach(x=>{const chip=document.createElement('button');chip.type='button';chip.className='attached-modifier';chip.textContent='◆ '+(modifierDefinitions[x.modifierId]?.label||x.modifierId);chip.style.left=(x.startStep/cycleLength()*100)+'%';chip.title='Detach preview effect';chip.onclick=e=>{e.stopPropagation();modifierAttachments.splice(modifierAttachments.indexOf(x),1);renderTracks();renderModifierStack();evaluateRuntimeCache()};lane.append(chip)});
+   const ph=document.createElement('span');ph.className='lane-playhead';ph.style.left=(timelineStep/cycleLength()*100)+'%';lane.append(ph);
+   lane.ondragover=e=>{if(e.dataTransfer.types.includes('text/x-xanadu-modifier')){e.preventDefault();lane.classList.add('drag-over')}};
+   lane.ondragleave=()=>lane.classList.remove('drag-over');
+   lane.ondrop=e=>{e.preventDefault();lane.classList.remove('drag-over');const modifierId=e.dataTransfer.getData('text/x-xanadu-modifier');if(!modifierDefinitions[modifierId])return;const rect=lane.getBoundingClientRect(),step=Math.max(0,Math.min(cycleLength(),(e.clientX-rect.left)/rect.width*cycleLength()));modifierAttachments.push({id:'preview-effect-'+(++attachmentSerial),modifierId,trackId:t.id,trackKind:'parameter',impulse:currentImpulse,partId:null,startStep:Math.round(step*100)/100,endStep:cycleLength(),influence:1});renderTracks();renderModifierStack();evaluateRuntimeCache();setStatus(modifierDefinitions[modifierId].label+' attached to '+t.label+' at step '+step.toFixed(2)+' (preview only).')};
+   lane.onclick=e=>{if(e.target.closest('button'))return;seekTimeline(e.clientX,lane)};
+   host.append(lane);
   }
-  modifierAttachments.filter(x=>x.trackId===id).forEach(x=>{const chip=document.createElement('button');chip.type='button';chip.className='attached-modifier';chip.textContent='◆ '+(modifierDefinitions[x.modifierId]?.label||x.modifierId);chip.style.left=(x.startStep/cycleLength()*100)+'%';chip.title='Detach preview effect';chip.onclick=e=>{e.stopPropagation();modifierAttachments.splice(modifierAttachments.indexOf(x),1);renderTracks();renderModifierStack();evaluateRuntimeCache()};lane.append(chip)});
-  const ph=document.createElement('span');ph.className='lane-playhead';ph.style.left=(timelineStep/cycleLength()*100)+'%';lane.append(ph);
-  lane.ondragover=e=>{if(e.dataTransfer.types.includes('text/x-xanadu-modifier')){e.preventDefault();lane.classList.add('drag-over')}};
-  lane.ondragleave=()=>lane.classList.remove('drag-over');
-  lane.ondrop=e=>{e.preventDefault();lane.classList.remove('drag-over');const modifierId=e.dataTransfer.getData('text/x-xanadu-modifier');if(!modifierDefinitions[modifierId])return;const rect=lane.getBoundingClientRect(),step=Math.max(0,Math.min(cycleLength(),(e.clientX-rect.left)/rect.width*cycleLength()));modifierAttachments.push({id:'preview-effect-'+(++attachmentSerial),modifierId,trackId:id,trackKind:kind,impulse:impulse||currentImpulse,partId:part?.id||null,startStep:Math.round(step*100)/100,endStep:cycleLength(),influence:1});renderTracks();renderModifierStack();evaluateRuntimeCache();setStatus(modifierDefinitions[modifierId].label+' attached to '+label+' at step '+step.toFixed(2)+' (preview only).')};
-  lane.onclick=e=>{if(e.target.closest('button'))return;const rect=lane.getBoundingClientRect();timelineStep=Math.max(0,Math.min(cycleLength(),(e.clientX-rect.left)/rect.width*cycleLength()));$('timeline-step').value=timelineStep.toFixed(2);$('timeline-scrub').value=timelineStep;evaluateRuntimeCache();syncPlayheadVisual()};host.append(lane);
- };
- addSection('IMPULSE');for(const [key,label] of Object.entries(impulseNames))addLane(label,'impulse:'+key,'impulse',key,null);
- addSection('ANATOMY');for(const part of bodyPartGroups)addLane(part.label,'anatomy:'+part.id,'anatomy',currentImpulse,part);
+ }
+ sidebar.onscroll=()=>{if(host.scrollTop!==sidebar.scrollTop)host.scrollTop=sidebar.scrollTop};
+ host.onscroll=()=>{if(sidebar.scrollTop!==host.scrollTop)sidebar.scrollTop=host.scrollTop};
  syncPlayheadVisual();
 }
 $('timeline-play').onclick=()=>{timelinePlaying=!timelinePlaying;if(timelinePlaying&&mode==='idle'&&['walk','jog'].includes($('profile-from').value))setMode($('profile-from').value,true);$('timeline-play').textContent=timelinePlaying?'Pause cycle':'Play cycle'};
+$('timeline-impulse').onchange=()=>{currentImpulse=$('timeline-impulse').value;evaluateRuntimeCache();setStatus('Impulse context: '+$('timeline-impulse').selectedOptions[0].textContent+'.')};
 $('timeline-step').oninput=e=>{timelineStep=Math.max(0,Math.min(cycleLength(),+e.target.value||0));$('timeline-scrub').value=timelineStep;evaluateRuntimeCache();syncPlayheadVisual()};
 $('timeline-scrub').oninput=e=>{timelineStep=Math.max(0,Math.min(cycleLength(),+e.target.value||0));$('timeline-step').value=timelineStep.toFixed(2);evaluateRuntimeCache();syncPlayheadVisual()};
 $('cycle-length').onchange=()=>{const previous=activeRuntimeCache.cycleLengthSteps;syncTimelineRange();activateCache('cycle length change',{type:'cycle',previous,next:cycleLength()})};
