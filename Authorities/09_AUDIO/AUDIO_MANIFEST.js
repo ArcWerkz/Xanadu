@@ -39,7 +39,12 @@ export const AUDIO_MANIFEST = Object.freeze({
             ambience: Object.freeze({})
         }),
         stalker: Object.freeze({
-            music: Object.freeze({}),
+            music: Object.freeze({
+                trueForm: Object.freeze({
+                    src: "./Assets/Audio/Battle/Stalker/Music/true%20form.wav",
+                    loop: true
+                })
+            }),
             sfx: Object.freeze({}),
             ambience: Object.freeze({})
         }),
