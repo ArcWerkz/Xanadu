@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-31T02:27:41.708Z",
+  "generatedAt": "2026-12-31T02:29:24.180Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -68,38 +68,24 @@
       ]
     },
     "Designer/map-suite": {
-      "commit": "111e87e8025773e16423cec745bbcfdb12e72be0",
+      "commit": "1766f41b1bb685a3eaf9c3feff2a4f8e44748331",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "111e87e8025773e16423cec745bbcfdb12e72be0",
+      "mapSourceCommit": "1766f41b1bb685a3eaf9c3feff2a4f8e44748331",
       "mapSourceAvailable": true,
-      "xmapArchives": [
-        "dungeon-map.xmap",
-        "mapsize-text.xmap",
-        "prison-tester1-map.xmap"
-      ],
-      "legacyBmpMaps": [
-        "dungeon-map-floor-1.bmp",
-        "dungeon-map-floor-2.bmp",
-        "dungeon-test-floor-001.bmp",
-        "dungeon-test-floor-002.bmp",
-        "dungeon-test-floor-003.bmp",
-        "dungeon-test-floor-3.bmp",
-        "dungeon-test1-floor-1.bmp",
-        "dungeon-test1-floor-2.bmp",
-        "prison-tower1-floor-001.bmp",
-        "prison-tower1-floor-002.bmp",
-        "prison-tower1-floor-003.bmp",
-        "prison-tower2-floor-001.bmp",
-        "prison-tower2-floor-002.bmp",
-        "prison-tower2-floor-003.bmp",
-        "prison-tower2-floor-004.bmp",
-        "test-001.bmp",
-        "test-002.bmp"
-      ]
+      "xmapArchives": [],
+      "legacyBmpMaps": []
     },
     "Performance/garbage-collection": {
-      "commit": "8cc79eb6bb5127045a6b31d52be286b8e016f69b",
+      "commit": "6e8d41076d87c8ba44b1ad57f26a840f71231945",
       "mapSourceRef": "Designer/map-suite",
+      "mapSourceCommit": "1766f41b1bb685a3eaf9c3feff2a4f8e44748331",
+      "mapSourceAvailable": true,
+      "xmapArchives": [],
+      "legacyBmpMaps": []
+    },
+    "archive/pre-map-reset-2026-12-30": {
+      "commit": "111e87e8025773e16423cec745bbcfdb12e72be0",
+      "mapSourceRef": "archive/pre-map-reset-2026-12-30",
       "mapSourceCommit": "111e87e8025773e16423cec745bbcfdb12e72be0",
       "mapSourceAvailable": true,
       "xmapArchives": [
