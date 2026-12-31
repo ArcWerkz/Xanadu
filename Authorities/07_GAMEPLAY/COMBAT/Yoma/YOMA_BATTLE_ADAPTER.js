@@ -364,65 +364,49 @@ export function createYomaBattleAdapter() {
     function handleBattleEvent(snapshot, event) {
         if (!started || !snapshot) return;
 
+        // Model creation is the only work required for a new encounter.
+        // Do not immediately follow it with a second full registry sweep.
         if (event === "battle-started") {
             try {
                 instantiateBattleEnemies(snapshot);
             } catch (error) {
                 lastError = error.message;
-
                 console.error(
                     "[XANADU] Yōma battle initialization failed:",
                     error
                 );
             }
+            return;
         }
 
-        // Reconcile both registries against the current encounter. Any
-        // encounter-scoped model outside the active encounter is stale, and
-        // any current-encounter model without a living hostile participant
-        // must be removed. This catches orphaned scene objects even when the
-        // adapter's local registry was reset or lost during a World rebind.
-        const participants = new Map(
-            (snapshot.participants || []).map(participant => [participant.id, participant])
-        );
-        const encounterPrefix = snapshot.phase === "active" && isNonEmptyString(snapshot.encounterId)
-            ? `battle-${snapshot.encounterId}-`
-            : null;
-        const instanceRecords = typeof instanceAuthority.getYomaInstanceRecords === "function"
-            ? instanceAuthority.getYomaInstanceRecords()
-            : [];
+        // Battle teardown is idempotent. Clean the registry once, at the
+        // first terminal event, rather than sweeping it again for both
+        // battle-finished and battle-ended notifications.
+        if (event === "battle-finished" || event === "battle-reset") {
+            removeActiveInstances();
+            lastError = null;
+            console.info("[XANADU] Yōma battle instances cleared.");
+            return;
+        }
 
-        for (const instance of instanceRecords) {
-            if (!instance.id.startsWith("battle-")) continue;
-            if (!encounterPrefix || !instance.id.startsWith(encounterPrefix)) {
-                try {
-                    instanceAuthority.removeYomaInstance(instance.id);
-                    activeInstances.delete(instance.id);
-                } catch (error) {
-                    console.error(
-                        `[XANADU] Could not remove stale battle Yōma instance ${instance.id}:`,
-                        error
-                    );
-                }
+        if (event === "battle-ended") return;
+
+        // Only participant lifecycle/vitals changes can invalidate a
+        // currently instantiated enemy. Other battle notifications do not
+        // need to inspect the scene-instance registry at all.
+        if (event !== "participant-updated" && event !== "participant-removed") {
+            return;
+        }
+
+        const participants = snapshot.participants || [];
+        for (const [instanceId, record] of activeInstances) {
+            const participant = participants.find(
+                item => item.id === record.participantId
+            );
+            if (participant?.side === "enemy" && Number(participant.vitals?.hp) > 0) {
                 continue;
             }
-            const participantId = instance.id.slice(encounterPrefix.length);
-            const participant = participants.get(participantId);
-            if (participant?.side === "enemy" && Number(participant.vitals?.hp) > 0) continue;
-            try {
-                instanceAuthority.removeYomaInstance(instance.id);
-                activeInstances.delete(instance.id);
-            } catch (error) {
-                console.error(
-                    `[XANADU] Could not despawn orphaned Yōma instance ${instance.id}:`,
-                    error
-                );
-            }
-        }
 
-        for (const [instanceId, record] of Array.from(activeInstances.entries())) {
-            const participant = participants.get(record.participantId);
-            if (participant?.side === "enemy" && Number(participant.vitals?.hp) > 0) continue;
             try {
                 instanceAuthority.removeYomaInstance(instanceId);
                 activeInstances.delete(instanceId);
@@ -432,20 +416,6 @@ export function createYomaBattleAdapter() {
                     error
                 );
             }
-        }
-
-        if (event === "participant-updated" || event === "participant-removed") return;
-
-        if (
-            event === "battle-ended" ||
-            event === "battle-reset"
-        ) {
-            removeActiveInstances();
-            lastError = null;
-
-            console.info(
-                "[XANADU] Yōma battle instances cleared."
-            );
         }
     }
 
