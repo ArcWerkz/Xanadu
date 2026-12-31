@@ -9945,7 +9945,7 @@ function resolveEyeTargetAction(targetId,action) {
     INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");
 }
 
-function activateMapContent(mapData, persistence = null) {
+function activateMapContent(mapData, persistence = null, options = {}) {
     if (!mapData || typeof mapData.id !== "string") {
         throw new TypeError("[XANADU] Map content activation requires decoded map data.");
     }
@@ -10107,8 +10107,11 @@ function activateMapContent(mapData, persistence = null) {
         });
     }
 
-    // Exploration music follows successful map-content activation and restore.
-    void transitionAudioScene("enterMap");
+    // Map data is also prepared behind the front-end menu during startup.
+    // Only an explicit world activation may replace the front-end ambience.
+    if (options.playExplorationAmbience !== false) {
+        void transitionAudioScene("enterMap");
+    }
 }
 
 
@@ -10967,7 +10970,7 @@ console.info(
             activeDungeonBundle = await loadDungeonBundle(startingMap.dungeonId);
             activeDungeonFloorIndex = startingMap.floorIndex;
         }
-        activateMapContent(startingMap);
+        activateMapContent(startingMap, null, { playExplorationAmbience: false });
 
         /* =================================================
            APPLY WORLD MATERIALS
