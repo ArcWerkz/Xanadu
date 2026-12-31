@@ -3982,6 +3982,7 @@ function renderPressTurns() {
 let presentationGateToken = 0;
 let presentationGateElement = null;
 let presentationGateKeyHandler = null;
+let presentationGatePromise = null;
 
 function cancelPresentationGate() {
     presentationGateToken += 1;
@@ -3991,12 +3992,13 @@ function cancelPresentationGate() {
     }
     presentationGateElement?.remove();
     presentationGateElement = null;
+    presentationGatePromise = null;
 }
 
 function runPresentationGate(kind, outcome = null) {
     if (!state.root) return Promise.resolve(false);
     const key = kind === "terminal" ? "terminal:" + outcome : "encounter";
-    if (presentationGateElement?.dataset.gateKey === key) return Promise.resolve(false);
+    if (presentationGateElement?.dataset.gateKey === key && presentationGatePromise) return presentationGatePromise;
 
     cancelPresentationGate();
     const token = presentationGateToken;
@@ -4044,7 +4046,7 @@ function runPresentationGate(kind, outcome = null) {
     };
     document.addEventListener("keydown", presentationGateKeyHandler, true);
 
-    return new Promise(resolve => {
+    presentationGatePromise = new Promise(resolve => {
         const finish = () => {
             if (token !== presentationGateToken) return resolve(false);
             if (presentationGateKeyHandler) {
@@ -4053,6 +4055,7 @@ function runPresentationGate(kind, outcome = null) {
             }
             overlay.remove();
             if (presentationGateElement === overlay) presentationGateElement = null;
+            if (token === presentationGateToken) presentationGatePromise = null;
             resolve(true);
         };
         if (reducedMotion) {
@@ -4074,6 +4077,7 @@ function runPresentationGate(kind, outcome = null) {
             }, terminal ? duration - 650 : duration - 580);
         });
     });
+    return presentationGatePromise;
 }
 
 function connectBattle(context) {
