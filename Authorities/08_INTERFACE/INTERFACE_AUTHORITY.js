@@ -4078,7 +4078,9 @@ function getCombatTargetPolicy(command) {
         actionId = parts[0];
         suffix = parts.slice(1).join(":");
         prefix = "ability";
-        if (actionId === "bribe" && Number.isFinite(Number(parts[2]))) {
+        if (actionId === "bribe" &&
+            ((parts.length === 2 && Number.isFinite(Number(parts[1]))) ||
+             (parts.length >= 3 && Number.isFinite(Number(parts[2]))))) {
             suffix = "";
         }
     } else if (command.startsWith("spell.")) {
@@ -4141,7 +4143,9 @@ function getCombatTargetPolicy(command) {
         side,
         mode: "single",
         targetRule,
-        goldOffer: actionId === "bribe" ? Number(command.split(":")[2]) : null
+        goldOffer: actionId === "bribe"
+            ? Number(command.split(":").length === 2 ? command.split(":")[1] : command.split(":")[2])
+            : null
     };
 }
 
@@ -6319,44 +6323,18 @@ function renderDisciplineGroup(panel, disciplineId) {
         section.appendChild(actions);
 
         if (state.gamblerBribeMenuOpen) {
-            section.appendChild(element("div", "xan-bullet-counter", "BRIBE // SELECT TARGET AND GOLD OFFER"));
+            section.appendChild(element("div", "xan-bullet-counter", "BRIBE // SELECT OFFER, THEN CLICK A VALID TARGET"));
             section.appendChild(element("div", "xan-bullet-counter", "AVAILABLE GOLD // " + playerGold));
             section.appendChild(element("p", "xan-help-text", "Gold is spent on both success and failure. Effective success chance is reduced by current HP / maximum HP."));
             const closeBribe = makeCommand("BACK", "gambler.bribeMenu.close");
             closeBribe.classList.add("xan-gambler-bribe-back");
             section.appendChild(closeBribe);
-            const eligibleTargets = state.combatParticipants.filter(participant => {
-                if (participant.side !== "enemy" || Number(participant.vitals?.hp) <= 0 || participant.vitals?.targetable === false || participant.metadata?.targetable === false) return false;
-                const definition = getYomaDefinition(participant.metadata?.yomaId);
-                const category = String(definition?.combatCategory || participant.metadata?.combatCategory || "").toLowerCase();
-                return ["unit", "swarm", "stalker"].includes(category);
-            });
-            if (!eligibleTargets.length) {
-                section.appendChild(element("div", "xan-bullet-counter", "BRIBE // NO ELIGIBLE UNIT, SWARM, OR STALKER"));
+            const offers = element("div", "xan-gambler-bribe-cost-menu");
+            for (const amount of [333, 666, 999]) {
+                const offerButton = makeCommand(amount + " GOLD", "ability.bribe:" + amount, playerGold < amount);
+                offers.appendChild(offerButton);
             }
-            const baseChances = {
-                333: { unit: "40%", swarm: "20%", stalker: "0%" },
-                666: { unit: "75%", swarm: "40%", stalker: "20%" },
-                999: { unit: "100%", swarm: "75%", stalker: "20%" }
-            };
-            for (const enemy of eligibleTargets) {
-                const definition = getYomaDefinition(enemy.metadata?.yomaId);
-                const category = String(definition?.combatCategory || enemy.metadata?.combatCategory || "").toLowerCase();
-                const targetGroup = element("div", "xan-gambler-bribe-target");
-                targetGroup.appendChild(element("div", "xan-bullet-counter", "TARGET // " + enemy.name + " // " + category.toUpperCase()));
-                const offers = element("div", "xan-gambler-bribe-cost-menu");
-                for (const amount of [333, 666, 999]) {
-                    const offerButton = makeCommand(
-                        amount + " GOLD",
-                        "ability.bribe:" + enemy.id + ":" + amount,
-                        playerGold < amount
-                    );
-                    offerButton.appendChild(element("span", "xan-gambler-bribe-chance", baseChances[amount][category] + " BASE"));
-                    offers.appendChild(offerButton);
-                }
-                targetGroup.appendChild(offers);
-                section.appendChild(targetGroup);
-            }
+            section.appendChild(offers);
         }
     } else if (currentClass === "gambler" && disciplineId === "twelve_chambers") {
         const discipline = element("div", "xan-gambler-discipline");
