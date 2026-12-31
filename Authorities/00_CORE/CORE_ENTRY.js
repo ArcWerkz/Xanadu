@@ -106,17 +106,18 @@ async function importPinnedAudioModule(filename) {
 
 function installPinnedAudioAssetResolver() {
     const marker = "__xanaduPinnedAudioFetch";
-    if (window[marker] === true) return;
-    const nativeFetch = window.fetch.bind(window);
     const assetBaseUrl = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" +
         AUDIO_SOURCE_COMMIT + "/";
+    window.__xanaduAudioAssetBaseUrl = assetBaseUrl;
+    if (window[marker] === true) return;
+    const nativeFetch = window.fetch.bind(window);
     const audioFetch = function(input, init) {
         const requestUrl = typeof input === "string"
             ? input
             : input instanceof URL ? input.href : null;
         if (requestUrl && requestUrl.startsWith("./Assets/Audio/")) {
             const relativePath = requestUrl.slice(2);
-            const rawUrl = new URL(relativePath, assetBaseUrl).href;
+            const rawUrl = new URL(relativePath, window.__xanaduAudioAssetBaseUrl).href;
             const cdnUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
                 AUDIO_SOURCE_COMMIT + "/" + relativePath;
             return nativeFetch(rawUrl, init).then(response =>
