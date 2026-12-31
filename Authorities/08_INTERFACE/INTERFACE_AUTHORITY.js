@@ -9191,6 +9191,17 @@ function renderBattleResults() {
             ["HP", (Number(player.hp) || 0) + " / " + (Number(player.maxHp) || 0)],
             ["MP", (Number(player.mp) || 0) + " / " + (Number(player.maxMp) || 0)]
         ]);
+        const dog = runtime.dog || {};
+        addGroup("DOG RECORD", [
+            ["Form", Number(dog.form) || 0],
+            ["HP", (Number(dog.hp) || 0) + " / " + (Number(dog.maxHp) || 0)],
+            ["MP", (Number(dog.mp) || 0) + " / " + (Number(dog.maxMp) || 0)],
+            ["GP", Number(dog.gp) || 0],
+            ["Present", dog.present === false ? "No" : "Yes"]
+        ]);
+        const equipment = (Array.isArray(runtime.equipment) ? runtime.equipment : [])
+            .map(item => [item.name || item.id || "Unknown item", item.slot || item.category || "EQUIPPED"]);
+        addGroup("EQUIPMENT", equipment);
         const inventory = (Array.isArray(runtime.inventory) ? runtime.inventory : [])
             .map(item => [item.name || item.id || "Unknown item", Number(item.quantity ?? item.count ?? 1)]);
         addGroup("LOOT ON HAND", inventory);
