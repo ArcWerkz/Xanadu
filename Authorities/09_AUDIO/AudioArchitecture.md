@@ -119,11 +119,16 @@ A gameplay event should identify what happened and relevant context; it should n
 - `initializeFromGesture()`
 - `playMusic(key, options)`
 - `stopMusic(options)`
-- `playSFX(key, options)`
-- `setVolume(bus, value)`
+- `playSFX(key, options)` — one-shot playback
+- `playAmbience(key, options)` / `stopAmbience(options)` — independent ambience loop channel
+- `setVolume(bus, value)` — master, music, SFX or ambience
 - `getStatus()`
 - `shutdown()`
 
-## Integration sequence
+## Infrastructure boundary
 
-No gameplay authority is wired to audio in this scaffold. This remains intentional. After the audio infrastructure is verified in a browser, integrate in controlled stages: first verify user-gesture initialization and music playback, then inspect movement/animation contact timing for footsteps, and subsequently connect Action Command and other semantic events. Gameplay hooks remain out of scope for this infrastructure pass.
+The authority provides independent music, SFX and ambience buses. Music and ambience have separate active playback slots and stop/fade controls; SFX are independent one-shot sources and may overlap. Decoded assets are cached by URL, and cue resolution validates the requested media category. Player SFX may use nested manifest namespaces such as `player.sfx.movement.footsteps`.
+
+No gameplay authority is wired to audio. This remains intentional.
+
+## Integration sequence After the audio infrastructure is verified in a browser, integrate in controlled stages: first verify user-gesture initialization and music playback, then inspect movement/animation contact timing for footsteps, and subsequently connect Action Command and other semantic events. Gameplay hooks remain out of scope for this infrastructure pass.
