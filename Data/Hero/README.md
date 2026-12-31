@@ -93,3 +93,12 @@ This remains a tuner and preview tool; the exported movedata has not yet been co
 The Movement Card is a separate first-class authoring card alongside Character Identity. Schema 1.0.0 is defined in `Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.mjs`; it declares rig compatibility, versioned authored movement asset references, and named base movement profiles. It does not own gameplay procedurals. See `Authorities/07_GAMEPLAY/MOVEMENT_CARD_DOSSIER.md` for the contract and remaining implementation sequence.
 
 The tuner runtime cache and complete character movement export now omit procedural modifier definitions and activation metadata. Legacy movement imports may contain a `modifiers` field; it is ignored rather than imported into movement data. Modifier preview controls remain available in the tuner and are isolated from exported base movement.
+
+
+## Locomotion Tuner workspace
+
+The desktop workspace uses a compact composition-viewer / timeline arrangement. Camera tuning is in the camera-view toolbar; dummy pose utilities are above the dummy viewer. The common header owns character save/load and shared export tools. The profile controls and cycle length share a fixed 120px strip immediately above the timeline tracks.
+
+The timeline sidebar is split into **Impulse** and **Anatomy** groups. Each impulse has its own Save and Tune actions; anatomical tracks expose their relevant tuning controls. Impulse and anatomy tracks are distinct timeline targets.
+
+Procedural modifier definitions remain reusable gameplay concepts. In the tuner they can be dragged from the modifier library onto an impulse or anatomy track at the playhead. The resulting attachment has a preview-only time span and influence; it is evaluated only for its attached impulse/time context. Detaching or editing an attachment changes only the tuner preview. Attachments, definitions, activation state, and evaluated modifier output are excluded from movement-cache, `.xmove`, `.plyrmv`, and character exports. Runtime gameplay remains responsible for activating procedural modifiers from live game conditions.
