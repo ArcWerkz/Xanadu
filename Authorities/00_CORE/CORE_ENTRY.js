@@ -3453,6 +3453,8 @@ function summarizeInventoryDelta(before = [], after = []) {
 }
 
 function buildBattleResultsRecord(outcome, reason) {
+    // Session loot is persisted by Gameplay State Authority, independently of
+    // the current inventory, so consumed or sold acquisitions remain in Run Results.
     const current = GAME_STATE_AUTHORITY.getState();
     const baseline = encounterRewardBaseline || {};
     const beforePlayer = baseline.player || {};
