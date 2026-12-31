@@ -3487,6 +3487,7 @@ function buildBattleResultsRecord(outcome, reason) {
             dog: current.dog || null,
             inventory: Array.isArray(current.inventory) ? current.inventory : [],
             equipment: Array.isArray(current.equipment) ? current.equipment : [],
+            log: Array.isArray(current.log) ? current.log : [],
             encounterRewards: rewards
         }
     };
