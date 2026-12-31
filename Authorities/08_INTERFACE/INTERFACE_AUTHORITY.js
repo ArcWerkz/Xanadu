@@ -13,7 +13,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.31";
+const AUTHORITY_VERSION = "1.27.32";
 
 const xmapPreviewTasks = new Map();
 
@@ -9202,6 +9202,9 @@ function renderBattleResults() {
         const equipment = (Array.isArray(runtime.equipment) ? runtime.equipment : [])
             .map(item => [item.name || item.id || "Unknown item", item.slot || item.category || "EQUIPPED"]);
         addGroup("EQUIPMENT", equipment);
+        const lootAcquired = (Array.isArray(runtime.lootAcquired) ? runtime.lootAcquired : [])
+            .map(item => [item.name || item.id || "Unknown item", Number(item.quantity) || 1]);
+        addGroup("LOOT ACQUIRED THIS RUN", lootAcquired);
         const inventory = (Array.isArray(runtime.inventory) ? runtime.inventory : [])
             .map(item => [item.name || item.id || "Unknown item", Number(item.quantity ?? item.count ?? 1)]);
         addGroup("LOOT ON HAND", inventory);
