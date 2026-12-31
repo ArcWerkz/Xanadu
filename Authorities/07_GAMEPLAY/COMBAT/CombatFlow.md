@@ -496,3 +496,26 @@ Interface Authority **1.27.26** applies the shared targeting interaction to Play
 Dog and Hound target IDs are carried through their existing command routes into CORE execution. Hound's target-requiring Eat receives the selected enemy rather than silently choosing the first living enemy; Dog's selected target is passed to Skill Execution. Existing all-enemy and untargeted skill behavior is retained. Pending targeting is bound to the active manually commanded actor and is cancelled when that actor changes; automatic Companion turns cannot enter either manual selection flow.
 
 CORE_ENTRY **1.9.198** implements explicit Dog/Hound target forwarding. Skill Ledger **1.0.51** remains the classification and target-rule source. Source-level syntax and live pointer/combat interaction verification remain required.
+
+
+## Explicit combat action state machine — Turn Authority 1.3.24
+
+Combat retains its broad round order — Player, Companion, Enemy, then Round End — but each actor now advances through a separate action-stage state machine. Broad phase ownership and per-action sequencing are distinct dimensions; the action stage does not replace the existing phase or Press Turn model.
+
+The ordered stages are:
+
+1. **Turn Prompt** — identify the actor whose turn or scheduled action is opening.
+2. **Action Selection** — wait for that actor's chosen command, or select the scheduled automatic Companion / Enemy action.
+3. **Action Declaration** — present the actor and action name onscreen before any action effects execute.
+4. **Action Execution** — execute the selected action and consume its Press Turn at the execution boundary.
+5. **Action Resolution** — publish the completed result before the next actor prompt or phase transition.
+
+The same sequence applies to the Player, every manually commanded Companion, every automatic Companion action, and every Enemy action. Defensive actions are included: Guard, Brace, Take Cover, Shield, Reflex, and equivalent actions are declared just like attacks and skills. The declaration is supplied by the shared Turn Authority boundary; individual skills do not need custom announcement code.
+
+An actor prompt is presented before a Companion or Enemy action is selected or automatically dispatched. The Player's phase transition serves as the Player turn prompt; bonus Player actions receive a fresh prompt as well. The Interface Authority renders the prompt and declaration overlays, while Turn Authority owns the current stage, active actor, and declared-action metadata.
+
+Status ticks, passive effects, round-end processing, and actions prevented by a disabling condition are not deliberate actions and do not receive action declarations. A skipped scheduled action still follows the existing Press Turn consumption rules. Talk encounters retain their separate Player offering flow.
+
+The declaration is a real execution gate: the action executor is not called until the declaration presentation completes. This creates a consistent pause between actors and prevents an action from resolving before its actor/action announcement. Press Turn consumption for deliberate Player, Companion, and Enemy actions occurs after declaration and immediately as execution begins. Target validation, target-selection ownership, action executors, bonus-action registration, defeat/reward narration, and battle-ending interruption remain with their existing authorities.
+
+The stage is transient runtime state rather than a resumable in-flight operation. Restoring a saved active turn returns it to Turn Prompt so the actor can be presented again; an interrupted declaration or executor is never resumed from the middle of an action.
