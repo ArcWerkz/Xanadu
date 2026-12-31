@@ -9203,7 +9203,10 @@ function renderBattleResults() {
             .map(item => [item.name || item.id || "Unknown item", item.slot || item.category || "EQUIPPED"]);
         addGroup("EQUIPMENT", equipment);
         const lootAcquired = (Array.isArray(runtime.lootAcquired) ? runtime.lootAcquired : [])
-            .map(item => [item.name || item.id || "Unknown item", Number(item.quantity) || 1]);
+            .map(item => [
+                item.name || item.id || "Unknown item",
+                (Number(item.quantity) || 1) + " · " + String(item.source || "acquired")
+            ]);
         addGroup("LOOT ACQUIRED THIS RUN", lootAcquired);
         const inventory = (Array.isArray(runtime.inventory) ? runtime.inventory : [])
             .map(item => [item.name || item.id || "Unknown item", Number(item.quantity ?? item.count ?? 1)]);
