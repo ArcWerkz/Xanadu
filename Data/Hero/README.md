@@ -41,3 +41,17 @@ Movement conditions are modal modifiers, not separate animation systems. This al
 ## Scope
 
 This is a tuner and preview tool only. It does not change the live player movement authority or connect to runtime gameplay. Its JSON exports establish the initial data shape for later integration.
+
+## Timeline editor
+
+The editor uses an After Effects-style hierarchy: each scalar movement parameter is a track, each track expands into Walk, Jog, Turn Left, Turn Right, Turn Back, and Idle impulse lanes, and each lane contains confirmed key nodes. Set the playhead time, choose a track and impulse, enter a value, place the node, then explicitly confirm it.
+
+Confirmed nodes compile into a revisioned runtime movement cache using the `xanadu.runtime.movement-cache` schema and declared Hero locomotion/camera/state dependencies. The selected impulse is evaluated at the timeline playhead and its interpolated parameter values drive the shared procedural rig, so both preview panes show the same resulting motion.
+
+Deleting a node rebuilds the active cache from the remaining confirmed nodes. Undo removes the newest runtime cache revision and restores the preceding compiled node set, rather than only undoing an editor marker.
+
+## Dual preview
+
+- **Dummy / Rig View** shows the procedural anatomical proxy in the checkerboard room.
+- **In-Game / Camera View** follows the proxy head camera and shows the same scene from the player-facing camera.
+- Each view can be independently enabled or disabled. Both are driven by the same rig, movement state, and active runtime cache.
