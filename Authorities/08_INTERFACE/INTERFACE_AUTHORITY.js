@@ -8718,10 +8718,22 @@ function handleClick(event) {
             renderPanel();
             return;
         }
-        if (startCombatTargeting(commandButton.dataset.command || "")) return;
+        const selectedCommand = commandButton.dataset.command || "";
+        if (startCombatTargeting(selectedCommand)) return;
         if (state.pendingCombatTargeting) endCombatTargeting();
+        if (
+            state.battle?.getState?.()?.phase === "active" &&
+            state.activeCombatTurn?.kind === "player" &&
+            !state.talkEncounter?.active &&
+            /^(ability|spell)\./.test(selectedCommand)
+        ) {
+            const actorName = state.activeCombatTurn?.participant?.name || "PLAYER";
+            const skillName = selectedCommand.split(/[.:]/)[1]?.replace(/_/g, " ").toUpperCase() || "SKILL";
+            try { addLog(`${actorName} selects ${skillName}.`, "combat"); }
+            catch (error) { console.warn("[XANADU] Could not publish combat skill message:", error); }
+        }
         closeProductContext();
-        emitCommand(commandButton.dataset.command);
+        emitCommand(selectedCommand);
         return;
     }
 
