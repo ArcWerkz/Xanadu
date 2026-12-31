@@ -4017,7 +4017,12 @@ function connectBattle(context) {
             else refreshCombatTargetingCandidates();
         }
         state.deathScreenVisible = snapshot?.phase === "ended" && snapshot.result?.outcome === "defeat";
-        render();
+        // Battle Authority emits initializing/started and finished/ended
+        // synchronously. Skip the intermediate paint; the following event
+        // renders the final state before the browser can present a frame.
+        if (eventType !== "battle-initializing" && eventType !== "battle-finished") {
+            render();
+        }
     });
 
     return true;
