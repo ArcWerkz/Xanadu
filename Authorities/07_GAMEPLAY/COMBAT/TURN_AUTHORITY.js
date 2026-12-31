@@ -263,6 +263,7 @@ function createTurnAuthority(dependencies = {}) {
                     round: state.round,
                     phase: state.phase,
                     stage: TURN_STAGES.TURN_PROMPT,
+                    actorName: participant.name || participant.id,
                     participant: clone(participant),
                     participantId: participant.id
                 });
