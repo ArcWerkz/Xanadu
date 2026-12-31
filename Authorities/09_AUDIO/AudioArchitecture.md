@@ -157,3 +157,38 @@ The authority provides independent music, SFX and ambience buses. Music and ambi
 No gameplay authority is wired to audio. This remains intentional. The router is infrastructure only; it does not subscribe to or modify gameplay systems.
 
 ## Integration sequence After the audio infrastructure is verified in a browser, integrate in controlled stages: first verify user-gesture initialization and music playback, then inspect movement/animation contact timing for footsteps, and subsequently connect Action Command and other semantic events. Gameplay hooks remain out of scope for this infrastructure pass.
+
+
+## Semantic Audio Event Catalogue
+
+`AUDIO_EVENT_CATALOGUE.js` defines stable event identifiers and their semantic timing. It is derived from the current Movement Input / World boundary, Player action contract and pipeline, Battle / Turn phase flow, and Gameplay State transaction ownership. The catalogue is descriptive infrastructure: it does not dispatch events, register routes, select assets, or add gameplay listeners.
+
+### Event timing and ownership
+
+- `world.player.step.accepted` means World accepted and committed a logical tile step. It is not a footstep.
+- `player.footfall.contact` is reserved for the actual foot/ground contact marker in the movement animation. It remains Player-owned and may carry surface context when the animation/world system has it.
+- Player action command selection, target selection, declaration, execution, and impact are separate moments. Audio must not play an attack/impact cue merely because the command was selected. `player.action.declared` is an optional declaration cue; `battle.action.impact` belongs at the resolved impact moment.
+- Player Action Pipeline outcomes distinguish resolved, rejected, error, and the resolved outcomes success/failed/missed/partial. Rejection is not a miss and does not imply that a turn was consumed.
+- Battle phase events are emitted only after Turn Authority commits the phase, CORE completes the transition presentation, and the phase-entry gate releases. Repeated snapshots inside one phase are not new phase events. Companion phase entry is one phase event, not one event per Companion actor.
+- Encounter start/end, ambush, boss entry, victory, defeat, escape, and chained encounter handoffs remain separate lifecycle events. They must not be collapsed into ordinary phase changes.
+- Status application, periodic tick, resistance, and expiry are distinct events. A Burn application can map to a one-shot ignition cue. Any sustained burn layer must be a separate explicitly looped ambience/cue with its own start/stop lifetime; it is never inferred from the application event.
+- Participant damage/impact/defeat events are emitted at their authoritative committed result boundaries. Avoid duplicate playback when both a generic impact and a damage event describe the same hit; route configuration decides which event owns the audible layer.
+
+### Route convention
+
+The event ID is the stable semantic contract. Route configuration separately maps an event ID to a manifest cue and media operation. The catalogue deliberately contains no cue paths because most Player, Battle, and Map effects have not yet been supplied. Missing cue assets do not justify inventing identifiers or routing a placeholder.
+
+Suggested route shape remains:
+
+```js
+registerRoute("player.footfall.contact", {
+    kind: "sfx",
+    cue: "player.sfx.movement.footsteps.<surface>"
+});
+```
+
+The surface suffix is only used when the caller can provide a grounded surface identity and a matching cue is registered. Otherwise route to a generic authored footstep cue once one exists. Do not guess a surface from the map name.
+
+### Integration boundary
+
+This pass adds the event vocabulary only. It does not import the catalogue into gameplay authorities, alter World movement, change Player Action Pipeline behavior, add combat callbacks, or connect audio to CORE. The next implementation pass can wire one event at a time at the owning authority's committed event boundary, beginning with the actual animation contact marker for footsteps. Music scene transitions should be connected through the existing scene/encounter lifecycle, not polling or repeated state snapshots.
