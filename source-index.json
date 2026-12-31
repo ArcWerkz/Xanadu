@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-31T06:40:18.827Z",
+  "generatedAt": "2026-12-31T17:29:37.924Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -78,8 +78,36 @@
       ],
       "legacyBmpMaps": []
     },
+    "Feature/audio-system": {
+      "commit": "4d75187a6cd4bef5ec84eaebb019fd620c900ffa",
+      "mapSourceRef": "Feature/audio-system",
+      "mapSourceCommit": "4d75187a6cd4bef5ec84eaebb019fd620c900ffa",
+      "mapSourceAvailable": true,
+      "xmapArchives": [
+        "prison-tester1-map.xmap"
+      ],
+      "legacyBmpMaps": [
+        "dungeon-map-floor-1.bmp",
+        "dungeon-map-floor-2.bmp",
+        "dungeon-test-floor-001.bmp",
+        "dungeon-test-floor-002.bmp",
+        "dungeon-test-floor-003.bmp",
+        "dungeon-test-floor-3.bmp",
+        "dungeon-test1-floor-1.bmp",
+        "dungeon-test1-floor-2.bmp",
+        "prison-tower1-floor-001.bmp",
+        "prison-tower1-floor-002.bmp",
+        "prison-tower1-floor-003.bmp",
+        "prison-tower2-floor-001.bmp",
+        "prison-tower2-floor-002.bmp",
+        "prison-tower2-floor-003.bmp",
+        "prison-tower2-floor-004.bmp",
+        "test-001.bmp",
+        "test-002.bmp"
+      ]
+    },
     "Performance/garbage-collection": {
-      "commit": "5be4ffb832ea38bb51d16149448e8d709487198f",
+      "commit": "1ef7279cfd1506f9aaeb48ca85b291220050bcc3",
       "mapSourceRef": "Designer/map-suite",
       "mapSourceCommit": "c9e1a0c916371bdd0d255a861f1a7787396320bd",
       "mapSourceAvailable": true,
