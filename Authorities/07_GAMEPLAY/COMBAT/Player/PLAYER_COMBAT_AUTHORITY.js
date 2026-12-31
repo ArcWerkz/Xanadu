@@ -225,6 +225,15 @@ function createPlayerCombatAuthority(dependencies = {}) {
                 await state.turnAuthority.completeAction("player");
 
             if (!advanced) {
+                if (state.turnAuthority.isBattleActive?.() === false) {
+                    return {
+                        success: true,
+                        status: resolution.status,
+                        turnAdvanced: true,
+                        battleEnded: true,
+                        resolution
+                    };
+                }
                 throw new Error(
                     "Turn Authority did not accept Player action completion."
                 );
