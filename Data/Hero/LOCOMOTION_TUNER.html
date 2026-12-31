@@ -487,10 +487,13 @@ input[type=checkbox]{accent-color:#2867a4}
 </aside>
 
 </main>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 import { createWorldInstance } from '../../Authorities/01_WORLD/WORLD_INSTANCE.js';
 import { LOCOMOTION_MODIFIER_DEFINITIONS } from '../../Authorities/02_SPATIAL/LOCOMOTION_MODIFIER_DEFINITIONS.js';
+const jq=window.jQuery;
+if(!jq)throw new Error('jQuery failed to load; the Hero utility cannot initialize its interaction layer.');
 const $=id=>document.getElementById(id);
 const defaults={gait:{cadence:1.65,stride:.72,alternation:1,armSwing:.68},impact:{force:.65,compression:.58,recoil:.72,damping:.48},sway:{hip:.34,shoulder:.24,twist:.28,headPitch:.22},stabilize:{pitch:.78,roll:.82,damping:.24,lag:.3},turn:{pelvisLead:.28,torsoFollow:.48,headTrail:.48,settle:.28},idle:{breath:.16,balance:.12}};
 let params=structuredClone(defaults),mode='idle',cyclePhase=0,turnTarget=0,heading=0,turnVelocity=0,elapsed=0,last=performance.now(),analogX=0,analogY=0;
@@ -656,7 +659,7 @@ function getProfileBlend(profile=readProfileSettings()){const length=profile.fad
 function cycleLength(){return Math.max(1,Math.min(16,+$('cycle-length').value||2))}
 function syncTimelineRange(){const length=cycleLength();$('timeline-step').max=String(length);$('timeline-scrub').max=String(length);timelineStep=Math.min(timelineStep,length);$('timeline-step').value=timelineStep.toFixed(2);$('timeline-scrub').value=timelineStep;renderTimelineRuler();syncPlayheadVisual()}
 function renderTimelineRuler(){const length=cycleLength(),host=$('ruler-track');host.innerHTML='';host.style.setProperty('--steps',length);for(let i=0;i<=length;i++){const tick=document.createElement('span');tick.className='ruler-tick';tick.textContent=i===0?'0':'STEP '+i;tick.style.left=(i/length*100)+'%';host.append(tick)}const line=document.createElement('div');line.className='ruler-playhead';line.id='timeline-playhead';host.append(line);host.onpointerdown=e=>{seekTimeline(e.clientX,host);host.setPointerCapture(e.pointerId)};host.onpointermove=e=>{if(host.hasPointerCapture(e.pointerId))seekTimeline(e.clientX,host)}}
-function syncPlayheadVisual(){const percent=Math.max(0,Math.min(100,timelineStep/cycleLength()*100));const line=$('timeline-playhead');if(line)line.style.left=percent+'%';document.querySelectorAll('.lane-playhead').forEach(el=>el.style.left=percent+'%')}
+function syncPlayheadVisual(){const percent=Math.max(0,Math.min(100,timelineStep/cycleLength()*100));const line=$('timeline-playhead');if(line)line.style.left=percent+'%';for(const el of lanePlayheads)el.style.left=percent+'%'}
 function seekTimeline(x,axis){const r=axis.getBoundingClientRect();if(!r.width)return;timelineStep=Math.max(0,Math.min(cycleLength(),(x-r.left)/r.width*cycleLength()));$('timeline-step').value=timelineStep.toFixed(2);$('timeline-scrub').value=timelineStep;evaluateRuntimeCache();syncPlayheadVisual()}
 function evaluateNodes(nodes,step,baseValue){
  const ordered=(nodes||[]).slice().sort((a,b)=>a.step-b.step);if(!ordered.length||step<ordered[0].step)return baseValue;
@@ -678,6 +681,10 @@ function compileRuntimeCache(){
 let activeRuntimeCache=compileRuntimeCache();
 function activateCache(reason,change){cacheRevision++;activeRuntimeCache=null;activeRuntimeCache=Object.freeze({...compileRuntimeCache(),reason});if(change){cacheHistory.push(change);if(cacheHistory.length>80)cacheHistory.shift()}$('cache-state').textContent='CACHE '+cacheRevision;setStatus('Runtime movement cache '+cacheRevision+' compiled ('+reason+').')}
 let selectedNodeId=null,draggingNode=null;
+let lanePlayheads=[];
+let scrollSyncQueued=false;
+let runtimeEvaluationQueued=false;
+function scheduleRuntimeEvaluation(){if(runtimeEvaluationQueued)return;runtimeEvaluationQueued=true;requestAnimationFrame(()=>{runtimeEvaluationQueued=false;evaluateRuntimeCache()})}
 const bodyPartGroups=[
  {id:'head',label:'Head',keys:['headPitch','pitch','roll','lag','headTrail']},
  {id:'torso',label:'Torso / Shoulders',keys:['shoulder','twist','torsoFollow','breath']},
@@ -689,7 +696,7 @@ const expandedBodyParts=new Set();
 function saveImpulseTrack(kind){const data={schema:'xanadu.movedata.impulse',version:2,section:kind,createdAt:new Date().toISOString(),parameters:params,cycleLengthSteps:cycleLength(),crossfadeProfile:readProfileSettings(),runtimeTracks:activeRuntimeCache.tracks.map(t=>({track:t.track,section:t.section,parameter:t.parameter,baseValue:t.baseValue,keyframes:t.impulses[kind]||[]})),cycle:kind==='walk'?$('walk-cycle').value:kind==='jog'?$('jog-cycle').value:null,direction:kind.startsWith('turn-')?kind.slice(5):null};download(data,'hero-movedata-'+kind+'.json');setStatus('Saved '+kind+' impulse JSON.')}
 function renderTracks(){
  const sidebar=$('channel-sidebar'),host=$('timeline-tracks');
- sidebar.innerHTML='';host.innerHTML='';
+ lanePlayheads=[];sidebar.replaceChildren();host.replaceChildren();
  const impulseOrder=Object.keys(impulseNames);
  const channels=[
   {section:'gait',label:'01 · Gait & cadence'},
@@ -703,7 +710,7 @@ function renderTracks(){
  const makeHeader=(name)=>{const l=document.createElement('div');l.className='track-section-label';l.textContent=name;sidebar.append(l);const lane=document.createElement('div');lane.className='track-section-spacer';lane.textContent='TRACK / KEYFRAMES';host.append(lane)};
  const syncSelection=()=>{sidebar.querySelectorAll('.track-list-row').forEach(x=>x.classList.toggle('selected',x.dataset.impulse===currentImpulse));};
  const addMarker=(lane,step,label,color,handler,kind='timeline-node')=>{
-  const marker=document.createElement('button');marker.type='button';marker.className=kind;marker.textContent='◆';marker.style.left=(step/cycleLength()*100)+'%';marker.style.color=color;marker.title=label;marker.onclick=e=>{e.stopPropagation();handler()};lane.append(marker);
+  const marker=document.createElement('button');marker.type='button';marker.className=kind;marker.textContent='◆';marker.style.left=(step/cycleLength()*100)+'%';marker.style.color=color;marker.title=label;jq(marker).data('trackHandler',handler);lane.append(marker);
  };
  const attachDrop=(lane,track,impulse,kind,label)=>{
   lane.ondragover=e=>{if(e.dataTransfer.types.includes('text/x-xanadu-modifier')){e.preventDefault();lane.classList.add('drag-over')}};
@@ -731,10 +738,10 @@ function renderTracks(){
     },'timeline-effect-marker');
    }
    modifierAttachments.filter(x=>x.trackId===t.id&&(!impulse||x.impulse===impulse)).forEach(x=>{
-    const chip=document.createElement('button');chip.type='button';chip.className='attached-modifier';chip.textContent='◆ '+(modifierDefinitions[x.modifierId]?.label||x.modifierId);chip.style.left=(x.startStep/cycleLength()*100)+'%';chip.title='Detach preview effect';chip.onclick=e=>{e.stopPropagation();modifierAttachments.splice(modifierAttachments.indexOf(x),1);renderTracks();renderModifierStack();evaluateRuntimeCache()};lane.append(chip);
+    const chip=document.createElement('button');chip.type='button';chip.className='attached-modifier';chip.textContent='◆ '+(modifierDefinitions[x.modifierId]?.label||x.modifierId);chip.style.left=(x.startStep/cycleLength()*100)+'%';chip.title='Detach preview effect';jq(chip).data('trackHandler',()=>{modifierAttachments.splice(modifierAttachments.indexOf(x),1);renderTracks();renderModifierStack();evaluateRuntimeCache()});lane.append(chip);
    });
   }
-  const ph=document.createElement('span');ph.className='lane-playhead';ph.style.left=(timelineStep/cycleLength()*100)+'%';lane.append(ph);
+  const ph=document.createElement('span');ph.className='lane-playhead';ph.style.left=(timelineStep/cycleLength()*100)+'%';lanePlayheads.push(ph);lane.append(ph);
   lane.onclick=e=>{if(!e.target.closest('button'))seekTimeline(e.clientX,lane)};
   if(track)attachDrop(lane,track,impulse||currentImpulse,kind,track.label);
   else if(impulse){const target=tracks.find(t=>t.section==='gait')||tracks[0];attachDrop(lane,target,impulse,'impulse',impulseNames[impulse]);}
@@ -746,7 +753,7 @@ function renderTracks(){
   const arrow=document.createElement('span');arrow.className='track-disclosure';arrow.textContent=expanded?'▾':'▸';
   const name=document.createElement('strong');name.textContent=label;
   const type=document.createElement('small');type.textContent=meta;
-  row.append(arrow,name,type);row.onclick=()=>{if(expanded)expandedChannels.delete(key);else expandedChannels.add(key);renderTracks()};sidebar.append(row);
+  row.append(arrow,name,type);row.dataset.action='toggle-channel';row.dataset.channelKey=key;sidebar.append(row);
   host.append(buildLane());
   if(expanded)children.forEach(child=>{
    const childRow=document.createElement('div');childRow.className='track-list-row track-child-row';childRow.dataset.trackId=child.id;
@@ -756,13 +763,13 @@ function renderTracks(){
    if(meta==='PARAMETER'){
     const source=document.querySelector('[data-param="'+child.section+'.'+child.key+'"]');
     if(source){
-     const slider=document.createElement('input');slider.type='range';slider.min=source.min;slider.max=source.max;slider.step=source.step;slider.value=params[child.section][child.key];slider.title=child.label;
+     const slider=document.createElement('input');slider.type='range';slider.min=source.min;slider.max=source.max;slider.step=source.step;slider.value=params[child.section][child.key];slider.title=child.label;slider.dataset.section=child.section;slider.dataset.parameter=child.key;
      const output=document.createElement('output');output.textContent=(+slider.value).toFixed(2);
-     slider.oninput=()=>{params[child.section][child.key]=+slider.value;output.textContent=(+slider.value).toFixed(2);source.value=slider.value;source.parentElement.querySelector('output').value=output.textContent;evaluateRuntimeCache()};
+     slider.dataset.action='parameter-value';output.className='track-value';
      childRow.append(slider,output);
     }
    }
-   childRow.onclick=e=>{if(e.target===childRow||e.target===childName||e.target===childType){sidebar.querySelectorAll('.track-list-row').forEach(x=>x.classList.remove('selected'));childRow.classList.add('selected')}};
+   childRow.dataset.action='select-track';
    sidebar.append(childRow);
    host.append(addLane([{track:child}],{track:child,impulse:meta==='IMPULSE'?label.toLowerCase():null,kind:'parameter'}));
   });
@@ -776,7 +783,7 @@ function renderTracks(){
   const row=document.createElement('div');row.className='track-list-row channel-parent impulse-list-row'+(expanded?' expanded':'')+(currentImpulse===impulse?' selected':'');row.dataset.impulse=impulse;
   const arrow=document.createElement('span');arrow.className='track-disclosure';arrow.textContent=expanded?'▾':'▸';
   const name=document.createElement('strong');name.textContent=impulseNames[impulse];const type=document.createElement('small');type.textContent='IMPULSE';row.append(arrow,name,type);
-  row.onclick=()=>{currentImpulse=impulse;$('timeline-impulse').value=impulse;const key='impulse:'+impulse;if(expandedChannels.has(key))expandedChannels.delete(key);else expandedChannels.add(key);renderTracks();evaluateRuntimeCache()};sidebar.append(row);
+  row.dataset.action='toggle-impulse';sidebar.append(row);
   host.append(addLane(tracks.map(t=>({track:{...t,nodes:(t.nodes||[]).filter(n=>n.impulse===impulse),effects:{[impulse]:t.effects?.[impulse]}}})),{impulse}));
   if(expanded)impulseChildren.forEach(t=>{
    const childRow=document.createElement('div');childRow.className='track-list-row track-child-row';childRow.dataset.trackId=t.id;
@@ -789,8 +796,7 @@ function renderTracks(){
   const children=tracks.filter(t=>t.section===channel.section);
   addEntry('parameter:'+channel.section,channel.label,'PARAMETER',children,()=>addLane(children.map(t=>({track:t}))));
  }
- sidebar.onscroll=()=>{host.scrollTop=sidebar.scrollTop};
- host.onscroll=()=>{sidebar.scrollTop=host.scrollTop};
+ // Scroll synchronization is delegated once, not rebound during each track render.
  syncPlayheadVisual();
 }
 $('timeline-play').onclick=()=>{timelinePlaying=!timelinePlaying;if(timelinePlaying&&mode==='idle'&&['walk','jog'].includes($('profile-from').value))setMode($('profile-from').value,true);$('timeline-play').textContent=timelinePlaying?'Pause cycle':'Play cycle'};
@@ -847,8 +853,43 @@ $('file-input').onchange=async e=>{
  }catch(err){setStatus('Could not load movement data: '+err.message)}
  pendingLoadSection=null;e.target.value='';
 };
-function renderModifierStack(){const host=$('modifier-stack');host.innerHTML='';if(!modifierAttachments.length){const empty=document.createElement('div');empty.className='modifier-empty';empty.textContent='No effects attached to timeline tracks.';host.append(empty);return}modifierAttachments.forEach(a=>{const def=modifierDefinitions[a.modifierId];if(!def)return;const card=document.createElement('div');card.className='modifier-instance';const head=document.createElement('div');head.className='modifier-instance-head';const title=document.createElement('strong');title.textContent=def.label+' · '+a.impulse;const remove=document.createElement('button');remove.textContent='Detach';remove.onclick=()=>{modifierAttachments.splice(modifierAttachments.indexOf(a),1);renderTracks();renderModifierStack();evaluateRuntimeCache()};head.append(title,remove);card.append(head);for(const [caption,key,min,max,step] of [['Influence','influence',0,1,.01],['End step','endStep',a.startStep,cycleLength(),.05]]){const field=document.createElement('div');field.className='field';const label=document.createElement('label');label.textContent=caption;const slider=document.createElement('input');slider.type='range';slider.min=min;slider.max=max;slider.step=step;slider.value=a[key];const output=document.createElement('output');output.textContent=key==='influence'?Math.round(a[key]*100)+'%':a[key].toFixed(2);slider.oninput=()=>{a[key]=+slider.value;output.textContent=key==='influence'?Math.round(a[key]*100)+'%':a[key].toFixed(2);renderTracks();evaluateRuntimeCache()};field.append(label,slider,output);card.append(field)}host.append(card)})}
+function renderModifierStack(){const host=$('modifier-stack');host.innerHTML='';if(!modifierAttachments.length){const empty=document.createElement('div');empty.className='modifier-empty';empty.textContent='No effects attached to timeline tracks.';host.append(empty);return}modifierAttachments.forEach(a=>{const def=modifierDefinitions[a.modifierId];if(!def)return;const card=document.createElement('div');card.className='modifier-instance';const head=document.createElement('div');head.className='modifier-instance-head';const title=document.createElement('strong');title.textContent=def.label+' · '+a.impulse;const remove=document.createElement('button');remove.textContent='Detach';remove.onclick=()=>{modifierAttachments.splice(modifierAttachments.indexOf(a),1);renderTracks();renderModifierStack();evaluateRuntimeCache()};head.append(title,remove);card.append(head);for(const [caption,key,min,max,step] of [['Influence','influence',0,1,.01],['End step','endStep',a.startStep,cycleLength(),.05]]){const field=document.createElement('div');field.className='field';const label=document.createElement('label');label.textContent=caption;const slider=document.createElement('input');slider.type='range';slider.min=min;slider.max=max;slider.step=step;slider.value=a[key];const output=document.createElement('output');output.textContent=key==='influence'?Math.round(a[key]*100)+'%':a[key].toFixed(2);slider.oninput=()=>{a[key]=+slider.value;output.textContent=key==='influence'?Math.round(a[key]*100)+'%':a[key].toFixed(2);scheduleRuntimeEvaluation()};field.append(label,slider,output);card.append(field)}host.append(card)})}
 document.querySelectorAll('[data-modifier]').forEach(card=>{card.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/x-xanadu-modifier',card.dataset.modifier);e.dataTransfer.effectAllowed='copy'});card.addEventListener('click',()=>setStatus('Drag '+modifierDefinitions[card.dataset.modifier]?.label+' onto a timeline track to attach it.'))});
+
+/* jQuery interaction layer: one delegated handler per editor surface. */
+jq('#channel-sidebar')
+ .on('click.xanaduTracks','.channel-parent',function(){
+  const row=this,key=this.dataset.channelKey||('impulse:'+this.dataset.impulse);
+  if(this.dataset.action==='toggle-impulse'){
+   currentImpulse=this.dataset.impulse;$('timeline-impulse').value=currentImpulse;
+   setStatus(impulseNames[currentImpulse]+' impulse selected.');
+  }
+  if(expandedChannels.has(key))expandedChannels.delete(key);else expandedChannels.add(key);
+  renderTracks();evaluateRuntimeCache();
+ })
+ .on('click.xanaduTracks','.track-child-row',function(e){
+  if(e.target.matches('input,output'))return;
+  jq('#channel-sidebar .track-list-row').removeClass('selected');jq(this).addClass('selected');
+ })
+ .on('input.xanaduTracks','input[data-action="parameter-value"]',function(){
+  const section=this.dataset.section,key=this.dataset.parameter,value=+this.value;
+  params[section][key]=value;
+  const row=this.closest('.track-child-row'),output=row?.querySelector('output.track-value');
+  if(output)output.textContent=value.toFixed(2);
+  const source=document.querySelector('[data-param="'+section+'.'+key+'"]');
+  if(source){source.value=this.value;const out=source.parentElement.querySelector('output');if(out)out.value=value.toFixed(2)}
+  scheduleRuntimeEvaluation();
+ });
+jq('#timeline-tracks')
+ .on('click.xanaduTracks','.timeline-node,.timeline-effect-marker,.attached-modifier',function(e){
+  e.stopPropagation();const handler=jq(this).data('trackHandler');if(handler)handler();
+ });
+let scrollSyncSource=null;
+jq('#channel-sidebar,#timeline-tracks').on('scroll.xanaduTracks',function(){
+ if(scrollSyncQueued)return;scrollSyncQueued=true;scrollSyncSource=this;
+ requestAnimationFrame(()=>{scrollSyncQueued=false;const source=scrollSyncSource,target=source.id==='channel-sidebar'?$('timeline-tracks'):$('channel-sidebar');target.scrollTop=source.scrollTop});
+});
+
 renderModifierStack();$('save-modifiers').onclick=()=>download({schema:'xanadu.locomotion.modifiers',version:1,createdAt:new Date().toISOString(),definitions:modifierDefinitions},'hero-locomotion-modifiers.json');$('blend').onchange=()=>{const v=$('blend').value;if(v==='loose'){params.stabilize.damping=.48;params.stabilize.pitch=.42;params.stabilize.roll=.4}else if(v==='controlled'){params.stabilize.damping=.12;params.stabilize.pitch=1.05;params.stabilize.roll=1.08}else{params.stabilize.damping=.24;params.stabilize.pitch=.78;params.stabilize.roll=.82}document.querySelectorAll('[data-param^="stabilize."]').forEach(i=>{const k=i.dataset.param.split('.')[1];i.value=params.stabilize[k];i.parentElement.querySelector('output').value=params.stabilize[k].toFixed(2)})};
 </script>
 </body>
