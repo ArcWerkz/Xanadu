@@ -303,7 +303,8 @@ function animate(now){
  headPitch=damp(headPitch,rawPitch,1/Math.max(.02,runtimeParams.stabilize.damping),dt);
  headRoll=damp(headRoll,active?-side*runtimeParams.sway.shoulder*.035*(1-runtimeParams.stabilize.roll*p.stabilize):0,1/Math.max(.02,runtimeParams.stabilize.damping),dt);
  head.rotation.set(headPitch,headYaw,headRoll);
- applyManualPose();\n $('cadence-read').textContent=active?(p.cadence*(1+p.walkJog*.65)).toFixed(2)+' steps/s':'0.0 steps/s';
+ applyManualPose();
+ $('cadence-read').textContent=active?(p.cadence*(1+p.walkJog*.65)).toFixed(2)+' steps/s':'0.0 steps/s';
  $('phase-read').textContent=(timelineStep.toFixed(2)+' / '+length+' steps');
  $('heading-read').textContent=(heading*180/Math.PI+headYaw*180/Math.PI).toFixed(0)+'°';
  $('pitch-read').textContent=(headPitch*180/Math.PI).toFixed(1)+'°';$('roll-read').textContent=(headRoll*180/Math.PI).toFixed(1)+'°';
