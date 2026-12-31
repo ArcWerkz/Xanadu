@@ -12,7 +12,7 @@ export const SUPPORTED_SOURCE_SCHEMAS = Object.freeze({
 const FORBIDDEN_KEYS = new Set([
   "modifiers","modifier","modifierDefinitions","modifierActivation","modifierState",
   "modifierWeights","previewStacks","activeModifiers","proceduralModifierOutput"
-]);
+].map(key=>key.toLowerCase()));
 const isObject = value => !!value && typeof value === "object" && !Array.isArray(value);
 const text = value => typeof value === "string" && value.trim().length > 0;
 const finiteTree = value => {
@@ -25,7 +25,7 @@ function scanForbidden(value,path,add) {
   if (Array.isArray(value)) { value.forEach((item,index)=>scanForbidden(item,path+"["+index+"]",add)); return; }
   if (!isObject(value)) return;
   for (const [key,child] of Object.entries(value)) {
-    if (FORBIDDEN_KEYS.has(key)) add(path+"."+key,"Gameplay procedural modifier data is forbidden in Movement Cards and movement assets.");
+    if (FORBIDDEN_KEYS.has(key.toLowerCase())) add(path+"."+key,"Gameplay procedural modifier data is forbidden in Movement Cards and movement assets.");
     scanForbidden(child,path+"."+key,add);
   }
 }
