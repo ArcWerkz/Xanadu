@@ -4051,10 +4051,8 @@ function runPresentationGate(kind, outcome = null) {
     presentationGateElement = overlay;
 
     presentationGateKeyHandler = event => {
-        if (event.key === "Tab" || event.key.startsWith("Arrow") || event.key === " " || event.key === "Enter" || event.key === "Escape") {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-        }
+        event.preventDefault();
+        event.stopImmediatePropagation();
     };
     document.addEventListener("keydown", presentationGateKeyHandler, true);
 
