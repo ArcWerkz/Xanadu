@@ -48,3 +48,8 @@ test("import validates and returns an isolated copy",()=>{
  assert.equal(card.name,"Hero Base");assert.equal(copy.name,"Changed");
  assert.throws(()=>normalizeImportedMovementCard({...card,schemaVersion:"0.9.0"}),/Only Movement Card version/);
 });
+
+test("optional source content hashes are validated",()=>{
+ const card=validCard();card.assets[0].sha256="not-a-hash";
+ assert.ok(validateMovementCard(card).some(x=>x.path==="assets[0].sha256"));
+});
