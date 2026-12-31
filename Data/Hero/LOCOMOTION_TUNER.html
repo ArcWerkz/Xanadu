@@ -771,7 +771,7 @@ function renderTracks(){
   const arrow=document.createElement('span');arrow.className='track-disclosure';arrow.textContent=expanded?'▾':'▸';
   const name=document.createElement('strong');name.textContent=impulseNames[impulse];const type=document.createElement('small');type.textContent='IMPULSE';row.append(arrow,name,type);
   row.dataset.action='toggle-impulse';sidebar.append(row);
-  host.append(addLane(tracks.map(t=>({track:{...t,nodes:(t.nodes||[]).filter(n=>n.impulse===impulse),effects:{[impulse]:t.effects?.[impulse]}}})),{impulse}));
+  host.append(addLane(tracks.map(t=>({track:{...t,nodes:(t.nodes||[]).filter(n=>n.impulse===impulse),effects:{[impulse]:t.effects?.[impulse]}}})),{impulse,kind:'impulse'}));
   if(expanded)impulseChildren.forEach(t=>{
    const childRow=document.createElement('div');childRow.className='track-list-row track-child-row';childRow.dataset.trackId=t.id;
    const childName=document.createElement('strong');childName.textContent=t.label;const childType=document.createElement('small');childType.textContent=t.section.toUpperCase();childRow.append(childName,childType);sidebar.append(childRow);
