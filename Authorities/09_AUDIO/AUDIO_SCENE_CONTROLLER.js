@@ -78,14 +78,6 @@ const SCENES = Object.freeze({
     })
 });
 
-const TRANSITION_ROUTES = Object.freeze([
-    ["presentation.front-end.ambience.stopped", {
-        kind: "ambience",
-        operation: "stop",
-        options: {}
-    }]
-]);
-
 const UI_ROUTES = Object.freeze([
     ["presentation.front-end.menu.navigated", { kind: "sfx", cue: "frontEnd.sfx.ui.menu.navigate" }],
     ["presentation.front-end.menu.item.selected", { kind: "sfx", cue: "frontEnd.sfx.ui.menu.select" }],
@@ -121,7 +113,7 @@ function installRoutes() {
             throw new Error("[XANADU] Could not register audio scene route: " + scene.event);
         }
     }
-    for (const [event, route] of [...TRANSITION_ROUTES, ...UI_ROUTES, ...PLAYER_ROUTES, ...WORLD_INTERACTION_ROUTES]) {
+    for (const [event, route] of [...UI_ROUTES, ...PLAYER_ROUTES, ...WORLD_INTERACTION_ROUTES]) {
         if (!registerRoute(event, route)) {
             throw new Error("[XANADU] Could not register audio route: " + event);
         }
@@ -169,6 +161,15 @@ function transitionTo(sceneName) {
     transitionQueue = transitionQueue
         .catch(() => null)
         .then(async () => {
+            // Ignore queued intermediate scenes after a newer context claims focus.
+            if (requestedScene !== sceneName) {
+                return Object.freeze({
+                    handled: true,
+                    success: false,
+                    scene: sceneName,
+                    superseded: true
+                });
+            }
             if (activeScene === sceneName) {
                 return Object.freeze({
                     handled: true,
@@ -178,9 +179,7 @@ function transitionTo(sceneName) {
                 });
             }
 
-            if (sceneName !== "frontEnd") {
-                await dispatch("presentation.front-end.ambience.stopped");
-            }
+            // Audio Authority crossfades the outgoing area bed into this scene.
             const result = await dispatch(scene.event);
             if (result.success) {
                 activeScene = sceneName;
