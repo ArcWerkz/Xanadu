@@ -6716,9 +6716,9 @@ async function runEnemyTurn(payload) {
         if (!current || current.vitals.hp <= 0) continue;
         TURN_AUTHORITY.setActiveActor(current.id);
         await TURN_AUTHORITY.presentActorPrompt(current);
-        if (!TURN_AUTHORITY.consumePressTurnAction("enemy", enemy.id)) continue;
         const mercenaryFreeze = (current.conditions || []).find(condition => condition.type === "mercenary_freeze" && Number(condition.remainingTurns) > 0);
         if (mercenaryFreeze) {
+            if (!TURN_AUTHORITY.consumePressTurnAction("enemy", enemy.id)) continue;
             const remainingTurns = Number(mercenaryFreeze.remainingTurns) - 1;
             BATTLE_AUTHORITY.updateParticipant(current.id, {
                 conditions: remainingTurns > 0
@@ -6730,6 +6730,7 @@ async function runEnemyTurn(payload) {
         }
         const soulEtcherStun = (current.conditions || []).find(condition => condition.type === "soul_etcher_stun" && Number(condition.remainingTurns) > 0);
         if (soulEtcherStun) {
+            if (!TURN_AUTHORITY.consumePressTurnAction("enemy", enemy.id)) continue;
             BATTLE_AUTHORITY.updateParticipant(current.id, {
                 conditions: (current.conditions || []).filter(condition => condition !== soulEtcherStun)
             });
@@ -6738,12 +6739,14 @@ async function runEnemyTurn(payload) {
         }
         const hiddenPotentialStun = (current.conditions || []).find(condition => condition.type === "hidden_potential_stun" && Number(condition.remainingTurns) > 0);
         if (hiddenPotentialStun) {
+            if (!TURN_AUTHORITY.consumePressTurnAction("enemy", enemy.id)) continue;
             const remainingTurns = Number(hiddenPotentialStun.remainingTurns) - 1;
             BATTLE_AUTHORITY.updateParticipant(current.id, { conditions: remainingTurns > 0 ? (current.conditions || []).map(condition => condition === hiddenPotentialStun ? { ...condition, remainingTurns } : condition) : (current.conditions || []).filter(condition => condition !== hiddenPotentialStun) });
             logCombat(current.name + " was stunned by Hidden Potential and lost its action."); continue;
         }
         const roarStagger = (current.conditions || []).find(condition => condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0);
         if (roarStagger) {
+            if (!TURN_AUTHORITY.consumePressTurnAction("enemy", enemy.id)) continue;
             BATTLE_AUTHORITY.updateParticipant(current.id, { conditions: (current.conditions || []).filter(condition => condition !== roarStagger) });
             logCombat(current.name + " lost its action to Hound Roar.");
             continue;
@@ -6751,6 +6754,7 @@ async function runEnemyTurn(payload) {
 
         const subsumed = (current.conditions || []).find(condition => condition.type === "subsume_latched");
         if (subsumed) {
+            if (!TURN_AUTHORITY.consumePressTurnAction("enemy", enemy.id)) continue;
             const damage = applyCombatDamage(current.id, 1, "dog");
             const latest = BATTLE_AUTHORITY.getParticipant(current.id);
             if (latest && latest.vitals.hp > 0) {
@@ -6785,6 +6789,7 @@ async function runEnemyTurn(payload) {
                 actionId: compulsion.type,
                 actionName: compulsion.type
             }, async () => {
+                if (!TURN_AUTHORITY.consumePressTurnAction("enemy", enemy.id)) return false;
                 const ownTargets = getLivingEnemies().filter(participant => participant.id !== current.id);
                 if (ownTargets.length > 0) {
                     const target = ownTargets[0];
@@ -6807,7 +6812,10 @@ async function runEnemyTurn(payload) {
         }
 
         const party = getLivingParty();
-        if (party.length === 0) break;
+        if (party.length === 0) {
+            TURN_AUTHORITY.consumePressTurnAction("enemy", enemy.id);
+            break;
+        }
         const assigned = (current.abilities || []).map(entry =>
             typeof entry === "string" ? entry : entry?.id
         ).filter(Boolean);
@@ -6834,6 +6842,7 @@ async function runEnemyTurn(payload) {
             actionName: skillId || "Attack",
             targetName: target?.name || null
         }, async () => {
+            if (!TURN_AUTHORITY.consumePressTurnAction("enemy", enemy.id)) return false;
             if (!skillId) {
                 const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1, current.id);
                 logCombat(`${current.name} attacked ${target.name}: ${damage.damage} damage.`);
