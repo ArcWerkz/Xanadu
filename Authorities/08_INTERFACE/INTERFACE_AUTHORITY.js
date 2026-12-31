@@ -4415,6 +4415,13 @@ function startCombatTargeting(command) {
     }
 
     endCombatTargeting();
+    const announcingActor = state.activeCombatTurn?.participant?.name || "PLAYER";
+    const announcingSkill = String(policy.actionId || "skill").replace(/_/g, " ").toUpperCase();
+    try {
+        addLog(`${announcingActor} selects ${announcingSkill}.`, "combat");
+    } catch (error) {
+        console.warn("[XANADU] Could not publish combat skill message:", error);
+    }
     state.pendingCombatTargeting = {
         command, policy, candidates: [], index: 0, selectedId: null,
         actorId: state.activeCombatTurn.actorId
@@ -4576,20 +4583,6 @@ function commitCombatTargeting(candidate = null) {
         } else {
             command += ":" + selected.id;
         }
-    }
-
-    const actorName = state.activeCombatTurn?.participant?.name || "PLAYER";
-    const skillName = String(targeting.policy.actionId || "skill").replace(/_/g, " ").toUpperCase();
-    const targetName = selected.participant?.name || selected.id;
-    try {
-        addLog(
-            targeting.policy.mode === "multiple"
-                ? `${actorName} uses ${skillName}.`
-                : `${actorName} uses ${skillName} on ${targetName}.`,
-            "combat"
-        );
-    } catch (error) {
-        console.warn("[XANADU] Could not publish combat action message:", error);
     }
 
     endCombatTargeting();
