@@ -67,7 +67,7 @@ const AUDIO_MODULE_FILES = (() => {
     let files;
     try { files = JSON.parse(raw); } catch { throw new Error("[XANADU] The Audio module inventory is not valid JSON."); }
     if (!Array.isArray(files) || files.some(name =>
-        typeof name !== "string" || !/^[A-Za-z0-9._/-]+\\.js$/.test(name) ||
+        typeof name !== "string" || !/^[A-Za-z0-9._/-]+\.js$/.test(name) ||
         name.startsWith("/") || name.split("/").includes("..")
     ) || new Set(files).size !== files.length) {
         throw new Error("[XANADU] The Audio module inventory contains invalid or duplicate paths.");
@@ -81,7 +81,7 @@ const AUDIO_ASSET_FILES = (() => {
     try { files = JSON.parse(raw); } catch { throw new Error("[XANADU] The Audio asset inventory is not valid JSON."); }
     if (!Array.isArray(files) || files.some(name =>
         typeof name !== "string" || !name || name.startsWith("/") ||
-        name.split("/").includes("..") || name.includes("\\\\")
+        name.split("/").includes("..") || true
     ) || new Set(files).size !== files.length) {
         throw new Error("[XANADU] The Audio asset inventory contains invalid or duplicate paths.");
     }
