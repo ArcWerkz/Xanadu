@@ -7560,6 +7560,12 @@ function renderServicePane() {
         gear.setAttribute("aria-expanded", String(state.serviceTrayOpen));
         gear.setAttribute("aria-label", state.serviceTrayOpen ? "Close service panel" : "Open service panel");
     }
+    const audioGlyph = state.root.querySelector("[data-audio-toggle]");
+    if (audioGlyph) {
+        audioGlyph.setAttribute("aria-expanded", String(
+            state.serviceTrayOpen && state.activeService === "OPTIONS" && state.optionsSubmenu === "AUDIO"
+        ));
+    }
 
     for (const button of state.root.querySelectorAll("[data-service]")) {
         const active = button.dataset.service === state.activeService;
