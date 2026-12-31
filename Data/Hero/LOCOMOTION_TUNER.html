@@ -500,7 +500,7 @@ let params=structuredClone(defaults),mode='idle',cyclePhase=0,turnTarget=0,headi
 const modifierDefinitions=structuredClone(LOCOMOTION_MODIFIER_DEFINITIONS);const previewStacks={walk:[],jog:[]};let activePreviewCycle='walk';const modifierAttachments=[];let attachmentSerial=0;
 const cycleMods={natural:{cadence:1,stride:1,impact:1},brisk:{cadence:1.25,stride:.92,impact:.86},cautious:{cadence:.78,stride:.65,impact:.52},heavy:{cadence:.92,stride:1.12,impact:1.35},urgent:{cadence:1.4,stride:1.18,impact:1.18}};
 const canvas=$('viewport'),gameCanvas=$('game-viewport');
-function makeRenderer(target){const r=new THREE.WebGLRenderer({canvas:target,antialias:true,alpha:false});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.outputColorSpace=THREE.SRGBColorSpace;return r}
+function makeRenderer(target){const r=new THREE.WebGLRenderer({canvas:target,antialias:true,alpha:false});r.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.outputColorSpace=THREE.SRGBColorSpace;return r}
 const renderer=makeRenderer(canvas);
 const trackTiles=[];for(let z=0;z<17;z++)for(let x=1;x<4;x++)trackTiles.push({x,z,terrain:'corridor'});
 const staticTrackMap={format:'XANADU_DUNGEON_MAP_V1',id:'hero-locomotion-static-track',width:5,height:17,tiles:trackTiles,edges:[],voids:[],placements:[],walls:[],transitions:[],deceptions:[],backdrops:[],wallHeight:3,startPosition:{x:2,z:8,direction:0}};
@@ -610,7 +610,7 @@ function animate(now){
   if(timelineStep>=length){if($('timeline-loop').checked)timelineStep%=length;else{timelineStep=length;timelinePlaying=false;$('timeline-play').textContent='Play cycle';$('transport-state').textContent='STOPPED'}}
   $('timeline-step').value=timelineStep.toFixed(2);$('timeline-scrub').value=timelineStep;syncPlayheadVisual();
  }
- evaluateRuntimeCache();
+ if(timelinePlaying)evaluateRuntimeCache();
  const p=effective(),active=mode!=='idle',phase=(timelineStep/length)*Math.PI*2;cyclePhase=phase;
  if(Math.abs(analogX)>.08)turnTarget+=analogX*dt*1.25;
  if(active&&analogY<-.05){const throttle=Math.min(1,Math.abs(analogY));p.cadence*=.65+throttle*.65;p.stride*=.7+throttle*.45}
