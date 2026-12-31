@@ -86,8 +86,18 @@ export const AUDIO_EVENT_CATALOGUE = Object.freeze({
     battle: Object.freeze({
         encounterStarted: EVENT(
             "battle.encounter.started", "battle", "music",
-            "When Battle Authority commits the encounter as active and encounter-start processing begins.",
-            "Encounter lifecycle event; separate from ordinary phase transitions."
+            "When a standard Mob encounter is committed as active.",
+            "Mob encounters currently have no sampled music route, so the scene controller fades exploration music out."
+        ),
+        stalkerEncounterStarted: EVENT(
+            "battle.encounter.stalker.started", "battle", "music",
+            "When a Stalker encounter is committed as active.",
+            "Routes the registered Stalker theme; separate from ordinary phase transitions."
+        ),
+        bossEncounterStarted: EVENT(
+            "battle.encounter.boss.started", "battle", "music",
+            "When a Boss encounter is committed as active.",
+            "Boss encounters currently have no sampled music route, so the scene controller fades exploration music out."
         ),
         ambushPresented: EVENT(
             "battle.encounter.ambush.presented", "battle", "sfx",
