@@ -5269,9 +5269,9 @@ function presentBattlePhaseTransition(snapshot = {}) {
 
     const sequence = state.battleTransitionSequence;
     const labels = {
-        player: "PLAYER PHASE",
-        dog: "COMPANION PHASE",
-        enemy: "ENEMY PHASE",
+        player: "PLAYER TURN",
+        dog: "COMPANION TURN",
+        enemy: "ENEMY TURN",
         round_end: "ROUND END"
     };
     const label = labels[snapshot.phase] || "BATTLE";
