@@ -91,17 +91,20 @@ const AUDIO_ASSET_FILES = (() => {
 let AUDIO_SCENE_CONTROLLER = null;
 let AUDIO_EVENT_ROUTER = null;
 
-async function importPinnedAudioModule(filename) {
-    const path = "Authorities/09_AUDIO/" + filename;
-    const cdnUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" + AUDIO_SOURCE_COMMIT + "/" + path;
-    const rawUrl = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" + AUDIO_SOURCE_COMMIT + "/" + path;
+async function importPinnedAudioModuleSet(filenames) {
+    const cdnBase = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
+        AUDIO_SOURCE_COMMIT + "/Authorities/09_AUDIO/";
+    const rawBase = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" +
+        AUDIO_SOURCE_COMMIT + "/Authorities/09_AUDIO/";
+    const importSet = baseUrl => Promise.all(filenames.map(filename => import(baseUrl + filename)));
     try {
-        return await import(cdnUrl);
+        return await importSet(cdnBase);
     } catch (cdnError) {
-        console.warn("[XANADU] Audio module CDN acquisition failed; retrying the same pinned revision through raw GitHub.", {
-            filename, audioSourceCommit: AUDIO_SOURCE_COMMIT, error: cdnError?.message || String(cdnError)
+        console.warn("[XANADU] Audio module CDN acquisition failed; retrying the complete module set from the same pinned revision through raw GitHub.", {
+            audioSourceCommit: AUDIO_SOURCE_COMMIT,
+            error: cdnError?.message || String(cdnError)
         });
-        return import(rawUrl);
+        return importSet(rawBase);
     }
 }
 
@@ -148,10 +151,10 @@ const AUDIO_SETUP_PROMISE = (async () => {
         !requiredAudioModules.every(filename => AUDIO_MODULE_FILES.includes(filename))) {
         throw new Error("[XANADU] The selected Audio source is missing a valid immutable revision or required module inventory.");
     }
-    const [sceneModule, routerModule, manifestModule] = await Promise.all([
-        importPinnedAudioModule("AUDIO_SCENE_CONTROLLER.js"),
-        importPinnedAudioModule("AUDIO_EVENT_ROUTER.js"),
-        importPinnedAudioModule("AUDIO_MANIFEST.js")
+    const [sceneModule, routerModule, manifestModule] = await importPinnedAudioModuleSet([
+        "AUDIO_SCENE_CONTROLLER.js",
+        "AUDIO_EVENT_ROUTER.js",
+        "AUDIO_MANIFEST.js"
     ]);
     AUDIO_SCENE_CONTROLLER = sceneModule.default || sceneModule.AUDIO_SCENE_CONTROLLER || null;
     AUDIO_EVENT_ROUTER = routerModule.default || routerModule.AUDIO_EVENT_ROUTER || null;
