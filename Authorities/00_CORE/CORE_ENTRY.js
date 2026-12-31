@@ -5894,6 +5894,7 @@ async function continueCompanionTurn() {
                 turn.index += 1;
                 continue;
             }
+            await TURN_AUTHORITY.presentActorPrompt(current);
             resolveAccessoryCompanionTurn(current);
             if (current.id === "hound" && hunterShotCorrection) {
                 await resolveHunterShotCorrectionAtHoundTurn();
@@ -6633,6 +6634,7 @@ async function runEnemyTurn(payload) {
         const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
         if (!current || current.vitals.hp <= 0) continue;
         TURN_AUTHORITY.setActiveActor(current.id);
+        await TURN_AUTHORITY.presentActorPrompt(current);
         if (!TURN_AUTHORITY.consumePressTurnAction("enemy", enemy.id)) continue;
         const mercenaryFreeze = (current.conditions || []).find(condition => condition.type === "mercenary_freeze" && Number(condition.remainingTurns) > 0);
         if (mercenaryFreeze) {
@@ -6740,90 +6742,97 @@ async function runEnemyTurn(payload) {
         }
         const before = new Map(party.map(participant => [participant.id, participant.vitals.hp]));
 
-        if (!skillId) {
-            const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1, current.id);
-            logCombat(`${current.name} attacked ${target.name}: ${damage.damage} damage.`);
-            if (damage.remainingHP <= 0) logCombat(`${target.name} was defeated.`);
-        } else {
-            const result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
-                actorId: current.id, skillId, targetId: target.id
-            });
-            if (result.success) {
-                if (skillId === "pester") {
-                    const dogForm = GAME_STATE_AUTHORITY.getDogState().form;
-                    if (dogForm >= 5) {
-                        dogBonusActions += Number(result.additionalDogActions) || 0;
-                        logCombat(`${current.name} used Pester. Dog gains 2 additional action opportunities next turn.`);
+        await TURN_AUTHORITY.runDeclaredAction(current.id, {
+            actionId: skillId || "attack",
+            actionName: skillId || "Attack",
+            targetName: target?.name || null
+        }, async () => {
+            if (!skillId) {
+                const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1, current.id);
+                logCombat(`${current.name} attacked ${target.name}: ${damage.damage} damage.`);
+                if (damage.remainingHP <= 0) logCombat(`${target.name} was defeated.`);
+            } else {
+                const result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
+                    actorId: current.id, skillId, targetId: target.id
+                });
+                if (result.success) {
+                    if (skillId === "pester") {
+                        const dogForm = GAME_STATE_AUTHORITY.getDogState().form;
+                        if (dogForm >= 5) {
+                            dogBonusActions += Number(result.additionalDogActions) || 0;
+                            logCombat(`${current.name} used Pester. Dog gains 2 additional action opportunities next turn.`);
+                        } else {
+                            logCombat(`${current.name} used Pester, but Dog has not reached Form 5.`);
+                        }
+                    } else if (skillId === "roar") {
+                        logCombat(result.outcome === "success"
+                            ? `${current.name} used Roar. The party is staggered for 1 turn.`
+                            : `${current.name} used Roar, but its 20% chance failed.`);
+                    } else if (skillId === "shield") {
+                        logCombat(`${current.name} activated Shield: 50% damage reduction and 1 HP recovery per round for 2 turns.`);
+                    } else if (skillId === "reflex") {
+                        logCombat(`${current.name} activated Reflex for 2 turns.`);
+                    } else if (skillId === "needle_rain") {
+                        logCombat(`${current.name} used Needle Rain: ${result.successfulHits} projectile hits.`);
+                        recordSkillDefeats(result.targets);
+                    } else if (skillId === "snipe") {
+                        logCombat(`${current.name} used Snipe on ${target.name}: ${result.targets?.[0]?.damage || 0} damage.`);
+                        recordSkillDefeats(result.targets);
+                    } else if (skillId === "split") {
+                        const splitClone = BATTLE_AUTHORITY.getParticipant(result.cloneId);
+                        if (splitClone) {
+                            BATTLE_AUTHORITY.updateParticipant(result.cloneId, {
+                                metadata: {
+                                    ...splitClone.metadata,
+                                    splitCreatedRound: TURN_AUTHORITY.getState().round
+                                }
+                            });
+                        }
+                        logCombat(`${current.name} used Split and created ${result.cloneName} (${result.cloneHP}/${result.cloneMaxHP} HP, ${result.cloneDamage} damage) for 2 turns.`);
+                    } else if (skillId === "devour") {
+                        if (result.outcome === "success") {
+                            recordConsumedEnemy(target, current.name);
+                            logCombat(`${current.name} used Devour and consumed ${target.name}.`);
+                        } else {
+                            logCombat(`${current.name} attempted Devour on ${target.name}, but the target was not weakened enough.`);
+                        }
                     } else {
-                        logCombat(`${current.name} used Pester, but Dog has not reached Form 5.`);
-                    }
-                } else if (skillId === "roar") {
-                    logCombat(result.outcome === "success"
-                        ? `${current.name} used Roar. The party is staggered for 1 turn.`
-                        : `${current.name} used Roar, but its 20% chance failed.`);
-                } else if (skillId === "shield") {
-                    logCombat(`${current.name} activated Shield: 50% damage reduction and 1 HP recovery per round for 2 turns.`);
-                } else if (skillId === "reflex") {
-                    logCombat(`${current.name} activated Reflex for 2 turns.`);
-                } else if (skillId === "needle_rain") {
-                    logCombat(`${current.name} used Needle Rain: ${result.successfulHits} projectile hits.`);
-                    recordSkillDefeats(result.targets);
-                } else if (skillId === "snipe") {
-                    logCombat(`${current.name} used Snipe on ${target.name}: ${result.targets?.[0]?.damage || 0} damage.`);
-                    recordSkillDefeats(result.targets);
-                } else if (skillId === "split") {
-                    const splitClone = BATTLE_AUTHORITY.getParticipant(result.cloneId);
-                    if (splitClone) {
-                        BATTLE_AUTHORITY.updateParticipant(result.cloneId, {
-                            metadata: {
-                                ...splitClone.metadata,
-                                splitCreatedRound: TURN_AUTHORITY.getState().round
-                            }
-                        });
-                    }
-                    logCombat(`${current.name} used Split and created ${result.cloneName} (${result.cloneHP}/${result.cloneMaxHP} HP, ${result.cloneDamage} damage) for 2 turns.`);
-                } else if (skillId === "devour") {
-                    if (result.outcome === "success") {
-                        recordConsumedEnemy(target, current.name);
-                        logCombat(`${current.name} used Devour and consumed ${target.name}.`);
-                    } else {
-                        logCombat(`${current.name} attempted Devour on ${target.name}, but the target was not weakened enough.`);
+                        recordSkillDefeats(result.targets);
+                        const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
+                        logCombat(`${current.name} used ${skillId}: ${damage} damage.`);
                     }
                 } else {
-                    recordSkillDefeats(result.targets);
-                    const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
-                    logCombat(`${current.name} used ${skillId}: ${damage} damage.`);
+                    const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1, current.id);
+                    logCombat(`${current.name} used a basic attack: ${damage.damage} damage (${skillId} unavailable).`);
                 }
-            } else {
-                const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1, current.id);
-                logCombat(`${current.name} used a basic attack: ${damage.damage} damage (${skillId} unavailable).`);
             }
-        }
-
-        for (const [partyId, previousHP] of before) {
-            const partyMember = BATTLE_AUTHORITY.getParticipant(partyId);
-            if (!partyMember || partyMember.vitals.hp >= previousHP) continue;
-            if (partyMember.metadata?.profileId === "granny") {
-                for (const hostile of getLivingEnemies()) {
-                    const retaliation = applyCombatDamage(hostile.id, 2, partyMember.id);
-                    if (retaliation.damage > 0) {
-                        logCombat(`Granny retaliated against ${hostile.name}: ${retaliation.damage} damage.`);
+    
+            for (const [partyId, previousHP] of before) {
+                const partyMember = BATTLE_AUTHORITY.getParticipant(partyId);
+                if (!partyMember || partyMember.vitals.hp >= previousHP) continue;
+                if (partyMember.metadata?.profileId === "granny") {
+                    for (const hostile of getLivingEnemies()) {
+                        const retaliation = applyCombatDamage(hostile.id, 2, partyMember.id);
+                        if (retaliation.damage > 0) {
+                            logCombat(`Granny retaliated against ${hostile.name}: ${retaliation.damage} damage.`);
+                        }
+                    }
+                }
+                if (
+                    partyMember.metadata?.profileId === "cursed_mirror" &&
+                    previousHP > 0 &&
+                    partyMember.vitals.hp <= 0
+                ) {
+                    const attacker = BATTLE_AUTHORITY.getParticipant(current.id);
+                    if (attacker && attacker.vitals.hp > 0) {
+                        const shatter = applyCombatDamage(current.id, attacker.vitals.hp * 0.5, partyMember.id);
+                        logCombat(`Cursed Mirror shattered: ${shatter.damage} damage to ${current.name}.`);
                     }
                 }
             }
-            if (
-                partyMember.metadata?.profileId === "cursed_mirror" &&
-                previousHP > 0 &&
-                partyMember.vitals.hp <= 0
-            ) {
-                const attacker = BATTLE_AUTHORITY.getParticipant(current.id);
-                if (attacker && attacker.vitals.hp > 0) {
-                    const shatter = applyCombatDamage(current.id, attacker.vitals.hp * 0.5, partyMember.id);
-                    logCombat(`Cursed Mirror shattered: ${shatter.damage} damage to ${current.name}.`);
-                }
-            }
-        }
-
+    
+    
+        });
         flushPendingEnemyRewards();
         if (finishBattleIfResolved()) return;
         } catch (error) {
@@ -7365,6 +7374,10 @@ function handleTurnPhaseChange(phase) {
     // combat phase transitions. The first combat phase also opens directly.
     if (!previousKey || battle.metadata?.encounterType === "talk") {
         handleTurnPhaseEntry(phase);
+        if (BATTLE_AUTHORITY.getState().phase === "active" &&
+            TURN_AUTHORITY.getState().stage === "turn_prompt") {
+            TURN_AUTHORITY.setActionStage("action_selection");
+        }
         return;
     }
 
@@ -7379,6 +7392,9 @@ function handleTurnPhaseChange(phase) {
             return;
         }
         handleTurnPhaseEntry(phase);
+        if (TURN_AUTHORITY.getState().stage === "turn_prompt") {
+            TURN_AUTHORITY.setActionStage("action_selection");
+        }
         TURN_AUTHORITY.releasePhaseEntry(gateToken);
     }).catch(error => {
         console.error("[XANADU] Battle phase transition presentation failed.", error);
@@ -7387,6 +7403,9 @@ function handleTurnPhaseChange(phase) {
             BATTLE_AUTHORITY.getState().phase === "active" &&
             getBattlePhasePresentationKey(current) === key) {
             handleTurnPhaseEntry(phase);
+            if (TURN_AUTHORITY.getState().stage === "turn_prompt") {
+                TURN_AUTHORITY.setActionStage("action_selection");
+            }
             TURN_AUTHORITY.releasePhaseEntry(gateToken);
         } else {
             TURN_AUTHORITY.cancelPhaseEntry(gateToken);
@@ -7478,7 +7497,9 @@ const TURN_AUTHORITY =
         onDogTurn: runDogTurn,
         onEnemyTurn: runEnemyTurn,
         onRoundEnd: resolveRoundEffects,
-        onPhaseChange: handleTurnPhaseChange
+        onPhaseChange: handleTurnPhaseChange,
+        onActorPrompt: payload => INTERFACE_AUTHORITY.presentCombatTurnPrompt(payload),
+        onActionDeclaration: payload => INTERFACE_AUTHORITY.presentCombatActionDeclaration(payload)
     });
 
 
