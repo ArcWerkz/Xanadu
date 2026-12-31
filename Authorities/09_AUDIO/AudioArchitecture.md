@@ -82,6 +82,22 @@ Player-specific sounds belong in Player even when triggered during Battle or Map
 
 Keep cue identifiers stable and area-scoped in the manifest. Shared sounds should be referenced deliberately rather than duplicated across folders.
 
+## Area audio focus and transitions
+
+Only one area ambience bed owns the ambience slot at a time. The active context order is:
+
+1. FrontEnd while the front-end interface is active.
+2. Map when exploration takes focus.
+3. Battle (Mob, Stalker or Boss) while an encounter takes focus.
+4. Victory or Death Results while the corresponding terminal presentation takes focus.
+5. Returning from Battle or a result presentation restores Map focus.
+
+An area transition is a true crossfade: the incoming loop begins at zero gain while the outgoing loop fades down on the same AudioContext clock. The default area profile uses a 1.1-second fade-in and fade-out. Do not issue a stop event before starting the incoming area cue; that would turn a crossfade into a fade-out followed by a fade-in.
+
+Preparing or rebinding a Battle Map is not an exploration context transition. It must not request Map ambience. The Battle scene claims audio focus when the encounter begins. Likewise, loading the initial world behind the front-end must not displace FrontEnd ambience.
+
+The scene controller serializes context changes and discards queued intermediate scenes when a newer context has already claimed focus. The gameplay context that is actually presented owns the active area bed; map preparation and rendering do not independently claim audio focus.
+
 ## Playback behavior conventions
 
 ### Music
