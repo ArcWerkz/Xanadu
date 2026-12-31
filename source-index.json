@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-31T18:01:37.711Z",
+  "generatedAt": "2026-12-31T18:17:14.595Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -99,9 +99,9 @@
       "audioAssetFiles": []
     },
     "Feature/audio-system": {
-      "commit": "31fd22b574ea83765067c0e1bcc35b04c817de74",
+      "commit": "a2c87b764e21d17713ee8e179f6ba5f039b88db7",
       "mapSourceRef": "Feature/audio-system",
-      "mapSourceCommit": "31fd22b574ea83765067c0e1bcc35b04c817de74",
+      "mapSourceCommit": "a2c87b764e21d17713ee8e179f6ba5f039b88db7",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "prison-tester1-map.xmap"
@@ -126,7 +126,7 @@
         "test-002.bmp"
       ],
       "audioSourceRef": "Feature/audio-system",
-      "audioSourceCommit": "31fd22b574ea83765067c0e1bcc35b04c817de74",
+      "audioSourceCommit": "a2c87b764e21d17713ee8e179f6ba5f039b88db7",
       "audioSourceAvailable": true,
       "audioModuleFiles": [
         "AUDIO_AUTHORITY.js",
@@ -141,12 +141,12 @@
         "Battle/Victory/fate of the novice.wav",
         "Death/Music/bitter winds.wav",
         "Death/Music/path to obscurity.wav",
-        "FrontEnd/Music/plight of the nomad.wav",
+        "FrontEnd/Ambience/plight of the nomad.wav",
         "Map/Music/the lurking beast.wav"
       ]
     },
     "Performance/garbage-collection": {
-      "commit": "f9237bf6392cb0ad4cd20f31d5b0ce48e75f8420",
+      "commit": "4656a21d1ac61c4f7a718b56a614c02cafaf9806",
       "mapSourceRef": "Designer/map-suite",
       "mapSourceCommit": "c9e1a0c916371bdd0d255a861f1a7787396320bd",
       "mapSourceAvailable": true,
@@ -156,7 +156,7 @@
       ],
       "legacyBmpMaps": [],
       "audioSourceRef": "Feature/audio-system",
-      "audioSourceCommit": "31fd22b574ea83765067c0e1bcc35b04c817de74",
+      "audioSourceCommit": "a2c87b764e21d17713ee8e179f6ba5f039b88db7",
       "audioSourceAvailable": true,
       "audioModuleFiles": [
         "AUDIO_AUTHORITY.js",
@@ -171,7 +171,7 @@
         "Battle/Victory/fate of the novice.wav",
         "Death/Music/bitter winds.wav",
         "Death/Music/path to obscurity.wav",
-        "FrontEnd/Music/plight of the nomad.wav",
+        "FrontEnd/Ambience/plight of the nomad.wav",
         "Map/Music/the lurking beast.wav"
       ]
     },
