@@ -8892,6 +8892,16 @@ function connectBattleSystems(runtime) {
 
     let loggedEncounterId = null;
     battle.subscribe(snapshot => {
+        // Battle notifications may be nested: an earlier subscriber can finish
+        // this encounter before this callback receives its older snapshot.
+        // Ignore stale phase/encounter events rather than mutating a finished battle.
+        const currentBattle = battle.getState();
+        if (!snapshot || !currentBattle ||
+            snapshot.phase !== currentBattle.phase ||
+            snapshot.encounterId !== currentBattle.encounterId) {
+            return;
+        }
+
         if (snapshot?.phase === "initializing" && snapshot.encounterId) {
             if (!encounterPersistenceSnapshot || encounterPersistenceSnapshot.encounterId !== snapshot.encounterId) {
                 encounterPersistenceSnapshot = {
