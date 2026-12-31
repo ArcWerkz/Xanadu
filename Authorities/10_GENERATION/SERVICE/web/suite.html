@@ -1708,7 +1708,7 @@ function initToolboxDock(){
   addPanelControls(panel);panel.classList.add('workspace-primary');
   const mobile=compact();panel.dataset.gridSpan=String(primarySpans[i]||1);
   panel.style.gridColumn=mobile?(i===primary.length-1?'1 / -1':'span 1'):'span '+panel.dataset.gridSpan;
-  panel.style.gridRow=mobile?'auto':'1 / span '+gridRows;
+  panel.dataset.gridRowSpan=String(gridRows);panel.dataset.gridRowStart='1';panel.style.gridRow=mobile?'auto':'1 / span '+gridRows;
   panel.style.setProperty('--workspace-order',String(i));
   if(mobile)return;
   const handles=['north','east','south','west'];
@@ -1717,23 +1717,32 @@ function initToolboxDock(){
    grip.addEventListener('pointerdown',event=>{
     if(event.button!==0||panel.classList.contains('workspace-locked'))return;
     event.preventDefault();event.stopPropagation();
-    const horizontal=side==='east'||side==='west',boundary=horizontal?primarySpans.slice(0,i+1).reduce((a,b)=>a+b,0):side==='south'?gridRows:0;
-    const verticalBoundary=side==='south'?gridRows:side==='north'?0:null;
+    const horizontal=side==='east'||side==='west';
+    const boundary=horizontal?(side==='east'?primarySpans.slice(0,i+1).reduce((a,b)=>a+b,0):primarySpans.slice(0,i).reduce((a,b)=>a+b,0)):null;
     if(horizontal&&(boundary<=0||boundary>=gridColumns()))return;
-    if(!horizontal&&(verticalBoundary===null))return;
     const start=horizontal?event.clientX:event.clientY;
     const rect=root.getBoundingClientRect(),track=(horizontal?rect.width:rect.height)/(horizontal?gridColumns():gridRows);
-    const weights=horizontal?columnWeights:rowWeights,first=horizontal?(side==='east'?boundary-1:boundary-1):(side==='south'?gridRows-1:0),second=horizontal?(side==='east'?boundary:boundary):(side==='south'?gridRows-1:0);
+    const weights=horizontal?columnWeights:rowWeights;
+    const first=horizontal?boundary-1:(side==='south'?Math.min(gridRows-2,Number(panel.dataset.gridRowStart)+Number(panel.dataset.gridRowSpan)-1):Math.max(0,Number(panel.dataset.gridRowStart)-1));
+    const second=horizontal?boundary:(side==='south'?first+1:first);
     const original=weights.slice(),initial=original[first],initialSecond=original[second];
+    const originalSpan=Number(panel.dataset.gridRowSpan)||gridRows,originalStart=Number(panel.dataset.gridRowStart)||1;
     root.classList.add('grid-resizing');if(!horizontal)root.classList.add('rows');
     grip.setPointerCapture(event.pointerId);
     const move=e=>{
      const delta=((horizontal?e.clientX:e.clientY)-start)/Math.max(1,track);
-     let shift=(side==='west'||side==='north')?-delta:delta;
-     const min=.35,max=horizontal&&i===primary.length-2?Math.min(initialSecond*.22,initialSecond-.35):initialSecond-.35;
-     shift=Math.max(-initial+.35,Math.min(max,shift));
-     weights[first]=initial+shift;weights[second]=initialSecond-shift;
-     applyWeights();
+     if(!horizontal){
+      const shift=side==='south'?delta:-delta;
+      const nextSpan=Math.max(2,Math.min(gridRows,originalSpan+Math.round(shift)));
+      const nextStart=side==='north'?Math.max(1,Math.min(gridRows-nextSpan+1,originalStart+Math.round(delta))):originalStart;
+      panel.dataset.gridRowSpan=String(nextSpan);panel.dataset.gridRowStart=String(nextStart);
+      panel.style.gridRow=nextStart+' / span '+nextSpan;
+     }else{
+      let shift=(side==='west')?-delta:delta;
+      const max= i===primary.length-2&&side==='east'?Math.min(initialSecond*.22,initialSecond-.35):initialSecond-.35;
+      shift=Math.max(-initial+.35,Math.min(max,shift));
+      weights[first]=initial+shift;weights[second]=initialSecond-shift;applyWeights();
+     }
      panel.dispatchEvent(new CustomEvent('workspace-grid-resize',{bubbles:true,detail:{side,delta}}));
     };
     const finish=()=>{grip.removeEventListener('pointermove',move);grip.removeEventListener('pointerup',finish);grip.removeEventListener('pointercancel',finish);root.classList.remove('grid-resizing','rows')};
