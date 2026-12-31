@@ -63,7 +63,25 @@ export const AUDIO_MANIFEST = Object.freeze({
     }),
     map: Object.freeze({
         music: Object.freeze({}),
-        sfx: Object.freeze({}),
+        sfx: Object.freeze({
+            interactions: Object.freeze({
+                door: Object.freeze({
+                    open: Object.freeze({}),
+                    unlock: Object.freeze({}),
+                    damage: Object.freeze({})
+                }),
+                chest: Object.freeze({
+                    open: Object.freeze({}),
+                    break: Object.freeze({})
+                }),
+                structure: Object.freeze({
+                    falseWallBreak: Object.freeze({})
+                }),
+                candle: Object.freeze({
+                    extinguish: Object.freeze({})
+                })
+            })
+        }),
         ambience: Object.freeze({
             theLurkingBeast: ambienceCue("./Assets/Audio/Map/Ambience/the%20lurking%20beast.wav")
         })
