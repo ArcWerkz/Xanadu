@@ -10,7 +10,7 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_COMBAT";
-const AUTHORITY_VERSION = "1.2.1";
+const AUTHORITY_VERSION = "1.2.2";
 
 function createPlayerCombatAuthority(dependencies = {}) {
     const state = {
