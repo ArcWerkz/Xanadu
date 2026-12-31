@@ -96,13 +96,13 @@
 </style>
 </head>
 <body>
-<header><div><strong>XANADU / HERO LOCOMOTION</strong><div class="muted" style="font-size:10px;margin-top:2px">Camera & locomotion authoring · camera-first workspace</div></div><span>DATA / HERO</span></header>
+<header><div class="brand"><strong>XANADU / HERO LOCOMOTION</strong><span>DATA / HERO · AUTHORING</span></div><nav class="app-toolbar"><button id="save-character" class="primary">Save character</button><button id="load-data">Load data</button><button id="save-modifiers">Export modifiers</button><button id="export-cache">Export cache</button><input id="file-input" type="file" accept=".json,application/json" hidden></nav></header>
 <main>
 <section class="panel preview-panel">
  <div class="preview-head"><strong>Composition / Camera Viewer</strong><small id="mode-label">CAMERA READY · DISCONNECTED</small></div>
  <div class="preview-panes">
-  <div class="preview-pane" id="dummy-pane"><div class="preview-pane-head"><span>DUMMY GIMBAL · OPTIONAL</span><label><input id="dummy-enabled" type="checkbox" checked> Enabled</label></div><canvas id="viewport" aria-label="Procedural humanoid dummy preview"></canvas></div>
-  <div class="preview-pane" id="game-pane"><div class="preview-pane-head"><span>CAMERA VIEW · PRIMARY</span><label><input id="game-enabled" type="checkbox" checked> Enabled</label></div><canvas id="game-viewport" aria-label="In-game first-person camera preview"></canvas></div>
+  <div class="preview-pane" id="dummy-pane"><div class="preview-pane-head"><span>DUMMY GIMBAL · OPTIONAL</span><div class="mini-tools"><button id="pose-reset">Reset pose</button><button id="pose-pause">Pause pose</button><label><input id="dummy-enabled" type="checkbox" checked> On</label></div></div><canvas id="viewport" aria-label="Procedural humanoid dummy preview"></canvas></div>
+  <div class="preview-pane" id="game-pane"><div class="preview-pane-head"><span>CAMERA VIEW · PRIMARY</span><div class="mini-tools"><button id="camera-reset">Reset</button><label><input id="game-enabled" type="checkbox" checked> On</label></div></div><canvas id="game-viewport" aria-label="In-game first-person camera preview"></canvas></div>
  </div>
  <div class="readout"><span>STATE <b id="state-read">IDLE</b></span><span>CADENCE <b id="cadence-read">0.0 Hz</b></span><span>GAIT <b id="phase-read">0°</b></span><span>HEADING <b id="heading-read">0°</b></span><span>CAMERA PITCH <b id="pitch-read">0°</b></span><span>CAMERA ROLL <b id="roll-read">0°</b></span></div>
  <div class="status" id="status" role="status">Ready. Select Walk or Jog to begin a cycle. Camera is initialized independently. Connect the dummy only when you want it to drive camera orientation.</div>
@@ -111,7 +111,7 @@
  <section class="group" id="camera-controls">
   <div class="section-head"><strong>Camera controls</strong><span class="tag" id="camera-link-state">INDEPENDENT</span></div>
   <div class="group-body">
-   <div class="button-row"><button id="camera-connect">Connect dummy</button><button id="camera-reset">Reset camera</button></div>
+   <div class="button-row"><button id="camera-connect">Connect dummy</button></div>
    <div class="hint">The camera is the primary object. When disconnected, these controls remain authoritative. Connecting the dummy temporarily delegates camera orientation to the gimbal.</div>
    <div class="field"><label>Pitch</label><input id="camera-pitch" type="range" min="-89" max="89" step="1" value="0"><output>0°</output></div>
    <div class="field"><label>Yaw</label><input id="camera-yaw" type="range" min="-180" max="180" step="1" value="0"><output>0°</output></div>
@@ -125,7 +125,7 @@
  <section class="group">
   <div class="section-head"><strong>Playback transport</strong><span class="tag" id="transport-state">STOPPED</span></div>
   <div class="group-body">
-   <div class="button-row"><button id="walk-btn">Walk</button><button id="jog-btn">Jog</button><button id="stop-btn" class="primary">Stop</button></div><div class="button-row"><button data-save-mode="walk">Save walk impulse</button><button data-save-mode="jog">Save jog impulse</button></div>
+   <div class="button-row"><button id="walk-btn">Walk</button><button id="jog-btn">Jog</button><button id="stop-btn" class="primary">Stop</button></div>
    <div class="two"><label class="hint">Walk cycle<select id="walk-cycle"><option value="natural">Natural walk</option><option value="brisk">Brisk walk</option><option value="cautious">Cautious / quiet</option></select></label><label class="hint">Jog cycle<select id="jog-cycle"><option value="natural">Natural jog</option><option value="heavy">Heavy jog</option><option value="urgent">Urgent run-up</option></select></label></div>
    <label class="hint">Motion blend<select id="blend"><option value="balanced">Balanced</option><option value="loose">Loose / unrestrained</option><option value="controlled">Controlled / damped</option></select></label>
   </div>
@@ -133,14 +133,11 @@
  <section class="group" id="modifier-authoring">
   <div class="section-head"><strong>Locomotion modifiers</strong><span class="tag">DRAG TO PREVIEW</span></div>
   <div class="group-body">
-   <div class="hint">Modifiers are reusable movement profiles. Drop one onto a cycle to preview it; preview activation never binds a game event.</div>
+   <div class="hint">Drag a procedural effect onto an impulse or anatomy track. It only evaluates while its attached track and time span are active. Attachments are tuner-only and never exported.</div>
    <div class="modifier-library" id="modifier-library">
     <button class="modifier-card" draggable="true" data-modifier="wounded">Wounded<small>Reduced cadence · altered stride</small></button><button class="modifier-card" draggable="true" data-modifier="pressured">Pressured<small>Urgency · increased cadence</small></button><button class="modifier-card" draggable="true" data-modifier="exhausted">Exhausted<small>Reduced energy and pace</small></button><button class="modifier-card" draggable="true" data-modifier="injured_leg">Injured leg<small>Asymmetric gait influence</small></button>
    </div>
-   <div class="subhead">Preview target</div><div class="two"><div class="cycle-drop active" id="walk-drop" data-cycle="walk"><strong>Walk cycle</strong><small>Drop modifiers here</small></div><div class="cycle-drop" id="jog-drop" data-cycle="jog"><strong>Jog cycle</strong><small>Drop modifiers here</small></div></div>
-   <div class="subhead">Active preview stack · <span id="modifier-cycle-label">WALK</span></div><div class="modifier-stack" id="modifier-stack"><div class="modifier-empty">Drop a modifier onto Walk or Jog to preview its effect.</div></div>
-   <div class="button-row"><button id="clear-modifiers">Clear preview stack</button><button id="save-modifiers" class="primary">Export modifier definitions</button></div>
-   <div class="hint">Influence blends each modifier against the original cycle. Preview activation is temporary; game events can activate these same definitions at runtime.</div>
+   <div class="subhead">Attached preview effects</div><div class="modifier-stack" id="modifier-stack"><div class="modifier-empty">No effects attached. Drop a library item on a timeline track.</div></div>
   </div>
  </section>
  <section class="group">
@@ -214,8 +211,7 @@
  <section class="group">
   <div class="section-head"><strong>Movement data</strong><span class="tag">JSON IMPULSES</span></div>
   <div class="group-body">
-   <div class="save-row"><button id="save-character" class="primary">Save character movedata</button><button id="load-data">Load .json</button><input id="file-input" type="file" accept=".json,application/json"></div>
-   <div class="hint">Each Save impulse exports the selected section as its own reusable JSON movement impulse. Character movedata packages all sections, cycle selections, and state modifiers together.</div>
+   <div class="hint">Character and impulse data are saved from the common header and the relevant impulse track.</div>
   </div>
  </section>
 
@@ -245,7 +241,7 @@
    <span class="hint">Click an effect lane to place a glyph. One glyph starts the effect; two define start and stop.</span>
   </div>
   <div class="timeline-ruler" id="timeline-ruler"><span></span><div class="ruler-track" id="ruler-track"></div><span></span></div>
-  <div class="timeline-toolbar">
+  <div class="profile-strip">
    <label>Profile A <select id="profile-from"><option value="walk">Walk</option><option value="jog">Jog</option><option value="turn-left">Turn left</option><option value="turn-right">Turn right</option><option value="turn-back">Turn back</option><option value="idle">Idle</option></select></label>
    <label>Profile B <select id="profile-to"><option value="walk">Walk</option><option value="jog" selected>Jog</option><option value="turn-left">Turn left</option><option value="turn-right">Turn right</option><option value="turn-back">Turn back</option><option value="idle">Idle</option></select></label>
    <label>Fade start <input id="profile-start-step" type="number" min="0" max="16" step=".1" value="0"> step</label>
@@ -256,7 +252,7 @@
    <button id="confirm-profile">Confirm blend profile</button>
   </div>
   <div class="timeline-workspace"><aside class="channel-sidebar" id="channel-sidebar" aria-label="Impulse channels"></aside><div class="timeline-tracks" id="timeline-tracks"></div></div>
-  <div class="timeline-actions"><button id="undo-cache">Undo cache revision</button><button id="rebuild-cache">Rebuild active cache</button><button id="export-cache">Export runtime cache</button><span class="hint">Confirmed edits create immutable runtime cache instances. Undo removes the newest instance and restores its predecessor.</span></div>
+  <div class="timeline-actions"><button id="undo-cache">Undo revision</button><button id="rebuild-cache">Rebuild cache</button><span class="hint">Confirmed edits create immutable runtime cache instances. Undo removes the newest instance and restores its predecessor.</span></div>
  </section>
 </main>
 <script type="module">
