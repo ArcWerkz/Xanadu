@@ -13,7 +13,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.29";
+const AUTHORITY_VERSION = "1.27.30";
 
 const xmapPreviewTasks = new Map();
 
@@ -4016,6 +4016,11 @@ function connectBattle(context) {
             ? playerParticipant.metadata.soulEtcherAbsorbResult : null;
         state.combatParticipants = snapshot?.phase === "active"
             ? participants.map(participant => ({ ...participant })) : [];
+        if (snapshot?.phase !== "active") {
+            // Battle snapshots retain historical participants after ending;
+            // the live command selection must not retain its last Companion.
+            state.activeCombatTurn = null;
+        }
         if (!state.combatParticipants.some(participant => participant.id === state.combatDataTargetId && participant.side === "enemy" && Number(participant.vitals?.hp) > 0)) state.combatDataTargetId = null;
         if (state.pendingCombatTargeting) {
             if (snapshot?.phase !== "active") endCombatTargeting();
