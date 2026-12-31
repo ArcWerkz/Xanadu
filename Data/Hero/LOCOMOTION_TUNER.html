@@ -32,7 +32,13 @@
 .node-chip button{padding:1px 4px;font-size:9px;color:#dcae83}
 .node-chip.confirmed{border-color:#82704d}
 .node-chip.staged{border-style:dashed;color:#b99b69}
-.timeline-ruler{display:flex;justify-content:space-between;padding:5px 10px;color:var(--muted);font:9px ui-monospace,monospace;border-bottom:1px solid var(--line)}
+.timeline-ruler{display:flex;justify-content:space-between;gap:8px;overflow:hidden;padding:5px 10px;color:var(--muted);font:9px ui-monospace,monospace;border-bottom:1px solid var(--line)}
+.timeline-toolbar input[type=range]{width:90px;accent-color:var(--gold)}
+.timeline-toolbar input[type=checkbox]{accent-color:var(--gold)}
+.timeline-toolbar select{max-width:130px}
+#timeline-step{width:70px}
+#cycle-length{width:52px}
+#profile-start-step,#profile-fade-steps{width:58px}
 .timeline-actions{display:flex;gap:6px;flex-wrap:wrap;padding:8px;border-top:1px solid var(--line)}
 .timeline-actions button{font-size:10px}
 .cache-state{margin-left:auto;color:var(--gold);font:10px ui-monospace,monospace}
@@ -131,14 +137,26 @@
  <section class="group timeline-editor" id="timeline-editor">
   <div class="section-head"><strong>Movement timeline · After Effects layout</strong><span class="tag">TRACKS / IMPULSES / KEY NODES</span><span class="cache-state" id="cache-state">CACHE 0</span></div>
   <div class="timeline-toolbar">
-   <label>Playhead <input id="timeline-time" type="number" min="0" max="10" step=".05" value="0.00"> s</label><input id="timeline-scrub" aria-label="Timeline playhead" type="range" min="0" max="10" step=".01" value="0"><button id="timeline-play">Play timeline</button>
+   <label>Cycle length <input id="cycle-length" type="number" min="1" max="16" step="1" value="2"> steps</label>
+   <label>Playhead <input id="timeline-step" type="number" min="0" max="2" step=".05" value="0.00"> step</label><input id="timeline-scrub" aria-label="Timeline playhead in steps" type="range" min="0" max="2" step=".01" value="0"><button id="timeline-play">Play cycle</button><label><input id="timeline-loop" type="checkbox" checked> Loop</label>
    <label>Track <select id="node-track"></select></label>
    <label>Impulse <select id="node-impulse"><option value="walk">Walk</option><option value="jog">Jog</option><option value="turn-left">Turn left</option><option value="turn-right">Turn right</option><option value="turn-back">Turn back</option><option value="idle">Idle</option></select></label>
    <label>Node value <input id="node-value" type="number" step=".01" value="1"></label>
+   <label>Interpolation <select id="node-interpolation"><option value="bezier">Bezier / Smooth</option><option value="linear">Linear</option><option value="ease-in">Ease in</option><option value="ease-out">Ease out</option><option value="hold">Hold</option></select></label>
    <button id="stage-node">Place node</button>
    <button id="confirm-node" class="primary" disabled>Confirm placement</button>
   </div>
-  <div class="timeline-ruler"><span>00:00</span><span>01:00</span><span>02:00</span><span>03:00</span><span>04:00</span><span>05:00</span><span>10:00</span></div>
+  <div class="timeline-ruler" id="timeline-ruler"><span>STEP 0</span><span>STEP 1</span><span>STEP 2</span></div>
+  <div class="timeline-toolbar">
+   <label>Profile A <select id="profile-from"><option value="walk">Walk</option><option value="jog">Jog</option><option value="turn-left">Turn left</option><option value="turn-right">Turn right</option><option value="turn-back">Turn back</option><option value="idle">Idle</option></select></label>
+   <label>Profile B <select id="profile-to"><option value="walk">Walk</option><option value="jog" selected>Jog</option><option value="turn-left">Turn left</option><option value="turn-right">Turn right</option><option value="turn-back">Turn back</option><option value="idle">Idle</option></select></label>
+   <label>Fade start <input id="profile-start-step" type="number" min="0" max="16" step=".1" value="0"> step</label>
+   <label>Fade length <input id="profile-fade-steps" type="number" min=".1" max="16" step=".1" value="2"> steps</label>
+   <label>Curve <select id="profile-curve"><option value="bezier">Bezier / Smooth</option><option value="linear">Linear</option><option value="ease-in">Ease in</option><option value="ease-out">Ease out</option></select></label>
+   <label><input id="profile-auto" type="checkbox" checked> Timeline crossfade</label>
+   <label>Manual blend <input id="profile-mix" type="range" min="0" max="1" step=".01" value="0"></label><strong id="profile-mix-read">0%</strong>
+   <button id="confirm-profile">Confirm blend profile</button>
+  </div>
   <div class="timeline-tracks" id="timeline-tracks"></div>
   <div class="timeline-actions"><button id="undo-cache">Undo cache revision</button><button id="rebuild-cache">Rebuild active cache</button><button id="export-cache">Export runtime cache</button><span class="hint">Confirmed edits create immutable runtime cache instances. Undo removes the newest instance and restores its predecessor.</span></div>
  </section>
@@ -152,7 +170,8 @@
 </aside>
 </main>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
+import { createWorldInstance } from '../../Authorities/01_WORLD/WORLD_INSTANCE.js';
 const $=id=>document.getElementById(id);
 const defaults={gait:{cadence:1.65,stride:.72,alternation:1,armSwing:.68},impact:{force:.65,compression:.58,recoil:.72,damping:.48},sway:{hip:.34,shoulder:.24,twist:.28,headPitch:.22},stabilize:{pitch:.78,roll:.82,damping:.24,lag:.3},turn:{pelvisLead:.28,torsoFollow:.48,headTrail:.48,settle:.28},idle:{breath:.16,balance:.12}};
 let params=structuredClone(defaults),mode='idle',cyclePhase=0,turnTarget=0,heading=0,turnVelocity=0,elapsed=0,last=performance.now(),analogX=0,analogY=0;
@@ -160,10 +179,14 @@ const stateMods={normal:{cadence:1,stride:1,impact:1,sway:1,stabilize:1},wounded
 const cycleMods={natural:{cadence:1,stride:1,impact:1},brisk:{cadence:1.25,stride:.92,impact:.86},cautious:{cadence:.78,stride:.65,impact:.52},wounded:{cadence:.78,stride:.58,impact:.78},heavy:{cadence:.92,stride:1.12,impact:1.35},urgent:{cadence:1.4,stride:1.18,impact:1.18}};
 const canvas=$('viewport'),gameCanvas=$('game-viewport');
 function makeRenderer(target){const r=new THREE.WebGLRenderer({canvas:target,antialias:true,alpha:false});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.outputColorSpace=THREE.SRGBColorSpace;return r}
-const renderer=makeRenderer(canvas),gameRenderer=makeRenderer(gameCanvas);
+const renderer=makeRenderer(canvas);
+const trackTiles=[];for(let z=0;z<13;z++)for(let x=0;x<13;x++)trackTiles.push({x,z,terrain:'corridor'});
+const staticTrackMap={format:'XANADU_DUNGEON_MAP_V1',id:'hero-locomotion-static-track',width:13,height:13,tiles:trackTiles,edges:[],voids:[],placements:[],walls:[],transitions:[],deceptions:[],backdrops:[],wallHeight:3,startPosition:{x:6,z:6,direction:0}};
+const gameWorld=createWorldInstance({canvas:gameCanvas,mapData:staticTrackMap,previewOnly:true,previewWidth:960,previewHeight:540,playerPosition:staticTrackMap.startPosition});
+gameWorld.setPlayerPosition(staticTrackMap.startPosition);
+const gameRenderer=gameWorld.renderer,gameCamera=gameWorld.camera;gameCamera.rotation.order='YXZ';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x090a0c);scene.fog=new THREE.Fog(0x090a0c,12,28);
 const camera=new THREE.PerspectiveCamera(42,1,.1,60);camera.position.set(4.7,3.2,6.8);camera.lookAt(0,1.15,0);
-const gameCamera=new THREE.PerspectiveCamera(76,1,.03,80);gameCamera.rotation.y=Math.PI;
 scene.add(new THREE.HemisphereLight(0xe8e5dc,0x343434,2.0));const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(4,7,4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);const rim=new THREE.DirectionalLight(0x9da9b4,1.1);rim.position.set(-4,3,-5);scene.add(rim);
 function checkerTexture(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),n=8,s=64;for(let y=0;y<n;y++)for(let z=0;z<n;z++){x.fillStyle=(y+z)%2?'#d6d6d6':'#55585b';x.fillRect(z*s,y*s,s,s)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,4);t.colorSpace=THREE.SRGBColorSpace;return t}
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(18,18),new THREE.MeshStandardMaterial({map:checkerTexture(),roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.025;floor.receiveShadow=true;scene.add(floor);
@@ -178,7 +201,8 @@ const neck=new THREE.Group();neck.position.y=.69;torso.add(neck);capsule(neck,.0
 const arms=[];for(const sign of [-1,1]){const shoulder=new THREE.Group();shoulder.position.set(sign*.34,.55,0);torso.add(shoulder);ball(shoulder,.105,joint,[0,0,0]);capsule(shoulder,.075,.09,.36,bone,[0,-.22,0]);const elbow=new THREE.Group();elbow.position.y=-.4;shoulder.add(elbow);ball(elbow,.065,joint,[0,0,0]);capsule(elbow,.055,.07,.34,bone,[0,-.19,0]);ball(elbow,.065,bone,[0,-.39,.015]);arms.push({shoulder,elbow,sign})}
 const legs=[];for(const sign of [-1,1]){const hip=new THREE.Group();hip.position.set(sign*.16,-.08,0);pelvis.add(hip);ball(hip,.095,joint,[0,0,0]);capsule(hip,.105,.13,.48,bone,[0,-.26,0]);const knee=new THREE.Group();knee.position.y=-.5;hip.add(knee);ball(knee,.08,joint,[0,0,0]);capsule(knee,.075,.095,.46,bone,[0,-.23,0]);const foot=new THREE.Group();foot.position.set(0,-.48,.08);knee.add(foot);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.19,.09,.32),dark);shoe.position.z=.08;shoe.castShadow=true;foot.add(shoe);legs.push({hip,knee,foot,sign})}
 const spineLine=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.62,6),accent);spineLine.position.set(0,.35,-.16);torso.add(spineLine);
-function resize(){for(const [target,r,c] of [[canvas,renderer,camera],[gameCanvas,gameRenderer,gameCamera]]){const b=target.getBoundingClientRect();if(!b.width||!b.height)continue;r.setSize(b.width,b.height,false);c.aspect=b.width/b.height;c.updateProjectionMatrix()}}new ResizeObserver(resize).observe(canvas.parentElement);new ResizeObserver(resize).observe(gameCanvas.parentElement);resize();
+function resize(){const a=canvas.getBoundingClientRect();if(a.width&&a.height){renderer.setSize(a.width,a.height,false);camera.aspect=a.width/a.height;camera.updateProjectionMatrix()}const b=gameCanvas.getBoundingClientRect();if(b.width&&b.height){gameRenderer.setSize(b.width,b.height,false);gameCamera.aspect=b.width/b.height;gameCamera.updateProjectionMatrix()}}new ResizeObserver(resize).observe(canvas.parentElement);new ResizeObserver(resize).observe(gameCanvas.parentElement);resize();
+window.addEventListener('pagehide',()=>gameWorld.shutdown(),{once:true});
 $('dummy-enabled').onchange=e=>{$('dummy-pane').classList.toggle('off',!e.target.checked);resize()};
 $('game-enabled').onchange=e=>{$('game-pane').classList.toggle('off',!e.target.checked);resize()};
 function setStatus(s){$('status').textContent=s}
@@ -209,8 +233,9 @@ const targetYaw=turnTarget;pelvisYaw=damp(pelvisYaw,targetYaw,1/Math.max(.05,par
 const rawPitch=impactPitch+ (active?Math.sin(phase*2)*params.sway.headPitch*.06*p.sway:0);headPitch=damp(headPitch,rawPitch,1/Math.max(.02,params.stabilize.damping),dt);headRoll=damp(headRoll,active?-side*params.sway.shoulder*.035*(1-params.stabilize.roll*p.stabilize):0,1/Math.max(.02,params.stabilize.damping),dt);head.rotation.set(headPitch,headYaw,headRoll);
 $('cadence-read').textContent=active?(p.cadence*(mode==='jog'?2.65:1.65)).toFixed(2)+' Hz':'0.0 Hz';$('phase-read').textContent=((phase%(Math.PI*2))*180/Math.PI).toFixed(0)+'°';$('heading-read').textContent=(heading*180/Math.PI+headYaw*180/Math.PI).toFixed(0)+'°';$('pitch-read').textContent=(headPitch*180/Math.PI).toFixed(1)+'°';$('roll-read').textContent=(headRoll*180/Math.PI).toFixed(1)+'°';
 const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h&&$('dummy-enabled').checked)renderer.render(scene,camera);
-const headWorld=new THREE.Vector3();head.getWorldPosition(headWorld);gameCamera.position.copy(headWorld).add(new THREE.Vector3(0,.015,.025).applyQuaternion(head.getWorldQuaternion(new THREE.Quaternion())));gameCamera.quaternion.copy(head.getWorldQuaternion(new THREE.Quaternion()));gameCamera.rotateY(Math.PI);
-if(gameCanvas.clientWidth&&gameCanvas.clientHeight&&$('game-enabled').checked)gameRenderer.render(scene,gameCamera)}
+gameCamera.position.set(active?side*runtimeParams.sway.hip*.035:0,1.65+vertical*.45+(active?Math.sin(phase*2)*runtimeParams.impact.recoil*.012:0),active?-impactPulse*.012:0);
+gameCamera.rotation.order='YXZ';gameCamera.rotation.x=headPitch;gameCamera.rotation.y=heading+headYaw;gameCamera.rotation.z=headRoll;
+if(gameCanvas.clientWidth&&gameCanvas.clientHeight&&$('game-enabled').checked)gameRenderer.render(gameWorld.scene,gameCamera)}
 requestAnimationFrame(animate);
 
 /* After Effects-style parameter tracks and revisioned runtime cache. */
