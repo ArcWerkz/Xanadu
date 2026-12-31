@@ -1,6 +1,7 @@
 "use strict";
 
 import { AUDIO_MANIFEST } from "./AUDIO_MANIFEST.js";
+import { playProceduralSFX } from "./AUDIO_PROCEDURAL_SFX.js";
 
 const DEFAULT_VOLUME = Object.freeze({ master: 1, music: 0.7, sfx: 0.8, ambience: 0.65 });
 const buffers = new Map();
@@ -193,30 +194,35 @@ export function stopMusic(options = {}) { return stopPlayback("music", options);
 export function playAmbience(key, options = {}) { return startLoop("ambience", key, options); }
 export function stopAmbience(options = {}) { return stopPlayback("ambience", options); }
 
-export async function playSFX(key, { playbackRate = 1, volume = 1 } = {}) {
+export async function playSFX(key, options = {}) {
     if (!initialized || !audioContext || audioContext.state !== "running") return false;
+
     const entry = resolveCue("sfx", key);
-    if (!entry?.src) return false;
-    try {
-        const buffer = await loadBuffer(entry.src);
-        if (!initialized || audioContext.state !== "running") return false;
-        const source = audioContext.createBufferSource();
-        const gain = audioContext.createGain();
-        source.buffer = buffer;
-        const rate = Number(playbackRate);
-        source.playbackRate.value = Number.isFinite(rate) ? Math.max(0.5, Math.min(2, rate)) : 1;
-        gain.gain.value = clamp(volume, 1);
-        source.connect(gain);
-        gain.connect(sfxGain);
-        source.onended = () => {
-            try { source.disconnect(); gain.disconnect(); } catch {}
-        };
-        source.start();
-        return true;
-    } catch (error) {
-        console.warn('[XANADU] SFX cue "' + key + '" could not be played.', error);
-        return false;
+    if (entry?.src) {
+        try {
+            const buffer = await loadBuffer(entry.src);
+            if (!initialized || audioContext.state !== "running") return false;
+            const source = audioContext.createBufferSource();
+            const gain = audioContext.createGain();
+            source.buffer = buffer;
+            const rate = Number(options.playbackRate ?? 1);
+            source.playbackRate.value = Number.isFinite(rate) ? Math.max(0.5, Math.min(2, rate)) : 1;
+            gain.gain.value = clamp(options.volume, 1);
+            source.connect(gain);
+            gain.connect(sfxGain);
+            source.onended = () => {
+                try { source.disconnect(); gain.disconnect(); } catch {}
+            };
+            source.start();
+            return true;
+        } catch (error) {
+            console.warn('[XANADU] Sampled SFX cue "' + key + '" failed; trying procedural fallback.', error);
+        }
     }
+
+    // A committed sample always takes precedence. Procedural synthesis is used
+    // only when no sample is registered or the registered sample cannot load.
+    return playProceduralSFX(audioContext, sfxGain, key, options);
 }
 
 export function setVolume(bus, value) {
