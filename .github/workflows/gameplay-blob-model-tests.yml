@@ -39,6 +39,8 @@ on:
       - "Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_MANIFESTATION_AUTHORITY.js"
       - "Authorities/07_GAMEPLAY/COMBAT/BATTLE_AUTHORITY.js"
       - "Authorities/07_GAMEPLAY/COMBAT/TURN_AUTHORITY.js"
+      - "Authorities/07_GAMEPLAY/COMBAT/TURN_AUTHORITY.sequence.test.mjs"
+      - "Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_COMBAT_AUTHORITY.js"
       - "Authorities/07_GAMEPLAY/BATTLE_STATE_BLOB_RECEPTACLE.js"
       - "Authorities/07_GAMEPLAY/BATTLE_BLOB_COMMIT_ADAPTER.js"
       - "Authorities/07_GAMEPLAY/BATTLE_STATE_BLOB_RECEPTACLE.test.mjs"
@@ -75,6 +77,8 @@ jobs:
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_MANIFESTATION_AUTHORITY.js
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/BATTLE_AUTHORITY.js
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/TURN_AUTHORITY.js
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/TURN_AUTHORITY.sequence.test.mjs
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_COMBAT_AUTHORITY.js
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/BATTLE_STATE_BLOB_RECEPTACLE.js
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/BATTLE_BLOB_COMMIT_ADAPTER.js
           node --experimental-default-type=module --check Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.js
@@ -99,6 +103,9 @@ jobs:
 
       - name: Run Battle blob model tests
         run: node --experimental-default-type=module --test Authorities/07_GAMEPLAY/BATTLE_STATE_BLOB_RECEPTACLE.test.mjs
+
+      - name: Run Turn Authority action sequence tests
+        run: node --experimental-default-type=module --test Authorities/07_GAMEPLAY/COMBAT/TURN_AUTHORITY.sequence.test.mjs
 
       - name: Run Runtime blob model tests
         run: node --experimental-default-type=module --test Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.test.mjs
