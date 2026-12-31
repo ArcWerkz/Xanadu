@@ -158,8 +158,8 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
     <section class="propertyGroup" id="objectStateProperties">
       <h2>Object state</h2>
       <div id="objectStateTarget" class="propertyEmpty">Select a placed object, door edge, or wall profile to inspect its state.</div>
-      <label>State
-        <select id="objectStateSelect" disabled data-tip="Edit the selected object or structure state.">
+      <label id="objectStateLegacyLabel">Structure state
+        <select id="objectStateSelect" disabled data-tip="Edit the selected door or wall state.">
           <option value="">No special state</option>
           <option value="falseWall">False Wall</option>
           <option value="falseDoor">False Door</option>
@@ -170,6 +170,7 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
           <option value="blockedDoor">Blocked Door</option>
         </select>
       </label>
+      <label id="objectStateToggleLabel" hidden><input id="objectStateToggle" type="checkbox" disabled> <span id="objectStateToggleText">Special state</span></label>
       <div id="falseDoorCandleSettings" hidden>
         <label>Candle requirement mode
           <select id="falseDoorCandleMode">
@@ -181,8 +182,8 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
         <div id="falseDoorCandleList" class="propertyNote">Select the candles that unlock this door.</div>
       </div>
       <div class="panelActions">
-        <button class="action" id="saveObjectState" type="button" disabled>SAVE OBJECT STATE</button>
-        <button class="action" id="clearObjectState" type="button" disabled>CLEAR OBJECT STATE</button>
+        <button class="action" id="saveObjectState" type="button" disabled>SAVE STRUCTURE STATE</button>
+        <button class="action" id="clearObjectState" type="button" disabled>CLEAR STRUCTURE STATE</button>
       </div>
       <p id="objectStateHelp" class="propertyNote">Select an object in Selection mode. Its supported state is edited here.</p>
     </section>
@@ -413,7 +414,7 @@ function setBattleFloorSize(value){const floor=floorLayers[activeFloorIndex];if(
 function setBattleFloorType(value){if(!["battleRoom","bossRoom","stalkerRoom"].includes(value))return;const floor=floorLayers[activeFloorIndex];if(!floor||floor.role!=="battleMap")return;snapshot();floorLayers[activeFloorIndex].battleFloorType=value;if(floor.battleFloorSize&&floor.battleFloorSize!=="free"){for(let i=0;i<cells.length;i++)if(cells[i]==="battleRoom"||cells[i]==="bossRoom"||cells[i]==="stalkerRoom")cells[i]=value;}syncActiveFloor();updateBattleFloorControls();render();document.getElementById("status").textContent=value==="bossRoom"?"Battle Floor type set to Boss Room · red.":value==="stalkerRoom"?"Battle Floor type set to Stalker Room · dark grey.":"Battle Floor type set to Battle Room · yellow.";}
 document.getElementById("battleFloorSize").addEventListener("change",e=>setBattleFloorSize(e.target.value));document.getElementById("battleFloorType").addEventListener("change",e=>setBattleFloorType(e.target.value));
 function populateFloorSelect(){const el=document.getElementById("floorSelect");if(!el)return;el.innerHTML="";floorLayers.forEach((f,i)=>{const o=document.createElement("option");o.value=i;o.textContent=(f.role==="battleMap"?"Battle Map ":f.role==="previewFloor"?"Preview Floor ":"Floor ")+(i+1)+(i===0?" · Top":i===floorLayers.length-1?" · Bottom":"");el.appendChild(o);});el.value=String(activeFloorIndex);const role=document.getElementById("floorRole");if(role)role.value=floorLayers[activeFloorIndex]?.role||"dungeon";updateBattleFloorControls();const unique=document.getElementById("uniqueInstance");if(unique)unique.checked=floorLayers[activeFloorIndex]?.instanceMode==="unique";}
-function loadFloor(i,skipSave=false){selectedPlacementKey=null;selectedBackdropKey=null;selectedStateTarget=null;selectDrag=null;wallSegmentStart=null;wallSegmentPreview=null;if(!skipSave)syncActiveFloor();if(i<0||i>=floorLayers.length)return;activeFloorIndex=i;const f=floorLayers[i];width=f.width;height=f.height;mapBaseName=f.mapBaseName;cells=f.cells.slice();edges=new Map(f.edges);walls=new Map(f.walls||[]);placements=new Map(f.placements);chestSettings=new Map(f.chestSettings||[]);deceptions=new Map(f.deceptions||[]);backdrops=new Map(f.backdrops||[]);startPosition=f.startPosition?{...f.startPosition}:null;battlePosition=f.battlePosition?{...f.battlePosition}:null;previewPosition=f.previewPosition?{...f.previewPosition}:null;document.getElementById("floorRole").value=f.role||"dungeon";document.getElementById("battleFloorSize").value=f.battleFloorSize||"free";document.getElementById("battleFloorType").value=f.battleFloorType||"battleRoom";transitions=cloneTransitions(f.transitions);mapMapData=f.mapMap?JSON.parse(JSON.stringify(f.mapMap)):null;voidSettings={...(f.voidSettings||{voidDepth:2,voidEdgeThickness:0.04,voidMaterial:"black"})};wallHeight=f.wallHeight??architecturalProfile.wallHeight??3;writeWallHeightControls();document.getElementById("uniqueInstance").checked=f.instanceMode==="unique";document.getElementById("width").value=width;document.getElementById("height").value=height;writeVoidSettingsControls();populateFloorSelect();render();fitView();}
+function loadFloor(i,skipSave=false){selectedPlacementKey=null;selectedBackdropKey=null;selectedStateTarget=null;selectDrag=null;wallSegmentStart=null;wallSegmentPreview=null;if(!skipSave)syncActiveFloor();if(i<0||i>=floorLayers.length)return;activeFloorIndex=i;const f=floorLayers[i];width=f.width;height=f.height;mapBaseName=f.mapBaseName;cells=f.cells.slice();edges=new Map(f.edges);walls=new Map(f.walls||[]);placements=new Map(f.placements);chestSettings=new Map(f.chestSettings||[]);deceptions=new Map(f.deceptions||[]);backdrops=new Map(f.backdrops||[]);startPosition=f.startPosition?{...f.startPosition}:null;battlePosition=f.battlePosition?{...f.battlePosition}:null;previewPosition=f.previewPosition?{...f.previewPosition}:null;document.getElementById("floorRole").value=f.role||"dungeon";document.getElementById("battleFloorSize").value=f.battleFloorSize||"free";document.getElementById("battleFloorType").value=f.battleFloorType||"battleRoom";transitions=cloneTransitions(f.transitions);mapMapData=f.mapMap?JSON.parse(JSON.stringify(f.mapMap)):null;migrateLegacyPlacementStates();voidSettings={...(f.voidSettings||{voidDepth:2,voidEdgeThickness:0.04,voidMaterial:"black"})};wallHeight=f.wallHeight??architecturalProfile.wallHeight??3;writeWallHeightControls();document.getElementById("uniqueInstance").checked=f.instanceMode==="unique";document.getElementById("width").value=width;document.getElementById("height").value=height;writeVoidSettingsControls();populateFloorSelect();render();fitView();}
 function getDungeonNaming(raw){
   const value=String(raw||"").trim().replace(/\.bmp$/i,"");
   if(!/^[A-Za-z0-9_-]+$/.test(value))throw new Error("The first map name must use only letters, numbers, underscores, and hyphens.");
@@ -455,7 +456,7 @@ function updateStatus(){
 }
 function renderObjectProperties(){
   const label=document.getElementById("propertySelection"),typeSelect=document.getElementById("chestAccessoryType"),raritySelect=document.getElementById("chestAccessoryRarity");
-  const objectStateLabel=document.getElementById("objectStateTarget"),objectStateSelect=document.getElementById("objectStateSelect"),applyButton=document.getElementById("saveObjectState"),clearButton=document.getElementById("clearObjectState");
+  const objectStateLabel=document.getElementById("objectStateTarget"),objectStateSelect=document.getElementById("objectStateSelect"),applyButton=document.getElementById("saveObjectState"),clearButton=document.getElementById("clearObjectState"),toggleLabel=document.getElementById("objectStateToggleLabel"),toggle=document.getElementById("objectStateToggle"),toggleText=document.getElementById("objectStateToggleText"),legacyLabel=document.getElementById("objectStateLegacyLabel");
   if(!label||!typeSelect||!raritySelect||!objectStateLabel||!objectStateSelect||!applyButton||!clearButton)return;
   const selectedType=selectedPlacementKey&&placements.has(selectedPlacementKey)?placements.get(selectedPlacementKey):null;
   const isChest=selectedType==="chest";
@@ -465,12 +466,25 @@ function renderObjectProperties(){
   typeSelect.value=settings.accessoryType||"random";raritySelect.value=settings.accessoryRarity||"random";
   let selection=selectedStateTarget;
   if(!selection&&selectedType)selection={target:"p:"+selectedPlacementKey,kind:"placement",key:selectedPlacementKey,label:String(selectedType)+" at "+selectedPlacementKey.split(",").slice(0,2).join(", ")};
-  const state=selection?deceptionState(deceptions.get(selection.target)): "";
-  objectStateLabel.textContent=selection?"Selected target: "+selection.label:"Select an object, door edge, or wall profile in Selection mode.";
-  objectStateSelect.disabled=!selection||selection.kind==="playerMarker"||selection.kind==="backdrop";objectStateSelect.value=state;
+  const isItemStateTarget=selection?.kind==="placement"&&(selectedType==="candle"||selectedType==="chest");
+  const itemRecord=isItemStateTarget?getMapMapObjectRecord(selection.key):null;
+  const itemState=itemRecord?.state||"";
+  const itemStateName=selectedType==="candle"?"falseCandle":"boobyTrappedChest";
+  const state=selection&&!isItemStateTarget?deceptionState(deceptions.get(selection.target)):"";
+  objectStateLabel.textContent=selection?"Selected object: "+selection.label:"Select an object, door edge, or wall profile in Selection mode.";
+  if(toggleLabel)toggleLabel.hidden=!isItemStateTarget;
+  if(toggle){toggle.disabled=!isItemStateTarget;toggle.checked=itemState===itemStateName;}
+  if(toggleText)toggleText.textContent=selectedType==="candle"?"False Candle":"Booby-trapped Chest";
+  if(legacyLabel)legacyLabel.hidden=!!isItemStateTarget||selection?.kind==="placement";
+  objectStateSelect.hidden=!!isItemStateTarget||selection?.kind==="placement";
+  objectStateSelect.disabled=!selection||selection.kind==="playerMarker"||selection.kind==="backdrop"||selection.kind==="placement";objectStateSelect.value=state;
+  applyButton.hidden=!!isItemStateTarget||selection?.kind==="placement";
+  clearButton.hidden=!!isItemStateTarget||selection?.kind==="placement";
   applyButton.disabled=!selection||!objectStateSelect.value;
   clearButton.disabled=!selection||!state;
   const help=document.getElementById("objectStateHelp");
+  if(help)help.textContent=isItemStateTarget?"This state belongs to the selected "+selectedType+". Toggle it to change the object immediately.":selection?"Current structure state: "+(state||"None")+". Save changes here.":"Select an object, door edge, or wall profile in Selection mode.";
+  
   if(help)help.textContent=selection?"Current object state: "+(state||"None")+". Save changes here.":"Select an object, door edge, or wall profile in Selection mode.";
   const candlePanel=document.getElementById("falseDoorCandleSettings"),modeSelect=document.getElementById("falseDoorCandleMode"),candleList=document.getElementById("falseDoorCandleList");
   const doorRecord=selection?deceptions.get(selection.target):null;
@@ -481,7 +495,7 @@ function renderObjectProperties(){
   const sequenceHelp=document.getElementById("falseDoorSequenceHelp");if(sequenceHelp)sequenceHelp.hidden=requirements.mode!=="sequence"||!showCandleSettings;
   if(candleList){
     candleList.replaceChildren();
-    const candles=[...deceptions.entries()].filter(([target,value])=>deceptionState(value)==="falseCandle"&&target.startsWith("p:"));
+    const candles=Object.entries(mapMapData?.data?.objects||{}).filter(([key,value])=>value?.state==="falseCandle"&&placements.get(key)==="candle").map(([key])=>["p:"+key,"falseCandle"]);
     if(!candles.length)candleList.textContent="Place and mark False Candles before linking them to this door.";
     for(const [target,value] of candles){
       const key=target.slice(2),labelNode=document.createElement("label"),check=document.createElement("input");
@@ -577,7 +591,7 @@ function render(){
       ctx.fillStyle="#fff1c7";ctx.font="bold 9px Segoe UI,Arial";ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillText("LIGHT",hx,hy-14);ctx.restore();
     }
   }
-  for(const [target,value] of deceptions){const state=deceptionState(value);if(!["falseDoor","falseCandle"].includes(state))continue;const parts=target.slice(2).split(",");const x=Number(parts[0]),z=Number(parts[1]);if(!Number.isFinite(x)||!Number.isFinite(z))continue;ctx.save();ctx.strokeStyle="#fff3a6";ctx.lineWidth=2.5;ctx.shadowColor="#fff0a0";ctx.shadowBlur=5;ctx.strokeRect(x*CELL+3,z*CELL+3,CELL-6,CELL-6);ctx.restore();}
+  for(const [key,record] of Object.entries(mapMapData?.data?.objects||{})){if(!["falseCandle","boobyTrappedChest"].includes(record?.state))continue;const parts=key.split(",");const x=Number(parts[0]),z=Number(parts[1]);if(!Number.isFinite(x)||!Number.isFinite(z))continue;ctx.save();ctx.strokeStyle="#fff3a6";ctx.lineWidth=2.5;ctx.shadowColor="#fff0a0";ctx.shadowBlur=5;ctx.strokeRect(x*CELL+3,z*CELL+3,CELL-6,CELL-6);ctx.restore();}
   for(const [target,value] of deceptions){
     const state=deceptionState(value);if(state!=="falseWall")continue;
     if(target.startsWith("w:")){const parts=target.slice(2).split(",").map(Number);if(parts.length!==2||!parts.every(Number.isFinite))continue;const wall=walls.get(parts.join(","));if(wall&&wall.kind!=="segment")drawWallProfileHighlight(parts[0],parts[1],wall);}
@@ -661,7 +675,7 @@ function moveCandleReferences(oldTarget,nextTarget){
     deceptions.set(doorTarget,{state:"falseDoor",candleRequirements:{mode:value.candleRequirements.mode,candles}});
   }
 }
-function moveSelectedPlacement(event){if(!selectDrag||!placements.has(selectDrag.key))return;const oldKey=selectDrag.key,parts=oldKey.split(","),type=parts[4],p=pointerCell(event);let slot="center",side="";if(type==="torch"){slot="edge";side=p.side;}else if(type==="pillar"){if(p.cornerDistance<=7){slot="corner";side=p.corner;}else{slot="edge";side=p.side;}}else if(type==="obelisk"&&cells[keyCell(p.x,p.y)]!=="safeRoom"||["bossMarker","stalkerSpawnMarker","rustyKey","silverKey","bossKey"].includes(type)&&!["room","startRoom"].includes(cells[keyCell(p.x,p.y)]))return;const nextKey=[p.x,p.y,slot,side,type].join(",");if(nextKey===oldKey)return;if((p.x!==Number(parts[0])||p.y!==Number(parts[1]))&&!transitionTileAvailable(activeFloorIndex,p.x,p.y,null,oldKey)){document.getElementById("status").textContent="Objects cannot be moved onto a reserved transition footprint.";return;}const value=placements.get(oldKey),chestConfig=chestSettings.get(oldKey),oldTarget="p:"+oldKey,nextTarget="p:"+nextKey,record=deceptions.get(oldTarget);placements.delete(oldKey);chestSettings.delete(oldKey);placements.set(nextKey,value);if(chestConfig)chestSettings.set(nextKey,chestConfig);deceptions.delete(oldTarget);if(record)deceptions.set(nextTarget,record);if(type==="candle")moveCandleReferences(oldTarget,nextTarget);selectDrag.key=nextKey;selectedPlacementKey=nextKey;if(selectedStateTarget?.target===oldTarget)selectedStateTarget={...selectedStateTarget,key:nextKey,target:nextTarget,label:String(value)+" at "+p.x+", "+p.y};render();}
+function moveSelectedPlacement(event){if(!selectDrag||!placements.has(selectDrag.key))return;const oldKey=selectDrag.key,parts=oldKey.split(","),type=parts[4],p=pointerCell(event);let slot="center",side="";if(type==="torch"){slot="edge";side=p.side;}else if(type==="pillar"){if(p.cornerDistance<=7){slot="corner";side=p.corner;}else{slot="edge";side=p.side;}}else if(type==="obelisk"&&cells[keyCell(p.x,p.y)]!=="safeRoom"||["bossMarker","stalkerSpawnMarker","rustyKey","silverKey","bossKey"].includes(type)&&!["room","startRoom"].includes(cells[keyCell(p.x,p.y)]))return;const nextKey=[p.x,p.y,slot,side,type].join(",");if(nextKey===oldKey)return;if((p.x!==Number(parts[0])||p.y!==Number(parts[1]))&&!transitionTileAvailable(activeFloorIndex,p.x,p.y,null,oldKey)){document.getElementById("status").textContent="Objects cannot be moved onto a reserved transition footprint.";return;}const value=placements.get(oldKey),chestConfig=chestSettings.get(oldKey),oldTarget="p:"+oldKey,nextTarget="p:"+nextKey,record=deceptions.get(oldTarget),objectRecord=getMapMapObjectRecord(oldKey);placements.delete(oldKey);chestSettings.delete(oldKey);placements.set(nextKey,value);if(chestConfig)chestSettings.set(nextKey,chestConfig);if(objectRecord){ensureMapMapObject(nextKey);mapMapData.data.objects[nextKey]=objectRecord;delete mapMapData.data.objects[oldKey];}deceptions.delete(oldTarget);if(record)deceptions.set(nextTarget,record);if(type==="candle")moveCandleReferences(oldTarget,nextTarget);selectDrag.key=nextKey;selectedPlacementKey=nextKey;if(selectedStateTarget?.target===oldTarget)selectedStateTarget={...selectedStateTarget,key:nextKey,target:nextTarget,label:String(value)+" at "+p.x+", "+p.y};render();}
 function moveSelectedStructure(event){
   if(!selectDrag||!selectDrag.kind)return;
   const p=pointerCell(event);
@@ -914,7 +928,7 @@ function applyAt(event){
     }else if(active==="torch"){slot="edge";side=p.side;}
     const k=[p.x,p.y,slot,side,active].join(",");
     if(active==="erase"){
-      for(const key of [...placements.keys()]){const parts=key.split(",");if(Number(parts[0])===p.x&&Number(parts[1])===p.y){placements.delete(key);chestSettings.delete(key);removeDeceptionTarget("p:"+key);if(selectedPlacementKey===key)selectedPlacementKey=null;}}
+      for(const key of [...placements.keys()]){const parts=key.split(",");if(Number(parts[0])===p.x&&Number(parts[1])===p.y){placements.delete(key);chestSettings.delete(key);if(mapMapData?.data?.objects)delete mapMapData.data.objects[key];removeDeceptionTarget("p:"+key);if(selectedPlacementKey===key)selectedPlacementKey=null;}}
       for(const t of [...transitions.values()])if((t.x===p.x&&t.z===p.y)||(t.kind==="area"&&t.x2===p.x&&t.z2===p.y))deleteTransition(t.id);
       const edgeKeyAtPointer=edgeKey(p.x,p.y,p.side);if(edges.delete(edgeKeyAtPointer))deceptions.delete("e:"+edgeKeyAtPointer);
       const wallKeyAtPointer=wallProfileAt(event);if(wallKeyAtPointer){const wall=walls.get(wallKeyAtPointer);if(wall?.kind==="segment")deceptions.delete("ws:"+[wall.x1,wall.z1,wall.x2,wall.z2].join(","));else deceptions.delete("w:"+wallKeyAtPointer);walls.delete(wallKeyAtPointer);}
@@ -950,7 +964,32 @@ function ensureMapMapObject(key){
   if(!mapMapData.data||typeof mapMapData.data!=="object")mapMapData.data={};
   if(!mapMapData.data.objects||typeof mapMapData.data.objects!=="object")mapMapData.data.objects={};
   if(!mapMapData.data.objects[key])mapMapData.data.objects[key]={light:{enabled:false,color:"#ffd39a",intensity:1,warmth:0,offsetX:0,offsetZ:0},ambient:{power:0.5},candleholder:{offsetX:0,offsetY:0,offsetZ:0}};
+  return mapMapData.data.objects[key];
 }
+function getMapMapObjectRecord(key){return mapMapData?.data?.objects?.[key]||null;}
+function migrateLegacyPlacementStates(){
+  for(const [target,value] of [...deceptions.entries()]){
+    if(!target.startsWith("p:"))continue;
+    const key=target.slice(2),type=placements.get(key),state=deceptionState(value);
+    if((type==="candle"&&state==="falseCandle")||(type==="chest"&&state==="boobyTrappedChest")){
+      ensureMapMapObject(key).state=state;
+      deceptions.delete(target);
+    }
+  }
+}
+function setSelectedItemState(enabled){
+  if(!selectedPlacementKey||!placements.has(selectedPlacementKey))return;
+  const type=placements.get(selectedPlacementKey),state=type==="candle"?"falseCandle":type==="chest"?"boobyTrappedChest":null;
+  if(!state)return;
+  const record=getMapMapObjectRecord(selectedPlacementKey);
+  if((record?.state===state)===enabled)return;
+  snapshot();
+  const object=ensureMapMapObject(selectedPlacementKey);
+  if(enabled)object.state=state;else delete object.state;
+  render();
+  document.getElementById("status").textContent=(enabled?(type==="candle"?"False Candle":"Booby-trapped Chest"):"Normal "+type)+" state applied to selected object.";
+}
+document.getElementById("objectStateToggle").addEventListener("change",event=>setSelectedItemState(event.target.checked));
 function renderMapMapControls(key){
   ensureMapMapObject(key);const record=mapMapData.data.objects[key],light=record.light||{},ambient=record.ambient||{};
   const root=document.getElementById("mapMapConfigForm");root.replaceChildren();
@@ -1157,7 +1196,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 });
 canvas.addEventListener("pointerdown",e=>{
   if(e.button===1||(e.button===0&&spaceDown)){e.preventDefault();panning=true;panPointerId=e.pointerId;panLast={x:e.clientX,y:e.clientY};scroll.style.cursor="grabbing";scroll.setPointerCapture(e.pointerId);return;}
-  if((mode==="select"||mode==="object"&&active==="erase")&&e.button===2){e.preventDefault();const hit=placementAt(e),transitionHit=transitionAt(e),p=pointerCell(e),doorKey=edgeKey(p.x,p.y,p.side),wallKey=wallProfileAt(e),backdropKey=backdropAt(e),markerKind=startPosition?.x===p.x&&startPosition?.z===p.y?"start":battlePosition?.x===p.x&&battlePosition?.z===p.y?"battle":previewPosition?.x===p.x&&previewPosition?.z===p.y?"preview":null;if(hit||transitionHit||edges.has(doorKey)||wallKey||backdropKey||markerKind){snapshot();if(hit){chestSettings.delete(hit);removeDeceptionTarget("p:"+hit);placements.delete(hit);selectedPlacementKey=null;}if(transitionHit)deleteTransition(transitionHit);if(edges.has(doorKey)){edges.delete(doorKey);deceptions.delete("e:"+doorKey);}if(wallKey){const wall=walls.get(wallKey);if(wall?.kind==="segment")deceptions.delete("ws:"+[wall.x1,wall.z1,wall.x2,wall.z2].join(","));else deceptions.delete("w:"+wallKey);walls.delete(wallKey);}if(backdropKey)backdrops.delete(backdropKey);if(markerKind==="start")startPosition=null;else if(markerKind==="battle")battlePosition=null;else if(markerKind==="preview")previewPosition=null;selectedBackdropKey=null;selectedStateTarget=null;render();}return;}
+  if((mode==="select"||mode==="object"&&active==="erase")&&e.button===2){e.preventDefault();const hit=placementAt(e),transitionHit=transitionAt(e),p=pointerCell(e),doorKey=edgeKey(p.x,p.y,p.side),wallKey=wallProfileAt(e),backdropKey=backdropAt(e),markerKind=startPosition?.x===p.x&&startPosition?.z===p.y?"start":battlePosition?.x===p.x&&battlePosition?.z===p.y?"battle":previewPosition?.x===p.x&&previewPosition?.z===p.y?"preview":null;if(hit||transitionHit||edges.has(doorKey)||wallKey||backdropKey||markerKind){snapshot();if(hit){chestSettings.delete(hit);if(mapMapData?.data?.objects)delete mapMapData.data.objects[hit];removeDeceptionTarget("p:"+hit);placements.delete(hit);selectedPlacementKey=null;}if(transitionHit)deleteTransition(transitionHit);if(edges.has(doorKey)){edges.delete(doorKey);deceptions.delete("e:"+doorKey);}if(wallKey){const wall=walls.get(wallKey);if(wall?.kind==="segment")deceptions.delete("ws:"+[wall.x1,wall.z1,wall.x2,wall.z2].join(","));else deceptions.delete("w:"+wallKey);walls.delete(wallKey);}if(backdropKey)backdrops.delete(backdropKey);if(markerKind==="start")startPosition=null;else if(markerKind==="battle")battlePosition=null;else if(markerKind==="preview")previewPosition=null;selectedBackdropKey=null;selectedStateTarget=null;render();}return;}
   if(e.button!==0)return;e.preventDefault();
   if(mapMapLightHandleHit(e)){
     const [,,, ,type]=selectedPlacementKey.split(",");
@@ -1733,7 +1772,9 @@ function floorMapData(floor){
   if(floor.battlePosition)lines.push("battlePlayer="+floor.battlePosition.x+"|"+floor.battlePosition.z+"|"+floor.battlePosition.direction);if(floor.previewPosition)lines.push("previewPlayer="+floor.previewPosition.x+"|"+floor.previewPosition.z+"|"+floor.previewPosition.direction);
   if(floor.startPosition)lines.push("start="+floor.startPosition.x+"|"+floor.startPosition.z+"|"+floor.startPosition.direction);
   for(const [key,type] of floor.placements){const [x,z,slot,direction]=key.split(",");const settings=floor.chestSettings?.get(key);lines.push("placement="+[x,z,slot,direction,type,...(type==="chest"?[settings?.accessoryType||"random",settings?.accessoryRarity||"random"]:[])].join("|"));}
-  for(const [target,value] of floor.deceptions||[]){const state=deceptionState(value);lines.push("deception="+target+"|"+state);if(state==="falseDoor"&&value?.candleRequirements)lines.push("candleRequirement="+[target,value.candleRequirements.mode,value.candleRequirements.candles.join(";")].join("|"));}
+  const exportDeceptions=new Map(floor.deceptions||[]);
+  for(const [key,record] of Object.entries(floor.mapMap?.data?.objects||{})){const type=floor.placements.get(key);if(type==="candle"&&record?.state==="falseCandle")exportDeceptions.set("p:"+key,"falseCandle");else if(type==="chest"&&record?.state==="boobyTrappedChest")exportDeceptions.set("p:"+key,"boobyTrappedChest");}
+  for(const [target,value] of exportDeceptions){const state=deceptionState(value);lines.push("deception="+target+"|"+state);if(state==="falseDoor"&&value?.candleRequirements)lines.push("candleRequirement="+[target,value.candleRequirements.mode,value.candleRequirements.candles.join(";")].join("|"));}
   for(const [key,item] of floor.backdrops||[])lines.push("backdrop="+[item.x,item.z,item.preset,item.height,item.depth].join("|"));
   for(const t of floor.transitions.values()){const d=t.destination||{};lines.push("transition="+[t.id,t.kind,t.x,t.z,t.facing||"north",t.x2??"",t.z2??"",d.mapId||"",d.floor??"",d.transitionId||"",t.generatedFrom||""].join("|"));}
   return lines.join("\n")+"\n";
