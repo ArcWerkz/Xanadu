@@ -13,7 +13,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.28";
+const AUTHORITY_VERSION = "1.27.29";
 
 const xmapPreviewTasks = new Map();
 
@@ -136,6 +136,7 @@ const state = {
     doorPrompt: null,
     doorKeyInventoryMode: false,
     deathScreenVisible: false,
+    battleResultReason: "",
     persistenceSubscribers: new Set(),
     persistenceRevision: 0,
     lastPersistenceSnapshotKey: null,
@@ -3292,6 +3293,7 @@ function createStyles() {
         .xan-death-skull { width:clamp(150px,24vw,250px); height:auto; filter:drop-shadow(0 0 18px rgba(180,0,12,.55)); }
         .xan-death-title { margin:0; color:#e00016; font:900 clamp(38px,8vw,76px)/1 Georgia,serif; letter-spacing:.12em; text-shadow:0 0 22px rgba(220,0,18,.45); }
         .xan-death-actions { width:min(360px,100%); display:grid; gap:10px; }
+        .xan-death-reason { max-width:min(520px,90%); margin:0; color:rgba(228,217,208,.76); font:12px/1.6 monospace; letter-spacing:.6px; text-align:center; }
         .xan-death-button { min-height:48px; padding:12px 18px; color:#e4d9d0; background:rgba(36,9,10,.92); border:1px solid rgba(205,20,30,.72); font:12px monospace; letter-spacing:2px; cursor:pointer; }
         .xan-death-button:hover { color:#fff; background:rgba(100,5,12,.92); border-color:#ef1524; }
         .xan-death-screen[hidden] { display:none; }
@@ -3388,9 +3390,11 @@ function createInterface(mount) {
                 <path d="M68 177 L88 168 L101 181 L114 169 L128 181 L141 169 L155 181 L172 171" fill="none" stroke="#ff2634" stroke-width="7"/>
                 <path d="M78 218 L78 237 M98 218 L98 241 M120 218 L120 244 M142 218 L142 241 M162 218 L162 237" stroke="#e20b1b" stroke-width="8"/>
             </svg>
-            <h1 class="xan-death-title" id="xan-death-title">YOU DIED</h1>
+            <h1 class="xan-death-title" id="xan-death-title">DEFEAT</h1>
+            <p class="xan-death-reason" data-role="battle-result-reason">The party was defeated.</p>
             <div class="xan-death-actions">
-                <button class="xan-death-button" type="button" data-death-action="RETRY">RETRY</button>
+                <button class="xan-death-button" type="button" data-death-action="RETURN">RETURN TO WORLD</button>
+                <button class="xan-death-button" type="button" data-death-action="RETRY">RETRY ENCOUNTER</button>
                 <button class="xan-death-button" type="button" data-death-action="MENU">RETURN TO MAIN MENU</button>
             </div>
             <section class="xan-death-confirm" data-role="return-menu-confirm" role="alertdialog" aria-modal="true" aria-labelledby="xan-return-menu-title" hidden>
@@ -3985,6 +3989,7 @@ function connectBattle(context) {
     if (state.soulEtcherHeartFlashTimer !== null) clearTimeout(state.soulEtcherHeartFlashTimer);
     state.soulEtcherHeartFlashTimer = null;
     state.deathScreenVisible = initial?.phase === "ended" && initial.result?.outcome === "defeat";
+    state.battleResultReason = initial?.result?.reason || "";
     state.unsubscribeBattle = battle.subscribe((snapshot, eventType) => {
         const participants = Array.isArray(snapshot?.participants) ? snapshot.participants : [];
         const playerParticipant = participants.find(participant => participant.id === "player") || null;
@@ -4017,6 +4022,9 @@ function connectBattle(context) {
             else refreshCombatTargetingCandidates();
         }
         state.deathScreenVisible = snapshot?.phase === "ended" && snapshot.result?.outcome === "defeat";
+        state.battleResultReason = state.deathScreenVisible
+            ? String(snapshot.result?.reason || "The party was defeated.")
+            : "";
 
         // The terminal event only needs to refresh combat-facing UI. A full
         // interface render also rebuilds the open panel, logbook, and message
@@ -4030,6 +4038,8 @@ function connectBattle(context) {
             renderPressTurns();
             const deathScreen = state.root?.querySelector('[data-role="death-screen"]');
             if (deathScreen) deathScreen.hidden = !state.deathScreenVisible;
+            const resultReason = state.root?.querySelector('[data-role="battle-result-reason"]');
+            if (resultReason) resultReason.textContent = state.battleResultReason;
             return;
         }
 
@@ -4041,6 +4051,14 @@ function connectBattle(context) {
         }
     });
 
+    return true;
+}
+
+function dismissBattleResults() {
+    state.deathScreenVisible = false;
+    state.battleResultReason = "";
+    const screen = state.root?.querySelector('[data-role="death-screen"]');
+    if (screen) screen.hidden = true;
     return true;
 }
 
@@ -8531,7 +8549,9 @@ function handleClick(event) {
 
     const deathAction = target.closest("[data-death-action]");
     if (deathAction && state.root.contains(deathAction)) {
-        if (deathAction.dataset.deathAction === "RETRY") {
+        if (deathAction.dataset.deathAction === "RETURN") {
+            emitCommand("battle.returnToWorld");
+        } else if (deathAction.dataset.deathAction === "RETRY") {
             emitCommand("battle.retry");
         } else if (deathAction.dataset.deathAction === "MENU") {
             const confirmation = state.root.querySelector('[data-role="return-menu-confirm"]');
@@ -9653,6 +9673,7 @@ export const INTERFACE_AUTHORITY = Object.freeze({
     presentCombatTurnPrompt,
     presentCombatActionDeclaration,
     cancelBattlePhaseTransition,
+    dismissBattleResults,
     isBattleTransitionActive,
 
     mountWorldCanvas,
