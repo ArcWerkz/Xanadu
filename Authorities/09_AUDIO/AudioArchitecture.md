@@ -13,9 +13,40 @@ The first milestone is intentionally small:
 ## Ownership
 
 - `AUDIO_AUTHORITY.js` owns browser audio lifecycle, decoding, playback and volume buses.
-- `AUDIO_MANIFEST.js` maps stable cue identifiers to committed asset paths.
-- `Assets/Audio/` stores source media, separately from runtime code.
+- `AUDIO_MANIFEST.js` maps stable cue identifiers to committed asset paths, grouped by gameplay area.
+- `Assets/Audio/` stores runtime media, organized first by gameplay area and then by media type.
 - Gameplay authorities emit semantic events; they do not create or manipulate audio nodes.
+
+## Gameplay-area layout
+
+```
+Assets/Audio/
+  FrontEnd/
+    Music/
+    SFX/
+    Ambience/
+  Battle/
+    Music/
+    SFX/
+    Ambience/
+  Map/
+    Music/
+    SFX/
+    Ambience/
+  Death/
+    Music/
+    SFX/
+    Ambience/
+```
+
+### Area ownership
+
+- **FrontEnd** — title screen, menus, settings, character selection and front-end UI.
+- **Battle** — combat music, actions, abilities, impacts, enemies and combat UI.
+- **Map** — exploration music, footsteps, movement, interactions and environmental ambience.
+- **Death** — death/defeat transitions, defeat stingers and run-results presentation.
+
+Keep cue identifiers stable and area-scoped in the manifest. Shared sounds should be referenced deliberately rather than duplicated across folders.
 
 ## Browser constraints
 
@@ -35,27 +66,6 @@ The first milestone is intentionally small:
 - `getStatus()`
 - `shutdown()`
 
-## Initial asset layout
+## Integration sequence
 
-```
-Assets/Audio/
-  Music/
-    Exploration/
-    Combat/
-    Results/
-  SFX/
-    Footsteps/
-      Player/
-      Companions/
-      Creatures/
-    Movement/
-    Combat/
-    Interactions/
-    Interface/
-  Ambience/
-    Interior/
-    Exterior/
-    Weather/
-```
-
-No gameplay authority is wired to audio in this scaffold. The first integration should be initiated from an explicit user gesture, followed by a test music cue. Footfall integration follows after the movement/animation contact timing is inspected.
+No gameplay authority is wired to audio in this scaffold. First integrate a user-gesture music test, then connect Map footfalls after movement/animation contact timing is inspected. Expand the other areas as their events and assets become available.
