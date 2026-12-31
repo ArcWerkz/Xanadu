@@ -26,7 +26,7 @@ Serve the repository root over HTTP (for example, `python -m http.server` from t
 - **Turn left / Turn right / Turn back** issue discrete rotational impulses.
 - Direct game-input buttons and W/A/S/D or arrow keys exercise the same movement preview.
 - Analog X adds continuous turning input; analog Y modulates gait intensity.
-- Condition presets apply Normal, Wounded, and Intense Pressure modifiers.
+- Condition presets and drag-and-drop modifier stacks are preview-only procedural simulations. They can affect the tuner viewport but are not part of authored movement data or any movement export.
 - Blend presets adjust head stabilization response.
 
 ## Timeline and tweening
@@ -47,7 +47,7 @@ The editor borrows its hierarchy from After Effects: parameter tracks expand int
 
 ## Runtime cache and undo
 
-Confirmed nodes and crossfade profiles compile into a versioned `xanadu.runtime.movement-cache` object. The cache records step units, cycle length, interpolation modes, crossfade settings, parameter tracks, and the Hero movement/camera/state dependency identifiers.
+Confirmed nodes and crossfade profiles compile into a versioned `xanadu.runtime.movement-cache` object. The cache records step units, cycle length, interpolation modes, crossfade settings, parameter tracks, and the Hero movement/camera/state dependency identifiers. Gameplay procedural modifier definitions, activation state, preview stacks, and evaluated modifier output are excluded.
 
 Only the active compiled cache is retained. Undo stores lightweight edit operations (node additions/deletions, profile changes, cycle-length changes, and import batches), reverses the most recent operation, and recompiles the active cache. It does not retain a stack of full runtime cache snapshots.
 
@@ -78,8 +78,15 @@ The gameplay reference is `Performance/garbage-collection`:
 
 The simulator does not call gameplay movement commands, advance the logical player tile, or change the World Instance movement authority. It evaluates the visual locomotion profile against a static isolated preview. This keeps the current one-tile gameplay movement contract separate from the continuous body/camera motion being authored.
 
-Movement conditions are modal modifiers, not separate animation systems. Wounded, pressured, burdened, and future states can attenuate or amplify the same underlying movement channels.
+Movement conditions are gameplay procedurals, not separate baked animation systems. Wounded, pressured, burdened, and future states are activated and evaluated by the gameplay/runtime layer, which can attenuate or amplify the same underlying movement channels. The tuner can simulate these effects for preview, but their definitions and runtime state never enter Movement Card or movement-cache exports.
 
 ## Scope and verification
 
 This remains a tuner and preview tool; the exported movedata has not yet been connected to live gameplay. Source-level integration checks are not a substitute for opening the page in a browser and testing WebGL rendering, timeline playback, and the in-game preview.
+
+
+## Movement Card boundary
+
+The Movement Card is a separate first-class authoring card alongside Character Identity. It organizes versioned authored base movement and references existing locomotion assets; it does not own gameplay procedurals. See `Authorities/07_GAMEPLAY/MOVEMENT_CARD_DOSSIER.md` for the contract and implementation sequence.
+
+The tuner runtime cache and complete character movement export now omit procedural modifier definitions and activation metadata. Legacy movement imports may contain a `modifiers` field; it is ignored rather than imported into movement data. Modifier preview controls remain available in the tuner and are isolated from exported base movement.
