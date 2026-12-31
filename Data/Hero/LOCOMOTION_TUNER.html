@@ -291,7 +291,7 @@ function compileRuntimeCache(){
  return Object.freeze({schema:'xanadu.runtime.movement-cache',version:2,syntax:'xanadu.movedata.track-keynode',timelineUnit:'step',cycleLengthSteps:cycleLength(),crossfadeProfile:readProfileSettings(),dependencies:['xanadu.hero.locomotion-authority','xanadu.hero.camera-rig','xanadu.hero.movement-state'],revision:cacheRevision,createdAt:new Date().toISOString(),tracks:normalized});
 }
 let activeRuntimeCache=compileRuntimeCache();
-function activateCache(reason,change){cacheRevision++;activeRuntimeCache=null;activeRuntimeCache=Object.freeze({...compileRuntimeCache(),reason});if(change)cacheHistory.push(change);$('cache-state').textContent='CACHE '+cacheRevision;setStatus('Runtime movement cache '+cacheRevision+' compiled ('+reason+').')}
+function activateCache(reason,change){cacheRevision++;activeRuntimeCache=null;activeRuntimeCache=Object.freeze({...compileRuntimeCache(),reason});if(change){cacheHistory.push(change);if(cacheHistory.length>80)cacheHistory.shift()}$('cache-state').textContent='CACHE '+cacheRevision;setStatus('Runtime movement cache '+cacheRevision+' compiled ('+reason+').')}
 function renderTracks(){
  const host=$('timeline-tracks');host.innerHTML='';
  for(const t of tracks){
@@ -320,8 +320,8 @@ $('profile-auto').onchange=()=>getProfileBlend();
 $('confirm-profile').onclick=()=>{const previous=activeRuntimeCache.crossfadeProfile||initialProfile,next=readProfileSettings();activateCache('confirmed crossfade profile',{type:'profile',previous:{...previous},next:{...next}})};
 $('stage-node').onclick=()=>{const t=tracks.find(x=>x.id===$('node-track').value);if(!t)return;stagedNode={id:'node-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),track:t.id,impulse:$('node-impulse').value,step:Math.max(0,Math.min(cycleLength(),timelineStep)),value:+$('node-value').value,interpolation:$('node-interpolation').value};$('confirm-node').disabled=false;setStatus('Key node staged at step '+stagedNode.step.toFixed(2)+'. Confirm placement to compile it into runtime data.');renderTracks()};
 $('confirm-node').onclick=()=>{if(!stagedNode)return;const t=tracks.find(x=>x.id===stagedNode.track);const confirmed={...stagedNode};t.nodes.push(confirmed);stagedNode=null;$('confirm-node').disabled=true;activateCache('confirmed key-node placement',{type:'add',trackId:t.id,node:confirmed});renderTracks()};
-$('undo-cache').onclick=()=>{const change=cacheHistory.pop();if(!change){setStatus('No runtime cache revision to undo.');return}const operations=change.type==='batch'?change.operations:[change];for(const op of [...operations].reverse()){if(op.type==='add'||op.type==='delete'){const t=tracks.find(x=>x.id===op.trackId);if(t){if(op.type==='add')t.nodes=t.nodes.filter(n=>n.id!==op.node.id);else if(!t.nodes.some(n=>n.id===op.node.id))t.nodes.push({...op.node})}}else if(op.type==='profile')writeProfileSettings(op.previous);else if(op.type==='cycle')$('cycle-length').value=op.previous}syncTimelineRange();activeRuntimeCache=null;cacheRevision++;activeRuntimeCache=compileRuntimeCache();$('cache-state').textContent='CACHE '+cacheRevision;renderTracks();setStatus('Removed the latest runtime cache instance, reversed its operations, and rebuilt the active cache.')};
-$('rebuild-cache').onclick=()=>activateCache('full timeline rebuild');
+$('undo-cache').onclick=()=>{const change=cacheHistory.pop();if(!change){setStatus('No runtime cache revision to undo.');return}const operations=change.type==='batch'?change.operations:[change];for(const op of [...operations].reverse()){if(op.type==='add'||op.type==='delete'){const t=tracks.find(x=>x.id===op.trackId);if(t){if(op.type==='add')t.nodes=t.nodes.filter(n=>n.id!==op.node.id);else if(!t.nodes.some(n=>n.id===op.node.id))t.nodes.push({...op.node})}}else if(op.type==='profile')writeProfileSettings(op.previous);else if(op.type==='cycle')$('cycle-length').value=op.previous;else if(op.type==='params'){params=structuredClone(op.previous);document.querySelectorAll('[data-param]').forEach(input=>{const [a,b]=input.dataset.param.split('.');input.value=params[a][b];input.parentElement.querySelector('output').value=params[a][b].toFixed(2)})}}syncTimelineRange();activeRuntimeCache=null;cacheRevision++;activeRuntimeCache=compileRuntimeCache();$('cache-state').textContent='CACHE '+cacheRevision;renderTracks();setStatus('Removed the latest runtime cache instance, reversed its operations, and rebuilt the active cache.')};
+$('rebuild-cache').onclick=()=>activateCache('full timeline rebuild',{type:'rebuild'});
 $('export-cache').onclick=()=>download(activeRuntimeCache,'hero-runtime-movement-cache.json');
 syncTimelineRange();renderTracks();writeProfileSettings(initialProfile);
 let pendingLoadSection=null;
@@ -335,26 +335,33 @@ $('load-data').onclick=()=>{pendingLoadSection=null;$('file-input').click()};
 $('file-input').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{
-  const data=JSON.parse(await f.text()),incoming=data.parameters||data,ops=[];
+  const data=JSON.parse(await f.text()),incoming=data.parameters||data,ops=[],previousParams=structuredClone(params);
   if(data.schema?.includes('impulse')&&pendingLoadSection){const key=pendingLoadSection;if(incoming[key])Object.assign(params[key],incoming[key])}
   else if(data.schema?.includes('impulse')){Object.keys(incoming).forEach(k=>{if(params[k])Object.assign(params[k],incoming[k])})}
   else Object.keys(defaults).forEach(k=>{if(incoming[k])Object.assign(params[k],incoming[k])});
+  if(JSON.stringify(previousParams)!==JSON.stringify(params))ops.push({type:'params',previous:previousParams,next:structuredClone(params)});
   document.querySelectorAll('[data-param]').forEach(input=>{const [a,b]=input.dataset.param.split('.');input.value=params[a][b];input.parentElement.querySelector('output').value=params[a][b].toFixed(2)});
   if(data.cycles){$('walk-cycle').value=data.cycles.walk||'natural';$('jog-cycle').value=data.cycles.jog||'natural'}
   if(data.selectedCondition)$('condition').value=data.selectedCondition;
   const incomingTracks=data.runtimeCache?.tracks||data.runtimeTracks;
   if(Array.isArray(incomingTracks)){
-   for(const source of incomingTracks){const target=tracks.find(t=>t.id===source.track);if(!target)continue;const next=(source.impulses?Object.entries(source.impulses).flatMap(([impulse,nodes])=>nodes.map(n=>({...n,impulse,step:n.step??n.time??0,interpolation:n.interpolation||'bezier',id:n.nodeId||'node-load-'+Math.random().toString(36).slice(2)}))):(source.keyframes||[]).map(n=>({...n,impulse:data.section||'walk',step:n.step??n.time??0,interpolation:n.interpolation||'bezier',id:n.nodeId||'node-load-'+Math.random().toString(36).slice(2)})));
-    const oldIds=new Set(target.nodes.map(n=>n.id)),newIds=new Set(next.map(n=>n.id));
-    for(const node of target.nodes)if(!newIds.has(node.id))ops.push({type:'delete',trackId:target.id,node:{...node}});
-    for(const node of next)if(!oldIds.has(node.id))ops.push({type:'add',trackId:target.id,node:{...node}});
+   for(const source of incomingTracks){
+    const target=tracks.find(t=>t.id===source.track);if(!target)continue;
+    const modeOnly=!source.impulses&&Array.isArray(source.keyframes),modeImpulse=data.section||'walk';
+    const imported=source.impulses
+      ?Object.entries(source.impulses).flatMap(([impulse,nodes])=>nodes.map(n=>({...n,impulse,step:n.step??n.time??0,interpolation:n.interpolation||'bezier',id:n.nodeId||'node-load-'+Math.random().toString(36).slice(2)})))
+      :(source.keyframes||[]).map(n=>({...n,impulse:modeImpulse,step:n.step??n.time??0,interpolation:n.interpolation||'bezier',id:n.nodeId||'node-load-'+Math.random().toString(36).slice(2)}));
+    const next=modeOnly?[...target.nodes.filter(n=>n.impulse!==modeImpulse),...imported]:imported;
+    const oldById=new Map(target.nodes.map(n=>[n.id,n])),newById=new Map(next.map(n=>[n.id,n]));
+    for(const [id,node] of oldById){const replacement=newById.get(id);if(!replacement||JSON.stringify(node)!==JSON.stringify(replacement))ops.push({type:'delete',trackId:target.id,node:{...node}})}
+    for(const [id,node] of newById){const previous=oldById.get(id);if(!previous||JSON.stringify(previous)!==JSON.stringify(node))ops.push({type:'add',trackId:target.id,node:{...node}})}
     target.nodes=next;
    }
   }
   if(data.crossfadeProfile){const previous=readProfileSettings();writeProfileSettings(data.crossfadeProfile);ops.push({type:'profile',previous,next:readProfileSettings()})}
   if(Number.isFinite(data.cycleLengthSteps)){const previous=cycleLength();$('cycle-length').value=Math.max(1,Math.min(16,data.cycleLengthSteps));syncTimelineRange();ops.push({type:'cycle',previous,next:cycleLength()})}
   if(ops.length)activateCache('loaded movedata',{type:'batch',operations:ops});
-  else activateCache('loaded parameter values',null);
+  else activateCache('loaded parameter values',{type:'rebuild'});
   renderTracks();setStatus('Loaded '+(pendingLoadSection||'character')+' movement data from '+f.name);
  }catch(err){setStatus('Could not load movement data: '+err.message)}
  pendingLoadSection=null;e.target.value='';
