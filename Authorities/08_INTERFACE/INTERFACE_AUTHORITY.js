@@ -5306,6 +5306,57 @@ function presentBattlePhaseTransition(snapshot = {}) {
     });
 }
 
+function presentCombatSequenceNotice(snapshot = {}, kind = "action") {
+    cancelBattlePhaseTransition();
+    if (!state.root) return Promise.resolve(false);
+
+    const sequence = state.battleTransitionSequence;
+    const actorName = String(snapshot.actorName || "UNKNOWN").trim();
+    const actionName = String(snapshot.actionName || "ACTION").trim();
+    const isPrompt = kind === "prompt";
+    const headingText = isPrompt ? actorName.toUpperCase() + "'S TURN" : actorName.toUpperCase();
+    const detailText = isPrompt
+        ? "ROUND " + String(snapshot.round || 1)
+        : "DECLARES " + actionName.toUpperCase();
+    const overlay = element("div", "xan-combat-sequence-notice");
+    overlay.dataset.combatSequenceNotice = kind;
+    overlay.setAttribute("role", "status");
+    overlay.setAttribute("aria-live", "assertive");
+    overlay.setAttribute("aria-label", headingText + (isPrompt ? "" : ", " + actionName));
+    overlay.style.cssText = "position:absolute;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:transparent;pointer-events:none;opacity:1;";
+    const heading = element("div", "xan-combat-sequence-notice-title", headingText);
+    heading.style.cssText = "color:#ead8b2;font:500 clamp(19px,3.8vw,30px)/1.2 Georgia,serif;letter-spacing:.2em;text-align:center;text-shadow:0 2px 18px rgba(0,0,0,.95);";
+    const divider = element("div", "xan-combat-sequence-notice-rule");
+    divider.style.cssText = "width:min(200px,44vw);height:1px;background:linear-gradient(90deg,transparent,rgba(194,154,84,.9),transparent);";
+    const detail = element("div", "xan-combat-sequence-notice-detail", detailText);
+    detail.style.cssText = "color:rgba(218,199,166,.82);font:11px monospace;letter-spacing:.24em;text-align:center;";
+    overlay.append(heading, divider, detail);
+    state.root.appendChild(overlay);
+    state.battleTransitionActive = true;
+
+    const reducedMotion = Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+    const duration = reducedMotion ? 0 : (isPrompt ? 240 : 520);
+    return new Promise(resolve => {
+        state.battleTransitionResolve = resolve;
+        state.battleTransitionTimer = setTimeout(() => {
+            if (sequence !== state.battleTransitionSequence) return;
+            state.battleTransitionTimer = null;
+            state.battleTransitionResolve = null;
+            state.battleTransitionActive = false;
+            if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+            resolve(true);
+        }, duration);
+    });
+}
+
+function presentCombatTurnPrompt(snapshot = {}) {
+    return presentCombatSequenceNotice(snapshot, "prompt");
+}
+
+function presentCombatActionDeclaration(snapshot = {}) {
+    return presentCombatSequenceNotice(snapshot, "action");
+}
+
 function setPressTurnState(snapshot = null) {
     state.pressTurnSnapshot = snapshot && typeof snapshot === "object" ? snapshot : null;
     renderPressTurns();
@@ -9599,6 +9650,8 @@ export const INTERFACE_AUTHORITY = Object.freeze({
     setCombatDataTarget,
     setPressTurnState,
     presentBattlePhaseTransition,
+    presentCombatTurnPrompt,
+    presentCombatActionDeclaration,
     cancelBattlePhaseTransition,
     isBattleTransitionActive,
 
