@@ -369,6 +369,7 @@ input[type=checkbox]{accent-color:#2867a4}
    <label>Playhead <input id="timeline-step" type="number" min="0" max="2" step=".05" value="0.00"> step</label><input id="timeline-scrub" aria-label="Timeline playhead in steps" type="range" min="0" max="2" step=".01" value="0"><button id="timeline-play">Play cycle</button><label><input id="timeline-loop" type="checkbox" checked> Loop</label><input id="timeline-impulse" type="hidden" value="idle">
   </div>
   <div class="timeline-ruler main-playhead-ruler" id="timeline-ruler"><span></span><div class="ruler-track" id="ruler-track"></div><span></span></div>
+ <div class="readout"><span>STATE <b id="state-read">IDLE</b></span><span>CADENCE <b id="cadence-read">0.0 Hz</b></span><span>GAIT <b id="phase-read">0°</b></span><span>HEADING <b id="heading-read">0°</b></span><span>CAMERA PITCH <b id="pitch-read">0°</b></span><span>CAMERA ROLL <b id="roll-read">0°</b></span></div>
 </section>
 <section class="group timeline-editor" id="timeline-editor">
   <div class="section-head"><strong>Movement Tracks · Editing</strong><span class="tag">IMPULSE / PARAMETER EFFECTORS</span><span class="cache-state" id="cache-state">CACHE 0</span></div>
@@ -377,7 +378,7 @@ input[type=checkbox]{accent-color:#2867a4}
   <div class="timeline-actions"><span class="hint">Edit keyframes and preview-only procedural attachments on the selected tracks.</span><span class="status" id="status" role="status">Ready. Expand an impulse or parameter to edit its effectors.</span></div>
  </section>
  
- <div class="readout"><span>STATE <b id="state-read">IDLE</b></span><span>CADENCE <b id="cadence-read">0.0 Hz</b></span><span>GAIT <b id="phase-read">0°</b></span><span>HEADING <b id="heading-read">0°</b></span><span>CAMERA PITCH <b id="pitch-read">0°</b></span><span>CAMERA ROLL <b id="roll-read">0°</b></span></div>
+
 </section>
 <aside class="controls">
  <details class="group" open>
