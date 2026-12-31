@@ -133,3 +133,19 @@ test("a non-active actor cannot declare an action", async () => {
         /does not belong to the active actor/
     );
 });
+
+
+test("restoring an active turn returns to a fresh prompt, not an in-flight action", async () => {
+    const { turnAuthority } = createHarness();
+    await turnAuthority.presentActorPrompt(turnAuthority.getActiveActor());
+    await turnAuthority.runDeclaredAction("player", {
+        actionId: "guard",
+        actionName: "Guard"
+    }, async () => ({ turnConsumed: true }));
+
+    assert.equal(turnAuthority.getState().stage, TURN_STAGES.ACTION_RESOLUTION);
+    turnAuthority.restoreSnapshot(turnAuthority.getPersistenceSnapshot());
+
+    assert.equal(turnAuthority.getState().stage, TURN_STAGES.TURN_PROMPT);
+    assert.equal(turnAuthority.getState().currentAction, null);
+});
