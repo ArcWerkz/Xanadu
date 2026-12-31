@@ -28,7 +28,7 @@
   </div>
  </section>
  <section class="group">
-  <div class="section-head"><strong>Turn response</strong><span class="tag">PELVIS → TORSO → HEAD</span><button class="save" data-save="turn">Save impulse</button></div>
+  <div class="section-head"><strong>Turn response</strong><span class="tag">PELVIS → TORSO → HEAD</span><button class="save" data-save="turn">Save impulse</button><button class="save" data-load="turn">Load input</button></div>
   <div class="group-body">
    <div class="button-row"><button id="turn-left">Turn left</button><button id="turn-right">Turn right</button><button id="turn-back">Turn back</button></div><div class="button-row"><button data-save-mode="turn-left">Save left-turn</button><button data-save-mode="turn-right">Save right-turn</button><button data-save-mode="turn-back">Save back-turn</button></div>
    <div class="hint">Turns are impulses, not continuous rotations. Repeated input can be used to test directional chaining and settling.</div>
@@ -43,7 +43,7 @@
   </div>
  </section>
  <section class="group" id="section-gait">
-  <div class="section-head"><strong>01 · Gait & cadence</strong><span class="tag">RHYTHM BUS</span><button class="save" data-save="gait">Save impulse</button></div>
+  <div class="section-head"><strong>01 · Gait & cadence</strong><span class="tag">RHYTHM BUS</span><button class="save" data-save="gait">Save impulse</button><button class="save" data-load="gait">Load input</button></div>
   <div class="group-body">
    <div class="field"><label>Cadence</label><input data-param="gait.cadence" type="range" min=".6" max="3.6" step=".05" value="1.65"><output>1.65</output></div>
    <div class="field"><label>Stride amplitude</label><input data-param="gait.stride" type="range" min="0" max="1.5" step=".01" value=".72"><output>.72</output></div>
@@ -52,7 +52,7 @@
   </div>
  </section>
  <section class="group" id="section-impact">
-  <div class="section-head"><strong>02 · Footfall & recoil</strong><span class="tag">IMPACT BUS</span><button class="save" data-save="impact">Save impulse</button></div>
+  <div class="section-head"><strong>02 · Footfall & recoil</strong><span class="tag">IMPACT BUS</span><button class="save" data-save="impact">Save impulse</button><button class="save" data-load="impact">Load input</button></div>
   <div class="group-body">
    <div class="field"><label>Impact force</label><input data-param="impact.force" type="range" min="0" max="1.8" step=".01" value=".65"><output>.65</output></div>
    <div class="field"><label>Compression</label><input data-param="impact.compression" type="range" min="0" max="1.5" step=".01" value=".58"><output>.58</output></div>
@@ -61,7 +61,7 @@
   </div>
  </section>
  <section class="group" id="section-sway">
-  <div class="section-head"><strong>03 · Hip & shoulder sway</strong><span class="tag">SWAY BUS</span><button class="save" data-save="sway">Save impulse</button></div>
+  <div class="section-head"><strong>03 · Hip & shoulder sway</strong><span class="tag">SWAY BUS</span><button class="save" data-save="sway">Save impulse</button><button class="save" data-load="sway">Load input</button></div>
   <div class="group-body">
    <div class="field"><label>Hip lateral</label><input data-param="sway.hip" type="range" min="0" max="1.5" step=".01" value=".34"><output>.34</output></div>
    <div class="field"><label>Shoulder counter-roll</label><input data-param="sway.shoulder" type="range" min="0" max="1.5" step=".01" value=".24"><output>.24</output></div>
@@ -70,7 +70,7 @@
   </div>
  </section>
  <section class="group" id="section-stabilize">
-  <div class="section-head"><strong>04 · Head stabilization</strong><span class="tag">STABILIZER BUS</span><button class="save" data-save="stabilize">Save impulse</button></div>
+  <div class="section-head"><strong>04 · Head stabilization</strong><span class="tag">STABILIZER BUS</span><button class="save" data-save="stabilize">Save impulse</button><button class="save" data-load="stabilize">Load input</button></div>
   <div class="group-body">
    <div class="field"><label>Pitch compensation</label><input data-param="stabilize.pitch" type="range" min="0" max="1.5" step=".01" value=".78"><output>.78</output></div>
    <div class="field"><label>Roll compensation</label><input data-param="stabilize.roll" type="range" min="0" max="1.5" step=".01" value=".82"><output>.82</output></div>
@@ -79,7 +79,7 @@
   </div>
  </section>
  <section class="group" id="section-turn">
-  <div class="section-head"><strong>05 · Rotational follow-through</strong><span class="tag">TURN BUS</span><button class="save" data-save="turn">Save impulse</button></div>
+  <div class="section-head"><strong>05 · Rotational follow-through</strong><span class="tag">TURN BUS</span><button class="save" data-save="turn">Save impulse</button><button class="save" data-load="turn">Load input</button></div>
   <div class="group-body">
    <div class="field"><label>Pelvis lead</label><input data-param="turn.pelvisLead" type="range" min=".05" max="1" step=".01" value=".28"><output>.28</output></div>
    <div class="field"><label>Torso follow</label><input data-param="turn.torsoFollow" type="range" min=".05" max="1" step=".01" value=".48"><output>.48</output></div>
@@ -88,7 +88,7 @@
   </div>
  </section>
  <section class="group">
-  <div class="section-head"><strong>06 · Idle & balance</strong><span class="tag">IDLE BUS</span><button class="save" data-save="idle">Save impulse</button></div>
+  <div class="section-head"><strong>06 · Idle & balance</strong><span class="tag">IDLE BUS</span><button class="save" data-save="idle">Save impulse</button><button class="save" data-load="idle">Load input</button></div>
   <div class="group-body">
    <div class="field"><label>Breathing</label><input data-param="idle.breath" type="range" min="0" max="1" step=".01" value=".16"><output>.16</output></div>
    <div class="field"><label>Balance correction</label><input data-param="idle.balance" type="range" min="0" max="1" step=".01" value=".12"><output>.12</output></div>
@@ -157,12 +157,14 @@ const rawPitch=impactPitch+ (active?Math.sin(phase*2)*params.sway.headPitch*.06*
 $('cadence-read').textContent=active?(p.cadence*(mode==='jog'?2.65:1.65)).toFixed(2)+' Hz':'0.0 Hz';$('phase-read').textContent=((phase%(Math.PI*2))*180/Math.PI).toFixed(0)+'°';$('heading-read').textContent=(heading*180/Math.PI+headYaw*180/Math.PI).toFixed(0)+'°';$('pitch-read').textContent=(headPitch*180/Math.PI).toFixed(1)+'°';$('roll-read').textContent=(headRoll*180/Math.PI).toFixed(1)+'°';
 const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h)renderer.render(scene,camera)}
 requestAnimationFrame(animate);
+let pendingLoadSection=null;
+document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{pendingLoadSection=b.dataset.load;$('file-input').click()});
 function payload(section){return {schema:'xanadu.movedata.impulse',version:1,section,createdAt:new Date().toISOString(),parameters:section==='turn'?{turn:params.turn}:section==='gait'?{gait:params.gait}:section==='impact'?{impact:params.impact}:section==='sway'?{sway:params.sway}:section==='stabilize'?{stabilize:params.stabilize}:section==='idle'?{idle:params.idle}:{...params},context:{mode,walkCycle:$('walk-cycle').value,jogCycle:$('jog-cycle').value,condition:$('condition').value,blend:$('blend').value}}}
 function download(obj,name){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const section=b.dataset.save;download(payload(section),'hero-movedata-'+section+'.json');setStatus('Saved '+section+' impulse JSON.')});
 document.querySelectorAll('[data-save-mode]').forEach(b=>b.onclick=()=>{const kind=b.dataset.saveMode;const data={schema:'xanadu.movedata.impulse',version:1,section:kind,createdAt:new Date().toISOString(),parameters:params,cycle:kind==='walk'?$('walk-cycle').value:kind==='jog'?$('jog-cycle').value:null,condition:$('condition').value,direction:kind.startsWith('turn-')?kind.slice(5):null};download(data,'hero-movedata-'+kind+'.json');setStatus('Saved '+kind+' impulse JSON.')});
 $('save-character').onclick=()=>{download({schema:'xanadu.movedata.character',version:1,character:'hero',createdAt:new Date().toISOString(),parameters:params,cycles:{walk:$('walk-cycle').value,jog:$('jog-cycle').value},conditions:stateMods,selectedCondition:$('condition').value,blend:$('blend').value},'hero-character-movedata.json');setStatus('Character movement data exported.')};
-$('load-data').onclick=()=>$('file-input').click();$('file-input').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const incoming=data.parameters||data;if(data.schema?.includes('impulse')){Object.keys(incoming).forEach(k=>{if(params[k])Object.assign(params[k],incoming[k])})}else Object.keys(defaults).forEach(k=>{if(incoming[k])Object.assign(params[k],incoming[k])});document.querySelectorAll('[data-param]').forEach(input=>{const [a,b]=input.dataset.param.split('.');input.value=params[a][b];input.parentElement.querySelector('output').value=params[a][b].toFixed(2)});if(data.cycles){$('walk-cycle').value=data.cycles.walk||'natural';$('jog-cycle').value=data.cycles.jog||'natural'}if(data.selectedCondition)$('condition').value=data.selectedCondition;setStatus('Loaded movement data from '+f.name)}catch(err){setStatus('Could not load movement data: '+err.message)}e.target.value=''};
+$('load-data').onclick=()=>{pendingLoadSection=null;$('file-input').click()};$('file-input').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const incoming=data.parameters||data;if(data.schema?.includes('impulse')&&pendingLoadSection){const key=pendingLoadSection;if(incoming[key])Object.assign(params[key],incoming[key])}else if(data.schema?.includes('impulse')){Object.keys(incoming).forEach(k=>{if(params[k])Object.assign(params[k],incoming[k])})}else Object.keys(defaults).forEach(k=>{if(incoming[k])Object.assign(params[k],incoming[k])});document.querySelectorAll('[data-param]').forEach(input=>{const [a,b]=input.dataset.param.split('.');input.value=params[a][b];input.parentElement.querySelector('output').value=params[a][b].toFixed(2)});if(data.cycles){$('walk-cycle').value=data.cycles.walk||'natural';$('jog-cycle').value=data.cycles.jog||'natural'}if(data.selectedCondition)$('condition').value=data.selectedCondition;setStatus('Loaded '+(pendingLoadSection||'character')+' movement data from '+f.name)}catch(err){setStatus('Could not load movement data: '+err.message)}pendingLoadSection=null;e.target.value=''};
 $('blend').onchange=()=>{const v=$('blend').value;if(v==='loose'){params.stabilize.damping=.48;params.stabilize.pitch=.42;params.stabilize.roll=.4}else if(v==='controlled'){params.stabilize.damping=.12;params.stabilize.pitch=1.05;params.stabilize.roll=1.08}else{params.stabilize.damping=.24;params.stabilize.pitch=.78;params.stabilize.roll=.82}document.querySelectorAll('[data-param^="stabilize."]').forEach(i=>{const k=i.dataset.param.split('.')[1];i.value=params.stabilize[k];i.parentElement.querySelector('output').value=params.stabilize[k].toFixed(2)})};
 </script>
 </body>
