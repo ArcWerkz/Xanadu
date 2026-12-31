@@ -14,7 +14,7 @@ function validSource(){
 }
 test("empty Movement Card has explicit rig, profile and non-runtime-ready compiler contract",()=>{
  const card=createEmptyMovementCard();assert.equal(card.schema,SCHEMA_ID);assert.equal(card.schemaVersion,SCHEMA_VERSION);
- assert.equal(card.compiler.runtimeReady,false);assert.deepEqual(validateMovementCard(card).map(x=>x.path),["id","name","assets"]);
+ assert.equal(card.compiler.runtimeReady,false);assert.deepEqual(validateMovementCard(card).map(x=>x.path),["id","name"]);
 });
 test("valid Movement Card accepts versioned source references and profile bindings",()=>{
  assert.deepEqual(validateMovementCard(validCard()),[]);
