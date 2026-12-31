@@ -9109,7 +9109,7 @@ function resolveBattleEnemyPosition(formationPosition, enemy, index, reservedFoo
     return { position: resolvedPosition, rotation, scale: formationPosition.scale ?? 1, footprint: validation };
 }
 
-function rebindActiveWorld(mapData, playerPosition, persistence, dungeonBundle, floorIndex) {
+function rebindActiveWorld(mapData, playerPosition, persistence, dungeonBundle, floorIndex, options = {}) {
     for(const candleId of persistence?.extinguishedFalseCandles||[])extinguishedFalseCandles.add(candleId);
     WORLD_AUTHORITY.replaceWorld(mapData, playerPosition, persistence?.worldState || null);
     const world = WORLD_AUTHORITY.getWorld();
@@ -9119,7 +9119,7 @@ function rebindActiveWorld(mapData, playerPosition, persistence, dungeonBundle, 
     YOMA_INSTANCE_AUTHORITY.rebindWorldRoot(world.getWorldRoot());
     activeDungeonBundle = dungeonBundle;
     activeDungeonFloorIndex = floorIndex;
-    activateMapContent(mapData, persistence);
+    activateMapContent(mapData, persistence, options);
     restoreMapContentPersistence(persistence);
     return world;
 }
@@ -9180,7 +9180,8 @@ function prepareBattleMapForEncounter(encounter) {
             { x: arrival.x, z: arrival.z, direction: arrival.direction },
             null,
             dungeonBundle,
-            battleFloorIndex
+            battleFloorIndex,
+            { playExplorationAmbience: false }
         );
 
         activeBattleWorldContext = {
