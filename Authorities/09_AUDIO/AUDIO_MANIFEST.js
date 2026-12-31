@@ -1,18 +1,21 @@
 "use strict";
 
 /*
- * Central catalogue of audio assets.
+ * Central catalogue of committed audio assets.
  * Paths are relative to the runtime page's origin.
- * Add entries only when the corresponding asset has been committed.
  *
- * Gameplay-area ownership:
- *   frontEnd, player, battle, map, death
- * Each area may define music, sfx and ambience cue collections.
+ * Ownership: frontEnd, player, battle, map, death.
+ * Battle encounter families: mob, stalker, boss.
+ * Battle presentation cues (such as victory) remain separate.
  */
 
 export const AUDIO_MANIFEST = Object.freeze({
     frontEnd: Object.freeze({
-        music: Object.freeze({}),
+        music: Object.freeze({
+            plightOfTheNomad: Object.freeze({
+                src: "./Assets/Audio/FrontEnd/Music/plight%20of%20the%20nomad.wav"
+            })
+        }),
         sfx: Object.freeze({}),
         ambience: Object.freeze({})
     }),
@@ -22,17 +25,47 @@ export const AUDIO_MANIFEST = Object.freeze({
         ambience: Object.freeze({})
     }),
     battle: Object.freeze({
-        music: Object.freeze({}),
-        sfx: Object.freeze({}),
-        ambience: Object.freeze({})
+        mob: Object.freeze({
+            music: Object.freeze({}),
+            sfx: Object.freeze({}),
+            ambience: Object.freeze({})
+        }),
+        stalker: Object.freeze({
+            music: Object.freeze({}),
+            sfx: Object.freeze({}),
+            ambience: Object.freeze({})
+        }),
+        boss: Object.freeze({
+            music: Object.freeze({}),
+            sfx: Object.freeze({}),
+            ambience: Object.freeze({})
+        }),
+        victory: Object.freeze({
+            music: Object.freeze({
+                fateOfTheNovice: Object.freeze({
+                    src: "./Assets/Audio/Battle/Victory/fate%20of%20the%20novice.wav"
+                })
+            })
+        })
     }),
     map: Object.freeze({
-        music: Object.freeze({}),
+        music: Object.freeze({
+            theLurkingBeast: Object.freeze({
+                src: "./Assets/Audio/Map/Music/the%20lurking%20beast.wav"
+            })
+        }),
         sfx: Object.freeze({}),
         ambience: Object.freeze({})
     }),
     death: Object.freeze({
-        music: Object.freeze({}),
+        music: Object.freeze({
+            bitterWinds: Object.freeze({
+                src: "./Assets/Audio/Death/Music/bitter%20winds.wav"
+            }),
+            pathToObscurity: Object.freeze({
+                src: "./Assets/Audio/Death/Music/path%20to%20obscurity.wav"
+            })
+        }),
         sfx: Object.freeze({}),
         ambience: Object.freeze({})
     })
