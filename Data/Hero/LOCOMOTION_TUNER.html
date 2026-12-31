@@ -332,12 +332,12 @@ function animate(now){
  const side=Math.sin(phase),lift=Math.max(0,Math.cos(phase)),walk=1+(p.walkJog*.48),impactPulse=Math.pow(Math.max(0,Math.cos(phase*2)),8)*p.impact;
  const gait=active?p.stride:0;const leftPhase=Math.sin(phase),rightPhase=Math.sin(phase+Math.PI);lightLimb('leftLeg',active?(leftPhase<0?.35:.9):0);lightLimb('rightLeg',active?(rightPhase<0?.35:.9):0);lightLimb('leftArm',active?Math.abs(Math.sin(phase))*0.45:0);lightLimb('rightArm',active?Math.abs(Math.sin(phase+Math.PI))*0.45:0);const vertical=active?(-impactPulse*runtimeParams.impact.compression*.075+Math.max(0,Math.sin(phase*2))*runtimeParams.impact.recoil*.035):0;
  const impactPitch=-impactPulse*.055*runtimeParams.stabilize.pitch*p.stabilize;
- pelvis.position.y=1.02+vertical+Math.sin(elapsed*1.4)*runtimeParams.idle.breath*.012;
- pelvis.position.x=active?side*runtimeParams.sway.hip*.045*p.sway:Math.sin(elapsed*1.2)*runtimeParams.idle.balance*.015;
- pelvis.rotation.z=active?side*runtimeParams.sway.hip*.10*p.sway:Math.sin(elapsed*1.2)*runtimeParams.idle.balance*.018;
+ pelvis.position.y=1.02+vertical;
+ pelvis.position.x=active?side*runtimeParams.sway.hip*.045*p.sway:0;
+ pelvis.rotation.z=active?side*runtimeParams.sway.hip*.10*p.sway:0;
  pelvis.rotation.y=pelvisYaw;
  torso.rotation.z=active?-side*runtimeParams.sway.shoulder*.085*p.sway:0;torso.rotation.x=active?Math.sin(phase*2)*runtimeParams.sway.twist*.035*p.sway:0;torso.rotation.y=torsoYaw+(active?side*runtimeParams.sway.twist*.055*p.sway:0);
- arms.forEach(a=>{a.shoulder.rotation.x=active?Math.sin(phase+Math.PI*(a.sign<0?0:1))*runtimeParams.gait.armSwing*.72*gait:Math.sin(elapsed*1.4)*.025;a.shoulder.rotation.z=a.sign*-.12;a.elbow.rotation.x=active?-.18-Math.max(0,Math.sin(phase+(a.sign<0?0:Math.PI)))*.32*walk:-.12});
+ arms.forEach(a=>{a.shoulder.rotation.x=active?Math.sin(phase+Math.PI*(a.sign<0?0:1))*runtimeParams.gait.armSwing*.72*gait:0;a.shoulder.rotation.z=a.sign*-.12;a.elbow.rotation.x=active?-.18-Math.max(0,Math.sin(phase+(a.sign<0?0:Math.PI)))*.32*walk:-.12});
  legs.forEach(l=>{const ph=phase+(l.sign>0?Math.PI:0);l.hip.rotation.x=active?Math.sin(ph)*.48*gait:0;l.knee.rotation.x=active?Math.max(0,Math.cos(ph))*(.42+.48*p.walkJog)*gait:0;l.foot.rotation.x=active?-Math.max(0,Math.cos(ph))*.18:0});
  const targetYaw=turnTarget;pelvisYaw=damp(pelvisYaw,targetYaw,1/Math.max(.05,runtimeParams.turn.pelvisLead),dt);torsoYaw=damp(torsoYaw,pelvisYaw,1/Math.max(.05,runtimeParams.turn.torsoFollow),dt);headYaw=damp(headYaw,torsoYaw,1/Math.max(.05,runtimeParams.turn.headTrail),dt);
  if(Math.abs(turnTarget-pelvisYaw)<.012&&Math.abs(pelvisYaw)>.01&&Math.abs(torsoYaw-pelvisYaw)<.018&&Math.abs(headYaw-torsoYaw)<.018){heading+=pelvisYaw;root.rotation.y=heading;turnTarget=0;pelvisYaw=0;torsoYaw=0;headYaw=0;head.rotation.y=0;}
@@ -358,6 +358,7 @@ function animate(now){
  if(recording)cameraSamples.push({time:elapsed-recordStart,step:timelineStep,position:recordedTransform.position,quaternion:recordedTransform.quaternion,mode,heading:heading+headYaw,connectedToDummy:dummyCameraConnected});
  if(gameCanvas.clientWidth&&gameCanvas.clientHeight&&$('game-enabled').checked)gameRenderer.render(gameWorld.scene,gameCamera);
 }
+requestAnimationFrame(animate);
 
 /* Step-based timeline, keyframe interpolation, and revisioned crossfade cache. */
 const impulseNames={walk:'Walk',jog:'Jog','turn-left':'Turn left','turn-right':'Turn right','turn-back':'Turn back',idle:'Idle'};
