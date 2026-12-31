@@ -81,14 +81,12 @@ function resolveCue(kind, key) {
     if (parts.length !== 1) return null;
 
     const matches = [];
-    const visit = value => {
+    const visit = (value, activeKind = null) => {
         if (!value || typeof value !== "object") return;
         for (const [name, child] of Object.entries(value)) {
-            if (name === kind && child && typeof child === "object") {
-                for (const [cueName, cue] of Object.entries(child)) {
-                    if (cueName === parts[0] && cue?.src) matches.push(cue);
-                }
-            } else if (child && typeof child === "object") visit(child);
+            const nextKind = ["music", "sfx", "ambience"].includes(name) ? name : activeKind;
+            if (name === parts[0] && child?.src && nextKind === kind) matches.push(child);
+            else if (child && typeof child === "object") visit(child, nextKind);
         }
     };
     visit(AUDIO_MANIFEST);
