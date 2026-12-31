@@ -84,11 +84,11 @@ jobs:
               const mapFiles = entries.filter(item => item.type === "blob" && item.path.startsWith(prefix));
               const xmapArchives = mapFiles
                 .map(item => item.path.slice(prefix.length))
-                .filter(name => name.endsWith(".xmap") && /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+\\.xmap$/.test(name))
+                .filter(name => name.endsWith(".xmap") && /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+\.xmap$/.test(name))
                 .sort();
               const legacyBmpMaps = mapFiles
                 .map(item => item.path.slice(prefix.length))
-                .filter(name => name.endsWith(".bmp") && /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+\\.bmp$/.test(name))
+                .filter(name => name.endsWith(".bmp") && /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+\.bmp$/.test(name))
                 .sort();
               return { mapSourceAvailable: mapFiles.length > 0, xmapArchives, legacyBmpMaps };
             }
