@@ -6,18 +6,18 @@ A browser-based movement authoring and simulation toolkit for XANADU. It uses th
 
 Serve the repository root over HTTP (for example, `python -m http.server` from the repository root), then open `/Data/Hero/LOCOMOTION_TUNER.html`. WebGL and network access for the Three.js ES module are required. Opening the file directly with `file://` may block module imports.
 
-## Dual preview and pose authoring
+## Camera-first workspace and pose authoring
 
-- **The dummy is the driver; the camera is the recorder.** The procedural articulated rig is the authoritative pose source. The camera is mounted to a selected body segment and inherits its world transform; it is not animated by a separate camera-bob approximation.
-- **Dummy / Rig View** displays the articulated skeleton and joint handles. Click-drag a joint handle to pose it, or select a joint and use pitch/yaw/roll controls. Engaged limbs illuminate according to gait phase.
-- **In-Game / Camera View** uses `createWorldInstance({ previewOnly: true })` with a small, static 3×17 corridor track. It renders through the World Instance's own scene, camera, and renderer. The wearable camera mount defaults to head/eye and can be changed to chest or either shoulder.
+- **The camera is the primary object and initializes independently.** Pitch, yaw, roll, and XYZ offset controls work while the dummy is disconnected.
+- **The dummy is an optional visual gimbal.** It remains a stable reference object. Select **Connect dummy** to delegate camera orientation and position to the selected dummy mount; select **Disconnect dummy** to return to independent camera controls. Connection is opt-in, never a prerequisite for camera operation.
+- The primary camera viewer occupies the main composition area. The dummy gimbal is a secondary viewer. If the World Instance preview cannot initialize, a standalone camera stage is rendered so camera controls and the authoring workspace remain available.
+- The timeline is docked across the bottom in an After Effects-inspired arrangement: persistent ruler and playhead/scrubber, expandable parameter tracks, impulse lanes, key nodes, and playback controls. The right column contains camera, transport, and authoring controls.
+- **Dummy / Gimbal View** displays the articulated reference skeleton and joint handles. Click-drag a joint handle to pose it, or select a joint and use pitch/yaw/roll controls. Engaged limbs illuminate according to gait phase when movement playback is active.
+- **Camera View** renders the active camera transform. The selected dummy mount only affects it while the explicit connection is enabled.
 - Pause freezes the pose for inspection and manual placement. A manual pose remains a temporary override unless **Store tween key** is explicitly selected at the current timeline step; stored pose keys are evaluated by the step timeline.
-- Low-level parameter mixer panels are hidden by default behind **Show internal movement parameters**. The normal workflow is visual posing, movement controls, and crossfading rather than exposing every implementation parameter.
-- Camera recording captures time, timeline step, mount, position, orientation, heading, and movement mode. Saving creates a `.plyrmv` ZIP container with manifest, skeleton, locomotion, camera recording, and metadata JSON entries.
-- Either preview pane can be disabled independently. The preview World Instance is shut down when the tuner page is left.
-- Either pane can be disabled independently. The preview World Instance is shut down when the tuner page is left.
-
-The static track follows the isolated-preview pattern used by `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html` and `MAP_SNAPSHOT_CACHE.js`; it does not create a second renderer or alter the live game world.
+- Low-level parameter mixer panels are hidden by default behind **Show internal movement parameters**.
+- Camera recording captures time, timeline step, active position, orientation, connection state, heading, and movement mode. Saving creates a `.plyrmv` ZIP container with manifest, skeleton, locomotion, camera recording, and metadata JSON entries.
+- The preview World Instance is shut down when the tuner page is left.
 
 ## Controls
 
