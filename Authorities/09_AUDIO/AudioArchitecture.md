@@ -154,7 +154,9 @@ The scene controller registers the following semantic routes to procedural-first
 | `presentation.front-end.menu.back` | Back/cancel |
 | `presentation.front-end.menu.item.disabled` | Disabled-item feedback |
 
-The UI should dispatch these events only at the corresponding accepted interaction boundary. In particular, navigation should play when the active item changes, confirmation when a valid action is activated, and disabled feedback only when the user attempts to activate an unavailable item. These routes are registered infrastructure; individual menu controls still need to call the router at their owning interaction points.
+The front-end Interface Authority now dispatches these events at menu interaction boundaries. Focus and pointer entry into a different menu control emit navigation feedback; clicks on non-action selection controls emit selection feedback; activating a menu action emits confirmation, while BACK emits the dedicated back cue. Disabled-item feedback is attempted from pointer-down on disabled menu controls. Audio dispatch is fire-and-forget and cannot block the menu action path.
+
+These hooks cover the in-game front-end menu and its subpages. The separate HTML branch-loader screen in `index.html` remains outside the Interface Authority and is not yet wired to these menu routes.
 
 ## Audio Event Router
 
