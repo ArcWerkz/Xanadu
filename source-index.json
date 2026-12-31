@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-31T17:30:45.960Z",
+  "generatedAt": "2026-12-31T17:31:59.127Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -136,40 +136,10 @@
         "AUDIO_PROCEDURAL_SFX.js",
         "AUDIO_SCENE_CONTROLLER.js"
       ],
-      "audioAssetFiles": [
-        "Battle/Boss/Ambience/README.md",
-        "Battle/Boss/Music/README.md",
-        "Battle/Boss/SFX/README.md",
-        "Battle/Mob/Ambience/README.md",
-        "Battle/Mob/Music/README.md",
-        "Battle/Mob/SFX/README.md",
-        "Battle/Stalker/Ambience/README.md",
-        "Battle/Stalker/Music/README.md",
-        "Battle/Stalker/Music/true form.wav",
-        "Battle/Stalker/SFX/README.md",
-        "Battle/Victory/fate of the novice.wav",
-        "Battle/Victory/null.txt",
-        "Death/Ambience/README.md",
-        "Death/Music/README.md",
-        "Death/Music/bitter winds.wav",
-        "Death/Music/path to obscurity.wav",
-        "Death/SFX/README.md",
-        "FrontEnd/Ambience/README.md",
-        "FrontEnd/Music/README.md",
-        "FrontEnd/Music/plight of the nomad.wav",
-        "FrontEnd/SFX/README.md",
-        "Map/Ambience/README.md",
-        "Map/Music/README.md",
-        "Map/Music/the lurking beast.wav",
-        "Map/SFX/README.md",
-        "Player/Ambience/README.md",
-        "Player/Music/README.md",
-        "Player/SFX/README.md",
-        "README.md"
-      ]
+      "audioAssetFiles": []
     },
     "Performance/garbage-collection": {
-      "commit": "a2c18dbaeda7594653a0e3086672da3c8caf256e",
+      "commit": "79de71cc4fb90dd26624f362711a7db6fa55d7aa",
       "mapSourceRef": "Designer/map-suite",
       "mapSourceCommit": "c9e1a0c916371bdd0d255a861f1a7787396320bd",
       "mapSourceAvailable": true,
@@ -189,37 +159,7 @@
         "AUDIO_PROCEDURAL_SFX.js",
         "AUDIO_SCENE_CONTROLLER.js"
       ],
-      "audioAssetFiles": [
-        "Battle/Boss/Ambience/README.md",
-        "Battle/Boss/Music/README.md",
-        "Battle/Boss/SFX/README.md",
-        "Battle/Mob/Ambience/README.md",
-        "Battle/Mob/Music/README.md",
-        "Battle/Mob/SFX/README.md",
-        "Battle/Stalker/Ambience/README.md",
-        "Battle/Stalker/Music/README.md",
-        "Battle/Stalker/Music/true form.wav",
-        "Battle/Stalker/SFX/README.md",
-        "Battle/Victory/fate of the novice.wav",
-        "Battle/Victory/null.txt",
-        "Death/Ambience/README.md",
-        "Death/Music/README.md",
-        "Death/Music/bitter winds.wav",
-        "Death/Music/path to obscurity.wav",
-        "Death/SFX/README.md",
-        "FrontEnd/Ambience/README.md",
-        "FrontEnd/Music/README.md",
-        "FrontEnd/Music/plight of the nomad.wav",
-        "FrontEnd/SFX/README.md",
-        "Map/Ambience/README.md",
-        "Map/Music/README.md",
-        "Map/Music/the lurking beast.wav",
-        "Map/SFX/README.md",
-        "Player/Ambience/README.md",
-        "Player/Music/README.md",
-        "Player/SFX/README.md",
-        "README.md"
-      ]
+      "audioAssetFiles": []
     },
     "archive/pre-map-reset-2026-12-30": {
       "commit": "111e87e8025773e16423cec745bbcfdb12e72be0",
