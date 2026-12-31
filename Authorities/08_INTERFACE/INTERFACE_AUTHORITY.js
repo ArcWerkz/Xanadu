@@ -13,7 +13,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.32";
+const AUTHORITY_VERSION = "1.27.33";
 
 const xmapPreviewTasks = new Map();
 
@@ -8489,7 +8489,7 @@ function handleMenuAudioNavigation(event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
     const control = target.closest(".xan-menu-button");
-    if (!control || !state.root.contains(control) || control.disabled || menuAudioTarget === control) return;
+    if (!state.menuActive || !control || !state.root.contains(control) || control.disabled || menuAudioTarget === control) return;
     menuAudioTarget = control;
     dispatchMenuAudio("presentation.front-end.menu.navigated");
 }
@@ -8505,7 +8505,7 @@ function handleMenuAudioDisabledAttempt(event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
     const control = target.closest(".xan-menu-button:disabled, .xan-menu-button[aria-disabled=true]");
-    if (!control || !state.root.contains(control)) return;
+    if (!state.menuActive || !control || !state.root.contains(control)) return;
     dispatchMenuAudio("presentation.front-end.menu.item.disabled");
 }
 
@@ -8513,7 +8513,7 @@ function handleClick(event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
     const menuSelectionButton = target.closest(".xan-menu-button:not([data-menu-action])");
-    if (menuSelectionButton && state.root.contains(menuSelectionButton) && !menuSelectionButton.disabled) {
+    if (state.menuActive && menuSelectionButton && state.root.contains(menuSelectionButton) && !menuSelectionButton.disabled) {
         dispatchMenuAudio("presentation.front-end.menu.item.selected");
     }
     const utilityTab = target.closest("[data-utility-tab]");
@@ -8675,7 +8675,7 @@ function handleClick(event) {
     const menuButton = target.closest("[data-menu-action]");
     if (menuButton && state.root.contains(menuButton)) {
         const action = menuButton.dataset.menuAction;
-        dispatchMenuAudio(action === "BACK"
+        if (state.menuActive) dispatchMenuAudio(action === "BACK"
             ? "presentation.front-end.menu.back"
             : "presentation.front-end.menu.confirmed");
         if (action === "START") {
