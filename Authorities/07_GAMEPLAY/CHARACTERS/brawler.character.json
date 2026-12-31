@@ -1,0 +1,81 @@
+{
+  "schema": "xanadu.character-card",
+  "schemaVersion": "0.3.0",
+  "id": "brawler",
+  "player": {
+    "name": "Brawler",
+    "title": "Close-combatant // stance fighter",
+    "summary": "A melee specialist whose Neutral, Guard, and Killer stances are controlled through the Stance Discipline. Pummel, Stinger, and Athletics are the Player Combat actions.",
+    "biography": "",
+    "traits": [
+      "Melee",
+      "Stance fighter"
+    ]
+  },
+  "build": {
+    "classId": "brawler",
+    "actionCommands": [
+      {
+        "id": "stinger",
+        "kind": "combat_action"
+      },
+      {
+        "id": "athletics",
+        "kind": "combat_action"
+      },
+      {
+        "id": "pummel",
+        "kind": "player_action_command"
+      }
+    ],
+    "disciplines": [
+      {
+        "id": "stance",
+        "skillRefs": [
+          "guard_stance",
+          "release",
+          "killer_stance"
+        ]
+      }
+    ],
+    "starting": {
+      "level": 1,
+      "resources": {
+        "hp": null,
+        "mp": null
+      },
+      "stats": {
+        "wit": 1,
+        "soul": 1,
+        "humanity": 1,
+        "might": 1
+      },
+      "equipment": []
+    },
+    "plusOnes": {
+      "companionId": null
+    }
+  },
+  "presentation": {
+    "portrait": null,
+    "portraitPosition": "center",
+    "accent": "#b99b69",
+    "notes": "Portrait placeholder; Character Select will read this field."
+  },
+  "provenance": {
+    "source": "Performance/garbage-collection Character Select",
+    "migratedAt": "2026-12-30",
+    "sourceAuthorities": {
+      "playerClassCombat": "1.4.11",
+      "skillPool": "1.3.20",
+      "skillLedger": "1.0.51",
+      "gameState": "1.5.16",
+      "interface": "1.27.27"
+    }
+  },
+  "compiler": {
+    "format": "XCHAR-GZIP",
+    "compression": "gzip",
+    "runtimeReady": false
+  }
+}

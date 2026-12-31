@@ -1,0 +1,92 @@
+{
+  "schema": "xanadu.character-card",
+  "schemaVersion": "0.3.0",
+  "id": "soul_etcher",
+  "player": {
+    "name": "Soul Etcher",
+    "title": "Soul-energy combatant // living-flesh cultivation",
+    "summary": "A soul-energy combatant who cultivates living flesh into persistent clones and commands its Companions through direct Action Commands.",
+    "biography": "",
+    "traits": [
+      "Soul-energy",
+      "Living-flesh cultivation"
+    ]
+  },
+  "build": {
+    "classId": "soul_etcher",
+    "actionCommands": [
+      {
+        "id": "shoot",
+        "kind": "class_ability"
+      },
+      {
+        "id": "absorb",
+        "kind": "class_ability"
+      },
+      {
+        "id": "point",
+        "kind": "class_ability"
+      },
+      {
+        "id": "detonate",
+        "kind": "class_ability"
+      }
+    ],
+    "disciplines": [
+      {
+        "id": "homunculus_arts",
+        "skillRefs": [
+          "crystallize",
+          "process",
+          "prime",
+          "re_genesis"
+        ]
+      },
+      {
+        "id": "body_horror",
+        "skillRefs": [
+          "body_horror_heart"
+        ]
+      }
+    ],
+    "starting": {
+      "level": 1,
+      "resources": {
+        "hp": null,
+        "mp": null
+      },
+      "stats": {
+        "wit": 1,
+        "soul": 1,
+        "humanity": 1,
+        "might": 1
+      },
+      "equipment": []
+    },
+    "plusOnes": {
+      "companionId": null
+    }
+  },
+  "presentation": {
+    "portrait": null,
+    "portraitPosition": "center",
+    "accent": "#b99b69",
+    "notes": "Portrait placeholder; Character Select will read this field."
+  },
+  "provenance": {
+    "source": "Performance/garbage-collection Character Select",
+    "migratedAt": "2026-12-30",
+    "sourceAuthorities": {
+      "playerClassCombat": "1.4.11",
+      "skillPool": "1.3.20",
+      "skillLedger": "1.0.51",
+      "gameState": "1.5.16",
+      "interface": "1.27.27"
+    }
+  },
+  "compiler": {
+    "format": "XCHAR-GZIP",
+    "compression": "gzip",
+    "runtimeReady": false
+  }
+}

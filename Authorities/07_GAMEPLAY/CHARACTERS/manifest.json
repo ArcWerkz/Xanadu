@@ -1,0 +1,37 @@
+{
+  "schema": "xanadu.character-card-library",
+  "schemaVersion": "1.0.0",
+  "status": "authoring-source-only",
+  "cards": [
+    {
+      "id": "dosa",
+      "path": "./dosa.character.json",
+      "classId": "dosa"
+    },
+    {
+      "id": "mercenary",
+      "path": "./mercenary.character.json",
+      "classId": "mercenary"
+    },
+    {
+      "id": "hunter",
+      "path": "./hunter.character.json",
+      "classId": "hunter"
+    },
+    {
+      "id": "brawler",
+      "path": "./brawler.character.json",
+      "classId": "brawler"
+    },
+    {
+      "id": "gambler",
+      "path": "./gambler.character.json",
+      "classId": "gambler"
+    },
+    {
+      "id": "soul_etcher",
+      "path": "./soul_etcher.character.json",
+      "classId": "soul_etcher"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "schema": "xanadu.character-card",
+  "schemaVersion": "0.3.0",
+  "id": "hunter",
+  "player": {
+    "name": "Hunter",
+    "title": "Marksman // companion coordination",
+    "summary": "A precision fighter who marks prey for increased Companion damage and is accompanied by a loyal werebeast Hound with its own HP and MP.",
+    "biography": "",
+    "traits": [
+      "Marksman",
+      "Companion coordinator"
+    ]
+  },
+  "build": {
+    "classId": "hunter",
+    "actionCommands": [
+      {
+        "id": "mark",
+        "kind": "class_ability"
+      },
+      {
+        "id": "shot_correction",
+        "kind": "class_ability"
+      },
+      {
+        "id": "shoot",
+        "kind": "class_ability"
+      },
+      {
+        "id": "poach",
+        "kind": "class_ability"
+      }
+    ],
+    "disciplines": [
+      {
+        "id": "hunt",
+        "skillRefs": [
+          "bodyguard",
+          "assault"
+        ]
+      }
+    ],
+    "starting": {
+      "level": 1,
+      "resources": {
+        "hp": null,
+        "mp": null
+      },
+      "stats": {
+        "wit": 1,
+        "soul": 1,
+        "humanity": 1,
+        "might": 1
+      },
+      "equipment": []
+    },
+    "plusOnes": {
+      "companionId": "hound"
+    }
+  },
+  "presentation": {
+    "portrait": null,
+    "portraitPosition": "center",
+    "accent": "#b99b69",
+    "notes": "Portrait placeholder; Character Select will read this field."
+  },
+  "provenance": {
+    "source": "Performance/garbage-collection Character Select",
+    "migratedAt": "2026-12-30",
+    "sourceAuthorities": {
+      "playerClassCombat": "1.4.11",
+      "skillPool": "1.3.20",
+      "skillLedger": "1.0.51",
+      "gameState": "1.5.16",
+      "interface": "1.27.27"
+    }
+  },
+  "compiler": {
+    "format": "XCHAR-GZIP",
+    "compression": "gzip",
+    "runtimeReady": false
+  }
+}

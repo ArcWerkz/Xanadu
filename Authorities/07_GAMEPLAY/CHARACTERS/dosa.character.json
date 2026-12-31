@@ -1,0 +1,82 @@
+{
+  "schema": "xanadu.character-card",
+  "schemaVersion": "0.3.0",
+  "id": "dosa",
+  "player": {
+    "name": "Dosa",
+    "title": "Korean mystic // Mystic Arts and spirit bond",
+    "summary": "A Korean mystic in a foreign land who restored a wounded Yōma with his essence and formed a bond through the creature hidden within his left eye.",
+    "biography": "",
+    "traits": [
+      "Mystic",
+      "Spirit-bonded"
+    ]
+  },
+  "build": {
+    "classId": "dosa",
+    "actionCommands": [
+      {
+        "id": "lantern",
+        "kind": "class_ability"
+      },
+      {
+        "id": "mirror",
+        "kind": "class_ability"
+      }
+    ],
+    "disciplines": [
+      {
+        "id": "occultism",
+        "skillRefs": [
+          "embalm"
+        ]
+      },
+      {
+        "id": "purification",
+        "skillRefs": [
+          "purify",
+          "osmose"
+        ]
+      }
+    ],
+    "starting": {
+      "level": 1,
+      "resources": {
+        "hp": null,
+        "mp": null
+      },
+      "stats": {
+        "wit": 1,
+        "soul": 1,
+        "humanity": 1,
+        "might": 1
+      },
+      "equipment": []
+    },
+    "plusOnes": {
+      "companionId": "dog"
+    }
+  },
+  "presentation": {
+    "portrait": null,
+    "portraitPosition": "center",
+    "accent": "#b99b69",
+    "notes": "Portrait placeholder; Character Select will read this field."
+  },
+  "provenance": {
+    "source": "Performance/garbage-collection Character Select",
+    "migratedAt": "2026-12-30",
+    "sourceAuthorities": {
+      "playerClassCombat": "1.4.11",
+      "skillPool": "1.3.20",
+      "skillLedger": "1.0.51",
+      "gameState": "1.5.16",
+      "interface": "1.27.27"
+    }
+  },
+  "compiler": {
+    "format": "XCHAR-GZIP",
+    "compression": "gzip",
+    "runtimeReady": false
+  }
+}
