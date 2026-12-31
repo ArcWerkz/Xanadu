@@ -338,6 +338,21 @@ input[type=checkbox]{accent-color:#2867a4}
 .track-child-row input[type=range]{width:100%;min-width:0;height:10px;margin:0;padding:0}
 .track-child-row output{font:8px Consolas,monospace;color:#173f69;text-align:right}
 @media(max-width:1000px){.controls .profile-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Two-row authoring frame: preview/playback above editing; general controls remain docked right. */
+@media(min-width:901px){
+ main{grid-template-columns:minmax(0,1fr) 278px!important;grid-template-rows:minmax(180px,42%) minmax(220px,1fr)!important}
+ .preview-panel{grid-column:1!important;grid-row:1!important}
+ .timeline-editor{grid-column:1!important;grid-row:2!important}
+ .controls{grid-column:2!important;grid-row:1 / span 2!important}
+}
+@media(max-width:900px){
+ main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(420px,58vh) minmax(300px,auto) auto!important;height:auto!important;overflow:visible!important}
+ .preview-panel{grid-column:1!important;grid-row:1!important}
+ .timeline-editor{grid-column:1!important;grid-row:2!important;min-height:300px!important}
+ .controls{grid-column:1!important;grid-row:3!important}
+ .timeline-workspace{min-height:280px!important}
+}
 </style>
 </head>
 <body>
