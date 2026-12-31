@@ -87,7 +87,11 @@ export function validateCard(card) {
       else for (const key of ["wit","soul","humanity","might"]) if (!Number.isFinite(start.stats[key]) || start.stats[key] < 0) add("build.starting.stats."+key,"Stat must be a non-negative number.");
       if (!isRecord(start.resources)) add("build.starting.resources","Starting resources are required.");
       else for (const key of ["hp","mp"]) if (start.resources[key] !== null && (!Number.isFinite(start.resources[key]) || start.resources[key] < 0)) add("build.starting.resources."+key,"Resource must be non-negative or null.");
-      if (!Array.isArray(start.equipment) || start.equipment.length) add("build.starting.equipment","Migrated cards keep equipment empty until canonical item references are verified.");
+      if (!Array.isArray(start.equipment)) add("build.starting.equipment","Equipment must be an array of item references.");
+      else start.equipment.forEach((item,i) => {
+        if (!isRecord(item) || typeof item.id !== "string" || !item.id.trim() || !Number.isInteger(item.quantity) || item.quantity < 1)
+          add("build.starting.equipment["+i+"]","Equipment entries require a canonical item ID and a whole-number quantity of at least 1.");
+      });
     }
     const companion = build.plusOnes;
     if (!isRecord(companion)) add("build.plusOnes","Player +1s configuration is required.");
