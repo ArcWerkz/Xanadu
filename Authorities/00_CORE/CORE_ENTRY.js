@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.213
+   Version: 1.9.214
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1663,6 +1663,7 @@ let resolvingPlayerClassAbility = false;
 let encounterPersistenceSnapshot = null;
 
 function resetEncounterRuntimeState() {
+    pendingBattleResults = null;
     abilityCooldowns.clear();
     recordedEnemyDefeats.clear();
     pendingEnemyRewardTransactions.length = 0;
@@ -8968,6 +8969,53 @@ function restoreExplorationAfterBattle() {
     }
 }
 
+
+function completeBattleWorldReturn(options = {}) {
+    const endedRoomId = options.endedRoomId || null;
+    const wasStalkerFollowUp = options.wasStalkerFollowUp === true;
+    const restored = restoreExplorationAfterBattle();
+    if (!restored && activeBattleWorldContext) {
+        throw new Error("Exploration could not be restored after the encounter.");
+    }
+
+    companionTurnState = null;
+    INTERFACE_AUTHORITY.setCombatTurn(null);
+    INTERFACE_AUTHORITY.setCombatDataTarget(null);
+    INTERFACE_AUTHORITY.setPressTurnState(null);
+    INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");
+    INTERFACE_AUTHORITY.setDoorPrompt(null);
+    INTERFACE_AUTHORITY.dismissBattleResults?.();
+
+    pendingBattleResults = null;
+    loggedEncounterId = null;
+    activeBattleRoomId = null;
+    activeBattleIsStalkerFollowUp = false;
+    encounterPersistenceSnapshot = null;
+
+    if (options.allowStalkerFollowUp === true && !wasStalkerFollowUp && endedRoomId) {
+        const eligible = activeStalkerMarkers.filter(marker => marker.roomId === endedRoomId);
+        if (eligible.length && Math.random() < LOW_CHANCE) {
+            const marker = eligible[Math.floor(Math.random() * eligible.length)];
+            try {
+                const playerPosition = WORLD_AUTHORITY.getPlayerState();
+                GAME_STATE_AUTHORITY.addLog("Before you can catch your breath, something moves nearby.", "exploration");
+                YOMA_MANIFESTATION_AUTHORITY.beginManifestationEncounter({
+                    id: "map-" + marker.mapId + "-stalker-follow-up-" + (++stalkerEncounterNumber),
+                    yomaId: marker.yomaId,
+                    position: { x: playerPosition.x + 0.5, z: playerPosition.z + 0.5 },
+                    metadata: {
+                        mapMarkerType: marker.type || (marker.mimic ? "stalkerMimicChestMarker" : "stalkerSpawnMarker"),
+                        sourceMarkerId: marker.id,
+                        stalkerFollowUp: true
+                    }
+                });
+            } catch (error) {
+                console.error("[XANADU] Stalker post-battle follow-up failed.", error);
+            }
+        }
+    }
+    return true;
+}
 
 /* =========================================================
    ENCOUNTER SYSTEM CONNECTION
