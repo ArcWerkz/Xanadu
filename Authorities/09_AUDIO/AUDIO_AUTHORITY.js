@@ -1,33 +1,29 @@
 "use strict";
 
-/*
- * XANADU AUDIO AUTHORITY
- * Initial foundation: browser audio lifecycle, music playback and one-shot SFX.
- *
- * Audio is optional. Callers must not await audio for gameplay progression.
- * Browser audio must be unlocked from a user gesture.
- */
-
 import { AUDIO_MANIFEST } from "./AUDIO_MANIFEST.js";
 
-const DEFAULT_VOLUME = Object.freeze({ master: 1, music: 0.7, sfx: 0.8 });
+const DEFAULT_VOLUME = Object.freeze({ master: 1, music: 0.7, sfx: 0.8, ambience: 0.65 });
+const buffers = new Map();
+const pendingLoads = new Map();
+const volumes = { ...DEFAULT_VOLUME };
 
 let audioContext = null;
 let masterGain = null;
 let musicGain = null;
 let sfxGain = null;
-let musicSource = null;
-let musicBuffer = null;
-let musicKey = null;
+let ambienceGain = null;
+let musicPlayback = null;
+let ambiencePlayback = null;
 let initialized = false;
-
-const buffers = new Map();
-const pendingLoads = new Map();
-const volumes = { ...DEFAULT_VOLUME };
 
 function getAudioContextConstructor() {
     if (typeof window === "undefined") return null;
     return window.AudioContext || window.webkitAudioContext || null;
+}
+
+function clamp(value, fallback = 0) {
+    const number = Number(value);
+    return Number.isFinite(number) ? Math.max(0, Math.min(1, number)) : fallback;
 }
 
 function applyVolumes() {
@@ -36,6 +32,7 @@ function applyVolumes() {
     masterGain.gain.setTargetAtTime(volumes.master, now, 0.025);
     musicGain.gain.setTargetAtTime(volumes.music, now, 0.025);
     sfxGain.gain.setTargetAtTime(volumes.sfx, now, 0.025);
+    ambienceGain.gain.setTargetAtTime(volumes.ambience, now, 0.025);
 }
 
 export async function initializeFromGesture() {
@@ -43,22 +40,18 @@ export async function initializeFromGesture() {
         if (audioContext.state === "suspended") await audioContext.resume();
         return getStatus();
     }
-
-    const AudioContextConstructor = getAudioContextConstructor();
-    if (!AudioContextConstructor) {
-        return { available: false, initialized: false, reason: "Web Audio API unavailable." };
-    }
-
+    const Constructor = getAudioContextConstructor();
+    if (!Constructor) return { available: false, initialized: false, reason: "Web Audio API unavailable." };
     try {
-        audioContext = new AudioContextConstructor();
+        audioContext = new Constructor();
         masterGain = audioContext.createGain();
         musicGain = audioContext.createGain();
         sfxGain = audioContext.createGain();
-
+        ambienceGain = audioContext.createGain();
         musicGain.connect(masterGain);
         sfxGain.connect(masterGain);
+        ambienceGain.connect(masterGain);
         masterGain.connect(audioContext.destination);
-
         initialized = true;
         applyVolumes();
         if (audioContext.state === "suspended") await audioContext.resume();
@@ -71,142 +64,157 @@ export async function initializeFromGesture() {
 }
 
 function resolveCue(kind, key) {
+    if (!["music", "sfx", "ambience"].includes(kind)) return null;
     const parts = String(key || "").split(".").filter(Boolean);
     if (!parts.length) return null;
 
-    // Explicit dotted paths address an exact gameplay area/category/cue.
     let node = AUDIO_MANIFEST;
     for (const part of parts) {
         node = node?.[part];
         if (!node) break;
     }
-    if (node?.src) return node;
+    if (node?.src) {
+        let parent = AUDIO_MANIFEST;
+        for (const part of parts.slice(0, -1)) parent = parent?.[part];
+        return parts.length >= 2 && parts[parts.length - 2] === kind && parent ? node : null;
+    }
+    if (parts.length !== 1) return null;
 
-    // A bare cue key is accepted when it is unique across the manifest.
     const matches = [];
     const visit = value => {
         if (!value || typeof value !== "object") return;
         for (const [name, child] of Object.entries(value)) {
-            if (name === parts[0] && child?.src) matches.push(child);
-            else if (child && typeof child === "object") visit(child);
+            if (name === kind && child && typeof child === "object") {
+                for (const [cueName, cue] of Object.entries(child)) {
+                    if (cueName === parts[0] && cue?.src) matches.push(cue);
+                }
+            } else if (child && typeof child === "object") visit(child);
         }
     };
     visit(AUDIO_MANIFEST);
     return matches.length === 1 ? matches[0] : null;
 }
 
-async function loadBuffer(key, url) {
-    if (buffers.has(key)) return buffers.get(key);
-    if (pendingLoads.has(key)) return pendingLoads.get(key);
-
+async function loadBuffer(url) {
+    if (buffers.has(url)) return buffers.get(url);
+    if (pendingLoads.has(url)) return pendingLoads.get(url);
+    const contextAtStart = audioContext;
     const task = (async () => {
         const response = await fetch(url);
-        if (!response.ok) throw new Error(`Audio asset request failed (${response.status}): ${url}`);
+        if (!response.ok) throw new Error("Audio asset request failed (" + response.status + "): " + url);
         const data = await response.arrayBuffer();
-        const decoded = await audioContext.decodeAudioData(data);
-        buffers.set(key, decoded);
+        const decoded = await contextAtStart.decodeAudioData(data);
+        if (audioContext === contextAtStart && initialized) buffers.set(url, decoded);
         return decoded;
     })();
-
-    pendingLoads.set(key, task);
+    pendingLoads.set(url, task);
     try {
         return await task;
     } finally {
-        pendingLoads.delete(key);
+        if (pendingLoads.get(url) === task) pendingLoads.delete(url);
     }
 }
 
-export async function playMusic(key, { fadeSeconds = 0.8 } = {}) {
-    if (!initialized || !audioContext || audioContext.state !== "running") return false;
-    const entry = resolveCue("music", key);
-    if (!entry?.src) return false;
+function stopPlayback(slot, { fadeSeconds = 0.4 } = {}) {
+    const playback = slot === "music" ? musicPlayback : ambiencePlayback;
+    if (!playback || !audioContext) return false;
+    if (slot === "music") musicPlayback = null;
+    else ambiencePlayback = null;
 
+    const now = audioContext.currentTime;
+    const duration = Math.max(0, Number(fadeSeconds) || 0);
     try {
-        const buffer = await loadBuffer(`music:${key}`, entry.src);
-        if (!initialized || audioContext.state !== "running") return false;
+        if (duration === 0) {
+            playback.source.stop();
+            playback.source.disconnect();
+            playback.gain.disconnect();
+        } else {
+            playback.gain.gain.cancelScheduledValues(now);
+            playback.gain.gain.setValueAtTime(playback.gain.gain.value, now);
+            playback.gain.gain.linearRampToValueAtTime(0, now + duration);
+            playback.source.stop(now + duration + 0.02);
+            playback.source.onended = () => {
+                try { playback.source.disconnect(); playback.gain.disconnect(); } catch {}
+            };
+        }
+    } catch {}
+    return true;
+}
 
-        stopMusic({ fadeSeconds: 0 });
+async function startLoop(kind, key, options = {}) {
+    if (!initialized || !audioContext || audioContext.state !== "running") return false;
+    const entry = resolveCue(kind, key);
+    if (!entry?.src) return false;
+    try {
+        const buffer = await loadBuffer(entry.src);
+        if (!initialized || audioContext.state !== "running") return false;
+        const slot = kind === "music" ? "music" : "ambience";
+        stopPlayback(slot, { fadeSeconds: 0 });
         const source = audioContext.createBufferSource();
         const gain = audioContext.createGain();
         source.buffer = buffer;
         source.loop = entry.loop !== false;
         gain.gain.setValueAtTime(0, audioContext.currentTime);
         source.connect(gain);
-        gain.connect(musicGain);
+        gain.connect(slot === "music" ? musicGain : ambienceGain);
         source.start();
 
-        gain.gain.setTargetAtTime(1, audioContext.currentTime, Math.max(0.01, fadeSeconds / 3));
-        musicSource = source;
-        musicBuffer = buffer;
-        musicKey = key;
+        const fadeSeconds = Math.max(0, Number(options.fadeSeconds ?? 0.8) || 0);
+        if (fadeSeconds === 0) gain.gain.setValueAtTime(1, audioContext.currentTime);
+        else gain.gain.linearRampToValueAtTime(1, audioContext.currentTime + fadeSeconds);
+
+        const playback = { source, gain, key, url: entry.src };
+        if (slot === "music") musicPlayback = playback;
+        else ambiencePlayback = playback;
         source.onended = () => {
-            if (musicSource === source) {
-                musicSource = null;
-                musicBuffer = null;
-                musicKey = null;
+            const current = slot === "music" ? musicPlayback : ambiencePlayback;
+            if (current === playback) {
+                if (slot === "music") musicPlayback = null;
+                else ambiencePlayback = null;
             }
+            try { source.disconnect(); gain.disconnect(); } catch {}
         };
         return true;
     } catch (error) {
-        console.warn(`[XANADU] Music cue "${key}" could not be played.`, error);
+        console.warn("[XANADU] " + kind + ' cue "' + key + '" could not be played.', error);
         return false;
     }
 }
 
-export function stopMusic({ fadeSeconds = 0.5 } = {}) {
-    if (!musicSource || !audioContext) return false;
-    const source = musicSource;
-    const now = audioContext.currentTime;
-    const duration = Math.max(0, Number(fadeSeconds) || 0);
-
-    try {
-        if (duration === 0) {
-            source.stop();
-        } else {
-            const fade = audioContext.createGain();
-            source.disconnect();
-            source.connect(fade);
-            fade.connect(musicGain);
-            fade.gain.setValueAtTime(1, now);
-            fade.gain.setTargetAtTime(0, now, duration / 3);
-            source.stop(now + duration);
-        }
-    } catch {}
-    musicSource = null;
-    musicBuffer = null;
-    musicKey = null;
-    return true;
-}
+export function playMusic(key, options = {}) { return startLoop("music", key, options); }
+export function stopMusic(options = {}) { return stopPlayback("music", options); }
+export function playAmbience(key, options = {}) { return startLoop("ambience", key, options); }
+export function stopAmbience(options = {}) { return stopPlayback("ambience", options); }
 
 export async function playSFX(key, { playbackRate = 1, volume = 1 } = {}) {
     if (!initialized || !audioContext || audioContext.state !== "running") return false;
     const entry = resolveCue("sfx", key);
     if (!entry?.src) return false;
-
     try {
-        const buffer = await loadBuffer(`sfx:${key}`, entry.src);
+        const buffer = await loadBuffer(entry.src);
         if (!initialized || audioContext.state !== "running") return false;
         const source = audioContext.createBufferSource();
         const gain = audioContext.createGain();
         source.buffer = buffer;
-        source.playbackRate.value = Math.max(0.5, Math.min(2, Number(playbackRate) || 1));
-        gain.gain.value = Math.max(0, Math.min(1, Number(volume) || 0));
+        const rate = Number(playbackRate);
+        source.playbackRate.value = Number.isFinite(rate) ? Math.max(0.5, Math.min(2, rate)) : 1;
+        gain.gain.value = clamp(volume, 1);
         source.connect(gain);
         gain.connect(sfxGain);
-        source.start();
         source.onended = () => {
             try { source.disconnect(); gain.disconnect(); } catch {}
         };
+        source.start();
         return true;
     } catch (error) {
-        console.warn(`[XANADU] SFX cue "${key}" could not be played.`, error);
+        console.warn('[XANADU] SFX cue "' + key + '" could not be played.', error);
         return false;
     }
 }
 
 export function setVolume(bus, value) {
-    if (!(bus in volumes)) return false;
-    volumes[bus] = Math.max(0, Math.min(1, Number(value) || 0));
+    if (!Object.prototype.hasOwnProperty.call(volumes, bus)) return false;
+    volumes[bus] = clamp(value, volumes[bus]);
     applyVolumes();
     return true;
 }
@@ -216,22 +224,25 @@ export function getStatus() {
         available: Boolean(getAudioContextConstructor()),
         initialized,
         state: audioContext?.state || "uninitialized",
-        musicKey,
+        musicKey: musicPlayback?.key || null,
+        ambienceKey: ambiencePlayback?.key || null,
         volumes: Object.freeze({ ...volumes }),
-        loadedBufferCount: buffers.size
+        loadedBufferCount: buffers.size,
+        pendingLoadCount: pendingLoads.size
     });
 }
 
 export function shutdown() {
     try { stopMusic({ fadeSeconds: 0 }); } catch {}
+    try { stopAmbience({ fadeSeconds: 0 }); } catch {}
     const context = audioContext;
     audioContext = null;
     masterGain = null;
     musicGain = null;
     sfxGain = null;
-    musicSource = null;
-    musicBuffer = null;
-    musicKey = null;
+    ambienceGain = null;
+    musicPlayback = null;
+    ambiencePlayback = null;
     buffers.clear();
     pendingLoads.clear();
     initialized = false;
@@ -241,10 +252,12 @@ export function shutdown() {
 export const AUDIO_AUTHORITY = Object.freeze({
     id: "audio",
     name: "Audio Authority",
-    version: "0.1.0",
+    version: "0.2.0",
     initializeFromGesture,
     playMusic,
     stopMusic,
+    playAmbience,
+    stopAmbience,
     playSFX,
     setVolume,
     getStatus,
