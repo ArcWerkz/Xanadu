@@ -1,6 +1,6 @@
 # XANADU Movement Card — Architecture Dossier
 
-**Status:** Architecture contract / implementation baseline  
+**Status:** Architecture contract; schema and regression tests implemented  
 **Authoring branch:** `Data/Hero`  
 **Runtime consumer:** `Performance/garbage-collection` (read-only)  
 **Proposed schema:** `xanadu.character-movement`  
@@ -158,4 +158,10 @@ The compiler must reject modifier-bearing input rather than silently stripping i
 
 ## Current implementation status
 
-This dossier records the architecture boundary only. It does not claim that the Movement Card schema, `.xmove` compiler, authoring UI, composite Character Profile, or Performance consumer already exists. The existing Locomotion Tuner still has its own modifier preview functionality and existing export formats; the first implementation task is to audit and isolate those serialization paths.
+Implemented on `Data/Hero`:
+- `MOVEMENT_CARD_SCHEMA.mjs` defines `xanadu.character-movement` 1.0.0, rig compatibility, versioned asset references, base movement profile bindings, import normalization, and strict validation.
+- `MOVEMENT_CARD_SCHEMA.test.mjs` covers valid cards, dangling references, rig/compiler requirements, clean tuner movement source payloads, and rejection of gameplay procedural modifier data.
+- The authoring CI workflow runs the new schema syntax and regression tests.
+- The Locomotion Tuner exports clean base movement version 4 without modifier definitions or activation metadata; modifier preview remains editor-only.
+
+Not yet implemented: `.xmove` package serialization / asset bundling, the Movement Card authoring UI, source-asset existence and content-hash resolution, composite Character Profile, and the read-only Performance consumer. The schema's source URI is a reference contract; it does not yet prove that a referenced file exists. Browser and CI results must be checked independently before claiming full verification.
