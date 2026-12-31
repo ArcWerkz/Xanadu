@@ -213,7 +213,11 @@ export function createCombatTargetValidator(dependencies = {}) {
             );
         }
 
-        if (hasDefeatedVitals(participant)) {
+        if (
+            hasDefeatedVitals(participant) ||
+            (expectedSide === "enemy" &&
+                (!Number.isFinite(participant.vitals?.hp) || participant.vitals.hp <= 0))
+        ) {
             return createResult(
                 false,
                 TARGET_VALIDATION_REASONS.TARGET_DEFEATED,
@@ -301,7 +305,9 @@ export function createCombatTargetValidator(dependencies = {}) {
                 return false;
             }
 
-            if (hasDefeatedVitals(participant)) {
+            if (hasDefeatedVitals(participant) ||
+                (side === "enemy" &&
+                    (!Number.isFinite(participant.vitals?.hp) || participant.vitals.hp <= 0))) {
                 return false;
             }
 
