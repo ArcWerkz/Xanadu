@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.214
+   Version: 1.9.215
 
    Responsibilities:
    - Register all runtime authorities.
@@ -240,6 +240,7 @@ let activeBattleIsStalkerFollowUp = false;
 let activeBattleWorldContext = null;
 let pendingBattleResults = null;
 let loggedEncounterId = null;
+let encounterFinalizationInProgress = false;
 let activeBattleRoomTileKeys = null;
 let activeBattleRoomTiles = null;
 let stalkerEncounterNumber = 0;
@@ -1664,6 +1665,7 @@ let encounterPersistenceSnapshot = null;
 
 function resetEncounterRuntimeState() {
     pendingBattleResults = null;
+    encounterFinalizationInProgress = false;
     abilityCooldowns.clear();
     recordedEnemyDefeats.clear();
     pendingEnemyRewardTransactions.length = 0;
@@ -3417,35 +3419,43 @@ function removeEncounterTemporaryCompanions() {
 }
 
 function finishBattleIfResolved() {
+    if (encounterFinalizationInProgress) return false;
     flushPendingEnemyRewards();
     if (BATTLE_AUTHORITY.getState().phase !== "active") return false;
     if (enemyDeathProcessingCount > 0 || pendingEnemyRewardTransactions.length > 0) return false;
+
     const player = BATTLE_AUTHORITY.getParticipant("player");
-    if (!player || player.vitals?.hp <= 0) {
+    const outcome = !player || player.vitals?.hp <= 0
+        ? "defeat"
+        : getLivingEnemies().length === 0
+            ? "victory"
+            : getLivingParty().length === 0
+                ? "defeat"
+                : null;
+    if (!outcome) return false;
+
+    // Only one terminal path may run, even when damage, reward-drain, and
+    // participant-removal callbacks converge on the same encounter result.
+    encounterFinalizationInProgress = true;
+    try {
         resolveCharmDurabilityForBattle();
         activateUnstableTalismanExpiry();
         removeEncounterTemporaryCompanions();
-        BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The Player was defeated." });
-        logCombat("DEFEAT — the Player has fallen.");
+        BATTLE_AUTHORITY.finishBattle({
+            outcome,
+            reason: outcome === "victory"
+                ? "No hostile Yōma remain."
+                : !player || player.vitals?.hp <= 0
+                    ? "The Player was defeated."
+                    : "The party was defeated."
+        });
+        logCombat(outcome === "victory"
+            ? "VICTORY — no hostile Yōma remain."
+            : "DEFEAT — the party has fallen.");
         return true;
+    } finally {
+        encounterFinalizationInProgress = false;
     }
-    if (getLivingEnemies().length === 0) {
-        resolveCharmDurabilityForBattle();
-        activateUnstableTalismanExpiry();
-        removeEncounterTemporaryCompanions();
-        BATTLE_AUTHORITY.finishBattle({ outcome: "victory", reason: "No hostile Yōma remain." });
-        logCombat("VICTORY — no hostile Yōma remain.");
-        return true;
-    }
-    if (getLivingParty().length === 0) {
-        resolveCharmDurabilityForBattle();
-        activateUnstableTalismanExpiry();
-        removeEncounterTemporaryCompanions();
-        BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The party was defeated." });
-        logCombat("DEFEAT — the party has fallen.");
-        return true;
-    }
-    return false;
 }
 
 function getActionTargetId(action) {
