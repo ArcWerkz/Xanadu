@@ -76,7 +76,7 @@ function resolveCue(kind, key) {
     if (node?.src) {
         let parent = AUDIO_MANIFEST;
         for (const part of parts.slice(0, -1)) parent = parent?.[part];
-        return parts.length >= 2 && parts[parts.length - 2] === kind && parent ? node : null;
+        return parts.length >= 2 && parts.slice(0, -1).includes(kind) && parent ? node : null;
     }
     if (parts.length !== 1) return null;
 
