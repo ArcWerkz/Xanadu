@@ -32,6 +32,11 @@
 .node-chip button{padding:1px 4px;font-size:9px;color:#dcae83}
 .node-chip.confirmed{border-color:#82704d}
 .node-chip.staged{border-style:dashed;color:#b99b69}
+.node-lane{position:relative;min-width:0;min-height:28px;overflow:visible;background-color:#111416;border:1px solid #292d30}
+.key-marker{position:absolute;top:3px;transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:2px 3px;border:1px solid #82704d;background:#29251d;color:#eee8da;font:9px ui-monospace,monospace;white-space:nowrap;z-index:1}
+.key-marker.staged{border-style:dashed;color:#c6a875}
+.key-marker button{padding:0 3px;font-size:9px;color:#dcae83}
+.key-diamond{color:#d8b777;font-size:8px}
 .timeline-ruler{display:flex;justify-content:space-between;gap:8px;overflow:hidden;padding:5px 10px;color:var(--muted);font:9px ui-monospace,monospace;border-bottom:1px solid var(--line)}
 .timeline-toolbar input[type=range]{width:90px;accent-color:var(--gold)}
 .timeline-toolbar input[type=checkbox]{accent-color:var(--gold)}
@@ -180,8 +185,8 @@ const cycleMods={natural:{cadence:1,stride:1,impact:1},brisk:{cadence:1.25,strid
 const canvas=$('viewport'),gameCanvas=$('game-viewport');
 function makeRenderer(target){const r=new THREE.WebGLRenderer({canvas:target,antialias:true,alpha:false});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.outputColorSpace=THREE.SRGBColorSpace;return r}
 const renderer=makeRenderer(canvas);
-const trackTiles=[];for(let z=0;z<13;z++)for(let x=0;x<13;x++)trackTiles.push({x,z,terrain:'corridor'});
-const staticTrackMap={format:'XANADU_DUNGEON_MAP_V1',id:'hero-locomotion-static-track',width:13,height:13,tiles:trackTiles,edges:[],voids:[],placements:[],walls:[],transitions:[],deceptions:[],backdrops:[],wallHeight:3,startPosition:{x:6,z:6,direction:0}};
+const trackTiles=[];for(let z=0;z<17;z++)for(let x=1;x<4;x++)trackTiles.push({x,z,terrain:'corridor'});
+const staticTrackMap={format:'XANADU_DUNGEON_MAP_V1',id:'hero-locomotion-static-track',width:5,height:17,tiles:trackTiles,edges:[],voids:[],placements:[],walls:[],transitions:[],deceptions:[],backdrops:[],wallHeight:3,startPosition:{x:2,z:8,direction:0}};
 const gameWorld=createWorldInstance({canvas:gameCanvas,mapData:staticTrackMap,previewOnly:true,previewWidth:960,previewHeight:540,playerPosition:staticTrackMap.startPosition});
 gameWorld.setPlayerPosition(staticTrackMap.startPosition);
 const gameRenderer=gameWorld.renderer,gameCamera=gameWorld.camera;gameCamera.rotation.order='YXZ';
@@ -301,10 +306,15 @@ function renderTracks(){
   const children=document.createElement('div');children.className='track-children';
   for(const impulse of Object.keys(impulseNames)){
    const row=document.createElement('div');row.className='impulse-row';const name=document.createElement('span');name.textContent=impulseNames[impulse];
-   const nodeList=document.createElement('div');const nodes=t.nodes.filter(n=>n.impulse===impulse).sort((a,b)=>a.step-b.step);
-   if(!nodes.length){const empty=document.createElement('span');empty.className='muted';empty.textContent='No key nodes';nodeList.append(empty)}
-   if(stagedNode&&stagedNode.track===t.id&&stagedNode.impulse===impulse){const chip=document.createElement('span');chip.className='node-chip staged';chip.textContent='STEP '+stagedNode.step.toFixed(2)+' · '+stagedNode.value.toFixed(2)+' · STAGED';nodeList.append(chip)}
-   for(const n of nodes){const chip=document.createElement('span');chip.className='node-chip confirmed';chip.textContent='STEP '+n.step.toFixed(2)+' · '+n.value.toFixed(2)+' · '+n.interpolation;const del=document.createElement('button');del.textContent='×';del.title='Delete node and rebuild active runtime cache';del.onclick=e=>{e.stopPropagation();t.nodes=t.nodes.filter(x=>x.id!==n.id);activateCache('node deletion',{type:'delete',trackId:t.id,node:{...n}});renderTracks()};chip.append(del);nodeList.append(chip)}
+   const nodeList=document.createElement('div');nodeList.className='node-lane';nodeList.style.backgroundImage='linear-gradient(to right,rgba(255,255,255,.09) 1px,transparent 1px)';nodeList.style.backgroundSize=(100/cycleLength())+'% 100%';
+   const nodes=t.nodes.filter(n=>n.impulse===impulse).sort((a,b)=>a.step-b.step);
+   if(!nodes.length){const empty=document.createElement('span');empty.className='muted';empty.textContent='—';empty.style.position='absolute';empty.style.left='6px';empty.style.top='5px';nodeList.append(empty)}
+   if(stagedNode&&stagedNode.track===t.id&&stagedNode.impulse===impulse){const marker=document.createElement('div');marker.className='key-marker staged';marker.style.left=(stagedNode.step/cycleLength()*100)+'%';marker.innerHTML='<span class="key-diamond">◆</span>'+stagedNode.value.toFixed(2);nodeList.append(marker)}
+   for(const n of nodes){
+    const marker=document.createElement('div');marker.className='key-marker';marker.style.left=(n.step/cycleLength()*100)+'%';marker.title='Step '+n.step.toFixed(2)+' · '+n.value.toFixed(2)+' · '+n.interpolation;marker.onclick=()=>{timelineStep=n.step;$('timeline-step').value=n.step.toFixed(2);$('timeline-scrub').value=n.step;evaluateRuntimeCache()};
+    const diamond=document.createElement('span');diamond.className='key-diamond';diamond.textContent='◆';const label=document.createElement('span');label.textContent=n.value.toFixed(2);const del=document.createElement('button');del.textContent='×';del.title='Delete node and rebuild active runtime cache';del.onclick=e=>{e.stopPropagation();t.nodes=t.nodes.filter(x=>x.id!==n.id);activateCache('node deletion',{type:'delete',trackId:t.id,node:{...n}});renderTracks()};
+    marker.append(diamond,label,del);nodeList.append(marker);
+   }
    const add=document.createElement('button');add.textContent='Select';add.onclick=()=>{$('node-track').value=t.id;$('node-impulse').value=impulse;$('node-value').value=t.value;currentImpulse=impulse;$('profile-from').value=impulse;$('profile-to').value=impulse;$('profile-auto').checked=false;$('profile-mix').value=0};row.append(name,nodeList,add);children.append(row);
   }
   wrap.append(head,children);host.append(wrap);
