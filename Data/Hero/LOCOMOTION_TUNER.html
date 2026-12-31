@@ -708,22 +708,12 @@ function renderTracks(){
  ];
  const colors={walk:'#d6a64d',jog:'#cf8752','turn-left':'#68a9ce','turn-right':'#78b78c','turn-back':'#a88ac6',idle:'#777777'};
  const makeHeader=(name)=>{const l=document.createElement('div');l.className='track-section-label';l.textContent=name;sidebar.append(l);const lane=document.createElement('div');lane.className='track-section-spacer';lane.textContent='TRACK / KEYFRAMES';host.append(lane)};
- const syncSelection=()=>{sidebar.querySelectorAll('.track-list-row').forEach(x=>x.classList.toggle('selected',x.dataset.impulse===currentImpulse));};
  const addMarker=(lane,step,label,color,handler,kind='timeline-node')=>{
   const marker=document.createElement('button');marker.type='button';marker.className=kind;marker.textContent='◆';marker.style.left=(step/cycleLength()*100)+'%';marker.style.color=color;marker.title=label;jq(marker).data('trackHandler',handler);lane.append(marker);
  };
- const attachDrop=(lane,track,impulse,kind,label)=>{
-  lane.ondragover=e=>{if(e.dataTransfer.types.includes('text/x-xanadu-modifier')){e.preventDefault();lane.classList.add('drag-over')}};
-  lane.ondragleave=()=>lane.classList.remove('drag-over');
-  lane.ondrop=e=>{
-   e.preventDefault();lane.classList.remove('drag-over');const modifierId=e.dataTransfer.getData('text/x-xanadu-modifier');if(!modifierDefinitions[modifierId])return;
-   const rect=lane.getBoundingClientRect(),step=Math.max(0,Math.min(cycleLength(),(e.clientX-rect.left)/rect.width*cycleLength()));
-   modifierAttachments.push({id:'preview-effect-'+(++attachmentSerial),modifierId,trackId:track.id,trackKind:kind,impulse,partId:null,startStep:Math.round(step*100)/100,endStep:cycleLength(),influence:1});
-   renderTracks();renderModifierStack();evaluateRuntimeCache();setStatus(modifierDefinitions[modifierId].label+' attached to '+label+' at step '+step.toFixed(2)+' (preview only).');
-  };
- };
  const addLane=(items,{impulse=null,track=null,parentLabel='',kind='parameter'}={})=>{
   const lane=document.createElement('div');lane.className='modifier-track-lane'+(impulse?' impulse-track-lane':'');lane.style.setProperty('--steps',cycleLength());
+  if(track||impulse){const dropTrack=track||(tracks.find(t=>t.section==='gait')||tracks[0]);lane.dataset.allowDrop='true';lane.dataset.trackId=dropTrack?.id||'';lane.dataset.impulse=impulse||currentImpulse;lane.dataset.trackKind=kind;lane.dataset.trackLabel=track?.label||(impulse?impulseNames[impulse]:'');}
   for(const item of items){
    const t=item.track||item;
    for(const n of (t.nodes||[]).filter(n=>!impulse||n.impulse===impulse)){
@@ -742,9 +732,6 @@ function renderTracks(){
    });
   }
   const ph=document.createElement('span');ph.className='lane-playhead';ph.style.left=(timelineStep/cycleLength()*100)+'%';lanePlayheads.push(ph);lane.append(ph);
-  lane.onclick=e=>{if(!e.target.closest('button'))seekTimeline(e.clientX,lane)};
-  if(track)attachDrop(lane,track,impulse||currentImpulse,kind,track.label);
-  else if(impulse){const target=tracks.find(t=>t.section==='gait')||tracks[0];attachDrop(lane,target,impulse,'impulse',impulseNames[impulse]);}
   return lane;
  };
  const addEntry=(key,label,meta,children,buildLane)=>{
@@ -800,7 +787,6 @@ function renderTracks(){
  syncPlayheadVisual();
 }
 $('timeline-play').onclick=()=>{timelinePlaying=!timelinePlaying;if(timelinePlaying&&mode==='idle'&&['walk','jog'].includes($('profile-from').value))setMode($('profile-from').value,true);$('timeline-play').textContent=timelinePlaying?'Pause cycle':'Play cycle'};
-$('timeline-impulse').onchange=()=>{currentImpulse=$('timeline-impulse').value;evaluateRuntimeCache();setStatus('Impulse context: '+$('timeline-impulse').selectedOptions[0].textContent+'.')};
 $('timeline-step').oninput=e=>{timelineStep=Math.max(0,Math.min(cycleLength(),+e.target.value||0));$('timeline-scrub').value=timelineStep;evaluateRuntimeCache();syncPlayheadVisual()};
 $('timeline-scrub').oninput=e=>{timelineStep=Math.max(0,Math.min(cycleLength(),+e.target.value||0));$('timeline-step').value=timelineStep.toFixed(2);evaluateRuntimeCache();syncPlayheadVisual()};
 $('cycle-length').onchange=()=>{const previous=activeRuntimeCache.cycleLengthSteps;syncTimelineRange();activateCache('cycle length change',{type:'cycle',previous,next:cycleLength()})};
@@ -881,8 +867,26 @@ jq('#channel-sidebar')
   scheduleRuntimeEvaluation();
  });
 jq('#timeline-tracks')
- .on('click.xanaduTracks','.timeline-node,.timeline-effect-marker,.attached-modifier',function(e){
+ .on('click.xanaduTracks','.timeline-node,.timeline-effect-marker,.attached-modifier,.modifier-track-lane',function(e){
+  if(this.classList.contains('modifier-track-lane')){
+   if(e.target.closest('button'))return;
+   seekTimeline(e.clientX,this);return;
+  }
   e.stopPropagation();const handler=jq(this).data('trackHandler');if(handler)handler();
+ })
+ .on('dragover.xanaduTracks','.modifier-track-lane[data-allow-drop="true"]',function(e){
+  const native=e.originalEvent;if(!native.dataTransfer?.types?.includes('text/x-xanadu-modifier'))return;
+  e.preventDefault();this.classList.add('drag-over');
+ })
+ .on('dragleave.xanaduTracks','.modifier-track-lane[data-allow-drop="true"]',function(){this.classList.remove('drag-over')})
+ .on('drop.xanaduTracks','.modifier-track-lane[data-allow-drop="true"]',function(e){
+  const native=e.originalEvent;native.preventDefault();this.classList.remove('drag-over');
+  const modifierId=native.dataTransfer?.getData('text/x-xanadu-modifier'),definition=modifierDefinitions[modifierId];if(!definition)return;
+  const target=tracks.find(t=>t.id===this.dataset.trackId);if(!target)return;
+  const rect=this.getBoundingClientRect(),step=Math.max(0,Math.min(cycleLength(),(native.clientX-rect.left)/rect.width*cycleLength()));
+  modifierAttachments.push({id:'preview-effect-'+(++attachmentSerial),modifierId,trackId:target.id,trackKind:this.dataset.trackKind,impulse:this.dataset.impulse||currentImpulse,partId:null,startStep:Math.round(step*100)/100,endStep:cycleLength(),influence:1});
+  renderTracks();renderModifierStack();evaluateRuntimeCache();
+  setStatus(definition.label+' attached to '+(this.dataset.trackLabel||target.label)+' at step '+step.toFixed(2)+' (preview only).');
  });
 let scrollSyncSource=null;
 jq('#channel-sidebar,#timeline-tracks').on('scroll.xanaduTracks',function(){
