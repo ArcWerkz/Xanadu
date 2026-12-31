@@ -75,9 +75,9 @@ export function validateMovementCard(card) {
     if(!text(card.rig.skeletonId)) add("rig.skeletonId","Skeleton ID is required.");
     if(!text(card.rig.jointMapVersion)) add("rig.jointMapVersion","Joint-map version is required.");
   }
+  const ids=new Set();
   if(!Array.isArray(card.assets)) add("assets","Assets must be an array of versioned source references.");
   else {
-    const ids=new Set();
     card.assets.forEach((asset,index)=>{
       const path="assets["+index+"]";
       if(!isObject(asset)){add(path,"Asset reference must be an object.");return;}
