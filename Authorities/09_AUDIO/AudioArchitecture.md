@@ -16,6 +16,7 @@ This document defines the intended audio ownership and event conventions. It is 
 
 - `AUDIO_AUTHORITY.js` owns browser audio lifecycle, decoding, playback and volume buses.
 - `AUDIO_MANIFEST.js` maps stable cue identifiers to committed asset paths, grouped by gameplay area.
+- `AUDIO_EVENT_ROUTER.js` maps semantic event names to audio cue requests without owning gameplay state or subscribing to gameplay systems.
 - `Assets/Audio/` stores runtime media, organized first by gameplay area and then by media type.
 - Gameplay authorities emit semantic events; they do not create or manipulate audio nodes.
 - Audio assets describe presentation only. They must not become dependencies for gameplay resolution, timing, damage, status, or state transitions.
@@ -125,10 +126,34 @@ A gameplay event should identify what happened and relevant context; it should n
 - `getStatus()`
 - `shutdown()`
 
+## Audio Event Router
+
+`AUDIO_EVENT_ROUTER.js` is the boundary between semantic game events and playback requests. It has no imports from CORE, combat, movement, player, map or other gameplay authorities, and it registers no global listeners. Gameplay integration, when separately authorized, must explicitly dispatch semantic event names.
+
+The router exposes:
+
+- `registerRoute(eventName, definition)` — register or replace an event mapping.
+- `unregisterRoute(eventName)` and `clearRoutes()` — remove mappings.
+- `dispatch(eventName)` — request playback or stopping through the Audio Authority.
+- `getRoutes()` — inspect the current in-memory mappings.
+
+A route definition contains a media `kind` (`music`, `sfx` or `ambience`), a cue identifier for play operations, an optional `operation` (`play` by default, or `stop` for music/ambience), and playback `options`. Example registration:
+
+```js
+registerRoute("player.footstep", {
+    kind: "sfx",
+    cue: "player.sfx.movement.footsteps.stone"
+});
+
+await dispatch("player.footstep");
+```
+
+Routes are in-memory configuration and are not pre-populated with placeholder assets. Missing routes and failed playback return a non-throwing result; they do not change gameplay state. The router does not infer event timing, select footfall animation frames, or decide when attacks/statuses occur.
+
 ## Infrastructure boundary
 
 The authority provides independent music, SFX and ambience buses. Music and ambience have separate active playback slots and stop/fade controls; SFX are independent one-shot sources and may overlap. Decoded assets are cached by URL, and cue resolution validates the requested media category. Player SFX may use nested manifest namespaces such as `player.sfx.movement.footsteps`.
 
-No gameplay authority is wired to audio. This remains intentional.
+No gameplay authority is wired to audio. This remains intentional. The router is infrastructure only; it does not subscribe to or modify gameplay systems.
 
 ## Integration sequence After the audio infrastructure is verified in a browser, integrate in controlled stages: first verify user-gesture initialization and music playback, then inspect movement/animation contact timing for footsteps, and subsequently connect Action Command and other semantic events. Gameplay hooks remain out of scope for this infrastructure pass.
