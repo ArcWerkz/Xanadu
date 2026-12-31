@@ -5917,7 +5917,10 @@ async function continueCompanionTurn() {
             await TURN_AUTHORITY.presentActorPrompt(current);
             resolveAccessoryCompanionTurn(current);
             if (current.id === "hound" && hunterShotCorrection) {
-                await resolveHunterShotCorrectionAtHoundTurn();
+                await TURN_AUTHORITY.runDeclaredAction("hound", {
+                    actionId: "shot_correction",
+                    actionName: "Shot Correction"
+                }, () => resolveHunterShotCorrectionAtHoundTurn());
                 if (finishBattleIfResolved()) {
                     companionTurnState = null;
                     return;
@@ -7458,7 +7461,11 @@ function handleTurnPhaseChange(phase) {
         handleTurnPhaseEntry(phase);
         if (BATTLE_AUTHORITY.getState().phase === "active" &&
             TURN_AUTHORITY.getState().stage === "turn_prompt") {
-            TURN_AUTHORITY.setActionStage("action_selection");
+            if (battle.metadata?.encounterType === "talk") {
+                TURN_AUTHORITY.setActionStage("action_selection");
+            } else {
+                TURN_AUTHORITY.presentActorPrompt(TURN_AUTHORITY.getActiveActor());
+            }
         }
         return;
     }
