@@ -8637,6 +8637,9 @@ function handleClick(event) {
     const menuButton = target.closest("[data-menu-action]");
     if (menuButton && state.root.contains(menuButton)) {
         const action = menuButton.dataset.menuAction;
+        dispatchMenuAudio(action === "BACK"
+            ? "presentation.front-end.menu.back"
+            : "presentation.front-end.menu.confirmed");
         if (action === "START") {
             try {
                 startSelectedGame();
@@ -9320,6 +9323,9 @@ function initialize(context = {}) {
         const turnMenuLayoutHandler = () => renderTurnMenu();
 
         state.root.addEventListener("click", clickHandler);
+        state.root.addEventListener("focusin", handleMenuAudioNavigation);
+        state.root.addEventListener("pointerover", handleMenuAudioNavigation);
+        state.root.addEventListener("pointerdown", handleMenuAudioDisabledAttempt);
         const fusionDragStartHandler = event => handleFusionDragStart(event);
         const fusionDragOverHandler = event => handleFusionDragOver(event);
         const fusionDropHandler = event => handleFusionDrop(event);
