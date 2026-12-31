@@ -42,7 +42,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.5.16";
+const AUTHORITY_VERSION = "1.5.17";
 
 const DOG_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -131,7 +131,8 @@ const INITIAL_STATE = {
         skillsUsed: 0,
         spellsLearned: 0,
         spellsCast: 0,
-        chestsOpened: 0
+        chestsOpened: 0,
+        lootAcquired: []
     },
 
     log: [
@@ -315,6 +316,9 @@ function validateState(next) {
 
     validatePlayer(next.player, next.equipment);
     validateDog(next.dog);
+    if (next.session.lootAcquired !== undefined && !Array.isArray(next.session.lootAcquired)) {
+        throw new TypeError("[XANADU] Session loot history must be an array.");
+    }
 
     for (const key of [
         "steps",
@@ -475,6 +479,14 @@ function addKeyToInventory(keyType) {
     };
     const next = cloneData(data);
     next.inventory.push(item);
+    if (!Array.isArray(next.session.lootAcquired)) next.session.lootAcquired = [];
+    next.session.lootAcquired.push({
+        id: item.id,
+        name: item.name,
+        category: "KEY",
+        quantity: 1,
+        acquiredAt: Date.now()
+    });
     commit(next);
     return Object.freeze({ item: cloneData(item), keyCount: getKeyCount() });
 }
@@ -538,6 +550,9 @@ function updateState(patch) {
 function validateSnapshot(snapshot) {
     assertObject(snapshot, "Gameplay state snapshot");
     const validated = cloneData(snapshot);
+    if (!Array.isArray(validated.session?.lootAcquired)) {
+        validated.session = { ...validated.session, lootAcquired: [] };
+    }
     clampPlayerVitalsToEffectiveMaxima(validated);
     validateState(validated);
     return validated;
@@ -1210,9 +1225,18 @@ function addCollectionItem(collection, item) {
     }
 
     const next = cloneData(data);
-
-    next[collection].push(cloneData(item));
-
+    const acquired = cloneData(item);
+    next[collection].push(acquired);
+    if (collection === "inventory") {
+        if (!Array.isArray(next.session.lootAcquired)) next.session.lootAcquired = [];
+        next.session.lootAcquired.push({
+            id: acquired?.id || null,
+            name: acquired?.name || (typeof acquired === "string" ? acquired : "Unknown item"),
+            category: acquired?.category || acquired?.type || acquired?.itemType || "ITEM",
+            quantity: Number(acquired?.quantity ?? acquired?.count ?? 1) || 1,
+            acquiredAt: Date.now()
+        });
+    }
     return commit(next);
 }
 
