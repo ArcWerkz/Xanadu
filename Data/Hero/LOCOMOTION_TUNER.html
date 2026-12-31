@@ -353,6 +353,24 @@ input[type=checkbox]{accent-color:#2867a4}
  .controls{grid-column:1!important;grid-row:3!important}
  .timeline-workspace{min-height:280px!important}
 }
+
+/* Paired channel hierarchy: group rows, channel rows and effector lanes share one vertical grid. */
+.timeline-workspace{grid-template-columns:224px minmax(0,1fr)!important;overflow:hidden!important;align-items:stretch!important}
+.channel-sidebar,.timeline-tracks{height:100%!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-gutter:stable}
+.track-group-row,.track-group-lane{height:21px!important;min-height:21px!important;max-height:21px!important;box-sizing:border-box!important}
+.track-group-row{background:linear-gradient(#e8e8e8,#b6b6b6)!important;border-bottom:1px solid #777!important}
+.track-group-row strong{font:bold 10px Tahoma,Arial,sans-serif!important}
+.track-group-lane{background:linear-gradient(#d0d0d0,#b8b8b8);border-bottom:1px solid #888}
+.track-list-row,.modifier-track-lane{height:27px!important;min-height:27px!important;max-height:27px!important;box-sizing:border-box!important}
+.track-child-row{grid-template-columns:minmax(54px,1fr) 45px 65px 30px!important;gap:3px!important}
+.track-child-row input[type=range]{width:100%;min-width:0;height:10px;margin:0;padding:0}
+.track-child-row output{font:8px Consolas,monospace;color:#173f69;text-align:right}
+.track-child-row.impulse-effector-row{grid-template-columns:minmax(45px,1fr) 34px minmax(40px,.85fr) 28px 20px!important}
+.impulse-effector-row .effect-global-toggle{display:flex;align-items:center;justify-content:center;margin:0}
+.impulse-effector-row .effect-global-toggle input{width:12px;height:12px;margin:0}
+.track-disclosure{width:12px;flex:none}
+@media(max-width:900px){.timeline-workspace{grid-template-columns:190px minmax(0,1fr)!important}}
+@media(max-width:560px){.timeline-workspace{grid-template-columns:170px minmax(0,1fr)!important}.track-child-row.impulse-effector-row{grid-template-columns:minmax(42px,1fr) 30px minmax(35px,.8fr) 25px 18px!important}}
 </style>
 </head>
 <body>
@@ -650,7 +668,7 @@ requestAnimationFrame(animate);
 const impulseNames={walk:'Walk',jog:'Jog','turn-left':'Turn left','turn-right':'Turn right','turn-back':'Turn back',idle:'Idle'};
 const trackLabels={cadence:'Cadence',stride:'Stride amplitude',alternation:'Alternation',armSwing:'Arm counter-swing',force:'Impact force',compression:'Compression',recoil:'Recoil / rebound',damping:'Recovery damping',hip:'Hip lateral',shoulder:'Shoulder counter-roll',twist:'Torso twist',headPitch:'Head pitch from sway',pitch:'Pitch compensation',roll:'Roll compensation',lag:'Head lag',pelvisLead:'Pelvis lead',torsoFollow:'Torso follow',headTrail:'Head trailing',settle:'Settle damping',breath:'Breathing',balance:'Balance correction'};
 const tracks=Object.entries(defaults).flatMap(([section,values])=>Object.entries(values).map(([key,value])=>({id:section+'.'+key,section,key,label:trackLabels[key]||key,value,nodes:[],effects:Object.fromEntries(Object.keys(impulseNames).map(name=>[name,{value,global:true,markers:[]}]))})));
-let stagedNode=null,cacheRevision=0,runtimeParams=structuredClone(params),currentImpulse='idle',timelineStep=0,timelinePlaying=false;const expandedChannels=new Set();
+let stagedNode=null,cacheRevision=0,runtimeParams=structuredClone(params),currentImpulse='idle',timelineStep=0,timelinePlaying=false;const expandedChannels=new Set(['group:impulses','group:parameters']);
 const cacheHistory=[];
 const initialProfile={from:'walk',to:'jog',startStep:0,fadeLengthSteps:2,curve:'bezier',followTimeline:true,manualMix:0};
 function readProfileSettings(){return {from:$('profile-from').value,to:$('profile-to').value,startStep:Math.max(0,+$('profile-start-step').value||0),fadeLengthSteps:Math.max(.1,+$('profile-fade-steps').value||2),curve:$('profile-curve').value,followTimeline:$('profile-auto').checked,manualMix:Math.max(0,Math.min(1,+$('profile-mix').value||0))}}
@@ -708,11 +726,10 @@ function renderTracks(){
   {section:'idle',label:'06 · Idle & balance'}
  ];
  const colors={walk:'#d6a64d',jog:'#cf8752','turn-left':'#68a9ce','turn-right':'#78b78c','turn-back':'#a88ac6',idle:'#777777'};
- const makeHeader=(name)=>{const l=document.createElement('div');l.className='track-section-label';l.textContent=name;sidebar.append(l);const lane=document.createElement('div');lane.className='track-section-spacer';lane.textContent='TRACK / KEYFRAMES';host.append(lane)};
  const addMarker=(lane,step,label,color,handler,kind='timeline-node')=>{
   const marker=document.createElement('button');marker.type='button';marker.className=kind;marker.textContent='◆';marker.style.left=(step/cycleLength()*100)+'%';marker.style.color=color;marker.title=label;jq(marker).data('trackHandler',handler);lane.append(marker);
  };
- const addLane=(items,{impulse=null,track=null,parentLabel='',kind='parameter'}={})=>{
+ const addLane=(items,{impulse=null,track=null,kind='parameter'}={})=>{
   const lane=document.createElement('div');lane.className='modifier-track-lane'+(impulse?' impulse-track-lane':'');lane.style.setProperty('--steps',cycleLength());
   if(track||impulse){const dropTrack=track||(tracks.find(t=>t.section==='gait')||tracks[0]);lane.dataset.allowDrop='true';lane.dataset.trackId=dropTrack?.id||'';lane.dataset.impulse=impulse||currentImpulse;lane.dataset.trackKind=kind;lane.dataset.trackLabel=track?.label||(impulse?impulseNames[impulse]:'');}
   for(const item of items){
@@ -733,58 +750,61 @@ function renderTracks(){
    });
   }
   const ph=document.createElement('span');ph.className='lane-playhead';ph.style.left=(timelineStep/cycleLength()*100)+'%';lanePlayheads.push(ph);lane.append(ph);
+  lane.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;seekTimeline(e.clientX,lane);lane.setPointerCapture(e.pointerId)});
+  lane.addEventListener('pointermove',e=>{if(lane.hasPointerCapture(e.pointerId))seekTimeline(e.clientX,lane)});
   return lane;
  };
- const addEntry=(key,label,meta,children,buildLane)=>{
-  const expanded=expandedChannels.has(key);
-  const row=document.createElement('div');row.className='track-list-row channel-parent'+(expanded?' expanded':'');row.dataset.channel=key;
+ const addPairedRow=(label,meta,key,kind,children,expanded,impulse=null)=>{
+  const row=document.createElement('div');row.className='track-list-row channel-parent'+(expanded?' expanded':'');row.dataset.action='toggle-channel';row.dataset.channelKey=key;
+  if(kind==='impulse')row.classList.add('impulse-list-row');
+  if(impulse){row.dataset.impulse=impulse;if(currentImpulse===impulse)row.classList.add('selected')}
   const arrow=document.createElement('span');arrow.className='track-disclosure';arrow.textContent=expanded?'▾':'▸';
   const name=document.createElement('strong');name.textContent=label;
   const type=document.createElement('small');type.textContent=meta;
-  row.append(arrow,name,type);row.dataset.action='toggle-channel';row.dataset.channelKey=key;sidebar.append(row);
-  host.append(buildLane());
-  if(expanded)children.forEach(child=>{
-   const childRow=document.createElement('div');childRow.className='track-list-row track-child-row';childRow.dataset.trackId=child.id;
-   const childName=document.createElement('strong');childName.textContent=child.label;
-   const childType=document.createElement('small');childType.textContent='EFFECTOR';
+  row.append(arrow,name,type);sidebar.append(row);
+  host.append(addLane(kind==='impulse'?tracks.map(t=>({track:{...t,nodes:t.nodes.filter(n=>n.impulse===impulse),effects:{[impulse]:t.effects?.[impulse]}}})):children.map(t=>({track:t})),{impulse,kind}));
+  if(!expanded)return;
+  children.forEach(t=>{
+   const childRow=document.createElement('div');childRow.className='track-list-row track-child-row'+(kind==='impulse'?' impulse-effector-row':'');childRow.dataset.trackId=t.id;
+   const childName=document.createElement('strong');childName.textContent=t.label;
+   const childType=document.createElement('small');childType.textContent=kind==='impulse'?t.section.toUpperCase():'EFFECTOR';
    childRow.append(childName,childType);
-   if(meta==='PARAMETER'){
-    const source=document.querySelector('[data-param="'+child.section+'.'+child.key+'"]');
+   if(kind==='impulse'){
+    const effect=t.effects[impulse],source=document.querySelector('[data-param="'+t.section+'.'+t.key+'"]');
     if(source){
-     const slider=document.createElement('input');slider.type='range';slider.min=source.min;slider.max=source.max;slider.step=source.step;slider.value=params[child.section][child.key];slider.title=child.label;slider.dataset.section=child.section;slider.dataset.parameter=child.key;
-     const output=document.createElement('output');output.textContent=(+slider.value).toFixed(2);
-     slider.dataset.action='parameter-value';output.className='track-value';
-     childRow.append(slider,output);
+     const slider=document.createElement('input');slider.type='range';slider.min=source.min;slider.max=source.max;slider.step=source.step;slider.value=effect.value;slider.title=t.label+' effect value';slider.dataset.action='impulse-effect-value';slider.dataset.impulse=impulse;slider.dataset.trackId=t.id;
+     const output=document.createElement('output');output.className='track-value';output.textContent=(+slider.value).toFixed(2);
+     const globalLabel=document.createElement('label');globalLabel.className='effect-global-toggle';globalLabel.title='Apply this effector across the entire impulse';const global=document.createElement('input');global.type='checkbox';global.checked=!!effect.global;global.dataset.action='impulse-effect-global';global.dataset.impulse=impulse;global.dataset.trackId=t.id;globalLabel.append(global);childRow.append(slider,output,globalLabel);
+    }
+   }else{
+    const source=document.querySelector('[data-param="'+t.section+'.'+t.key+'"]');
+    if(source){
+     const slider=document.createElement('input');slider.type='range';slider.min=source.min;slider.max=source.max;slider.step=source.step;slider.value=params[t.section][t.key];slider.title=t.label;slider.dataset.section=t.section;slider.dataset.parameter=t.key;slider.dataset.action='parameter-value';
+     const output=document.createElement('output');output.className='track-value';output.textContent=(+slider.value).toFixed(2);childRow.append(slider,output);
     }
    }
-   childRow.dataset.action='select-track';
-   sidebar.append(childRow);
-   host.append(addLane([{track:child}],{track:child,impulse:meta==='IMPULSE'?label.toLowerCase():null,kind:'parameter'}));
+   sidebar.append(childRow);host.append(addLane([{track:t}],{track:t,impulse,kind}));
   });
  };
- makeHeader('IMPULSES');
- for(const impulse of impulseOrder){
-  const children=tracks;
-  const childRows=children.map(t=>({id:t.id,label:t.label,section:t.section,nodes:t.nodes,effects:t.effects}));
-  const impulseChildren=childRows.map(t=>({...t,nodes:(t.nodes||[]).filter(n=>n.impulse===impulse),effects:{[impulse]:t.effects?.[impulse]}}));
-  const expanded=expandedChannels.has('impulse:'+impulse);
-  const row=document.createElement('div');row.className='track-list-row channel-parent impulse-list-row'+(expanded?' expanded':'')+(currentImpulse===impulse?' selected':'');row.dataset.impulse=impulse;
+ const addGroup=(label,key)=>{
+  const expanded=expandedChannels.has(key),row=document.createElement('div');row.className='track-list-row channel-parent track-group-row'+(expanded?' expanded':'');row.dataset.action='toggle-channel';row.dataset.channelKey=key;
   const arrow=document.createElement('span');arrow.className='track-disclosure';arrow.textContent=expanded?'▾':'▸';
-  const name=document.createElement('strong');name.textContent=impulseNames[impulse];const type=document.createElement('small');type.textContent='IMPULSE';row.append(arrow,name,type);
-  row.dataset.action='toggle-impulse';sidebar.append(row);
-  host.append(addLane(tracks.map(t=>({track:{...t,nodes:(t.nodes||[]).filter(n=>n.impulse===impulse),effects:{[impulse]:t.effects?.[impulse]}}})),{impulse,kind:'impulse'}));
-  if(expanded)impulseChildren.forEach(t=>{
-   const childRow=document.createElement('div');childRow.className='track-list-row track-child-row';childRow.dataset.trackId=t.id;
-   const childName=document.createElement('strong');childName.textContent=t.label;const childType=document.createElement('small');childType.textContent=t.section.toUpperCase();childRow.append(childName,childType);sidebar.append(childRow);
-   host.append(addLane([{track:t}],{track:t,impulse,kind:'impulse'}));
-  });
+  const name=document.createElement('strong');name.textContent=label;
+  const type=document.createElement('small');type.textContent='CHANNEL GROUP';row.append(arrow,name,type);sidebar.append(row);
+  const lane=document.createElement('div');lane.className='track-group-lane';lane.textContent='';host.append(lane);
+  return expanded;
+ };
+ const showImpulses=addGroup('IMPULSES','group:impulses');
+ if(showImpulses)for(const impulse of impulseOrder){
+  const expanded=expandedChannels.has('impulse:'+impulse);
+  const impulseTracks=tracks.map(t=>({...t,nodes:t.nodes.filter(n=>n.impulse===impulse),effects:{[impulse]:t.effects?.[impulse]}}));
+  addPairedRow(impulseNames[impulse],'IMPULSE','impulse:'+impulse,'impulse',impulseTracks,expanded,impulse);
  }
- makeHeader('PARAMETERS');
- for(const channel of channels){
+ const showParameters=addGroup('PARAMETERS','group:parameters');
+ if(showParameters)for(const channel of channels){
   const children=tracks.filter(t=>t.section===channel.section);
-  addEntry('parameter:'+channel.section,channel.label,'PARAMETER',children,()=>addLane(children.map(t=>({track:t}))));
+  addPairedRow(channel.label,'PARAMETER','parameter:'+channel.section,'parameter',children,expandedChannels.has('parameter:'+channel.section));
  }
- // Scroll synchronization is delegated once, not rebound during each track render.
  syncPlayheadVisual();
 }
 $('timeline-play').onclick=()=>{timelinePlaying=!timelinePlaying;if(timelinePlaying&&mode==='idle'&&['walk','jog'].includes($('profile-from').value))setMode($('profile-from').value,true);$('timeline-play').textContent=timelinePlaying?'Pause cycle':'Play cycle'};
@@ -855,8 +875,21 @@ jq('#channel-sidebar')
   renderTracks();evaluateRuntimeCache();
  })
  .on('click.xanaduTracks','.track-child-row',function(e){
-  if(e.target.matches('input,output'))return;
+  if(e.target.matches('input,output,label'))return;
   jq('#channel-sidebar .track-list-row').removeClass('selected');jq(this).addClass('selected');
+ })
+ .on('input.xanaduTracks','input[data-action="impulse-effect-value"]',function(){
+  const impulse=this.dataset.impulse,t=tracks.find(x=>x.id===this.dataset.trackId);if(!t)return;
+  const value=+this.value,effect=t.effects[impulse];effect.value=value;
+  const cached=activeRuntimeCache?.tracks.find(x=>x.track===t.id);if(cached?.effects?.[impulse])cached.effects[impulse].value=value;
+  const row=this.closest('.track-child-row'),output=row?.querySelector('output.track-value');if(output)output.textContent=value.toFixed(2);
+  scheduleRuntimeEvaluation();
+ })
+ .on('change.xanaduTracks','input[data-action="impulse-effect-global"]',function(){
+  const impulse=this.dataset.impulse,t=tracks.find(x=>x.id===this.dataset.trackId);if(!t)return;
+  t.effects[impulse].global=this.checked;
+  const cached=activeRuntimeCache?.tracks.find(x=>x.track===t.id);if(cached?.effects?.[impulse])cached.effects[impulse].global=this.checked;
+  scheduleRuntimeEvaluation();
  })
  .on('input.xanaduTracks','input[data-action="parameter-value"]',function(){
   const section=this.dataset.section,key=this.dataset.parameter,value=+this.value;
@@ -889,10 +922,10 @@ jq('#timeline-tracks')
   renderTracks();renderModifierStack();evaluateRuntimeCache();
   setStatus(definition.label+' attached to '+(this.dataset.trackLabel||target.label)+' at step '+step.toFixed(2)+' (preview only).');
  });
-let scrollSyncSource=null;
+let scrollSyncSource=null,scrollSyncLock=false;
 jq('#channel-sidebar,#timeline-tracks').on('scroll.xanaduTracks',function(){
- if(scrollSyncQueued)return;scrollSyncQueued=true;scrollSyncSource=this;
- requestAnimationFrame(()=>{scrollSyncQueued=false;const source=scrollSyncSource,target=source.id==='channel-sidebar'?$('timeline-tracks'):$('channel-sidebar');target.scrollTop=source.scrollTop});
+ if(scrollSyncLock||scrollSyncQueued)return;scrollSyncQueued=true;scrollSyncSource=this;
+ requestAnimationFrame(()=>{scrollSyncQueued=false;const source=scrollSyncSource,target=source.id==='channel-sidebar'?$('timeline-tracks'):$('channel-sidebar');scrollSyncLock=true;target.scrollTop=source.scrollTop;requestAnimationFrame(()=>{scrollSyncLock=false})});
 });
 
 renderModifierStack();$('save-modifiers').onclick=()=>download({schema:'xanadu.locomotion.modifiers',version:1,createdAt:new Date().toISOString(),definitions:modifierDefinitions},'hero-locomotion-modifiers.json');$('blend').onchange=()=>{const v=$('blend').value;if(v==='loose'){params.stabilize.damping=.48;params.stabilize.pitch=.42;params.stabilize.roll=.4}else if(v==='controlled'){params.stabilize.damping=.12;params.stabilize.pitch=1.05;params.stabilize.roll=1.08}else{params.stabilize.damping=.24;params.stabilize.pitch=.78;params.stabilize.roll=.82}document.querySelectorAll('[data-param^="stabilize."]').forEach(i=>{const k=i.dataset.param.split('.')[1];i.value=params.stabilize[k];i.parentElement.querySelector('output').value=params.stabilize[k].toFixed(2)})};
