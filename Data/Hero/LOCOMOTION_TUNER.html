@@ -755,7 +755,7 @@ function renderTracks(){
   return lane;
  };
  const addPairedRow=(label,meta,key,kind,children,expanded,impulse=null)=>{
-  const row=document.createElement('div');row.className='track-list-row channel-parent'+(expanded?' expanded':'');row.dataset.action='toggle-channel';row.dataset.channelKey=key;
+  const row=document.createElement('div');row.className='track-list-row channel-parent'+(expanded?' expanded':'');row.dataset.action=kind==='impulse'?'toggle-impulse':'toggle-channel';row.dataset.channelKey=key;
   if(kind==='impulse')row.classList.add('impulse-list-row');
   if(impulse){row.dataset.impulse=impulse;if(currentImpulse===impulse)row.classList.add('selected')}
   const arrow=document.createElement('span');arrow.className='track-disclosure';arrow.textContent=expanded?'▾':'▸';
