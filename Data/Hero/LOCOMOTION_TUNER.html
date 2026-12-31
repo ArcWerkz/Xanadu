@@ -172,6 +172,23 @@
    <div class="hint">Each Save impulse exports the selected section as its own reusable JSON movement impulse. Character movedata packages all sections, cycle selections, and state modifiers together.</div>
   </div>
  </section>
+
+ <section class="group" id="pose-editor">
+  <div class="section-head"><strong>Pose & camera recorder</strong><span class="tag">BODY DRIVES CAMERA</span></div>
+  <div class="group-body">
+   <div class="button-row"><button id="pose-pause">Pause pose</button><button id="pose-reset">Clear manual pose</button></div>
+   <label class="hint">Selected joint<select id="pose-joint"><option value="head">Head</option><option value="neck">Neck</option><option value="torso">Upper torso</option><option value="pelvis">Pelvis</option><option value="leftShoulder">Left shoulder</option><option value="leftElbow">Left elbow</option><option value="rightShoulder">Right shoulder</option><option value="rightElbow">Right elbow</option><option value="leftHip">Left hip</option><option value="leftKnee">Left knee</option><option value="leftFoot">Left ankle / foot</option><option value="rightHip">Right hip</option><option value="rightKnee">Right knee</option><option value="rightFoot">Right ankle / foot</option></select></label>
+   <div class="field"><label>Joint pitch</label><input id="pose-pitch" type="range" min="-180" max="180" value="0"><output>0°</output></div>
+   <div class="field"><label>Joint roll</label><input id="pose-roll" type="range" min="-180" max="180" value="0"><output>0°</output></div>
+   <div class="field"><label>Joint yaw</label><input id="pose-yaw" type="range" min="-180" max="180" value="0"><output>0°</output></div>
+   <div class="button-row"><button id="pose-place" class="primary">Place temporary pose</button><button id="pose-key">Store tween key</button></div>
+   <div class="hint">Drag a highlighted joint in the dummy view, or use the joint controls. Temporary poses do not change the locomotion profile. Store tween key commits the pose at the current timeline step.</div>
+   <div class="subhead">Camera recorder</div>
+   <label class="hint">Mount<select id="camera-mount"><option value="head">Head / eye (default)</option><option value="chest">Chest</option><option value="leftShoulder">Left shoulder</option><option value="rightShoulder">Right shoulder</option></select></label>
+   <div class="button-row"><button id="record-start">Start recording</button><button id="record-stop">Stop recording</button><button id="record-save" class="primary">Save .plyrmv</button></div>
+   <div class="hint" id="record-status">Camera recorder idle. Recorded transforms follow the dummy's actual mounted camera pose.</div>
+  </div>
+ </section>
 </aside>
 </main>
 <script type="module">
@@ -223,9 +240,31 @@ $('analog-x').oninput=e=>{analogX=+e.target.value;if(Math.abs(analogX)>.55)turnT
 document.querySelectorAll('[data-param]').forEach(input=>{const path=input.dataset.param.split('.'),out=input.parentElement.querySelector('output');input.oninput=()=>{params[path[0]][path[1]]=+input.value;out.value=(+input.value).toFixed(2)}}); 
 function damp(current,target,rate,dt){return current+(target-current)*(1-Math.exp(-rate*dt))}
 let pelvisYaw=0,torsoYaw=0,headYaw=0,headPitch=0,headRoll=0;
+
+// Direct pose editing: the skeleton remains authoritative; overrides are layered after procedural motion.
+let posePaused=false,manualPose={},poseKeys=[],cameraSamples=[],recording=false,recordStart=0;
+const jointMap=()=>({head,neck,torso,pelvis,leftShoulder:arms[0].shoulder,leftElbow:arms[0].elbow,rightShoulder:arms[1].shoulder,rightElbow:arms[1].elbow,leftHip:legs[0].hip,leftKnee:legs[0].knee,leftFoot:legs[0].foot,rightHip:legs[1].hip,rightKnee:legs[1].knee,rightFoot:legs[1].foot});
+function selectedJoint(){return jointMap()[$('pose-joint').value]||head}
+function applyManualPose(){for(const [key,v] of Object.entries(manualPose)){const obj=jointMap()[key];if(obj)obj.rotation.set(v[0],v[1],v[2])}}
+function readPoseControls(){const v=[+$('pose-pitch').value*Math.PI/180,+$('pose-yaw').value*Math.PI/180,+$('pose-roll').value*Math.PI/180];manualPose[$('pose-joint').value]=v;const j=selectedJoint();j.rotation.set(...v)}
+function syncPoseControls(){const v=manualPose[$('pose-joint').value]||[0,0,0];['pose-pitch','pose-yaw','pose-roll'].forEach((id,i)=>{$(id).value=Math.round(v[i]*180/Math.PI);$(id).parentElement.querySelector('output').value=Math.round(v[i]*180/Math.PI)+'°'})}
+$('pose-joint').onchange=syncPoseControls;
+['pose-pitch','pose-yaw','pose-roll'].forEach(id=>$(id).oninput=()=>{const v=[+$('pose-pitch').value*Math.PI/180,+$('pose-yaw').value*Math.PI/180,+$('pose-roll').value*Math.PI/180];manualPose[$('pose-joint').value]=v;selectedJoint().rotation.set(...v);$(id).parentElement.querySelector('output').value=$(id).value+'°'});
+$('pose-place').onclick=()=>{readPoseControls();setStatus('Temporary pose placed. It will not be stored in the locomotion profile unless keyed.')};
+$('pose-key').onclick=()=>{readPoseControls();poseKeys.push({step:timelineStep,joints:structuredClone(manualPose),interpolation:'bezier'});setStatus('Pose stored as a tween key at step '+timelineStep.toFixed(2)+'.')};
+$('pose-reset').onclick=()=>{manualPose={};for(const j of Object.values(jointMap()))j.rotation.set(0,0,0);syncPoseControls();setStatus('Manual pose overrides cleared.')};
+$('pose-pause').onclick=()=>{posePaused=!posePaused;$('pose-pause').textContent=posePaused?'Resume movement':'Pause pose';setStatus(posePaused?'Pose frozen. You can now grab and place joints.':'Movement resumed.')};
+$('record-start').onclick=()=>{cameraSamples=[];recording=true;recordStart=elapsed;$('record-status').textContent='Recording camera movement…'};
+$('record-stop').onclick=()=>{recording=false;$('record-status').textContent='Recording stopped · '+cameraSamples.length+' samples'};
+$('record-save').onclick=()=>{recording=false;const payload={schema:'xanadu.plyrmv',version:1,character:'hero',units:{time:'seconds',angle:'radians',distance:'meters'},skeleton:{jointNames:Object.keys(jointMap()),hierarchy:'humanoid-articulated-v1'},motion:{cycleLengthSteps:cycleLength(),poseKeys,parameters:params,runtimeCache:activeRuntimeCache},camera:{mount:$('camera-mount').value,samples:cameraSamples},metadata:{createdAt:new Date().toISOString(),sampleCount:cameraSamples.length}};downloadPlyrmv(payload)};
+function crc32(bytes){let c=~0;for(const b of bytes){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(~c)>>>0}
+function zipStore(files){const enc=new TextEncoder(),local=[],central=[];let offset=0;for(const [name,value] of Object.entries(files)){const n=enc.encode(name),data=enc.encode(JSON.stringify(value,null,2)),crc=crc32(data),lh=new Uint8Array(30+n.length+data.length),lv=new DataView(lh.buffer);lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,n.length,true);lh.set(n,30);lh.set(data,30+n.length);local.push(lh);const ch=new Uint8Array(46+n.length),cv=new DataView(ch.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,n.length,true);cv.setUint32(42,offset,true);ch.set(n,46);central.push(ch);offset+=lh.length}const csize=central.reduce((a,x)=>a+x.length,0),end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,central.length,true);v.setUint16(10,central.length,true);v.setUint32(12,csize,true);v.setUint32(16,offset,true);return new Blob([...local,...central,end],{type:'application/zip'})}
+function downloadPlyrmv(data){const files={'manifest.json':{format:'XANADU_PLYRMV',version:1,compression:'store'},'skeleton/humanoid.json':data.skeleton,'motion/locomotion.json':data.motion,'camera/recording.json':data.camera,'metadata/version.json':data.metadata};const url=URL.createObjectURL(zipStore(files)),a=document.createElement('a');a.href=url;a.download='hero-locomotion.plyrmv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);$('record-status').textContent='Saved hero-locomotion.plyrmv · ZIP container · '+cameraSamples.length+' camera samples'};
+function mountCamera(){const mount=$('camera-mount').value==='chest'?torso:$('camera-mount').value==='leftShoulder'?arms[0].shoulder:$('camera-mount').value==='rightShoulder'?arms[1].shoulder:head;const pos=new THREE.Vector3(),quat=new THREE.Quaternion();mount.getWorldPosition(pos);mount.getWorldQuaternion(quat);return {position:pos.toArray(),quaternion:quat.toArray()}}
+
 function animate(now){
  requestAnimationFrame(animate);
- const dt=Math.min((now-last)/1000,.05);last=now;elapsed+=dt;
+ const dt=posePaused?0:Math.min((now-last)/1000,.05);last=now;elapsed+=dt;
  const length=Math.max(1,Math.min(16,+$('cycle-length').value||2));
  evaluateRuntimeCache();const prePlayback=effective();
  if(timelinePlaying){
@@ -254,13 +293,13 @@ function animate(now){
  headPitch=damp(headPitch,rawPitch,1/Math.max(.02,runtimeParams.stabilize.damping),dt);
  headRoll=damp(headRoll,active?-side*runtimeParams.sway.shoulder*.035*(1-runtimeParams.stabilize.roll*p.stabilize):0,1/Math.max(.02,runtimeParams.stabilize.damping),dt);
  head.rotation.set(headPitch,headYaw,headRoll);
- $('cadence-read').textContent=active?(p.cadence*(1+p.walkJog*.65)).toFixed(2)+' steps/s':'0.0 steps/s';
+ applyManualPose();\n $('cadence-read').textContent=active?(p.cadence*(1+p.walkJog*.65)).toFixed(2)+' steps/s':'0.0 steps/s';
  $('phase-read').textContent=(timelineStep.toFixed(2)+' / '+length+' steps');
  $('heading-read').textContent=(heading*180/Math.PI+headYaw*180/Math.PI).toFixed(0)+'°';
  $('pitch-read').textContent=(headPitch*180/Math.PI).toFixed(1)+'°';$('roll-read').textContent=(headRoll*180/Math.PI).toFixed(1)+'°';
  const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h&&$('dummy-enabled').checked)renderer.render(scene,camera);
- gameCamera.position.set(active?side*runtimeParams.sway.hip*.035:0,1.65+vertical*.45+(active?Math.sin(phase*2)*runtimeParams.impact.recoil*.012:0),active?-impactPulse*.012:0);
- gameCamera.rotation.order='YXZ';gameCamera.rotation.x=headPitch;gameCamera.rotation.y=heading+headYaw;gameCamera.rotation.z=headRoll;
+ const mounted=mountCamera();gameCamera.position.fromArray(mounted.position);gameCamera.quaternion.fromArray(mounted.quaternion);
+ if(recording)cameraSamples.push({time:elapsed-recordStart,step:timelineStep,position:mounted.position,quaternion:mounted.quaternion,mode,heading:heading+headYaw});
  if(gameCanvas.clientWidth&&gameCanvas.clientHeight&&$('game-enabled').checked)gameRenderer.render(gameWorld.scene,gameCamera);
 }
 
