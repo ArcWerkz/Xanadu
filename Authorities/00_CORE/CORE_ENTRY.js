@@ -6399,17 +6399,19 @@ async function resolveActiveCompanionAction() {
         logCombat("No non-Dog companion is awaiting its normal action.");
         return false;
     }
-    turn.awaitingCompanion = false;
     try {
-        await TURN_AUTHORITY.runDeclaredAction(companion.id, {
+        const declared = await TURN_AUTHORITY.runDeclaredAction(companion.id, {
             actionId: getCompanionAutomaticActionId(companion),
             actionName: getCompanionAutomaticActionName(companion)
         }, async () => {
             if (!TURN_AUTHORITY.consumePressTurnAction("party", companion.id)) return false;
+            turn.awaitingCompanion = false;
             await resolveCompanionSlot(companion);
             return true;
         });
+        if (declared === false || declared === null) return false;
     } catch (error) {
+        turn.awaitingCompanion = false;
         logCombat(companion.name + " could not complete its automatic action: " + error.message);
     }
     flushPendingEnemyRewards();
