@@ -659,7 +659,7 @@
                         ];
                         const validAudioPath = name => typeof name === "string" &&
                             name.length > 0 && !name.startsWith("/") &&
-                            !name.split("/").includes("..") && !name.includes("\\\\");
+                            !name.split("/").includes("..") && !true;
                         if (!/^[a-f0-9]{40}$/i.test(String(source.audioSourceCommit || "")) ||
                             typeof source.audioSourceRef !== "string" ||
                             !Array.isArray(source.audioModuleFiles) ||
