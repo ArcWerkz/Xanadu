@@ -229,6 +229,34 @@ function dispatchAudioEvent(eventName) {
     return task;
 }
 
+const WORLD_INTERACTION_AUDIO_EVENTS = Object.freeze({
+    unlockDoor: "world.door.unlocked",
+    openDoor: "world.door.opened",
+    dispelDoor: "world.door.opened",
+    demolishDoor: "world.door.opened",
+    setDoorDamaged: "world.door.damaged",
+    setChestEmpty: "world.chest.opened",
+    destroyChest: "world.chest.destroyed",
+    destroyFalseWall: "world.structure.false-wall.destroyed",
+    extinguishCandle: "world.candle.extinguished"
+});
+
+function connectWorldAudioEvents(worldAuthority) {
+    if (worldAudioUnsubscribe) return true;
+    if (!worldAuthority || typeof worldAuthority.subscribe !== "function") {
+        console.warn("[XANADU] World interaction audio was not connected: World Authority subscriptions are unavailable.");
+        return false;
+    }
+    worldAudioUnsubscribe = worldAuthority.subscribe((snapshot, revision, operation) => {
+        const eventName = WORLD_INTERACTION_AUDIO_EVENTS[operation?.method];
+        if (!eventName) return;
+        // World Authority publishes only after the object state has committed.
+        // Audio dispatch is asynchronous and never participates in that commit.
+        void dispatchAudioEvent(eventName);
+    });
+    return typeof worldAudioUnsubscribe === "function";
+}
+
 function transitionAudioScene(method, ...args) {
     const task = AUDIO_SETUP_PROMISE.then(async controller => {
         if (!controller || !AUDIO_INITIALIZATION_PROMISE) return null;
@@ -389,6 +417,7 @@ let interactUiuxBlobRuntime = null;
 const interactUiuxModelReaders = new Map();
 const interactUiuxModelSources = new Map();
 let worldRestoreUnsubscribe = null;
+let worldAudioUnsubscribe = null;
 let talkerMapData = null;
 const talkerRecords = new Map();
 const mapPersistenceLedger = new Map();
@@ -9319,6 +9348,8 @@ function connectBattleSystems(runtime) {
             "One or more battle encounter authorities are unavailable."
         );
     }
+
+    connectWorldAudioEvents(world);
 
     if (
         typeof randomEncounter.setPartyProvider !== "function" ||
