@@ -3,17 +3,14 @@
 /*
  * Central catalogue of committed audio assets.
  * Paths are relative to the runtime page's origin.
- *
- * Ownership: frontEnd, player, battle, map, death.
- * Battle encounter families: mob, stalker, boss.
- * Battle presentation cues (such as victory) remain separate.
+ * Music entries explicitly loop. SFX entries are one-shots by default.
  */
 
 export const AUDIO_MANIFEST = Object.freeze({
     frontEnd: Object.freeze({
         music: Object.freeze({
             plightOfTheNomad: Object.freeze({
-                src: "./Assets/Audio/FrontEnd/Music/plight%20of%20the%20nomad.wav"
+                src: "./Assets/Audio/FrontEnd/Music/plight%20of%20the%20nomad.wav",
                 loop: true
             })
         }),
@@ -22,7 +19,17 @@ export const AUDIO_MANIFEST = Object.freeze({
     }),
     player: Object.freeze({
         music: Object.freeze({}),
-        sfx: Object.freeze({}),
+        sfx: Object.freeze({
+            movement: Object.freeze({ footsteps: Object.freeze({}) }),
+            combat: Object.freeze({
+                attacks: Object.freeze({}),
+                status: Object.freeze({}),
+                abilities: Object.freeze({}),
+                reactions: Object.freeze({})
+            }),
+            equipment: Object.freeze({}),
+            interaction: Object.freeze({})
+        }),
         ambience: Object.freeze({})
     }),
     battle: Object.freeze({
@@ -44,16 +51,18 @@ export const AUDIO_MANIFEST = Object.freeze({
         victory: Object.freeze({
             music: Object.freeze({
                 fateOfTheNovice: Object.freeze({
-                    src: "./Assets/Audio/Battle/Victory/fate%20of%20the%20novice.wav"
-                loop: true
+                    src: "./Assets/Audio/Battle/Victory/fate%20of%20the%20novice.wav",
+                    loop: true
                 })
-            })
+            }),
+            sfx: Object.freeze({}),
+            ambience: Object.freeze({})
         })
     }),
     map: Object.freeze({
         music: Object.freeze({
             theLurkingBeast: Object.freeze({
-                src: "./Assets/Audio/Map/Music/the%20lurking%20beast.wav"
+                src: "./Assets/Audio/Map/Music/the%20lurking%20beast.wav",
                 loop: true
             })
         }),
@@ -63,11 +72,11 @@ export const AUDIO_MANIFEST = Object.freeze({
     death: Object.freeze({
         music: Object.freeze({
             bitterWinds: Object.freeze({
-                src: "./Assets/Audio/Death/Music/bitter%20winds.wav"
+                src: "./Assets/Audio/Death/Music/bitter%20winds.wav",
                 loop: true
             }),
             pathToObscurity: Object.freeze({
-                src: "./Assets/Audio/Death/Music/path%20to%20obscurity.wav"
+                src: "./Assets/Audio/Death/Music/path%20to%20obscurity.wav",
                 loop: true
             })
         }),
