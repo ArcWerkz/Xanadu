@@ -775,7 +775,8 @@
             };
 
             function primeAudioContextFromGesture() {
-                if (runtimeState.audioContext) return;
+                const selectedSource = sourceIndex?.branches?.[branchSelect.value];
+                if (selectedSource?.audioSourceAvailable !== true || runtimeState.audioContext) return;
                 const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
                 if (!AudioContextConstructor) return;
                 try {
