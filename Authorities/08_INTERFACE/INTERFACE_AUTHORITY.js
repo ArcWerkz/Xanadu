@@ -4474,14 +4474,16 @@ function startCombatCommandSelection(clientX, clientY) {
         selectedId: null,
         mode: "command-select",
         actorId: state.activeCombatTurn.actorId,
-        // Keep the command surface attached to the Player, never to the
-        // clicked enemy. Skill selection and target selection are separate.
+        // Keep the companion command surface attached to its actor, not
+        // to the clicked enemy. Player commands use the same actor-anchored menu.
         menuPosition: (() => {
-            const playerCard = state.root?.querySelector('.xan-party-card[data-actor-id="player"]');
-            const rect = playerCard?.getBoundingClientRect();
+            const actorCard = [...(state.root?.querySelectorAll(".xan-party-card") || [])]
+                .find(card => card.dataset.actorId === state.activeCombatTurn?.actorId);
+            const rect = actorCard?.getBoundingClientRect();
+            const rootRect = state.root.getBoundingClientRect();
             return rect
                 ? { x: rect.right, y: rect.top + rect.height / 2 }
-                : { x: state.root.getBoundingClientRect().left + 24, y: state.root.getBoundingClientRect().top + 72 };
+                : { x: rootRect.left + 24, y: rootRect.top + 72 };
         })()
     };
     state.root?.classList.add("xan-combat-targeting");
