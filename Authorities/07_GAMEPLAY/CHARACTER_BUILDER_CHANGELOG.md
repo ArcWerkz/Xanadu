@@ -28,3 +28,12 @@
 - Added catalogue add/edit/remove, validation, JSON import/export, and authoring-only runtime boundary.
 - Added catalogue schema regression tests and Chromium browser workflow coverage.
 - Kept custom class definitions separate from registered Player classes; Character Card schema remains 0.2.0 and no gameplay authority or runtime registration was changed.
+
+
+## Movement Card 1.0.0 — 2026-12-31
+- Added the independent `xanadu.character-movement` 1.0.0 authoring contract in `MOVEMENT_CARD_SCHEMA.mjs`.
+- Added versioned references to authored movement assets, rig / joint-map compatibility, and named base movement profiles.
+- Added source validation for clean version 4 `xanadu.movedata.character` exports and version 4 runtime movement caches.
+- Explicitly rejects gameplay procedural modifier definitions, activation metadata, and preview state at any nesting level.
+- Added schema regression tests and included them in the Data/Hero authoring CI workflow.
+- Kept the existing Character Identity Card schema unchanged. Composite Character Profile, `.xmove` package serialization, authoring UI, and Performance consumption remain future work.
