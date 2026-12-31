@@ -313,13 +313,19 @@ function createTurnAuthority(dependencies = {}) {
         try {
             const result = await executor();
             if (sequence === state.actionSequence && isBattleActive()) {
-                state.stage = TURN_STAGES.ACTION_RESOLUTION;
+                if (result === false || result?.turnConsumed === false) {
+                    state.stage = TURN_STAGES.ACTION_SELECTION;
+                    state.currentAction = null;
+                } else {
+                    state.stage = TURN_STAGES.ACTION_RESOLUTION;
+                }
                 publish();
             }
             return result;
         } catch (error) {
             if (sequence === state.actionSequence && isBattleActive()) {
-                state.stage = TURN_STAGES.ACTION_RESOLUTION;
+                state.stage = TURN_STAGES.ACTION_SELECTION;
+                state.currentAction = null;
                 publish();
             }
             throw error;
