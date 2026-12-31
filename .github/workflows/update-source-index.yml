@@ -8,6 +8,7 @@ on:
       - ".github/workflows/update-source-index.yml"
       - "index.html"
       - "Authorities/00_CORE/CORE_ENTRY.js"
+      - "Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js"
   workflow_dispatch:
 
 permissions:
@@ -39,6 +40,7 @@ jobs:
           node --check /tmp/xanadu-entry.js
           node -e 'JSON.parse(require("node:fs").readFileSync("source-index.json", "utf8"))'
           node --input-type=module --check < Authorities/00_CORE/CORE_ENTRY.js
+          node --input-type=module --check < Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js
 
       - name: Generate branch, commit, and XMAP inventory index
         env:
@@ -82,13 +84,43 @@ jobs:
               const mapFiles = entries.filter(item => item.type === "blob" && item.path.startsWith(prefix));
               const xmapArchives = mapFiles
                 .map(item => item.path.slice(prefix.length))
-                .filter(name => name.endsWith(".xmap") && /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+\.xmap$/.test(name))
+                .filter(name => name.endsWith(".xmap") && /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+\\.xmap$/.test(name))
                 .sort();
               const legacyBmpMaps = mapFiles
                 .map(item => item.path.slice(prefix.length))
-                .filter(name => name.endsWith(".bmp") && /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+\.bmp$/.test(name))
+                .filter(name => name.endsWith(".bmp") && /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)+\\.bmp$/.test(name))
                 .sort();
               return { mapSourceAvailable: mapFiles.length > 0, xmapArchives, legacyBmpMaps };
+            }
+            async function audioInventory(refName, commit) {
+              if (!treeCache.has(commit)) {
+                const tree = await getJson(api + "/git/trees/" + commit + "?recursive=1");
+                if (tree.truncated) throw new Error("Recursive tree was truncated for " + refName + "; refusing incomplete Audio inventory.");
+                treeCache.set(commit, tree.tree || []);
+              }
+              const entries = treeCache.get(commit);
+              const modulePrefix = "Authorities/09_AUDIO/";
+              const assetPrefix = "Assets/Audio/";
+              const audioModuleFiles = entries
+                .filter(item => item.type === "blob" && item.path.startsWith(modulePrefix) && item.path.endsWith(".js"))
+                .map(item => item.path.slice(modulePrefix.length))
+                .sort();
+              const audioAssetFiles = entries
+                .filter(item => item.type === "blob" && item.path.startsWith(assetPrefix))
+                .map(item => item.path.slice(assetPrefix.length))
+                .sort();
+              const required = [
+                "AUDIO_AUTHORITY.js",
+                "AUDIO_EVENT_ROUTER.js",
+                "AUDIO_MANIFEST.js",
+                "AUDIO_PROCEDURAL_SFX.js",
+                "AUDIO_SCENE_CONTROLLER.js"
+              ];
+              return {
+                audioSourceAvailable: required.every(name => audioModuleFiles.includes(name)),
+                audioModuleFiles,
+                audioAssetFiles
+              };
             }
             const branches = {};
             for (const item of refs) {
@@ -98,11 +130,22 @@ jobs:
               const mapSourceCommit = byName.get(mapSourceRef);
               if (!mapSourceCommit) throw new Error("Required map-source branch is missing: " + mapSourceRef);
               const inventory = await mapInventory(mapSourceRef, mapSourceCommit);
+
+              const audioSourceRef = item.name === "Performance/garbage-collection"
+                ? "Feature/audio-system"
+                : item.name;
+              const audioSourceCommit = byName.get(audioSourceRef);
+              if (!audioSourceCommit) throw new Error("Required Audio-source branch is missing: " + audioSourceRef);
+              const audio = await audioInventory(audioSourceRef, audioSourceCommit);
+
               branches[item.name] = {
                 commit: item.commit.sha,
                 mapSourceRef,
                 mapSourceCommit,
-                ...inventory
+                ...inventory,
+                audioSourceRef,
+                audioSourceCommit,
+                ...audio
               };
             }
             const output = {
