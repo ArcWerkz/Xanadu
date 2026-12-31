@@ -246,3 +246,12 @@ Scene transitions are serialized by the scene controller so a delayed FrontEnd a
 ### Scope and remaining work
 
 The runtime now routes FrontEnd, Map, Stalker, Mob, Boss, Victory and Death-result scene transitions, plus procedural Player ability and hurt feedback. The registered generic footstep cue is waiting on the real animation contact event; it is not falsely tied to logical movement. Sampled Player/Battle SFX, status/equipment/interaction cues, and Mob/Boss music remain pending until matching assets and authoritative event boundaries are available. Browser playback and transition audibility still require live runtime verification.
+
+
+## Ambience folder profiles — current convention
+
+All long-form scene beds, including tracks historically called music, are stored and routed as Ambience. They occupy the single ambience playback slot, remain subordinate to foreground UI/gameplay, and share one restrained presentation profile. The shared profile is declared once in AUDIO_MANIFEST.js (volume 0.18, fade-in 1.1 seconds, fade-out 1.1 seconds) and attached to each ambience cue through ambienceCue(). The Audio Authority reads that profile from the resolved manifest entry; scene routes identify the cue without duplicating playback tuning. Explicit route options may override profile values.
+
+The runtime signatures are playAmbience(key, options = {}) and stopAmbience(options = {}). playAmbience resolves the cue, applies its manifest profile, loops according to the cue loop flag, and stores the profile with active playback so stopAmbience() uses the cue's fade-out setting. playMusic/stopMusic remain available for future foreground music, but current scene beds do not use that channel.
+
+Current scene ambience cues: FrontEnd, Map, Mob, Stalker, Boss, Victory, and both Death/Run Results variants. This profile mechanism does not change the sampled/procedural SFX fallback contract.
