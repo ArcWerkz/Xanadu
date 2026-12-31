@@ -421,8 +421,8 @@ function evaluateNodes(nodes,step,baseValue){
 function evaluateRuntimeCache(){
  runtimeParams=structuredClone(params);const step=Math.max(0,Math.min(cycleLength(),timelineStep)),profile=readProfileSettings(),blend=getProfileBlend(profile);
  for(const entry of(activeRuntimeCache?.tracks||[])){
-  const from=evaluateNodes(entry.impulses?.[profile.from],step,entry.baseValue),to=evaluateNodes(entry.impulses?.[profile.to],step,entry.baseValue);
-  runtimeParams[entry.section][entry.parameter]=from+(to-from)*blend;
+  const evaluateEffect=impulse=>{const effect=entry.effects?.[impulse];if(!effect)return evaluateNodes(entry.impulses?.[impulse],step,entry.baseValue);const marks=effect.markers||[];const active=effect.global||(marks.length===1?step>=marks[0]:marks.length>=2?step>=marks[0]&&step<=marks[1]:false);return active?effect.value:entry.baseValue};
+  const from=evaluateEffect(profile.from),to=evaluateEffect(profile.to);runtimeParams[entry.section][entry.parameter]=from+(to-from)*blend;
  }
 }
 function compileRuntimeCache(){
