@@ -116,14 +116,14 @@ async function loadBuffer(url) {
     }
 }
 
-function stopPlayback(slot, { fadeSeconds = 0.4 } = {}) {
+function stopPlayback(slot, options = {}) {
     const playback = slot === "music" ? musicPlayback : ambiencePlayback;
     if (!playback || !audioContext) return false;
     if (slot === "music") musicPlayback = null;
     else ambiencePlayback = null;
 
     const now = audioContext.currentTime;
-    const duration = Math.max(0, Number(fadeSeconds) || 0);
+    const duration = Math.max(0, Number(options.fadeSeconds ?? playback.profile?.fadeOutSeconds ?? 0.4) || 0);
     try {
         if (duration === 0) {
             playback.source.stop();
@@ -146,6 +146,7 @@ async function startLoop(kind, key, options = {}) {
     if (!initialized || !audioContext || audioContext.state !== "running") return false;
     const entry = resolveCue(kind, key);
     if (!entry?.src) return false;
+    const profile = kind === "ambience" && entry.profile && typeof entry.profile === "object" ? entry.profile : {};
     try {
         const buffer = await loadBuffer(entry.src);
         if (!initialized || audioContext.state !== "running") return false;
@@ -153,7 +154,7 @@ async function startLoop(kind, key, options = {}) {
         const currentPlayback = slot === "music" ? musicPlayback : ambiencePlayback;
         if (currentPlayback?.key === key) return true;
         stopPlayback(slot, {
-            fadeSeconds: options.fadeOutSeconds ?? options.fadeSeconds ?? 0.4
+            fadeSeconds: options.fadeOutSeconds ?? profile.fadeOutSeconds ?? options.fadeSeconds ?? 0.4
         });
         const source = audioContext.createBufferSource();
         const gain = audioContext.createGain();
@@ -167,12 +168,12 @@ async function startLoop(kind, key, options = {}) {
         gain.connect(categoryGain);
         source.start();
 
-        const fadeSeconds = Math.max(0, Number(options.fadeSeconds ?? 0.8) || 0);
-        const targetVolume = clamp(options.volume, 1);
+        const fadeSeconds = Math.max(0, Number(options.fadeSeconds ?? profile.fadeInSeconds ?? 0.8) || 0);
+        const targetVolume = clamp(options.volume ?? profile.volume, 1);
         if (fadeSeconds === 0) gain.gain.setValueAtTime(targetVolume, audioContext.currentTime);
         else gain.gain.linearRampToValueAtTime(targetVolume, audioContext.currentTime + fadeSeconds);
 
-        const playback = { source, gain, key, url: entry.src };
+        const playback = { source, gain, key, url: entry.src, profile };
         if (slot === "music") musicPlayback = playback;
         else ambiencePlayback = playback;
         source.onended = () => {
