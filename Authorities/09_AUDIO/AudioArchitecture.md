@@ -7,7 +7,7 @@ The first milestone is intentionally small:
 1. Unlock browser audio from a user gesture.
 2. Play background music, with looping enabled by default.
 3. Play one-shot sound effects.
-4. Expose master, music and SFX volume controls.
+4. Expose Master, Battle, World and SFX volume controls, plus a non-destructive Mute toggle.
 5. Keep audio failures isolated from gameplay.
 
 This document defines the intended audio ownership and event conventions. It is a design reference, not authorization to integrate audio into gameplay. Do not add gameplay event hooks or playback logic until the reference has been reviewed and implementation is explicitly authorized.
@@ -122,7 +122,7 @@ A gameplay event should identify what happened and relevant context; it should n
 - `stopMusic(options)`
 - `playSFX(key, options)` — one-shot playback
 - `playAmbience(key, options)` / `stopAmbience(options)` — independent ambience loop channel
-- `setVolume(bus, value)` — master, music, SFX or ambience
+- `setVolume(bus, value)` — master, battle, world or SFX
 - `getStatus()`
 - `shutdown()`
 
@@ -184,7 +184,7 @@ Routes are in-memory configuration and are not pre-populated with placeholder as
 
 ## Infrastructure boundary
 
-The authority provides independent music, SFX and ambience buses. Music and ambience have separate active playback slots and stop/fade controls; SFX are independent one-shot sources and may overlap. Decoded assets are cached by URL, and cue resolution validates the requested media category. Player SFX may use nested manifest namespaces such as `player.sfx.movement.footsteps`.
+The authority provides independent Master, Battle, World and SFX volume controls. Master is the final output gain; Battle and World are category gains for looped music/ambience (cue keys beginning with `battle.` use Battle; other scene music uses World); SFX is the shared one-shot effects gain. Mute attenuates the master output without changing stored slider values. Music and ambience have separate active playback slots and stop/fade controls; SFX are independent one-shot sources and may overlap. Decoded assets are cached by URL, and cue resolution validates the requested media category. Player SFX may use nested manifest namespaces such as `player.sfx.movement.footsteps`.
 
 No gameplay authority is wired to audio. This remains intentional. The router is infrastructure only; it does not subscribe to or modify gameplay systems.
 
