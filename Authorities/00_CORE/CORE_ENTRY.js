@@ -10829,9 +10829,17 @@ console.info(
         await runtime.start();
 
         AUDIO_SETUP_PROMISE.then(async audioController => {
-            if (!audioController || !shell?.audioContext) return;
+            const launchAudioContext = shell?.state?.audioContext || null;
+            if (!audioController || !launchAudioContext) {
+                console.warn("[XANADU] Audio initialization skipped: launcher did not provide its gesture-primed AudioContext.", {
+                    controllerAvailable: Boolean(audioController),
+                    contextAvailable: Boolean(launchAudioContext),
+                    launcherStateAvailable: Boolean(shell?.state)
+                });
+                return;
+            }
             try {
-                const audioStatus = await audioController.initializeFromGesture(shell.audioContext);
+                const audioStatus = await audioController.initializeFromGesture(launchAudioContext);
                 console.info("[XANADU] Audio initialization result.", audioStatus);
                 if (audioStatus?.initialized) await audioController.enterFrontEnd();
             } catch (error) {
