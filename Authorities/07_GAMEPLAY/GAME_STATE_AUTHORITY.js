@@ -479,14 +479,7 @@ function addKeyToInventory(keyType) {
     };
     const next = cloneData(data);
     next.inventory.push(item);
-    if (!Array.isArray(next.session.lootAcquired)) next.session.lootAcquired = [];
-    next.session.lootAcquired.push({
-        id: item.id,
-        name: item.name,
-        category: "KEY",
-        quantity: 1,
-        acquiredAt: Date.now()
-    });
+    recordSessionLoot(next, item, "enemy-drop");
     commit(next);
     return Object.freeze({ item: cloneData(item), keyCount: getKeyCount() });
 }
@@ -667,6 +660,7 @@ function addSpellbookToInventory(spellbookId) {
 
     const next = cloneData(data);
     next.inventory.push(item);
+    recordSessionLoot(next, item, "spellbook-acquisition");
     commit(next);
     return Object.freeze({
         item: cloneData(item),
@@ -1208,6 +1202,18 @@ const COLLECTIONS = [
     "abilities"
 ];
 
+function recordSessionLoot(next, item, source = "acquisition") {
+    if (!Array.isArray(next.session.lootAcquired)) next.session.lootAcquired = [];
+    next.session.lootAcquired.push({
+        id: item?.id || null,
+        name: item?.name || (typeof item === "string" ? item : "Unknown item"),
+        category: item?.category || item?.type || item?.itemType || "ITEM",
+        quantity: Number(item?.quantity ?? item?.count ?? 1) || 1,
+        source,
+        acquiredAt: Date.now()
+    });
+}
+
 function addCollectionItem(collection, item) {
     if (!COLLECTIONS.includes(collection)) {
         throw new Error(
@@ -1227,16 +1233,7 @@ function addCollectionItem(collection, item) {
     const next = cloneData(data);
     const acquired = cloneData(item);
     next[collection].push(acquired);
-    if (collection === "inventory") {
-        if (!Array.isArray(next.session.lootAcquired)) next.session.lootAcquired = [];
-        next.session.lootAcquired.push({
-            id: acquired?.id || null,
-            name: acquired?.name || (typeof acquired === "string" ? acquired : "Unknown item"),
-            category: acquired?.category || acquired?.type || acquired?.itemType || "ITEM",
-            quantity: Number(acquired?.quantity ?? acquired?.count ?? 1) || 1,
-            acquiredAt: Date.now()
-        });
-    }
+    if (collection === "inventory") recordSessionLoot(next, acquired);
     return commit(next);
 }
 
@@ -1334,6 +1331,7 @@ function buyMerchantSpellbook(spellbookId) {
     const next = cloneData(data);
     next.player.gold -= offer.price;
     next.inventory.push(item);
+    recordSessionLoot(next, item, "merchant-purchase");
     commit(next);
 
     return Object.freeze({
@@ -1418,6 +1416,7 @@ function buyMerchantCharm(charmId) {
         battlesSummoned: 0
     };
     next.inventory.push(item);
+    recordSessionLoot(next, item, "merchant-purchase");
     commit(next);
 
     return Object.freeze({
@@ -1555,6 +1554,7 @@ function buyAccessory(slot) {
     const next = cloneData(data);
     next.player.gold -= 500;
     next.inventory.push(item);
+    recordSessionLoot(next, item, "merchant-purchase");
     commit(next);
     return Object.freeze({ item: cloneData(item), state: getState() });
 }
@@ -1566,6 +1566,7 @@ function addChestAccessory(slot = "random", rarity = "random") {
     const item = createAccessoryItem(resolvedSlot, resolvedRarity, "chest-accessory");
     const next = cloneData(data);
     next.inventory.push(item);
+    recordSessionLoot(next, item, "chest-loot");
     commit(next);
     return Object.freeze({ item: cloneData(item), state: getState() });
 }
@@ -1595,7 +1596,10 @@ function obeliskCraftTarot() {
     next.player.gold -= cost;
     const failed = Math.random() < 0.20;
     const item = failed ? null : createObeliskTarot("TAROT");
-    if (item) next.inventory.push(item);
+    if (item) {
+        next.inventory.push(item);
+        recordSessionLoot(next, item, "obelisk-craft");
+    }
     commit(next);
     return Object.freeze({ success: !failed, failed, cost, item: cloneData(item), remainingGold: next.player.gold, state: getState() });
 }
@@ -1608,6 +1612,7 @@ function obeliskFuseTarot() {
     const failed = Math.random() < 0.20;
     const item = createObeliskTarot(failed ? "TAROT" : "LUCKY TAROT");
     next.inventory.push(item);
+    recordSessionLoot(next, item, "obelisk-fusion");
     commit(next);
     return Object.freeze({ success: !failed, failed, cost, item: cloneData(item), remainingGold: next.player.gold, state: getState() });
 }
@@ -1688,7 +1693,10 @@ function obeliskTransmog(spellbookIndex, tarotIndex) {
     const lowIndex = Math.min(spellbookIndex, tarotIndex);
     consumeObeliskInventoryItem(next.inventory, highIndex, [highIndex === spellbookIndex ? "SPELLBOOK" : tarotCategory]);
     consumeObeliskInventoryItem(next.inventory, lowIndex, [lowIndex === spellbookIndex ? "SPELLBOOK" : tarotCategory]);
-    if (item) next.inventory.push(item);
+    if (item) {
+        next.inventory.push(item);
+        recordSessionLoot(next, item, "obelisk-transmutation");
+    }
     commit(next);
     return Object.freeze({ outcome, success: outcome !== "failed", consumed: { spellbook: cloneData(book), tarot: cloneData(tarot) }, item: cloneData(item), state: getState() });
 }
