@@ -259,7 +259,7 @@ export function shutdown() {
 export const AUDIO_AUTHORITY = Object.freeze({
     id: "audio",
     name: "Audio Authority",
-    version: "0.2.0",
+    version: "0.3.0",
     initializeFromGesture,
     playMusic,
     stopMusic,
