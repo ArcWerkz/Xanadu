@@ -482,7 +482,7 @@ This section records the required architecture and behavior; runtime changes and
 
 
 ## Current runtime versions
-Battle Authority **1.1.5** · Turn Authority **1.3.25** · Player Combat Authority **1.2.2** · CORE_ENTRY **1.9.217** · Interface Authority **1.27.31**.
+Battle Authority **1.1.5** · Turn Authority **1.3.25** · Player Combat Authority **1.2.2** · CORE_ENTRY **1.9.218** · Interface Authority **1.27.32**.
 
 The Battle/Turn Node suite covers actor-linked glyph consumption, action sequencing, the dedicated loss/results state, restoration, and centralized terminal resolution. GitHub Actions run **52909929130** passed all model Node regression suites and all six Chromium IndexedDB integration suites, including Battle and Interact UI/UX. Live in-game visual verification remains outstanding.
 
@@ -531,6 +531,6 @@ Enemy rewards are applied to authoritative gameplay state as enemies are defeate
 
 Victory opens the Combat Results screen before returning to exploration. It reports encounter XP, Gold, level progression, and acquired loot. The battle-map context remains in place until the Player chooses Continue; that action restores the saved exploration map and position, releases the movement lock, clears combat targeting and actor commands, resets the interaction button to Inspect, and permits the existing post-victory Stalker follow-up check.
 
-Loss opens the Run Results screen. It reports the session-wide runtime counters, Player progression and resources, Dog state, equipment, and loot currently held in inventory, in addition to the final encounter's reward totals. The Player may return to the world, retry the encounter from its original pre-encounter snapshot, or return to the Main Menu. All temporary Soul Etcher clone participants are removed before the Battle Authority is finished; they cannot remain in a Companion slot or retain a command menu after the encounter. Terminal handling clears the active Companion turn and Interface command selection for every outcome.
+Loss opens the Run Results screen. It reports the session-wide runtime counters and chronicle, Player progression and resources, Dog state, equipment, the cumulative session loot-acquisition ledger, and loot currently held in inventory, in addition to the final encounter's reward totals. The Player may return to the world, retry the encounter from its original pre-encounter snapshot, or return to the Main Menu. All temporary Soul Etcher clone participants are removed before the Battle Authority is finished; they cannot remain in a Companion slot or retain a command menu after the encounter. Terminal handling clears the active Companion turn and Interface command selection for every outcome.
 
 The world restore retains its battle context until the exploration world has been rebound and movement has been successfully unlocked. If there was no map replacement context, the terminal return still releases the movement lock for scripted encounters that stayed on the current map.
