@@ -245,6 +245,16 @@ let pelvisYaw=0,torsoYaw=0,headYaw=0,headPitch=0,headRoll=0;
 let posePaused=false,manualPose={},poseKeys=[],cameraSamples=[],recording=false,recordStart=0;
 const jointMap=()=>({head,neck,torso,pelvis,leftShoulder:arms[0].shoulder,leftElbow:arms[0].elbow,rightShoulder:arms[1].shoulder,rightElbow:arms[1].elbow,leftHip:legs[0].hip,leftKnee:legs[0].knee,leftFoot:legs[0].foot,rightHip:legs[1].hip,rightKnee:legs[1].knee,rightFoot:legs[1].foot});
 function selectedJoint(){return jointMap()[$('pose-joint').value]||head}
+
+const poseRaycaster=new THREE.Raycaster(),posePointer=new THREE.Vector2(),poseHandleMeshes=[],limbVisuals=[];
+for(const [name,obj] of Object.entries(jointMap())){const h=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),new THREE.MeshBasicMaterial({color:0xd8b777,transparent:true,opacity:.72,depthTest:true}));h.position.set(0,0,0);h.userData.jointName=name;obj.add(h);poseHandleMeshes.push(h)}
+for(const [name,group] of [['leftArm',arms[0].shoulder],['rightArm',arms[1].shoulder],['leftLeg',legs[0].hip],['rightLeg',legs[1].hip]]){const mats=[];group.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();if(o.material.emissive){o.material.emissive.set(0x000000);o.material.emissiveIntensity=0}mats.push(o.material)}});limbVisuals.push({name,mats})}
+let draggedJoint=null,lastDragX=0,lastDragY=0;
+canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();posePointer.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);poseRaycaster.setFromCamera(posePointer,camera);const hit=poseRaycaster.intersectObjects(poseHandleMeshes,false)[0];if(!hit)return;draggedJoint=hit.object.userData.jointName;$('pose-joint').value=draggedJoint;lastDragX=e.clientX;lastDragY=e.clientY;canvas.setPointerCapture(e.pointerId);syncPoseControls();setStatus('Grabbing '+draggedJoint+'. Drag to pose; store a tween key when ready.');});
+canvas.addEventListener('pointermove',e=>{if(!draggedJoint)return;const obj=jointMap()[draggedJoint],v=manualPose[draggedJoint]||[obj.rotation.x,obj.rotation.y,obj.rotation.z];v[0]+=(e.clientY-lastDragY)*.009;v[1]+=(e.clientX-lastDragX)*.009;manualPose[draggedJoint]=v;obj.rotation.set(...v);lastDragX=e.clientX;lastDragY=e.clientY;syncPoseControls()});
+const releasePoseDrag=()=>{draggedJoint=null};canvas.addEventListener('pointerup',releasePoseDrag);canvas.addEventListener('pointercancel',releasePoseDrag);
+function lightLimb(name,intensity){const item=limbVisuals.find(x=>x.name===name);if(!item)return;for(const m of item.mats){if(m.emissive){m.emissive.set(intensity>0.05?0x6da9c8:0x000000);m.emissiveIntensity=Math.max(0,intensity)*.85}}}
+
 function applyManualPose(){for(const [key,v] of Object.entries(manualPose)){const obj=jointMap()[key];if(obj)obj.rotation.set(v[0],v[1],v[2])}}
 function readPoseControls(){const v=[+$('pose-pitch').value*Math.PI/180,+$('pose-yaw').value*Math.PI/180,+$('pose-roll').value*Math.PI/180];manualPose[$('pose-joint').value]=v;const j=selectedJoint();j.rotation.set(...v)}
 function syncPoseControls(){const v=manualPose[$('pose-joint').value]||[0,0,0];['pose-pitch','pose-yaw','pose-roll'].forEach((id,i)=>{$(id).value=Math.round(v[i]*180/Math.PI);$(id).parentElement.querySelector('output').value=Math.round(v[i]*180/Math.PI)+'°'})}
@@ -278,7 +288,7 @@ function animate(now){
  if(Math.abs(analogX)>.08)turnTarget+=analogX*dt*1.25;
  if(active&&analogY<-.05){const throttle=Math.min(1,Math.abs(analogY));p.cadence*=.65+throttle*.65;p.stride*=.7+throttle*.45}
  const side=Math.sin(phase),lift=Math.max(0,Math.cos(phase)),walk=1+(p.walkJog*.48),impactPulse=Math.pow(Math.max(0,Math.cos(phase*2)),8)*p.impact;
- const gait=active?p.stride:0,vertical=active?(-impactPulse*runtimeParams.impact.compression*.075+Math.max(0,Math.sin(phase*2))*runtimeParams.impact.recoil*.035):0;
+ const gait=active?p.stride:0;const leftPhase=Math.sin(phase),rightPhase=Math.sin(phase+Math.PI);lightLimb('leftLeg',active?(leftPhase<0?.35:.9):0);lightLimb('rightLeg',active?(rightPhase<0?.35:.9):0);lightLimb('leftArm',active?Math.abs(Math.sin(phase))*0.45:0);lightLimb('rightArm',active?Math.abs(Math.sin(phase+Math.PI))*0.45:0);const vertical=active?(-impactPulse*runtimeParams.impact.compression*.075+Math.max(0,Math.sin(phase*2))*runtimeParams.impact.recoil*.035):0;
  const impactPitch=-impactPulse*.055*runtimeParams.stabilize.pitch*p.stabilize;
  pelvis.position.y=1.02+vertical+Math.sin(elapsed*1.4)*runtimeParams.idle.breath*.012;
  pelvis.position.x=active?side*runtimeParams.sway.hip*.045*p.sway:Math.sin(elapsed*1.2)*runtimeParams.idle.balance*.015;
