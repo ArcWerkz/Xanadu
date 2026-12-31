@@ -8475,9 +8475,47 @@ function handleProductContextDocumentClick(event) {
     if (!state.root.contains(target)) closeProductContext();
 }
 
+function dispatchMenuAudio(eventName) {
+    const router = window.XANADU_AUDIO_EVENT_ROUTER;
+    if (!router || typeof router.dispatch !== "function") return;
+    Promise.resolve(router.dispatch(eventName)).catch(error =>
+        console.warn("[XANADU] Menu audio dispatch failed.", error)
+    );
+}
+
+let menuAudioTarget = null;
+
+function handleMenuAudioNavigation(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const control = target.closest(".xan-menu-button");
+    if (!control || !state.root.contains(control) || control.disabled || menuAudioTarget === control) return;
+    menuAudioTarget = control;
+    dispatchMenuAudio("presentation.front-end.menu.navigated");
+}
+
+function handleMenuAudioExit(event) {
+    const related = event.relatedTarget;
+    if (!(related instanceof Element) || !related.closest(".xan-menu-button")) {
+        menuAudioTarget = null;
+    }
+}
+
+function handleMenuAudioDisabledAttempt(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const control = target.closest(".xan-menu-button:disabled, .xan-menu-button[aria-disabled=true]");
+    if (!control || !state.root.contains(control)) return;
+    dispatchMenuAudio("presentation.front-end.menu.item.disabled");
+}
+
 function handleClick(event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    const menuSelectionButton = target.closest(".xan-menu-button:not([data-menu-action])");
+    if (menuSelectionButton && state.root.contains(menuSelectionButton) && !menuSelectionButton.disabled) {
+        dispatchMenuAudio("presentation.front-end.menu.item.selected");
+    }
     const utilityTab = target.closest("[data-utility-tab]");
     if (utilityTab && state.root.contains(utilityTab)) {
         state.utilityBoxTab = utilityTab.dataset.utilityTab === "COMBAT_DATA" ? "COMBAT_DATA" : "EVENT_LOG";
@@ -8637,6 +8675,9 @@ function handleClick(event) {
     const menuButton = target.closest("[data-menu-action]");
     if (menuButton && state.root.contains(menuButton)) {
         const action = menuButton.dataset.menuAction;
+        dispatchMenuAudio(action === "BACK"
+            ? "presentation.front-end.menu.back"
+            : "presentation.front-end.menu.confirmed");
         if (action === "START") {
             try {
                 startSelectedGame();
@@ -9366,6 +9407,11 @@ function initialize(context = {}) {
                 type: "click",
                 handler: clickHandler
             },
+            { target: state.root, type: "focusin", handler: handleMenuAudioNavigation },
+            { target: state.root, type: "focusout", handler: handleMenuAudioExit },
+            { target: state.root, type: "pointerover", handler: handleMenuAudioNavigation },
+            { target: state.root, type: "pointerout", handler: handleMenuAudioExit },
+            { target: state.root, type: "pointerdown", handler: handleMenuAudioDisabledAttempt },
             { target: state.root, type: "dragstart", handler: fusionDragStartHandler },
             { target: state.root, type: "dragover", handler: fusionDragOverHandler },
             { target: state.root, type: "drop", handler: fusionDropHandler },
