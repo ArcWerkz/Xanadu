@@ -32,6 +32,7 @@ function createTurnAuthority(dependencies = {}) {
         },
 
         advancing: false,
+        endingBattle: false,
         revision: 0
     };
 
@@ -102,21 +103,28 @@ function createTurnAuthority(dependencies = {}) {
         ) || null;
     }
 
+    function isEnemyAlive(participant) {
+        return participant?.side === "enemy" &&
+            Number.isFinite(participant.vitals?.hp) &&
+            participant.vitals.hp > 0;
+    }
+
     function getLivingEnemies() {
-        return getParticipants().filter(participant =>
-            participant.side === "enemy" && isAlive(participant)
-        );
+        return getParticipants().filter(isEnemyAlive);
     }
 
     function getLivingSideCount(side) {
         return getParticipants().filter(participant =>
-            participant.side === side && isAlive(participant)
+            participant.side === side &&
+            (side === "enemy" ? isEnemyAlive(participant) : isAlive(participant))
         ).length;
     }
 
     function getLivingActorIds(side) {
-        return getParticipants().filter(participant => participant.side === side && isAlive(participant))
-            .map(participant => participant.id);
+        return getParticipants().filter(participant =>
+            participant.side === side &&
+            (side === "enemy" ? isEnemyAlive(participant) : isAlive(participant))
+        ).map(participant => participant.id);
     }
 
     function resetPressTurnPool(side, count = 0, actorIds = null) {
@@ -273,6 +281,7 @@ function createTurnAuthority(dependencies = {}) {
         state.playerActionConsumed = false;
         clearPressTurnPools();
         state.advancing = false;
+        state.endingBattle = false;
 
         publish();
     }
@@ -527,21 +536,62 @@ function createTurnAuthority(dependencies = {}) {
        BATTLE OBSERVATION
        ===================================================== */
 
-    function handleBattleUpdate(snapshot) {
+    function reconcileEnemyPressTurns(livingEnemies) {
+        const pool = state.pressTurns.enemy;
+        const aliveIds = new Set(livingEnemies.map(participant => participant.id));
+        const glyphs = pool.glyphs.filter(glyph => aliveIds.has(glyph.actorId));
+        for (const participant of livingEnemies) {
+            if (!glyphs.some(glyph => glyph.actorId === participant.id)) {
+                glyphs.push({ actorId: participant.id, spent: false, bonus: false });
+            }
+        }
+        pool.glyphs = glyphs;
+        pool.total = glyphs.length;
+        pool.spent = glyphs.reduce((count, glyph) => count + (glyph.spent ? 1 : 0), 0);
+        pool.remaining = pool.total - pool.spent;
+        pool.bonus = glyphs.reduce((count, glyph) => count + (glyph.bonus ? 1 : 0), 0);
+
+        if (state.phase === TURN_PHASES.ENEMY) {
+            state.activeActorIds = state.activeActorIds.filter(id => aliveIds.has(id));
+            if (state.activeActorId && !aliveIds.has(state.activeActorId)) {
+                state.activeActorId = state.activeActorIds[0] || null;
+            }
+        }
+    }
+
+    function handleBattleUpdate(snapshot, eventType = "") {
         if (!snapshot || typeof snapshot !== "object") return;
 
         if (snapshot.phase !== "active") {
-            if (state.phase !== TURN_PHASES.IDLE) {
-                resetTurnState();
-            }
-
+            if (state.phase !== TURN_PHASES.IDLE) resetTurnState();
             return;
         }
 
-        if (
-            state.phase === TURN_PHASES.IDLE &&
-            !state.advancing
-        ) {
+        // Participant vitals are authoritative. Reconcile enemy Press Turn
+        // glyphs on each vitals/removal update instead of waiting for the
+        // next enemy phase to discover that an actor has died.
+        if (snapshot.metadata?.encounterType !== "talk" &&
+            (eventType === "participant-updated" || eventType === "participant-removed")) {
+            const livingEnemies = (snapshot.participants || []).filter(isEnemyAlive);
+            reconcileEnemyPressTurns(livingEnemies);
+
+            if (livingEnemies.length === 0 && !state.endingBattle &&
+                typeof state.battle?.finishBattle === "function") {
+                state.endingBattle = true;
+                try {
+                    state.battle.finishBattle({
+                        outcome: "victory",
+                        reason: "All hostile Yōma defeated."
+                    });
+                } finally {
+                    state.endingBattle = false;
+                }
+                return;
+            }
+            publish();
+        }
+
+        if (state.phase === TURN_PHASES.IDLE && !state.advancing) {
             state.round = 1;
             beginPlayerPhase();
         }
@@ -803,6 +853,7 @@ function createTurnAuthority(dependencies = {}) {
                 enemy: Object.freeze({ ...state.pressTurns.enemy, glyphs: Object.freeze(state.pressTurns.enemy.glyphs.map(glyph => Object.freeze({ ...glyph }))) })
             }),
             advancing: state.advancing,
+            endingBattle: state.endingBattle,
             error: state.error,
             revision: state.revision
         });
@@ -869,7 +920,7 @@ function createTurnAuthority(dependencies = {}) {
             activeActorIds: [...value.activeActorIds], actionRequired: value.actionRequired,
             playerBonusActions: value.playerBonusActions, playerActionConsumed: value.playerActionConsumed,
             pressTurns: { party: { ...value.pressTurns.party, glyphs: value.pressTurns.party.glyphs.map(glyph => ({ ...glyph })) }, enemy: { ...value.pressTurns.enemy, glyphs: value.pressTurns.enemy.glyphs.map(glyph => ({ ...glyph })) } },
-            advancing: false, error: null
+            advancing: false, endingBattle: false, error: null
         });
         state.revision += 1;
         return getPersistenceSnapshot();
@@ -980,6 +1031,7 @@ function createTurnAuthority(dependencies = {}) {
         state.playerActionConsumed = false;
         clearPressTurnPools();
         state.advancing = false;
+        state.endingBattle = false;
         state.error = null;
         state.status = "uninitialized";
         state.revision += 1;
@@ -1006,6 +1058,7 @@ function createTurnAuthority(dependencies = {}) {
         setActiveActor,
 
         isPlayerTurn,
+        isBattleActive,
         grantPlayerBonusAction,
         grantCompanionBonusAction,
         consumePressTurnAction,
