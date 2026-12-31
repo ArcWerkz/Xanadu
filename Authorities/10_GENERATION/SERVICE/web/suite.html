@@ -115,19 +115,19 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
 
 /* Fruity-Loops-inspired freeform workspace */
 .workspace-actions{display:flex;gap:5px;align-items:center}.workspace-actions button{font-size:9px;padding:5px 8px}
-#editor-rack,#system-layer-tray{position:fixed;z-index:80;display:flex;flex-direction:column;min-width:280px;max-width:calc(100vw - 20px);max-height:calc(100vh - 70px);background:#101923f5;border:1px solid #4a6478;border-radius:9px;box-shadow:0 18px 55px #000b;resize:both;overflow:auto}
-#editor-rack{left:18%;top:72px;width:min(980px,78vw);height:auto}#editor-rack[hidden],#system-layer-tray[hidden]{display:none}
+#editor-rack{position:fixed;z-index:80;display:flex;flex-direction:column;min-width:280px;max-width:calc(100vw - 20px);max-height:calc(100vh - 70px);background:#101923f5;border:1px solid #4a6478;border-radius:9px;box-shadow:0 18px 55px #000b;resize:both;overflow:auto}
+#editor-rack{left:18%;top:72px;width:min(980px,78vw);height:auto}#editor-rack[hidden]{display:none}
 .workspace-window-head,.workspace-panel-head{height:31px;flex:0 0 31px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 9px;background:#1b2a37;border-bottom:1px solid #3b5062;border-radius:8px 8px 0 0;color:#bcebf0;font-size:9px;font-weight:850;letter-spacing:.12em;cursor:grab;user-select:none;touch-action:none}
 .workspace-window-head:active,.workspace-panel-head:active{cursor:grabbing}.workspace-window-head button,.workspace-panel-head button{padding:3px 7px;font-size:9px}
 #editor-rack .tabs{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;padding:8px;overflow:auto}#editor-rack .toolbox{flex:1 1 360px;min-width:260px;max-width:100%;align-content:flex-start}
-#system-layer-tray{left:24px;top:160px;width:300px;min-height:130px}#system-layer-tray .layer-tray-body{padding:10px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}#system-layer-tray .layer-tray-body>*{max-width:100%}
+
 .workspace-dragging{opacity:.88;outline:2px solid var(--accent);z-index:100!important}.workspace-dock-target{outline:2px dashed var(--accent)!important;outline-offset:-4px}
 .workspace-panel-head{margin:-1px -1px 7px;border-radius:7px 7px 0 0}.workspace-panel{position:relative;resize:both;overflow:auto;min-width:150px;min-height:70px}#editor-rack.workspace-docked-window,#system-layer-tray.workspace-docked-window{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;max-width:100%;max-height:none;min-width:0;z-index:auto!important;grid-column:span 4}
 .workspace-panel.workspace-docked-window{position:relative!important;left:auto!important;top:auto!important;width:auto!important;height:auto!important;max-width:100%;max-height:none;min-width:0;z-index:auto!important;grid-column:span 4;box-shadow:0 5px 18px #0005}
 .workspace-panel.floating-panel{position:fixed!important;z-index:75!important;box-shadow:0 14px 42px #000a;border:1px solid #4a6478;border-radius:8px;background:#111923f5}
 .workspace-panel.floating-panel>.workspace-panel-head{margin:0 0 7px}.workspace-panel-head .panel-dock-actions{display:flex;gap:4px}
 .primitive-shelf,.meta-shelf,.authoring-sidebar,.lower>div,.component-pane{resize:both;overflow:auto}.primitive-shelf,.meta-shelf,.authoring-sidebar{position:relative}
-@media(max-width:700px){#editor-rack{left:8px;top:58px;width:calc(100vw - 16px)}#system-layer-tray{left:8px;top:120px;width:calc(100vw - 16px)}}
+@media(max-width:700px){#editor-rack{left:8px;top:58px;width:calc(100vw - 16px)}}
 
 /* Adaptive 12 × 8 workspace grid. Primary panels occupy explicit cell spans. */
 #workspace-grid.freeform-workspace{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(8,minmax(64px,1fr));grid-auto-rows:minmax(100px,auto);gap:7px;padding:7px;align-items:stretch;overflow:auto;background:#090f15}
@@ -158,7 +158,7 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
 .workspace-subdock>.workspace-panel{min-width:0;max-width:100%;min-height:100px}
 .workspace-dragging{opacity:.9;outline:2px solid var(--accent)!important;z-index:150!important}
 .workspace-panel.workspace-locked{resize:none}
-#editor-rack,#system-layer-tray{z-index:130}
+#editor-rack{z-index:130}
 #editor-rack .tabs{flex:1;min-height:0}
 #workspace-grid.freeform-workspace>.workspace-primary.center{display:flex;flex-direction:column}
 #workspace-grid.freeform-workspace>.workspace-primary.center>.viewport{flex:1;min-height:300px}
@@ -239,10 +239,23 @@ header{flex-wrap:wrap;align-items:center}
 .toolbox.workspace-docked-window>.workspace-panel-head,.toolbox.floating-panel>.workspace-panel-head{flex:0 0 100%;height:26px;min-height:26px;margin:-2px -2px 5px;padding:0 6px;background:#1b2a37;border-radius:5px}
 .toolbox.workspace-docked-window>.toolbox-label,.toolbox.floating-panel>.toolbox-label{display:none}
 .toolbox.workspace-docked-window .workspace-grid-resize,.toolbox.floating-panel .workspace-grid-resize{display:block}
+
+/* Photoshop-style system layer manager lives in the header; it controls workspace panels. */
+.top-actions{position:relative}
+#system-layer-manager{position:absolute;right:0;top:calc(100% + 8px);z-index:300;width:min(360px,calc(100vw - 24px));max-height:min(70vh,620px);overflow:auto;padding:8px;background:#101923f8;border:1px solid #405669;border-radius:7px;box-shadow:0 14px 38px #000b}
+#system-layer-manager[hidden]{display:none}
+.system-layer-manager-title{display:flex;align-items:center;justify-content:space-between;padding:3px 4px 8px;color:#b9dce8;font-size:9px;font-weight:850;letter-spacing:.12em;border-bottom:1px solid #344858}
+.system-layer-manager-title button,.system-layer-row button{background:transparent;border:0;color:#c4d4df;padding:3px 6px;font-size:13px}
+.system-layer-row{display:grid;grid-template-columns:minmax(0,1fr) 28px 28px 100px;gap:5px;align-items:center;min-height:31px;border-bottom:1px solid #263746;padding:2px 3px}
+.system-layer-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d5e0e8;font-size:10px}
+.system-layer-row input[type=range]{width:100%;accent-color:#91b8c8}
+.system-layer-row button[aria-pressed="false"]{opacity:.5}
+.system-layer-hidden{display:none!important}
+
 </style>
 </head>
 <body>
-<header><div class="brand">XANADU <small>CREATURE WORKSHOP · ALPHA</small></div><div class="top-actions"><div class="workspace-actions"><button id="toggle-editor-rack" type="button" aria-expanded="true">Editor Rack</button><button id="toggle-system-layer-tray" type="button" aria-expanded="false">System Layers</button></div><button id="download" disabled>Export rig JSON</button><button id="export-glb" disabled>Export GLB</button><button id="reset">New session</button></div></header>
+<header><div class="brand">XANADU <small>CREATURE WORKSHOP · ALPHA</small></div><div class="top-actions"><div class="workspace-actions"><button id="toggle-editor-rack" type="button" aria-expanded="true">Editor Rack</button><button id="toggle-system-layer-tray" type="button" aria-expanded="false">System Layers</button><div id="system-layer-manager" hidden role="region" aria-label="System Layers"><div class="system-layer-manager-title">SYSTEM LAYERS <button id="system-layer-close" type="button" aria-label="Close">×</button></div><div id="system-layer-list"></div></div></div><button id="download" disabled>Export rig JSON</button><button id="export-glb" disabled>Export GLB</button><button id="reset">New session</button></div></header>
 <main id="workspace-grid">
 <aside class="primitive-shelf" aria-label="Primitive shelf">
  <div class="shelf-heading">Primitives</div>
@@ -316,7 +329,7 @@ header{flex-wrap:wrap;align-items:center}
 </section>
 
 </main>
-<div id="editor-rack" role="region" aria-label="Floating editor rack"><div class="workspace-window-head" id="editor-rack-grip"><span>EDITOR RACK · TRANSFORM / MESH / SCULPT / SURFACE</span><button type="button" id="editor-rack-dock">Dock to toolbar</button><button type="button" id="editor-rack-close">×</button></div><div id="editor-rack-content"></div></div><div id="system-layer-tray" role="region" aria-label="System layer tray"><div class="workspace-window-head" id="system-layer-grip"><span>SYSTEM LAYER TRAY</span><button type="button" id="system-layer-close">×</button></div><div class="layer-tray-body" id="system-layer-content"></div></div>
+<div id="editor-rack" role="region" aria-label="Floating editor rack"><div class="workspace-window-head" id="editor-rack-grip"><span>EDITOR RACK · TRANSFORM / MESH / SCULPT / SURFACE</span><button type="button" id="editor-rack-dock">Dock to toolbar</button><button type="button" id="editor-rack-close">×</button></div><div id="editor-rack-content"></div></div>
 <script type="importmap">
 {
   "imports": {
@@ -1683,14 +1696,13 @@ function initToolboxDock(){
   root.appendChild(rack);headerFloat.hidden=true;$('editor-rack-dock').textContent='Dock to header';
   syncToggle(rack,$('toggle-editor-rack'));
  }
- const layerTray=$('system-layer-tray'),layerContent=$('system-layer-content');
- ['clay-layer-add','clay-layer-select','clay-layer-visible','clay-layer-opacity','clay-layers-export','clay-layers-import','clay-layers-file'].forEach(id=>{const node=$(id);if(node)layerContent.appendChild(node)});
+ const layerManager=$('system-layer-manager'),layerList=$('system-layer-list');
  const syncToggle=(panel,button)=>{if(button)button.setAttribute('aria-expanded',String(!panel.hidden))};
  $('toggle-editor-rack').addEventListener('click',()=>{rack.hidden=!rack.hidden;if(rack.classList.contains('header-docked-rack'))headerDock.hidden=rack.hidden;syncToggle(rack,$('toggle-editor-rack'))});
  $('editor-rack-close').addEventListener('click',()=>{rack.hidden=true;if(rack.classList.contains('header-docked-rack'))headerDock.hidden=true;syncToggle(rack,$('toggle-editor-rack'))});
  headerFloat.addEventListener('click',floatRackToWorkspace);
- $('toggle-system-layer-tray').addEventListener('click',()=>{layerTray.hidden=!layerTray.hidden;syncToggle(layerTray,$('toggle-system-layer-tray'))});
- $('system-layer-close').addEventListener('click',()=>{layerTray.hidden=true;syncToggle(layerTray,$('toggle-system-layer-tray'))});
+ $('toggle-system-layer-tray').addEventListener('click',()=>{layerManager.hidden=!layerManager.hidden;syncToggle(layerManager,$('toggle-system-layer-tray'))});
+ $('system-layer-close').addEventListener('click',()=>{layerManager.hidden=true;syncToggle(layerManager,$('toggle-system-layer-tray'))});
  $('editor-rack-dock').textContent='Dock to header';
  $('editor-rack-dock').addEventListener('click',()=>{if(rack.classList.contains('header-docked-rack'))floatRackToWorkspace();else dockRackToHeader()});
  function dockFloatingWindow(panel,target){
@@ -1828,14 +1840,26 @@ function initToolboxDock(){
  if(!compact())applyWeights();
  const secondary=[...document.querySelectorAll('.lower>div,.component-pane,.toolbar,.source-panel,.texture-panel,.uv-panel,.meta-curve-panel')];
  secondary.forEach(panel=>addPanelControls(panel));
- // Editor Rack and System Layer Tray are free-floating modules too.
- [rack,layerTray].forEach((panel,i)=>{
-  panel.classList.add('workspace-panel');
-  const grip=panel.querySelector('.workspace-window-head');
-  const lock=document.createElement('button');lock.type='button';lock.textContent='Lock';lock.title='Lock this window in place';
-  grip.insertBefore(lock,grip.lastElementChild);
-  lock.addEventListener('click',()=>{const locked=panel.classList.toggle('workspace-locked');lock.textContent=locked?'Unlock':'Lock';lock.setAttribute('aria-pressed',String(locked));});
-  makeDockable(panel,grip);
+ // Editor Rack remains detachable; System Layers is a header-only panel manager.
+ rack.classList.add('workspace-panel');
+ const rackGrip=rack.querySelector('.workspace-window-head');
+ const rackLock=document.createElement('button');rackLock.type='button';rackLock.textContent='Lock';rackLock.title='Lock this window in place';
+ rackGrip.insertBefore(rackLock,rackGrip.lastElementChild);
+ rackLock.addEventListener('click',()=>{const locked=rack.classList.toggle('workspace-locked');rackLock.textContent=locked?'Unlock':'Lock';rackLock.setAttribute('aria-pressed',String(locked));});
+ makeDockable(rack,rackGrip);
+ const managedPanels=[...new Set(document.querySelectorAll('.workspace-primary,.lower>div,.component-pane,.source-panel,.texture-panel,.uv-panel,.meta-curve-panel,.toolbox'))].filter(panel=>!panel.closest('#system-layer-manager')&&panel!==rack);
+ const panelLabel=panel=>panel.getAttribute('aria-label')||panel.querySelector(':scope > .shelf-heading,:scope > h2,:scope > h3,:scope > .toolbox-label,:scope > summary')?.textContent?.trim()||panel.id||panel.className.split(' ')[0]||'Panel';
+ managedPanels.forEach((panel,index)=>{
+  panel.dataset.systemLayerId=panel.dataset.systemLayerId||('system-layer-'+index);
+  const row=document.createElement('div');row.className='system-layer-row';
+  const name=document.createElement('span');name.className='system-layer-name';name.textContent=panelLabel(panel);name.title=name.textContent;
+  const visible=document.createElement('button');visible.type='button';visible.className='system-layer-eye';visible.textContent='◉';visible.title='Hide panel';visible.setAttribute('aria-label','Toggle visibility');
+  visible.addEventListener('click',()=>{const hidden=panel.classList.toggle('system-layer-hidden');visible.textContent=hidden?'○':'◉';visible.title=hidden?'Show panel':'Hide panel';visible.setAttribute('aria-pressed',String(!hidden));});
+  const lock=document.createElement('button');lock.type='button';lock.className='system-layer-lock';lock.textContent=panel.classList.contains('workspace-locked')?'▣':'⌑';lock.title='Lock panel';lock.setAttribute('aria-label','Toggle lock');
+  lock.addEventListener('click',()=>{const locked=panel.classList.toggle('workspace-locked');lock.textContent=locked?'▣':'⌑';lock.title=locked?'Unlock panel':'Lock panel';lock.setAttribute('aria-pressed',String(locked));});
+  const opacity=document.createElement('input');opacity.type='range';opacity.min='10';opacity.max='100';opacity.value=String(Math.round((Number(panel.style.opacity)||1)*100));opacity.title='Panel opacity';opacity.setAttribute('aria-label','Panel opacity');
+  opacity.addEventListener('input',()=>{panel.style.opacity=String(Number(opacity.value)/100);});
+  row.append(name,visible,lock,opacity);layerList.appendChild(row);
  });
  // The five component boxes start together in the editor rack as one detachable assembly.
  const componentDock=document.querySelector('.component-dock');
