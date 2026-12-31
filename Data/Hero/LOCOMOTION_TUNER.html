@@ -6,9 +6,9 @@
 <title>XANADU · Hero Locomotion Tuner</title>
 <style>
 :root{color-scheme:dark;font:13px/1.45 Inter,ui-sans-serif,system-ui,sans-serif;background:#090a0c;color:#e8e5dd;--panel:#121416;--line:#343638;--muted:#92928d;--gold:#b99b69;--white:#e8e5dd}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#090a0c}button,input,select{font:inherit}button,select,input[type=number]{border:1px solid #454746;background:#181b1c;color:var(--white);border-radius:3px;padding:8px 10px}button{cursor:pointer}button:hover{border-color:var(--gold)}button.active,.primary{border-color:var(--gold);background:#2a251c;color:#e8d6b2}.muted{color:var(--muted)}header{height:58px;padding:0 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}header strong{letter-spacing:.16em;font-size:12px;color:var(--gold)}header span{font-size:11px;color:var(--muted)}main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);gap:12px;padding:12px;height:calc(100vh - 58px);min-height:600px}.panel{border:1px solid var(--line);background:var(--panel);min-width:0}.preview-panel{display:flex;flex-direction:column;min-height:0}.preview-head,.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}.preview-head strong,.section-head strong{font-size:11px;letter-spacing:.13em;text-transform:uppercase}.preview-head small{color:var(--muted)}#viewport{width:100%;flex:1;min-height:300px;display:block;background:#08090a;touch-action:none}.readout{display:flex;flex-wrap:wrap;gap:8px 18px;padding:9px 12px;border-top:1px solid var(--line);font:11px ui-monospace,monospace;color:#b7b5ad}.readout b{color:var(--gold);font-weight:500}.controls{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;padding-right:2px}.group{border:1px solid var(--line);background:var(--panel)}.group-body{padding:10px 12px;display:grid;gap:10px}.button-row{display:flex;flex-wrap:wrap;gap:6px}.button-row button{flex:1;min-width:64px}.field{display:grid;grid-template-columns:minmax(90px,1fr) minmax(110px,1.5fr) 42px;gap:8px;align-items:center}.field label{color:#c6c3bb;font-size:11px}.field output{text-align:right;color:var(--gold);font:11px ui-monospace,monospace}.field input[type=range]{width:100%;accent-color:var(--gold)}select{width:100%;min-width:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.save-row{display:flex;align-items:center;gap:8px}.save-row button{flex:1}.save-row input{display:none}.subhead{font-size:10px;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;margin:2px 0}.hint{font-size:10px;color:var(--muted);line-height:1.5}.status{padding:8px 12px;border-top:1px solid var(--line);font-size:10px;color:var(--muted);min-height:31px}.section-head .save{font-size:10px;padding:6px 9px}.section-head .tag{font-size:10px;color:var(--muted);margin-left:auto;margin-right:8px}.input-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.input-grid button{font-size:11px}.analog{display:grid;grid-template-columns:1fr 1fr;gap:10px}.analog label{display:flex;flex-direction:column;gap:5px;font-size:10px;color:var(--muted)}.analog input{width:100%;accent-color:var(--gold)}.modal-note{font-size:10px;color:var(--muted)}@media(max-width:900px){main{height:auto;min-height:0;grid-template-columns:1fr}.preview-panel{height:58vh;min-height:400px}.controls{overflow:visible}.group-body{gap:9px}}@media(max-width:480px){main{padding:7px;gap:8px}.field{grid-template-columns:85px 1fr 38px}.preview-panel{height:48vh;min-height:340px}header{padding:0 10px}}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#090a0c}button,input,select{font:inherit}button,select,input[type=number]{border:1px solid #454746;background:#181b1c;color:var(--white);border-radius:3px;padding:8px 10px}button{cursor:pointer}button:hover{border-color:var(--gold)}button.active,.primary{border-color:var(--gold);background:#2a251c;color:#e8d6b2}.muted{color:var(--muted)}header{height:58px;padding:0 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}header strong{letter-spacing:.16em;font-size:12px;color:var(--gold)}header span{font-size:11px;color:var(--muted)}main{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-rows:minmax(360px,1fr) 300px;gap:10px;padding:10px;height:calc(100vh - 58px);min-height:680px;overflow:hidden}.controls{min-height:0;overflow:auto}.timeline-editor{grid-column:1/-1;grid-row:2;display:flex;flex-direction:column;min-height:0;overflow:hidden}.timeline-tracks{flex:1;min-height:0;max-height:none;overflow:auto}.timeline-editor .timeline-toolbar{flex-shrink:0}.timeline-editor .timeline-actions{flex-shrink:0}.panel{border:1px solid var(--line);background:var(--panel);min-width:0}.preview-panel{display:flex;flex-direction:column;min-height:0}.preview-head,.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}.preview-head strong,.section-head strong{font-size:11px;letter-spacing:.13em;text-transform:uppercase}.preview-head small{color:var(--muted)}#viewport{width:100%;flex:1;min-height:300px;display:block;background:#08090a;touch-action:none}.readout{display:flex;flex-wrap:wrap;gap:8px 18px;padding:9px 12px;border-top:1px solid var(--line);font:11px ui-monospace,monospace;color:#b7b5ad}.readout b{color:var(--gold);font-weight:500}.controls{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;padding-right:2px}.group{border:1px solid var(--line);background:var(--panel)}.group-body{padding:10px 12px;display:grid;gap:10px}.button-row{display:flex;flex-wrap:wrap;gap:6px}.button-row button{flex:1;min-width:64px}.field{display:grid;grid-template-columns:minmax(90px,1fr) minmax(110px,1.5fr) 42px;gap:8px;align-items:center}.field label{color:#c6c3bb;font-size:11px}.field output{text-align:right;color:var(--gold);font:11px ui-monospace,monospace}.field input[type=range]{width:100%;accent-color:var(--gold)}select{width:100%;min-width:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.save-row{display:flex;align-items:center;gap:8px}.save-row button{flex:1}.save-row input{display:none}.subhead{font-size:10px;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;margin:2px 0}.hint{font-size:10px;color:var(--muted);line-height:1.5}.status{padding:8px 12px;border-top:1px solid var(--line);font-size:10px;color:var(--muted);min-height:31px}.section-head .save{font-size:10px;padding:6px 9px}.section-head .tag{font-size:10px;color:var(--muted);margin-left:auto;margin-right:8px}.input-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.input-grid button{font-size:11px}.analog{display:grid;grid-template-columns:1fr 1fr;gap:10px}.analog label{display:flex;flex-direction:column;gap:5px;font-size:10px;color:var(--muted)}.analog input{width:100%;accent-color:var(--gold)}.modal-note{font-size:10px;color:var(--muted)}@media(max-width:900px){main{height:auto;min-height:0;overflow:visible;grid-template-columns:1fr;grid-template-rows:minmax(520px,60vh) auto 360px}.preview-panel{height:auto;min-height:520px}.controls{overflow:visible}.timeline-editor{grid-column:1;grid-row:3;min-height:360px}.group-body{gap:9px}}@media(max-width:480px){main{padding:7px;gap:8px}.field{grid-template-columns:85px 1fr 38px}.preview-panel{height:48vh;min-height:340px}header{padding:0 10px}}
 
-.preview-panes{display:grid;grid-template-columns:1fr 1fr;gap:1px;flex:1;min-height:0;background:var(--line)}
+.preview-panes{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:1px;flex:1;min-height:0;background:var(--line)}#game-pane{grid-column:1;grid-row:1}#dummy-pane{grid-column:2;grid-row:1}
 .preview-pane{display:flex;flex-direction:column;min-width:0;min-height:0;background:#08090a}
 .preview-pane-head{height:30px;padding:7px 9px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);font-size:10px;letter-spacing:.12em;color:#c9c5bb}
 .preview-pane-head label{display:flex;align-items:center;gap:5px;color:var(--muted);letter-spacing:0}
@@ -49,22 +49,36 @@
 .cache-state{margin-left:auto;color:var(--gold);font:10px ui-monospace,monospace}
 .group[id^="section-"]{display:none}.show-internals .group[id^="section-"]{display:block}.internal-toggle{width:100%;text-align:left;color:var(--gold)}
 @media(max-width:900px){.preview-panes{min-height:520px}.preview-pane canvas{min-height:230px}}
-@media(max-width:560px){.preview-panes{grid-template-columns:1fr;grid-template-rows:1fr 1fr}.preview-panes{min-height:680px}.track-head{grid-template-columns:18px minmax(80px,1fr) 58px 75px}.impulse-row{grid-template-columns:70px minmax(0,1fr) 40px}}
+@media(max-width:560px){.preview-panes{grid-template-columns:1fr;grid-template-rows:minmax(260px,1fr) 190px;min-height:480px}#game-pane{grid-column:1;grid-row:1}#dummy-pane{grid-column:1;grid-row:2}.track-head{grid-template-columns:18px minmax(80px,1fr) 58px 75px}.impulse-row{grid-template-columns:70px minmax(0,1fr) 40px}}
 </style>
 </head>
 <body>
-<header><div><strong>XANADU / HERO LOCOMOTION</strong><div class="muted" style="font-size:10px;margin-top:2px">Procedural movement laboratory · camera-as-body proxy</div></div><span>DATA / HERO</span></header>
+<header><div><strong>XANADU / HERO LOCOMOTION</strong><div class="muted" style="font-size:10px;margin-top:2px">Camera & locomotion authoring · camera-first workspace</div></div><span>DATA / HERO</span></header>
 <main>
 <section class="panel preview-panel">
- <div class="preview-head"><strong>Dual live preview</strong><small id="mode-label">IDLE · TRACK LOCKED</small></div>
+ <div class="preview-head"><strong>Composition / Camera Viewer</strong><small id="mode-label">CAMERA READY · DISCONNECTED</small></div>
  <div class="preview-panes">
-  <div class="preview-pane" id="dummy-pane"><div class="preview-pane-head"><span>DUMMY / RIG VIEW</span><label><input id="dummy-enabled" type="checkbox" checked> Enabled</label></div><canvas id="viewport" aria-label="Procedural humanoid dummy preview"></canvas></div>
-  <div class="preview-pane" id="game-pane"><div class="preview-pane-head"><span>IN-GAME / CAMERA VIEW</span><label><input id="game-enabled" type="checkbox" checked> Enabled</label></div><canvas id="game-viewport" aria-label="In-game first-person camera preview"></canvas></div>
+  <div class="preview-pane" id="dummy-pane"><div class="preview-pane-head"><span>DUMMY GIMBAL · OPTIONAL</span><label><input id="dummy-enabled" type="checkbox" checked> Enabled</label></div><canvas id="viewport" aria-label="Procedural humanoid dummy preview"></canvas></div>
+  <div class="preview-pane" id="game-pane"><div class="preview-pane-head"><span>CAMERA VIEW · PRIMARY</span><label><input id="game-enabled" type="checkbox" checked> Enabled</label></div><canvas id="game-viewport" aria-label="In-game first-person camera preview"></canvas></div>
  </div>
  <div class="readout"><span>STATE <b id="state-read">IDLE</b></span><span>CADENCE <b id="cadence-read">0.0 Hz</b></span><span>GAIT <b id="phase-read">0°</b></span><span>HEADING <b id="heading-read">0°</b></span><span>CAMERA PITCH <b id="pitch-read">0°</b></span><span>CAMERA ROLL <b id="roll-read">0°</b></span></div>
- <div class="status" id="status" role="status">Ready. Select Walk or Jog to begin a cycle. The proxy remains stationary in the checker room.</div>
+ <div class="status" id="status" role="status">Ready. Select Walk or Jog to begin a cycle. Camera is initialized independently. Connect the dummy only when you want it to drive camera orientation.</div>
 </section>
 <aside class="controls">
+ <section class="group" id="camera-controls">
+  <div class="section-head"><strong>Camera controls</strong><span class="tag" id="camera-link-state">INDEPENDENT</span></div>
+  <div class="group-body">
+   <div class="button-row"><button id="camera-connect">Connect dummy</button><button id="camera-reset">Reset camera</button></div>
+   <div class="hint">The camera is the primary object. When disconnected, these controls remain authoritative. Connecting the dummy temporarily delegates camera orientation to the gimbal.</div>
+   <div class="field"><label>Pitch</label><input id="camera-pitch" type="range" min="-89" max="89" step="1" value="0"><output>0°</output></div>
+   <div class="field"><label>Yaw</label><input id="camera-yaw" type="range" min="-180" max="180" step="1" value="0"><output>0°</output></div>
+   <div class="field"><label>Roll</label><input id="camera-roll" type="range" min="-180" max="180" step="1" value="0"><output>0°</output></div>
+   <div class="subhead">Camera position offset</div>
+   <div class="field"><label>Horizontal X</label><input id="camera-x" type="range" min="-3" max="3" step=".01" value="0"><output>0.00</output></div>
+   <div class="field"><label>Height Y</label><input id="camera-y" type="range" min="-1" max="2" step=".01" value="0"><output>0.00</output></div>
+   <div class="field"><label>Depth Z</label><input id="camera-z" type="range" min="-3" max="3" step=".01" value="0"><output>0.00</output></div>
+  </div>
+ </section>
  <section class="group">
   <div class="section-head"><strong>Playback transport</strong><span class="tag" id="transport-state">STOPPED</span></div>
   <div class="group-body">
@@ -140,6 +154,33 @@
    <div class="field"><label>Balance correction</label><input data-param="idle.balance" type="range" min="0" max="1" step=".01" value=".12"><output>.12</output></div>
   </div>
  </section>
+
+ <section class="group">
+  <div class="section-head"><strong>Movement data</strong><span class="tag">JSON IMPULSES</span></div>
+  <div class="group-body">
+   <div class="save-row"><button id="save-character" class="primary">Save character movedata</button><button id="load-data">Load .json</button><input id="file-input" type="file" accept=".json,application/json"></div>
+   <div class="hint">Each Save impulse exports the selected section as its own reusable JSON movement impulse. Character movedata packages all sections, cycle selections, and state modifiers together.</div>
+  </div>
+ </section>
+
+ <button id="internal-toggle" class="internal-toggle">＋ Show internal movement parameters</button>
+ <section class="group" id="pose-editor">
+  <div class="section-head"><strong>Pose & camera recorder</strong><span class="tag">BODY DRIVES CAMERA</span></div>
+  <div class="group-body">
+   <div class="button-row"><button id="pose-pause">Pause pose</button><button id="pose-reset">Clear manual pose</button></div>
+   <label class="hint">Selected joint<select id="pose-joint"><option value="head">Head</option><option value="neck">Neck</option><option value="torso">Upper torso</option><option value="pelvis">Pelvis</option><option value="leftShoulder">Left shoulder</option><option value="leftElbow">Left elbow</option><option value="rightShoulder">Right shoulder</option><option value="rightElbow">Right elbow</option><option value="leftHip">Left hip</option><option value="leftKnee">Left knee</option><option value="leftFoot">Left ankle / foot</option><option value="rightHip">Right hip</option><option value="rightKnee">Right knee</option><option value="rightFoot">Right ankle / foot</option></select></label>
+   <div class="field"><label>Joint pitch</label><input id="pose-pitch" type="range" min="-180" max="180" value="0"><output>0°</output></div>
+   <div class="field"><label>Joint roll</label><input id="pose-roll" type="range" min="-180" max="180" value="0"><output>0°</output></div>
+   <div class="field"><label>Joint yaw</label><input id="pose-yaw" type="range" min="-180" max="180" value="0"><output>0°</output></div>
+   <div class="button-row"><button id="pose-place" class="primary">Place temporary pose</button><button id="pose-key">Store tween key</button></div>
+   <div class="hint">Drag a highlighted joint in the dummy view, or use the joint controls. Temporary poses do not change the locomotion profile. Store tween key commits the pose at the current timeline step.</div>
+   <div class="subhead">Camera recorder</div>
+   <label class="hint">Mount<select id="camera-mount"><option value="head">Head / eye (default)</option><option value="chest">Chest</option><option value="leftShoulder">Left shoulder</option><option value="rightShoulder">Right shoulder</option></select></label>
+   <div class="button-row"><button id="record-start">Start recording</button><button id="record-stop">Stop recording</button><button id="record-save" class="primary">Save .plyrmv</button></div>
+   <div class="hint" id="record-status">Camera recorder idle. Records the active camera transform, whether independent or dummy-driven.</div>
+  </div>
+ </section>
+</aside>
  <section class="group timeline-editor" id="timeline-editor">
   <div class="section-head"><strong>Movement timeline · After Effects layout</strong><span class="tag">TRACKS / IMPULSES / KEY NODES</span><span class="cache-state" id="cache-state">CACHE 0</span></div>
   <div class="timeline-toolbar">
@@ -166,32 +207,6 @@
   <div class="timeline-tracks" id="timeline-tracks"></div>
   <div class="timeline-actions"><button id="undo-cache">Undo cache revision</button><button id="rebuild-cache">Rebuild active cache</button><button id="export-cache">Export runtime cache</button><span class="hint">Confirmed edits create immutable runtime cache instances. Undo removes the newest instance and restores its predecessor.</span></div>
  </section>
- <section class="group">
-  <div class="section-head"><strong>Movement data</strong><span class="tag">JSON IMPULSES</span></div>
-  <div class="group-body">
-   <div class="save-row"><button id="save-character" class="primary">Save character movedata</button><button id="load-data">Load .json</button><input id="file-input" type="file" accept=".json,application/json"></div>
-   <div class="hint">Each Save impulse exports the selected section as its own reusable JSON movement impulse. Character movedata packages all sections, cycle selections, and state modifiers together.</div>
-  </div>
- </section>
-
- <button id="internal-toggle" class="internal-toggle">＋ Show internal movement parameters</button>
- <section class="group" id="pose-editor">
-  <div class="section-head"><strong>Pose & camera recorder</strong><span class="tag">BODY DRIVES CAMERA</span></div>
-  <div class="group-body">
-   <div class="button-row"><button id="pose-pause">Pause pose</button><button id="pose-reset">Clear manual pose</button></div>
-   <label class="hint">Selected joint<select id="pose-joint"><option value="head">Head</option><option value="neck">Neck</option><option value="torso">Upper torso</option><option value="pelvis">Pelvis</option><option value="leftShoulder">Left shoulder</option><option value="leftElbow">Left elbow</option><option value="rightShoulder">Right shoulder</option><option value="rightElbow">Right elbow</option><option value="leftHip">Left hip</option><option value="leftKnee">Left knee</option><option value="leftFoot">Left ankle / foot</option><option value="rightHip">Right hip</option><option value="rightKnee">Right knee</option><option value="rightFoot">Right ankle / foot</option></select></label>
-   <div class="field"><label>Joint pitch</label><input id="pose-pitch" type="range" min="-180" max="180" value="0"><output>0°</output></div>
-   <div class="field"><label>Joint roll</label><input id="pose-roll" type="range" min="-180" max="180" value="0"><output>0°</output></div>
-   <div class="field"><label>Joint yaw</label><input id="pose-yaw" type="range" min="-180" max="180" value="0"><output>0°</output></div>
-   <div class="button-row"><button id="pose-place" class="primary">Place temporary pose</button><button id="pose-key">Store tween key</button></div>
-   <div class="hint">Drag a highlighted joint in the dummy view, or use the joint controls. Temporary poses do not change the locomotion profile. Store tween key commits the pose at the current timeline step.</div>
-   <div class="subhead">Camera recorder</div>
-   <label class="hint">Mount<select id="camera-mount"><option value="head">Head / eye (default)</option><option value="chest">Chest</option><option value="leftShoulder">Left shoulder</option><option value="rightShoulder">Right shoulder</option></select></label>
-   <div class="button-row"><button id="record-start">Start recording</button><button id="record-stop">Stop recording</button><button id="record-save" class="primary">Save .plyrmv</button></div>
-   <div class="hint" id="record-status">Camera recorder idle. Recorded transforms follow the dummy's actual mounted camera pose.</div>
-  </div>
- </section>
-</aside>
 </main>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
@@ -206,9 +221,25 @@ function makeRenderer(target){const r=new THREE.WebGLRenderer({canvas:target,ant
 const renderer=makeRenderer(canvas);
 const trackTiles=[];for(let z=0;z<17;z++)for(let x=1;x<4;x++)trackTiles.push({x,z,terrain:'corridor'});
 const staticTrackMap={format:'XANADU_DUNGEON_MAP_V1',id:'hero-locomotion-static-track',width:5,height:17,tiles:trackTiles,edges:[],voids:[],placements:[],walls:[],transitions:[],deceptions:[],backdrops:[],wallHeight:3,startPosition:{x:2,z:8,direction:0}};
-const gameWorld=createWorldInstance({canvas:gameCanvas,mapData:staticTrackMap,previewOnly:true,previewWidth:960,previewHeight:540,playerPosition:staticTrackMap.startPosition});
-gameWorld.setPlayerPosition(staticTrackMap.startPosition);
-const gameRenderer=gameWorld.renderer,gameCamera=gameWorld.camera;gameCamera.rotation.order='YXZ';
+let gameWorld=null,gameRenderer=null,gameCamera=null;
+try{
+ gameWorld=createWorldInstance({canvas:gameCanvas,mapData:staticTrackMap,previewOnly:true,previewWidth:960,previewHeight:540,playerPosition:staticTrackMap.startPosition});
+ gameWorld.setPlayerPosition(staticTrackMap.startPosition);
+ gameRenderer=gameWorld.renderer;gameCamera=gameWorld.camera;gameCamera.rotation.order='YXZ';
+}catch(error){
+ console.error('[Hero Tuner] World camera preview failed; using standalone camera stage.',error);
+ gameRenderer=makeRenderer(gameCanvas);
+ const fallbackScene=new THREE.Scene();fallbackScene.background=new THREE.Color(0x101418);
+ fallbackScene.add(new THREE.HemisphereLight(0xe8e5dc,0x343434,2));
+ const fallbackFloor=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0x343a3e,roughness:1}));fallbackFloor.rotation.x=-Math.PI/2;fallbackFloor.position.y=-.02;fallbackScene.add(fallbackFloor);
+ fallbackScene.add(new THREE.GridHelper(30,30,0x777777,0x343a3e));
+ const target=new THREE.Mesh(new THREE.CapsuleGeometry(.28,.95,4,10),new THREE.MeshStandardMaterial({color:0xb99b69,roughness:.8}));target.position.set(0,.72,-4);fallbackScene.add(target);
+ gameCamera=new THREE.PerspectiveCamera(65,1,.1,100);gameCamera.position.set(0,1.65,0);gameCamera.rotation.order='YXZ';gameCamera.lookAt(0,1.2,-4);
+ gameWorld={scene:fallbackScene,renderer:gameRenderer,camera:gameCamera,shutdown(){gameRenderer.dispose()}};
+}
+const independentCameraBasePosition=gameCamera.position.clone();
+const independentCameraBaseRotation=gameCamera.rotation.clone();
+let dummyCameraConnected=false;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x090a0c);scene.fog=new THREE.Fog(0x090a0c,12,28);
 const camera=new THREE.PerspectiveCamera(42,1,.1,60);camera.position.set(4.7,3.2,6.8);camera.lookAt(0,1.15,0);
 scene.add(new THREE.HemisphereLight(0xe8e5dc,0x343434,2.0));const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(4,7,4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);const rim=new THREE.DirectionalLight(0x9da9b4,1.1);rim.position.set(-4,3,-5);scene.add(rim);
@@ -270,11 +301,18 @@ $('pose-reset').onclick=()=>{manualPose={};poseOverrideEnabled=false;for(const j
 $('pose-pause').onclick=()=>{posePaused=!posePaused;$('pose-pause').textContent=posePaused?'Resume movement':'Pause pose';setStatus(posePaused?'Pose frozen. You can now grab and place joints.':'Movement resumed.')};
 $('record-start').onclick=()=>{cameraSamples=[];recording=true;recordStart=elapsed;$('record-status').textContent='Recording camera movement…'};
 $('record-stop').onclick=()=>{recording=false;$('record-status').textContent='Recording stopped · '+cameraSamples.length+' samples'};
-$('record-save').onclick=()=>{recording=false;const payload={schema:'xanadu.plyrmv',version:1,character:'hero',units:{time:'seconds',angle:'radians',distance:'meters'},skeleton:{jointNames:Object.keys(jointMap()),hierarchy:'humanoid-articulated-v1'},motion:{cycleLengthSteps:cycleLength(),poseKeys,parameters:params,runtimeCache:activeRuntimeCache},camera:{mount:$('camera-mount').value,samples:cameraSamples},metadata:{createdAt:new Date().toISOString(),sampleCount:cameraSamples.length}};downloadPlyrmv(payload)};
+$('record-save').onclick=()=>{recording=false;const payload={schema:'xanadu.plyrmv',version:1,character:'hero',units:{time:'seconds',angle:'radians',distance:'meters'},skeleton:{jointNames:Object.keys(jointMap()),hierarchy:'humanoid-articulated-v1'},motion:{cycleLengthSteps:cycleLength(),poseKeys,parameters:params,runtimeCache:activeRuntimeCache},camera:{mount:dummyCameraConnected?$('camera-mount').value:null,connectedToDummy:dummyCameraConnected,samples:cameraSamples},metadata:{createdAt:new Date().toISOString(),sampleCount:cameraSamples.length}};downloadPlyrmv(payload)};
 function crc32(bytes){let c=~0;for(const b of bytes){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(~c)>>>0}
 function zipStore(files){const enc=new TextEncoder(),local=[],central=[];let offset=0;for(const [name,value] of Object.entries(files)){const n=enc.encode(name),data=enc.encode(JSON.stringify(value,null,2)),crc=crc32(data),lh=new Uint8Array(30+n.length+data.length),lv=new DataView(lh.buffer);lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,n.length,true);lh.set(n,30);lh.set(data,30+n.length);local.push(lh);const ch=new Uint8Array(46+n.length),cv=new DataView(ch.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,n.length,true);cv.setUint32(42,offset,true);ch.set(n,46);central.push(ch);offset+=lh.length}const csize=central.reduce((a,x)=>a+x.length,0),end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,central.length,true);v.setUint16(10,central.length,true);v.setUint32(12,csize,true);v.setUint32(16,offset,true);return new Blob([...local,...central,end],{type:'application/zip'})}
 function downloadPlyrmv(data){const files={'manifest.json':{format:'XANADU_PLYRMV',version:1,compression:'store'},'skeleton/humanoid.json':data.skeleton,'motion/locomotion.json':data.motion,'camera/recording.json':data.camera,'metadata/version.json':data.metadata};const url=URL.createObjectURL(zipStore(files)),a=document.createElement('a');a.href=url;a.download='hero-locomotion.plyrmv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);$('record-status').textContent='Saved hero-locomotion.plyrmv · ZIP container · '+cameraSamples.length+' camera samples'};
 function mountCamera(){const mount=$('camera-mount').value==='chest'?torso:$('camera-mount').value==='leftShoulder'?arms[0].shoulder:$('camera-mount').value==='rightShoulder'?arms[1].shoulder:head;const pos=new THREE.Vector3(),quat=new THREE.Quaternion();mount.getWorldPosition(pos);mount.getWorldQuaternion(quat);return {position:pos.toArray(),quaternion:quat.toArray()}}
+function cameraControlValues(){return {pitch:+$('camera-pitch').value*Math.PI/180,yaw:+$('camera-yaw').value*Math.PI/180,roll:+$('camera-roll').value*Math.PI/180,x:+$('camera-x').value,y:+$('camera-y').value,z:+$('camera-z').value}}
+function applyIndependentCamera(){const c=cameraControlValues();gameCamera.position.copy(independentCameraBasePosition).add(new THREE.Vector3(c.x,c.y,c.z));gameCamera.rotation.order='YXZ';gameCamera.rotation.set(c.pitch,c.yaw,c.roll,'YXZ');}
+function syncCameraControls(){for(const id of ['camera-pitch','camera-yaw','camera-roll','camera-x','camera-y','camera-z']){const input=$(id);input.parentElement.querySelector('output').value=(id.startsWith('camera-')&&['camera-pitch','camera-yaw','camera-roll'].includes(id)?input.value+'°':(+input.value).toFixed(2))}}
+$('camera-connect').onclick=()=>{dummyCameraConnected=!dummyCameraConnected;$('camera-connect').textContent=dummyCameraConnected?'Disconnect dummy':'Connect dummy';$('camera-link-state').textContent=dummyCameraConnected?'DUMMY CONNECTED':'INDEPENDENT';$('mode-label').textContent=dummyCameraConnected?'DUMMY LINKED · CAMERA FOLLOW':'CAMERA READY · DISCONNECTED';if(!dummyCameraConnected)applyIndependentCamera();setStatus(dummyCameraConnected?'Dummy gimbal connected. Its orientation now drives the camera.':'Dummy disconnected. Camera controls are authoritative again.')};
+$('camera-reset').onclick=()=>{for(const [id,value] of Object.entries({'camera-pitch':0,'camera-yaw':0,'camera-roll':0,'camera-x':0,'camera-y':0,'camera-z':0}))$(id).value=value;syncCameraControls();applyIndependentCamera();setStatus('Camera reset to its independent starting transform.')};
+['camera-pitch','camera-yaw','camera-roll','camera-x','camera-y','camera-z'].forEach(id=>$(id).oninput=()=>{syncCameraControls();if(!dummyCameraConnected)applyIndependentCamera()});
+syncCameraControls();applyIndependentCamera();
 
 function animate(now){
  requestAnimationFrame(animate);
@@ -313,8 +351,11 @@ function animate(now){
  $('heading-read').textContent=(heading*180/Math.PI+headYaw*180/Math.PI).toFixed(0)+'°';
  $('pitch-read').textContent=(headPitch*180/Math.PI).toFixed(1)+'°';$('roll-read').textContent=(headRoll*180/Math.PI).toFixed(1)+'°';
  const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h&&$('dummy-enabled').checked)renderer.render(scene,camera);
- const mounted=mountCamera();gameCamera.position.set(mounted.position[0],1.65+(mounted.position[1]-2.12),mounted.position[2]);gameCamera.quaternion.fromArray(mounted.quaternion);gameCamera.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI));
- if(recording)cameraSamples.push({time:elapsed-recordStart,step:timelineStep,position:mounted.position,quaternion:mounted.quaternion,mode,heading:heading+headYaw});
+ const mounted=mountCamera();
+ if(dummyCameraConnected){gameCamera.position.set(mounted.position[0],1.65+(mounted.position[1]-2.12),mounted.position[2]);gameCamera.quaternion.fromArray(mounted.quaternion);gameCamera.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI));}
+ else applyIndependentCamera();
+ const recordedTransform={position:gameCamera.position.toArray(),quaternion:gameCamera.quaternion.toArray()};
+ if(recording)cameraSamples.push({time:elapsed-recordStart,step:timelineStep,position:recordedTransform.position,quaternion:recordedTransform.quaternion,mode,heading:heading+headYaw,connectedToDummy:dummyCameraConnected});
  if(gameCanvas.clientWidth&&gameCanvas.clientHeight&&$('game-enabled').checked)gameRenderer.render(gameWorld.scene,gameCamera);
 }
 
