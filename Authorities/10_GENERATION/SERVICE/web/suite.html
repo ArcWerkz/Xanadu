@@ -177,6 +177,42 @@ main.authoring-collapsed{grid-template-columns:116px 116px 26px minmax(0,1fr)}
  .authoring-sidebar.collapsed{width:26px;min-width:26px}
  .authoring-sidebar.collapsed .authoring-sidebar-head{width:26px;min-width:26px}
 }
+ 
+/* Minimal, fluid workspace chrome and four-edge resizing. */
+#workspace-grid.freeform-workspace{container-type:inline-size;grid-template-rows:repeat(8,minmax(42px,1fr));transition:grid-template-columns .16s ease,grid-template-rows .16s ease}
+#workspace-grid.freeform-workspace>.workspace-primary{container-type:inline-size;min-width:0;min-height:0;overflow:auto;transition:box-shadow .16s ease}
+.workspace-panel{container-type:inline-size;min-width:0;min-height:0;overflow:auto;resize:none;border:1px solid #344454;border-radius:5px;box-shadow:none;background:#101923}
+.workspace-panel-head{position:absolute;z-index:20;right:2px;top:2px;width:auto;height:auto;min-height:0;display:flex;justify-content:flex-end;padding:0;background:transparent;border:0;border-radius:0;opacity:.3;transition:opacity .15s ease;cursor:default}
+.workspace-panel:hover>.workspace-panel-head,.workspace-panel:focus-within>.workspace-panel-head{opacity:1}
+.workspace-panel .panel-dock-actions{display:flex;gap:2px}
+.workspace-panel .panel-icon{width:19px;height:19px;min-width:19px;padding:0;border:0;border-radius:3px;background:#0b121acc;color:#c7d5df;font-size:13px;line-height:19px;display:grid;place-items:center}
+.workspace-panel .panel-icon:hover{background:#294052;color:#fff}
+.workspace-panel .workspace-panel-title{display:none}
+.workspace-panel-minimized{min-width:24px!important;overflow:hidden!important}
+.workspace-panel-minimized>*:not(.workspace-panel-head):not(.workspace-grid-resize){display:none!important}
+.workspace-panel-minimized .panel-icon.dock,.workspace-panel-minimized .panel-icon.lock{display:none}
+.workspace-grid-resize{position:absolute;z-index:18;display:block;touch-action:none;user-select:none;background:transparent}
+.workspace-grid-resize:after{content:"";position:absolute;background:#8eb6c5;border-radius:4px;opacity:.72;transition:opacity .12s,background .12s}
+.workspace-grid-resize:hover:after,.workspace-grid-resize:focus-visible:after{opacity:1;background:#d4f4ff}
+.workspace-grid-resize.east,.workspace-grid-resize.west{top:22px;bottom:0;width:9px;cursor:ew-resize}
+.workspace-grid-resize.east{right:-2px}.workspace-grid-resize.west{left:-2px}
+.workspace-grid-resize.east:after,.workspace-grid-resize.west:after{top:42%;bottom:42%;width:3px;left:3px}
+.workspace-grid-resize.north,.workspace-grid-resize.south{left:18px;right:0;height:9px;cursor:ns-resize}
+.workspace-grid-resize.north{top:-2px}.workspace-grid-resize.south{bottom:-2px}
+.workspace-grid-resize.north:after,.workspace-grid-resize.south:after{left:42%;right:42%;height:3px;top:3px}
+#workspace-grid.grid-resizing,#workspace-grid.grid-resizing *{user-select:none}
+#workspace-grid.grid-resizing{transition:none!important}
+.workspace-primary.center{min-width:360px;min-height:0}
+.workspace-primary.center>.viewport{min-width:0;min-height:0;flex:1 1 auto}
+.workspace-primary.center>.lower{flex:0 1 120px;min-height:56px}
+.workspace-primary:not(.center)>.shelf-heading{font-size:clamp(8px,3.2cqw,13px)}
+.workspace-primary:not(.center) .primitive-card,.workspace-primary:not(.center) .meta-shelf-card{font-size:clamp(8px,3cqw,12px);padding:clamp(3px,1.6cqw,9px)}
+.workspace-primary input,.workspace-primary select,.workspace-primary button,.workspace-primary label,.workspace-primary .field-hint,.workspace-primary .shelf-hint{font-size:clamp(8px,2.8cqw,12px)}
+.workspace-primary .authoring-sidebar-content{font-size:clamp(8px,2.9cqw,13px)}
+.workspace-primary .authoring-sidebar-content h2,.workspace-primary .authoring-sidebar-content h3{font-size:clamp(10px,4cqw,17px)}
+.workspace-subdock{min-width:0;min-height:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr))}
+.workspace-subdock>.workspace-panel{min-width:0;min-height:0}
+@media(max-width:650px){.workspace-grid-resize{display:none!important}.workspace-panel-head{opacity:.8}.workspace-primary.center{min-width:0}}
 </style>
 </head>
 <body>
@@ -1608,17 +1644,15 @@ function initToolboxDock(){
   if(panel.dataset.workspaceReady)return;
   panel.dataset.workspaceReady='1';panel.classList.add('workspace-panel');
   const head=document.createElement('div');head.className='workspace-panel-head';
-  const name=panel.getAttribute('aria-label')||panel.querySelector('h3,strong')?.textContent?.trim()||panel.dataset.bodySlot||panel.id||panel.classList[0]||'Workspace module';
-  const title=document.createElement('span');title.className='workspace-panel-title';title.textContent=name;
   const actions=document.createElement('span');actions.className='panel-dock-actions';
-  const float=document.createElement('button');float.type='button';float.textContent='Float';float.title='Float this module';
-  const lock=document.createElement('button');lock.type='button';lock.textContent='Lock';lock.title='Lock module position';
-  actions.append(float,lock);head.append(title,actions);
-  panel.insertBefore(head,panel.firstChild);
-  float.addEventListener('click',()=>floatPanel(panel));
-  lock.addEventListener('click',()=>{const locked=panel.classList.toggle('workspace-locked');lock.textContent=locked?'Unlock':'Lock';lock.setAttribute('aria-pressed',String(locked));});
-  (handle||head).classList.add('workspace-drag-handle');
-  makeDockable(panel,handle||head);
+  const close=document.createElement('button');close.type='button';close.className='panel-icon close';close.textContent='×';close.title='Minimize panel';close.setAttribute('aria-label','Minimize panel');
+  const dock=document.createElement('button');dock.type='button';dock.className='panel-icon dock';dock.textContent='▣';dock.title='Float or dock panel';dock.setAttribute('aria-label','Float or dock panel');
+  const lock=document.createElement('button');lock.type='button';lock.className='panel-icon lock';lock.textContent='⌑';lock.title='Lock panel';lock.setAttribute('aria-label','Lock panel');
+  actions.append(close,dock,lock);head.append(actions);panel.insertBefore(head,panel.firstChild);
+  close.addEventListener('click',()=>{const minimized=panel.classList.toggle('workspace-panel-minimized');close.textContent=minimized?'↗':'×';close.title=minimized?'Restore panel':'Minimize panel';});
+  dock.addEventListener('click',()=>{if(panel.classList.contains('floating-panel'))dockFloatingWindow(panel,root);else floatPanel(panel);});
+  lock.addEventListener('click',()=>{const locked=panel.classList.toggle('workspace-locked');lock.textContent=locked?'▣':'⌑';lock.title=locked?'Unlock panel':'Lock panel';lock.setAttribute('aria-pressed',String(locked));});
+  (handle||head).classList.add('workspace-drag-handle');makeDockable(panel,handle||head);
  }
  function floatPanel(panel){
   if(panel.classList.contains('workspace-locked'))return;
@@ -1665,52 +1699,49 @@ function initToolboxDock(){
  const primary=[...root.children].filter(el=>el.matches('aside,.center'));
  const gridColumns=()=>matchMedia('(max-width:650px)').matches?2:matchMedia('(max-width:900px)').matches?6:12;
  const gridRows=8;
- const minSpan=()=>matchMedia('(max-width:900px)').matches?1:2;
- const initialSpans=()=>gridColumns()===12?[2,2,2,6]:gridColumns()===6?[1,1,1,3]:[1,1,1,2];
- const primarySpans=initialSpans();
+ const compact=()=>gridColumns()===2;
+ const spans=()=>gridColumns()===12?[2,2,2,6]:gridColumns()===6?[1,1,1,3]:[1,1,1,2];
+ const primarySpans=spans();
+ let columnWeights=Array(gridColumns()).fill(1),rowWeights=Array(gridRows).fill(1);
+ const applyWeights=()=>{root.style.gridTemplateColumns=columnWeights.map(v=>'minmax(0, '+Math.max(.35,v)+'fr)').join(' ');root.style.gridTemplateRows=rowWeights.map(v=>'minmax(42px, '+Math.max(.35,v)+'fr)').join(' ')};
  primary.forEach((panel,i)=>{
   addPanelControls(panel);panel.classList.add('workspace-primary');
-  const mobile=gridColumns()===2;
-  panel.dataset.gridSpan=String(primarySpans[i]||1);panel.dataset.gridRowSpan=String(mobile?1:gridRows);
+  const mobile=compact();panel.dataset.gridSpan=String(primarySpans[i]||1);
   panel.style.gridColumn=mobile?(i===primary.length-1?'1 / -1':'span 1'):'span '+panel.dataset.gridSpan;
-  panel.style.gridRow=mobile?'auto / span 1':'1 / span '+gridRows;
+  panel.style.gridRow=mobile?'auto':'1 / span '+gridRows;
   panel.style.setProperty('--workspace-order',String(i));
-  const east=document.createElement('span');east.className='workspace-grid-resize east';east.tabIndex=0;east.setAttribute('role','separator');east.setAttribute('aria-label','Resize panel width');east.title='Drag to resize to grid columns';
-  const south=document.createElement('span');south.className='workspace-grid-resize south';south.tabIndex=0;south.setAttribute('role','separator');south.setAttribute('aria-label','Resize panel height');south.title='Drag to resize to grid rows';
-  if(!mobile)panel.append(east,south);
-  const startResize=(handle,axis,event)=>{
-   if(event.button!==0)return;event.preventDefault();event.stopPropagation();
-   const start=axis==='columns'?event.clientX:event.clientY;
-   const rect=root.getBoundingClientRect(),gap=7,pad=14;
-   const unit=axis==='columns'?(rect.width-pad-gap*(gridColumns()-1))/gridColumns():(rect.height-pad-gap*(gridRows-1))/gridRows;
-   const original=Number(axis==='columns'?panel.dataset.gridSpan:panel.dataset.gridRowSpan)||1;
-   const colIndex=primary.indexOf(panel);
-   root.classList.add('grid-resizing');if(axis==='rows')root.classList.add('rows');
-   handle.setPointerCapture(event.pointerId);
-   const move=e=>{
-    const delta=(axis==='columns'?e.clientX:e.clientY)-start;
-    const next=Math.max(axis==='columns'?minSpan():1,Math.min(axis==='columns'?gridColumns():gridRows,original+Math.round(delta/Math.max(1,unit))));
-    if(axis==='columns'){
-     if(colIndex===primary.length-1)return;
-     const later=primary.slice(colIndex+1),last=later[later.length-1];
-     const available=gridColumns()-primary.slice(0,colIndex).reduce((n,p)=>n+(Number(p.dataset.gridSpan)||1),0);
-     const nextSpan=Math.min(next,available-minSpan());
-     panel.dataset.gridSpan=String(nextSpan);panel.style.gridColumn='span '+nextSpan;
-     let cursor=primary.slice(0,colIndex+1).reduce((n,p)=>n+(Number(p.dataset.gridSpan)||1),1);
-     for(const p of later.slice(0,-1)){p.style.gridColumn='span '+p.dataset.gridSpan;cursor+=Number(p.dataset.gridSpan)||1}
-     const remaining=Math.max(minSpan(),gridColumns()-cursor);
-     last.dataset.gridSpan=String(remaining);last.style.gridColumn='span '+remaining;
-    }else{panel.dataset.gridRowSpan=String(next);panel.style.gridRow='1 / span '+next}
-    panel.dispatchEvent(new CustomEvent('workspace-grid-resize',{bubbles:true,detail:{axis,span:next}}));
-   };
-   const end=()=>{handle.removeEventListener('pointermove',move);handle.removeEventListener('pointerup',end);handle.removeEventListener('pointercancel',end);root.classList.remove('grid-resizing','rows')};
-   handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);
-  };
-  east.addEventListener('pointerdown',e=>startResize(east,'columns',e));
-  south.addEventListener('pointerdown',e=>startResize(south,'rows',e));
-  east.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const d=e.key==='ArrowRight'?1:-1;const current=Number(panel.dataset.gridSpan)||2;const next=Math.max(minSpan(),Math.min(gridColumns()-1,current+d));panel.dataset.gridSpan=String(next);panel.style.gridColumn='span '+next;const later=primary.slice(i+1);if(later.length){const last=later[later.length-1];const used=primary.slice(0,-1).reduce((n,p)=>n+(Number(p.dataset.gridSpan)||1),0);last.dataset.gridSpan=String(Math.max(minSpan(),gridColumns()-used));last.style.gridColumn='span '+last.dataset.gridSpan}}});
-  south.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();const d=e.key==='ArrowDown'?1:-1;const next=Math.max(1,Math.min(gridRows,(Number(panel.dataset.gridRowSpan)||gridRows)+d));panel.dataset.gridRowSpan=String(next);panel.style.gridRow='1 / span '+next}});
+  if(mobile)return;
+  const handles=['north','east','south','west'];
+  handles.forEach(side=>{
+   const grip=document.createElement('span');grip.className='workspace-grid-resize '+side;grip.tabIndex=0;grip.setAttribute('role','separator');grip.setAttribute('aria-label','Resize panel '+side);grip.title='Drag to resize';panel.append(grip);
+   grip.addEventListener('pointerdown',event=>{
+    if(event.button!==0||panel.classList.contains('workspace-locked'))return;
+    event.preventDefault();event.stopPropagation();
+    const horizontal=side==='east'||side==='west',boundary=horizontal?primarySpans.slice(0,i+1).reduce((a,b)=>a+b,0):side==='south'?gridRows:0;
+    const verticalBoundary=side==='south'?gridRows:side==='north'?0:null;
+    if(horizontal&&(boundary<=0||boundary>=gridColumns()))return;
+    if(!horizontal&&(verticalBoundary===null))return;
+    const start=horizontal?event.clientX:event.clientY;
+    const rect=root.getBoundingClientRect(),track=(horizontal?rect.width:rect.height)/(horizontal?gridColumns():gridRows);
+    const weights=horizontal?columnWeights:rowWeights,first=horizontal?(side==='east'?boundary-1:boundary-1):(side==='south'?gridRows-1:0),second=horizontal?(side==='east'?boundary:boundary):(side==='south'?gridRows-1:0);
+    const original=weights.slice(),initial=original[first],initialSecond=original[second];
+    root.classList.add('grid-resizing');if(!horizontal)root.classList.add('rows');
+    grip.setPointerCapture(event.pointerId);
+    const move=e=>{
+     const delta=((horizontal?e.clientX:e.clientY)-start)/Math.max(1,track);
+     let shift=(side==='west'||side==='north')?-delta:delta;
+     const min=.35,max=horizontal&&i===primary.length-2?Math.min(initialSecond*.22,initialSecond-.35):initialSecond-.35;
+     shift=Math.max(-initial+.35,Math.min(max,shift));
+     weights[first]=initial+shift;weights[second]=initialSecond-shift;
+     applyWeights();
+     panel.dispatchEvent(new CustomEvent('workspace-grid-resize',{bubbles:true,detail:{side,delta}}));
+    };
+    const finish=()=>{grip.removeEventListener('pointermove',move);grip.removeEventListener('pointerup',finish);grip.removeEventListener('pointercancel',finish);root.classList.remove('grid-resizing','rows')};
+    grip.addEventListener('pointermove',move);grip.addEventListener('pointerup',finish);grip.addEventListener('pointercancel',finish);
+   });
+  });
  });
+ if(!compact())applyWeights();
  const secondary=[...document.querySelectorAll('.lower>div,.component-pane,.toolbar,.source-panel,.texture-panel,.uv-panel,.meta-curve-panel')];
  secondary.forEach(panel=>addPanelControls(panel));
  // Editor Rack and System Layer Tray are free-floating modules too.
