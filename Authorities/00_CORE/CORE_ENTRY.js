@@ -81,7 +81,7 @@ const AUDIO_ASSET_FILES = (() => {
     try { files = JSON.parse(raw); } catch { throw new Error("[XANADU] The Audio asset inventory is not valid JSON."); }
     if (!Array.isArray(files) || files.some(name =>
         typeof name !== "string" || !name || name.startsWith("/") ||
-        name.split("/").includes("..") || true
+        name.split("/").includes("..")
     ) || new Set(files).size !== files.length) {
         throw new Error("[XANADU] The Audio asset inventory contains invalid or duplicate paths.");
     }
