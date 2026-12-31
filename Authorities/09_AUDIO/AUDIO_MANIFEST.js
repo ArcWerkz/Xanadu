@@ -1,20 +1,19 @@
 "use strict";
 
-/*
- * Central catalogue of committed audio assets.
- * Paths are relative to the runtime page's origin.
- * Music entries explicitly loop. SFX entries are one-shots by default.
- */
+/* Long-form scene beds live under ambience and carry their playback profile. */
+const AMBIENCE_PROFILE = Object.freeze({
+    volume: 0.18,
+    fadeInSeconds: 1.1,
+    fadeOutSeconds: 1.1
+});
+const ambienceCue = (src) => Object.freeze({ src, loop: true, profile: AMBIENCE_PROFILE });
 
 export const AUDIO_MANIFEST = Object.freeze({
     frontEnd: Object.freeze({
         music: Object.freeze({}),
         sfx: Object.freeze({}),
         ambience: Object.freeze({
-            plightOfTheNomad: Object.freeze({
-                src: "./Assets/Audio/FrontEnd/Ambience/plight%20of%20the%20nomad.wav",
-                loop: true
-            })
+            plightOfTheNomad: ambienceCue("./Assets/Audio/FrontEnd/Ambience/plight%20of%20the%20nomad.wav")
         })
     }),
     player: Object.freeze({
@@ -34,70 +33,48 @@ export const AUDIO_MANIFEST = Object.freeze({
     }),
     battle: Object.freeze({
         mob: Object.freeze({
-            music: Object.freeze({
-                shadowyFigures: Object.freeze({
-                    src: "./Assets/Audio/Battle/Mob/Music/shadowy%20figures.wav",
-                    loop: true
-                })
-            }),
+            music: Object.freeze({}),
             sfx: Object.freeze({}),
-            ambience: Object.freeze({})
+            ambience: Object.freeze({
+                shadowyFigures: ambienceCue("./Assets/Audio/Battle/Mob/Ambience/shadowy%20figures.wav")
+            })
         }),
         stalker: Object.freeze({
-            music: Object.freeze({
-                trueForm: Object.freeze({
-                    src: "./Assets/Audio/Battle/Stalker/Music/true%20form.wav",
-                    loop: true
-                })
-            }),
+            music: Object.freeze({}),
             sfx: Object.freeze({}),
-            ambience: Object.freeze({})
+            ambience: Object.freeze({
+                trueForm: ambienceCue("./Assets/Audio/Battle/Stalker/Ambience/true%20form.wav")
+            })
         }),
         boss: Object.freeze({
-            music: Object.freeze({
-                theUpperHand: Object.freeze({
-                    src: "./Assets/Audio/Battle/Boss/Music/the%20upper%20hand.wav",
-                    loop: true
-                })
-            }),
+            music: Object.freeze({}),
             sfx: Object.freeze({}),
-            ambience: Object.freeze({})
+            ambience: Object.freeze({
+                theUpperHand: ambienceCue("./Assets/Audio/Battle/Boss/Ambience/the%20upper%20hand.wav")
+            })
         }),
         victory: Object.freeze({
-            music: Object.freeze({
-                fateOfTheNovice: Object.freeze({
-                    src: "./Assets/Audio/Battle/Victory/fate%20of%20the%20novice.wav",
-                    loop: true
-                })
-            }),
+            music: Object.freeze({}),
             sfx: Object.freeze({}),
-            ambience: Object.freeze({})
+            ambience: Object.freeze({
+                fateOfTheNovice: ambienceCue("./Assets/Audio/Battle/Victory/Ambience/fate%20of%20the%20novice.wav")
+            })
         })
     }),
     map: Object.freeze({
-        music: Object.freeze({
-            theLurkingBeast: Object.freeze({
-                src: "./Assets/Audio/Map/Music/the%20lurking%20beast.wav",
-                loop: true
-            })
-        }),
+        music: Object.freeze({}),
         sfx: Object.freeze({}),
-        ambience: Object.freeze({})
+        ambience: Object.freeze({
+            theLurkingBeast: ambienceCue("./Assets/Audio/Map/Ambience/the%20lurking%20beast.wav")
+        })
     }),
     death: Object.freeze({
-        music: Object.freeze({
-            bitterWinds: Object.freeze({
-                src: "./Assets/Audio/Death/Music/bitter%20winds.wav",
-                loop: true
-            }),
-            pathToObscurity: Object.freeze({
-                src: "./Assets/Audio/Death/Music/path%20to%20obscurity.wav",
-                loop: true
-            })
-        }),
+        music: Object.freeze({}),
         sfx: Object.freeze({}),
-        ambience: Object.freeze({})
+        ambience: Object.freeze({
+            bitterWinds: ambienceCue("./Assets/Audio/Death/Ambience/bitter%20winds.wav"),
+            pathToObscurity: ambienceCue("./Assets/Audio/Death/Ambience/path%20to%20obscurity.wav")
+        })
     })
 });
-
 export default AUDIO_MANIFEST;
