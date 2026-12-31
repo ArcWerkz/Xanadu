@@ -17,63 +17,63 @@ const SCENES = Object.freeze({
         route: {
             kind: "ambience",
             cue: "frontEnd.ambience.plightOfTheNomad",
-            options: { fadeSeconds: 1.1, fadeOutSeconds: 1.1, volume: 0.18 }
+            options: {}
         }
     }),
     map: Object.freeze({
         event: "presentation.map.entered",
         route: {
-            kind: "music",
-            cue: "map.music.theLurkingBeast",
-            options: { fadeSeconds: 1.2, fadeOutSeconds: 1.2 }
+            kind: "ambience",
+            cue: "map.ambience.theLurkingBeast",
+            options: {}
         }
     }),
     battle: Object.freeze({
         event: "battle.encounter.started",
         route: {
-            kind: "music",
-            cue: "battle.mob.music.shadowyFigures",
-            options: { fadeSeconds: 1.1, fadeOutSeconds: 1.1 }
+            kind: "ambience",
+            cue: "battle.mob.ambience.shadowyFigures",
+            options: {}
         }
     }),
     battleStalker: Object.freeze({
         event: "battle.encounter.stalker.started",
         route: {
-            kind: "music",
-            cue: "battle.stalker.music.trueForm",
-            options: { fadeSeconds: 1.1, fadeOutSeconds: 1.9 }
+            kind: "ambience",
+            cue: "battle.stalker.ambience.trueForm",
+            options: {}
         }
     }),
     battleBoss: Object.freeze({
         event: "battle.encounter.boss.started",
         route: {
-            kind: "music",
-            cue: "battle.boss.music.theUpperHand",
-            options: { fadeSeconds: 1.1, fadeOutSeconds: 1.9 }
+            kind: "ambience",
+            cue: "battle.boss.ambience.theUpperHand",
+            options: {}
         }
     }),
     victory: Object.freeze({
         event: "battle.encounter.victory.presented",
         route: {
-            kind: "music",
-            cue: "battle.victory.music.fateOfTheNovice",
-            options: { fadeSeconds: 1.25, fadeOutSeconds: 0.9 }
+            kind: "ambience",
+            cue: "battle.victory.ambience.fateOfTheNovice",
+            options: {}
         }
     }),
     deathResults: Object.freeze({
         event: "presentation.death-results.entered",
         route: {
-            kind: "music",
-            cue: "death.music.pathToObscurity",
-            options: { fadeSeconds: 1.25, fadeOutSeconds: 0.9 }
+            kind: "ambience",
+            cue: "death.ambience.pathToObscurity",
+            options: {}
         }
     }),
     deathBitterWinds: Object.freeze({
         event: "battle.encounter.defeat.presented",
         route: {
-            kind: "music",
-            cue: "death.music.bitterWinds",
-            options: { fadeSeconds: 1.25, fadeOutSeconds: 0.9 }
+            kind: "ambience",
+            cue: "death.ambience.bitterWinds",
+            options: {}
         }
     })
 });
