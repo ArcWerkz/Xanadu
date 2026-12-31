@@ -6008,11 +6008,14 @@ async function continueCompanionTurn() {
             }
             if (current.metadata?.soulEtcherClone === true) {
                 if (current.metadata?.soulEtcherStage !== "perfect_clone") {
-                    if (!TURN_AUTHORITY.consumePressTurnAction("party", current.id)) {
-                        turn.index += 1;
-                        continue;
-                    }
-                    await resolveSoulEtcherCloneTurn(current.id);
+                    await TURN_AUTHORITY.runDeclaredAction(current.id, {
+                        actionId: "growth",
+                        actionName: "Growth"
+                    }, async () => {
+                        if (!TURN_AUTHORITY.consumePressTurnAction("party", current.id)) return false;
+                        await resolveSoulEtcherCloneTurn(current.id);
+                        return true;
+                    });
                     if (finishBattleIfResolved()) {
                         companionTurnState = null;
                         return;
@@ -6198,8 +6201,9 @@ function expireHoundFrenzyTurn() {
 async function executeSoulEtcherCloneAction(skillId, targetId = null) {
     const turn = companionTurnState;
     const clone = turn?.companions?.[turn.index];
+    if (!clone) return false;
     const target = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
-    return TURN_AUTHORITY.runDeclaredAction(clone?.id, {
+    return TURN_AUTHORITY.runDeclaredAction(clone.id, {
         actionId: skillId,
         actionName: skillId,
         targetName: target?.name || null
@@ -6269,7 +6273,8 @@ async function executeSoulEtcherCloneActionInternal(skillId, targetId = null) {
 async function executeActiveCompanionGuard() {
     const turn = companionTurnState;
     const companion = turn?.companions?.[turn.index];
-    return TURN_AUTHORITY.runDeclaredAction(companion?.id, {
+    if (!companion) return false;
+    return TURN_AUTHORITY.runDeclaredAction(companion.id, {
         actionId: "guard",
         actionName: "Guard"
     }, () => executeActiveCompanionGuardInternal());
@@ -6771,21 +6776,27 @@ async function runEnemyTurn(payload) {
             condition.type === "entice" || condition.type === "enthrall"
         );
         if (compulsion) {
-            const ownTargets = getLivingEnemies().filter(participant => participant.id !== current.id);
-            if (ownTargets.length > 0) {
-                const target = ownTargets[0];
-                const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1, current.id);
-                logCombat(current.name + " was compelled to attack its own side and hit " + target.name + ": " + damage.damage + " damage.");
-            } else if (compulsion.type === "enthrall") {
-                BATTLE_AUTHORITY.updateParticipant(current.id, {
-                    vitals: { ...current.vitals, hp: 0 }
-                });
-                recordEnemyDefeat(current.id);
-                logCombat(current.name + " was compelled by Enthrall to kill itself.");
-            } else {
-                const damage = applyCombatDamage(current.id, Number(current.vitals?.damage) || 1, current.id);
-                logCombat(current.name + " was compelled by Entice and attacked itself: " + damage.damage + " damage.");
-            }
+            await TURN_AUTHORITY.runDeclaredAction(current.id, {
+                actionId: compulsion.type,
+                actionName: compulsion.type
+            }, async () => {
+                const ownTargets = getLivingEnemies().filter(participant => participant.id !== current.id);
+                if (ownTargets.length > 0) {
+                    const target = ownTargets[0];
+                    const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1, current.id);
+                    logCombat(current.name + " was compelled to attack its own side and hit " + target.name + ": " + damage.damage + " damage.");
+                } else if (compulsion.type === "enthrall") {
+                    BATTLE_AUTHORITY.updateParticipant(current.id, {
+                        vitals: { ...current.vitals, hp: 0 }
+                    });
+                    recordEnemyDefeat(current.id);
+                    logCombat(current.name + " was compelled by Enthrall to kill itself.");
+                } else {
+                    const damage = applyCombatDamage(current.id, Number(current.vitals?.damage) || 1, current.id);
+                    logCombat(current.name + " was compelled by Entice and attacked itself: " + damage.damage + " damage.");
+                }
+    
+            });
             if (finishBattleIfResolved()) return;
             continue;
         }
