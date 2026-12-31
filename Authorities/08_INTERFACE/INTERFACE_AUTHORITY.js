@@ -4063,7 +4063,8 @@ const MULTI_TARGET_RULES = new Set([
 const MANUAL_SINGLE_ENEMY_TARGETS = new Set([
     "fire_shot",
     "ice_shot",
-    "eat"
+    "eat",
+    "bribe"
 ]);
 
 function getCombatTargetPolicy(command) {
