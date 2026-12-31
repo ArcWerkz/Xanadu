@@ -1643,6 +1643,8 @@ function initToolboxDock(){
  const headerDock=document.createElement('div');headerDock.id='editor-header-dock';headerDock.hidden=true;
  const headerNav=document.createElement('nav');headerNav.className='editor-header-tabs';headerNav.setAttribute('aria-label','Editor tools');
  const headerSlot=document.createElement('div');headerSlot.className='editor-header-content';
+ const headerFloat=document.createElement('button');headerFloat.type='button';headerFloat.className='editor-header-float';headerFloat.textContent='Float';headerFloat.title='Move editor tools into the workspace';
+ headerNav.appendChild(headerFloat);
  headerDock.append(headerNav,headerSlot);header.appendChild(headerDock);
  const toolboxes=[...tabs.querySelectorAll(':scope>.toolbox')];
  const toolNames=['Transform','Mesh','Sculpt','Surface'];let activeHeaderTool=0;
@@ -1667,14 +1669,15 @@ function initToolboxDock(){
   rack.classList.add('workspace-panel','floating-panel');
   rack.style.position='fixed';rack.style.left='18%';rack.style.top='72px';rack.style.width='min(980px,78vw)';rack.style.height='';rack.style.zIndex='130';
   rack.hidden=false;tabs.querySelectorAll('.toolbox').forEach(toolbox=>toolbox.hidden=false);
-  root.appendChild(rack);$('editor-rack-dock').textContent='Dock to header';
+  root.appendChild(rack);headerFloat.hidden=true;$('editor-rack-dock').textContent='Dock to header';
   syncToggle(rack,$('toggle-editor-rack'));
  }
  const layerTray=$('system-layer-tray'),layerContent=$('system-layer-content');
  ['clay-layer-add','clay-layer-select','clay-layer-visible','clay-layer-opacity','clay-layers-export','clay-layers-import','clay-layers-file'].forEach(id=>{const node=$(id);if(node)layerContent.appendChild(node)});
  const syncToggle=(panel,button)=>{if(button)button.setAttribute('aria-expanded',String(!panel.hidden))};
- $('toggle-editor-rack').addEventListener('click',()=>{rack.hidden=!rack.hidden;syncToggle(rack,$('toggle-editor-rack'))});
- $('editor-rack-close').addEventListener('click',()=>{rack.hidden=true;syncToggle(rack,$('toggle-editor-rack'))});
+ $('toggle-editor-rack').addEventListener('click',()=>{rack.hidden=!rack.hidden;if(rack.classList.contains('header-docked-rack'))headerDock.hidden=rack.hidden;syncToggle(rack,$('toggle-editor-rack'))});
+ $('editor-rack-close').addEventListener('click',()=>{rack.hidden=true;if(rack.classList.contains('header-docked-rack'))headerDock.hidden=true;syncToggle(rack,$('toggle-editor-rack'))});
+ headerFloat.addEventListener('click',floatRackToWorkspace);
  $('toggle-system-layer-tray').addEventListener('click',()=>{layerTray.hidden=!layerTray.hidden;syncToggle(layerTray,$('toggle-system-layer-tray'))});
  $('system-layer-close').addEventListener('click',()=>{layerTray.hidden=true;syncToggle(layerTray,$('toggle-system-layer-tray'))});
  $('editor-rack-dock').textContent='Dock to header';
