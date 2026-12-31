@@ -238,6 +238,7 @@ let lastStalkerRoomId = null;
 let activeBattleRoomId = null;
 let activeBattleIsStalkerFollowUp = false;
 let activeBattleWorldContext = null;
+let pendingBattleResults = null;
 let activeBattleRoomTileKeys = null;
 let activeBattleRoomTiles = null;
 let stalkerEncounterNumber = 0;
@@ -8902,7 +8903,12 @@ function prepareBattleMapForEncounter(encounter) {
 
 function restoreExplorationAfterBattle() {
     const context = activeBattleWorldContext;
-    if (!context) return false;
+    if (!context) {
+        // Some scripted encounters do not replace the active map. They still
+        // must release the exploration movement gate when their battle ends.
+        WORLD_AUTHORITY.setMovementLocked(false);
+        return false;
+    }
 
     WORLD_AUTHORITY.setMovementLocked(true);
     try {
@@ -9096,39 +9102,52 @@ function connectBattleSystems(runtime) {
             }
         } else if (snapshot?.phase === "ended" && loggedEncounterId) {
             const isTalkEncounter = snapshot.metadata?.encounterType === "talk";
-            if (snapshot.result?.outcome === "victory" && encounterPersistenceSnapshot?.encounterId === snapshot.encounterId) {
-                encounterPersistenceSnapshot = null;
-            }
             const endedRoomId = activeBattleRoomId;
             const wasStalkerFollowUp = activeBattleIsStalkerFollowUp;
-            if (!isTalkEncounter) {
-                try { restoreExplorationAfterBattle(); }
-                catch (error) { console.error("[XANADU] Battle ended without a successful exploration-floor restore.", error); }
-            }
+            const outcome = snapshot.result?.outcome || "escaped";
+
+            companionTurnState = null;
             if (!isTalkEncounter) {
                 CHARM_YOMA_AUTHORITY.clearRegistrations();
                 abilityCooldowns.clear();
-                hunterPoachSkipNextPlayerTurn = false; hunterShotCorrection = null;
+                hunterPoachSkipNextPlayerTurn = false;
+                hunterShotCorrection = null;
                 mercenarySedativeSkipNextPlayerTurn = false;
+                INTERFACE_AUTHORITY.setCombatTurn(null);
+                INTERFACE_AUTHORITY.setCombatDataTarget(null);
+                INTERFACE_AUTHORITY.setPressTurnState(null);
+                INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");
             }
-            loggedEncounterId = null;
-            activeBattleRoomId = null;
-            activeBattleIsStalkerFollowUp = false;
-            if (!isTalkEncounter && !wasStalkerFollowUp && endedRoomId) {
-                const eligible = activeStalkerMarkers.filter(marker => marker.roomId === endedRoomId);
-                if (eligible.length && Math.random() < LOW_CHANCE) {
-                    const marker = eligible[Math.floor(Math.random() * eligible.length)];
-                    try {
-                        const playerPosition = WORLD_AUTHORITY.getPlayerState();
-                        GAME_STATE_AUTHORITY.addLog("Before you can catch your breath, something moves nearby.", "exploration");
-                        YOMA_MANIFESTATION_AUTHORITY.beginManifestationEncounter({
-                            id: "map-" + marker.mapId + "-stalker-follow-up-" + (++stalkerEncounterNumber),
-                            yomaId: marker.yomaId,
-                            position: { x: playerPosition.x + 0.5, z: playerPosition.z + 0.5 },
-                            metadata: { mapMarkerType: marker.type || (marker.mimic ? "stalkerMimicChestMarker" : "stalkerSpawnMarker"), sourceMarkerId: marker.id, stalkerFollowUp: true }
-                        });
-                    } catch (error) { console.error("[XANADU] Stalker post-battle follow-up failed.", error); }
+
+            if (!isTalkEncounter && outcome === "defeat") {
+                // Keep the battle-map context intact until the player has
+                // reviewed the result and explicitly returns to exploration.
+                pendingBattleResults = {
+                    encounterId: snapshot.encounterId,
+                    endedRoomId,
+                    wasStalkerFollowUp
+                };
+                GAME_STATE_AUTHORITY.addLog("Defeat recorded. Review the encounter result before returning to the world.", "combat");
+                return;
+            }
+
+            if (!isTalkEncounter) {
+                if (outcome === "victory" && encounterPersistenceSnapshot?.encounterId === snapshot.encounterId) {
+                    encounterPersistenceSnapshot = null;
                 }
+                try {
+                    completeBattleWorldReturn({
+                        endedRoomId,
+                        wasStalkerFollowUp,
+                        allowStalkerFollowUp: outcome === "victory"
+                    });
+                } catch (error) {
+                    console.error("[XANADU] Battle ended without a successful exploration-floor restore.", error);
+                }
+            } else {
+                loggedEncounterId = null;
+                activeBattleRoomId = null;
+                activeBattleIsStalkerFollowUp = false;
             }
         }
     });
@@ -10725,12 +10744,37 @@ console.info(
                 }
                 return;
             }
+            if (command === "battle.returnToWorld") {
+                try {
+                    if (!pendingBattleResults ||
+                        pendingBattleResults.encounterId !== BATTLE_AUTHORITY.getState().encounterId) {
+                        throw new Error("There is no pending defeat result to return from.");
+                    }
+                    completeBattleWorldReturn({
+                        endedRoomId: pendingBattleResults.endedRoomId,
+                        wasStalkerFollowUp: pendingBattleResults.wasStalkerFollowUp,
+                        allowStalkerFollowUp: false
+                    });
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog("The world transition could not be completed: " + error.message, "system");
+                    console.error("[XANADU] Return from battle results failed.", error);
+                }
+                return;
+            }
             if (command === "battle.retry") {
                 try {
                     const endedBattle = BATTLE_AUTHORITY.getState();
                     if (!encounterPersistenceSnapshot || encounterPersistenceSnapshot.encounterId !== endedBattle.encounterId) {
                         throw new Error("The original encounter persistence snapshot is unavailable.");
                     }
+                    if (activeBattleWorldContext && !restoreExplorationAfterBattle()) {
+                        throw new Error("The battle map could not be exited before retry.");
+                    }
+                    pendingBattleResults = null;
+                    INTERFACE_AUTHORITY.dismissBattleResults?.();
+                    loggedEncounterId = null;
+                    activeBattleRoomId = null;
+                    activeBattleIsStalkerFollowUp = false;
                     GAME_STATE_AUTHORITY.restoreSnapshot(encounterPersistenceSnapshot.state, { preserveLog: true });
                     resetEncounterRuntimeState();
                     const restarted = BATTLE_AUTHORITY.retryBattle();
