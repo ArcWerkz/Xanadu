@@ -242,7 +242,7 @@ function damp(current,target,rate,dt){return current+(target-current)*(1-Math.ex
 let pelvisYaw=0,torsoYaw=0,headYaw=0,headPitch=0,headRoll=0;
 
 // Direct pose editing: the skeleton remains authoritative; overrides are layered after procedural motion.
-let posePaused=false,manualPose={},poseKeys=[],cameraSamples=[],recording=false,recordStart=0;
+let posePaused=false,poseOverrideEnabled=false,manualPose={},poseKeys=[],cameraSamples=[],recording=false,recordStart=0;
 const jointMap=()=>({head,neck,torso,pelvis,leftShoulder:arms[0].shoulder,leftElbow:arms[0].elbow,rightShoulder:arms[1].shoulder,rightElbow:arms[1].elbow,leftHip:legs[0].hip,leftKnee:legs[0].knee,leftFoot:legs[0].foot,rightHip:legs[1].hip,rightKnee:legs[1].knee,rightFoot:legs[1].foot});
 function selectedJoint(){return jointMap()[$('pose-joint').value]||head}
 
@@ -255,14 +255,15 @@ canvas.addEventListener('pointermove',e=>{if(!draggedJoint)return;const obj=join
 const releasePoseDrag=()=>{draggedJoint=null};canvas.addEventListener('pointerup',releasePoseDrag);canvas.addEventListener('pointercancel',releasePoseDrag);
 function lightLimb(name,intensity){const item=limbVisuals.find(x=>x.name===name);if(!item)return;for(const m of item.mats){if(m.emissive){m.emissive.set(intensity>0.05?0x6da9c8:0x000000);m.emissiveIntensity=Math.max(0,intensity)*.85}}}
 
-function applyManualPose(){for(const [key,v] of Object.entries(manualPose)){const obj=jointMap()[key];if(obj)obj.rotation.set(v[0],v[1],v[2])}}
-function readPoseControls(){const v=[+$('pose-pitch').value*Math.PI/180,+$('pose-yaw').value*Math.PI/180,+$('pose-roll').value*Math.PI/180];manualPose[$('pose-joint').value]=v;const j=selectedJoint();j.rotation.set(...v)}
+function applyManualPose(){if(!poseOverrideEnabled)return;for(const [key,v] of Object.entries(manualPose)){const obj=jointMap()[key];if(obj)obj.rotation.set(v[0],v[1],v[2])}}
+function evaluateStoredPose(){if(!poseKeys.length)return;const keys=[...poseKeys].sort((a,b)=>a.step-b.step);for(const [name,obj] of Object.entries(jointMap())){const available=keys.filter(k=>k.joints[name]);if(!available.length)continue;let before=available[0],after=available[available.length-1];for(let i=0;i<available.length;i++){if(available[i].step<=timelineStep)before=available[i];if(available[i].step>=timelineStep){after=available[i];break}}const span=after.step-before.step,t=span>0?Math.max(0,Math.min(1,(timelineStep-before.step)/span)):0;obj.rotation.set(...before.joints[name].map((v,i)=>v+(after.joints[name][i]-v)*t))}}
+function readPoseControls(){poseOverrideEnabled=true;const v=[+$('pose-pitch').value*Math.PI/180,+$('pose-yaw').value*Math.PI/180,+$('pose-roll').value*Math.PI/180];poseOverrideEnabled=true;manualPose[$('pose-joint').value]=v;const j=selectedJoint();j.rotation.set(...v)}
 function syncPoseControls(){const v=manualPose[$('pose-joint').value]||[0,0,0];['pose-pitch','pose-yaw','pose-roll'].forEach((id,i)=>{$(id).value=Math.round(v[i]*180/Math.PI);$(id).parentElement.querySelector('output').value=Math.round(v[i]*180/Math.PI)+'°'})}
 $('pose-joint').onchange=syncPoseControls;
-['pose-pitch','pose-yaw','pose-roll'].forEach(id=>$(id).oninput=()=>{const v=[+$('pose-pitch').value*Math.PI/180,+$('pose-yaw').value*Math.PI/180,+$('pose-roll').value*Math.PI/180];manualPose[$('pose-joint').value]=v;selectedJoint().rotation.set(...v);$(id).parentElement.querySelector('output').value=$(id).value+'°'});
+['pose-pitch','pose-yaw','pose-roll'].forEach(id=>$(id).oninput=()=>{const v=[+$('pose-pitch').value*Math.PI/180,+$('pose-yaw').value*Math.PI/180,+$('pose-roll').value*Math.PI/180];poseOverrideEnabled=true;manualPose[$('pose-joint').value]=v;selectedJoint().rotation.set(...v);$(id).parentElement.querySelector('output').value=$(id).value+'°'});
 $('pose-place').onclick=()=>{readPoseControls();setStatus('Temporary pose placed. It will not be stored in the locomotion profile unless keyed.')};
-$('pose-key').onclick=()=>{readPoseControls();poseKeys.push({step:timelineStep,joints:structuredClone(manualPose),interpolation:'bezier'});setStatus('Pose stored as a tween key at step '+timelineStep.toFixed(2)+'.')};
-$('pose-reset').onclick=()=>{manualPose={};for(const j of Object.values(jointMap()))j.rotation.set(0,0,0);syncPoseControls();setStatus('Manual pose overrides cleared.')};
+$('pose-key').onclick=()=>{readPoseControls();poseKeys.push({step:timelineStep,joints:structuredClone(manualPose),interpolation:'bezier'});manualPose={};poseOverrideEnabled=false;setStatus('Pose stored as a tween key at step '+timelineStep.toFixed(2)+'.')};
+$('pose-reset').onclick=()=>{manualPose={};poseOverrideEnabled=false;for(const j of Object.values(jointMap()))j.rotation.set(0,0,0);syncPoseControls();setStatus('Manual pose overrides cleared.')};
 $('pose-pause').onclick=()=>{posePaused=!posePaused;$('pose-pause').textContent=posePaused?'Resume movement':'Pause pose';setStatus(posePaused?'Pose frozen. You can now grab and place joints.':'Movement resumed.')};
 $('record-start').onclick=()=>{cameraSamples=[];recording=true;recordStart=elapsed;$('record-status').textContent='Recording camera movement…'};
 $('record-stop').onclick=()=>{recording=false;$('record-status').textContent='Recording stopped · '+cameraSamples.length+' samples'};
@@ -303,7 +304,7 @@ function animate(now){
  headPitch=damp(headPitch,rawPitch,1/Math.max(.02,runtimeParams.stabilize.damping),dt);
  headRoll=damp(headRoll,active?-side*runtimeParams.sway.shoulder*.035*(1-runtimeParams.stabilize.roll*p.stabilize):0,1/Math.max(.02,runtimeParams.stabilize.damping),dt);
  head.rotation.set(headPitch,headYaw,headRoll);
- applyManualPose();
+ evaluateStoredPose();applyManualPose();
  $('cadence-read').textContent=active?(p.cadence*(1+p.walkJog*.65)).toFixed(2)+' steps/s':'0.0 steps/s';
  $('phase-read').textContent=(timelineStep.toFixed(2)+' / '+length+' steps');
  $('heading-read').textContent=(heading*180/Math.PI+headYaw*180/Math.PI).toFixed(0)+'°';
