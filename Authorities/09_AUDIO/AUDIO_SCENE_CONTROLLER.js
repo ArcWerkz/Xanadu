@@ -8,7 +8,7 @@
  * CORE calls its explicit scene-entry methods at committed scene boundaries.
  */
 
-import { initializeFromGesture } from "./AUDIO_AUTHORITY.js";
+import { initializeFromGesture as initializeAudioFromGesture } from "./AUDIO_AUTHORITY.js";
 import { registerRoute, dispatch } from "./AUDIO_EVENT_ROUTER.js";
 
 const SCENES = Object.freeze({
@@ -60,7 +60,7 @@ export async function initializeFromGesture(context) {
         });
     }
 
-    const status = await initializeFromGesture(context);
+    const status = await initializeAudioFromGesture(context);
     if (!status?.initialized) return status;
 
     installRoutes();
