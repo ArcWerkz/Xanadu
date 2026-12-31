@@ -57,6 +57,7 @@ const LEGACY_BMP_FILES = (() => {
 const MAPS_RAW_BASE = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" +
     MAP_SOURCE_COMMIT + "/Authorities/03_GEOMETRY/MAPS/";
 
+// Audio is an independently pinned dependency; it does not share the runtime or MAPS revision.
 const AUDIO_SOURCE_PARAMETERS = new URL(import.meta.url).searchParams;
 const AUDIO_SOURCE_REF = AUDIO_SOURCE_PARAMETERS.get("audioSourceRef") || "";
 const AUDIO_SOURCE_COMMIT = AUDIO_SOURCE_PARAMETERS.get("audioSourceCommit") || "";
