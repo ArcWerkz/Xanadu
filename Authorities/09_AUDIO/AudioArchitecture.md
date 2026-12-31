@@ -10,7 +10,7 @@ The first milestone is intentionally small:
 4. Expose Master, Battle, World and SFX volume controls, plus a non-destructive Mute toggle.
 5. Keep audio failures isolated from gameplay.
 
-This document defines the intended audio ownership and event conventions. It is a design reference, not authorization to integrate audio into gameplay. Do not add gameplay event hooks or playback logic until the reference has been reviewed and implementation is explicitly authorized.
+This document defines audio ownership and event conventions. Gameplay integration is now authorized for the current runtime stage. Gameplay code emits semantic events at committed boundaries; it must never create or manipulate Web Audio nodes directly.
 
 ## Ownership
 
@@ -161,7 +161,7 @@ These hooks cover the in-game front-end menu and its subpages. The separate HTML
 
 ## Audio Event Router
 
-`AUDIO_EVENT_ROUTER.js` is the boundary between semantic game events and playback requests. It has no imports from CORE, combat, movement, player, map or other gameplay authorities, and it registers no global listeners. Gameplay integration, when separately authorized, must explicitly dispatch semantic event names.
+`AUDIO_EVENT_ROUTER.js` is the boundary between semantic game events and playback requests. It has no imports from CORE, combat, movement, player, map or other gameplay authorities, and it registers no global listeners. CORE explicitly dispatches semantic event names at committed scene, encounter and Player-action boundaries.
 
 The router exposes:
 
@@ -187,9 +187,9 @@ Routes are in-memory configuration and are not pre-populated with placeholder as
 
 The authority provides independent Master, Battle, World and SFX volume controls. Master is the final output gain; Battle and World are category gains for music, ambience and SFX (cue keys beginning with `battle.` use Battle; other gameplay-area cues use World); SFX is the shared one-shot effects gain. Mute attenuates the master output without changing stored slider values. Music and ambience have separate active playback slots and stop/fade controls; SFX are independent one-shot sources and may overlap. Decoded assets are cached by URL, and cue resolution validates the requested media category. Player SFX may use nested manifest namespaces such as `player.sfx.movement.footsteps`.
 
-No gameplay authority is wired to audio. This remains intentional. The router is infrastructure only; it does not subscribe to or modify gameplay systems.
+CORE currently connects scene and encounter transitions plus Player ability and damage feedback. The router remains infrastructure only: it does not subscribe to or modify gameplay systems.
 
-## Integration sequence After the audio infrastructure is verified in a browser, integrate in controlled stages: first verify user-gesture initialization and music playback, then inspect movement/animation contact timing for footsteps, and subsequently connect Action Command and other semantic events. Gameplay hooks remain out of scope for this infrastructure pass.
+## Integration sequence\n\nThe current runtime integration connects FrontEnd ambience, Map music, Stalker encounter music, Victory music, Death results music, Player ability activation and Player damage reactions. Mob and Boss encounters correctly fade exploration music because no category-specific tracks are registered yet. Footsteps remain routed but are not emitted from logical tile steps; they await a genuine movement-animation contact marker. Player attack, status, equipment, interaction and enemy-specific SFX remain subsequent integration stages.
 
 
 ## Semantic Audio Event Catalogue
@@ -224,7 +224,7 @@ The surface suffix is only used when the caller can provide a grounded surface i
 
 ### Integration boundary
 
-This pass adds the event vocabulary only. It does not import the catalogue into gameplay authorities, alter World movement, change Player Action Pipeline behavior, add combat callbacks, or connect audio to CORE. The next implementation pass can wire one event at a time at the owning authority's committed event boundary, beginning with the actual animation contact marker for footsteps. Music scene transitions should be connected through the existing scene/encounter lifecycle, not polling or repeated state snapshots.
+The catalogue remains descriptive and does not subscribe to gameplay. The runtime currently dispatches scene and encounter events from CORE, and Player ability/damage events from their committed action and participant-state boundaries. The generic footfall route is registered, but it is deliberately not triggered by `world.player.step.accepted`: that event represents a logical tile move, not a foot/ground contact. Wire it when the movement animation exposes an actual contact marker. Music scene transitions use committed lifecycle boundaries, never polling or repeated state snapshots.
 
 
 ## Initial Scene Music Routing — implementation
@@ -235,7 +235,7 @@ This pass adds the event vocabulary only. It does not import the catalogue into 
 |---|---|---|
 | `presentation.front-end.entered` | `frontEnd.ambience.plightOfTheNomad` | Looping FrontEnd ambience bed; restrained cue level |
 | `presentation.map.entered` | `map.music.theLurkingBeast` | Looping music |
-| `battle.encounter.started` | Stop current music and FrontEnd ambience | Fade out; no Battle track is invented |
+| `battle.encounter.started` | Stop current music and FrontEnd ambience | Mob encounter; no Mob track is registered yet |\n| `battle.encounter.stalker.started` | `battle.stalker.music.trueForm` | Looping Stalker encounter music |\n| `battle.encounter.boss.started` | Stop current music | Boss encounter; no Boss track is registered yet |\n| `battle.encounter.victory.presented` | `battle.victory.music.fateOfTheNovice` | Looping Victory/results music |\n| `presentation.death-results.entered` | `death.music.pathToObscurity` | Looping Run Results music |\n| `battle.encounter.defeat.presented` | `death.music.bitterWinds` | Alternate defeat music, available through the controller's explicit track option |
 
 The FrontEnd ambience route starts after the launcher's LOAD gesture. Its playback gain is intentionally restrained so the menu remains the primary presentation. The FrontEnd ambience is faded out when transitioning to Map or Battle. `index.html` creates and resumes the Web Audio context synchronously inside that click handler. CORE adopts that context after the selected runtime module loads. This preserves browser autoplay requirements without making audio initialization a gameplay-authority dependency. If Web Audio is unavailable or initialization fails, the runtime continues silently.
 
@@ -245,4 +245,4 @@ Scene transitions are serialized by the scene controller so a delayed FrontEnd a
 
 ### Scope and remaining work
 
-This pass wires only scene music. It does not add Player footstep timing, action/impact SFX, status sounds, or Battle/Mob/Stalker/Boss music. The two Death tracks and Battle victory track remain registered but deliberately unmapped until their presentation lifecycle and selection rules are wired. Browser playback, autoplay behavior, and transition audibility still require live runtime verification.
+The runtime now routes FrontEnd, Map, Stalker, Mob, Boss, Victory and Death-result scene transitions, plus procedural Player ability and hurt feedback. The registered generic footstep cue is waiting on the real animation contact event; it is not falsely tied to logical movement. Sampled Player/Battle SFX, status/equipment/interaction cues, and Mob/Boss music remain pending until matching assets and authoritative event boundaries are available. Browser playback and transition audibility still require live runtime verification.
