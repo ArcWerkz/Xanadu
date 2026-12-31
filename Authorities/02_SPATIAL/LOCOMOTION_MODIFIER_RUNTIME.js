@@ -94,6 +94,22 @@ function createLocomotionModifierRuntime(options = {}) {
         return definitions[id] ? clone(definitions[id]) : null;
     }
 
+    function getDefinitions() {
+        return clone(definitions);
+    }
+
+    // Editor-authored definitions replace defaults without changing
+    // activation sources or any modifier's current transition.
+    function setDefinitions(nextDefinitions) {
+        if (!nextDefinitions || typeof nextDefinitions !== "object" || Array.isArray(nextDefinitions)) {
+            throw new TypeError("[XANADU] Locomotion modifier definitions must be an object.");
+        }
+        for (const [id, definition] of Object.entries(nextDefinitions)) validateDefinition(id, definition);
+        for (const [id, definition] of Object.entries(nextDefinitions)) definitions[id] = clone(definition);
+        revision++;
+        return getDefinitions();
+    }
+
     function getOrCreate(id) {
         const definition = definitions[id];
         if (!definition) throw new Error("[XANADU] Unknown locomotion modifier: " + id);
@@ -283,6 +299,8 @@ function createLocomotionModifierRuntime(options = {}) {
         handleEvent,
         evaluate,
         getDefinition,
+        getDefinitions,
+        setDefinitions,
         getActiveModifiers,
         getModifierState,
         getStatus,
