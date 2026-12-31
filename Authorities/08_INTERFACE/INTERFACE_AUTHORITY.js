@@ -4153,6 +4153,8 @@ function getCombatTargetParticipants(policy) {
     return candidates.filter(participant => {
         if (!participant || participant.vitals?.targetable === false ||
             participant.metadata?.targetable === false ||
+            (policy.side === "enemy" &&
+                (!Number.isFinite(participant.vitals?.hp) || participant.vitals.hp <= 0)) ||
             (Number.isFinite(participant.vitals?.hp) && participant.vitals.hp <= 0)) {
             return false;
         }
@@ -4241,7 +4243,6 @@ function refreshCombatTargetingCandidates() {
     const models = targeting.policy.side === "enemy" ? getEnemyTargetModels() : [];
     const modelByParticipant = new Map(models.map(record => [record.participantId, record.model]));
     targeting.candidates = participants
-        .filter(participant => targeting.policy.side !== "enemy" || modelByParticipant.has(participant.id))
         .map(participant => ({
             id: participant.id,
             side: participant.side,
@@ -4466,7 +4467,15 @@ function startCombatCommandSelection(clientX, clientY) {
         selectedId: null,
         mode: "command-select",
         actorId: state.activeCombatTurn.actorId,
-        menuPosition: { x: clientX, y: clientY }
+        // Keep the command surface attached to the Player, never to the
+        // clicked enemy. Skill selection and target selection are separate.
+        menuPosition: (() => {
+            const playerCard = state.root?.querySelector('.xan-party-card[data-actor-id="player"]');
+            const rect = playerCard?.getBoundingClientRect();
+            return rect
+                ? { x: rect.right, y: rect.top + rect.height / 2 }
+                : { x: state.root.getBoundingClientRect().left + 24, y: state.root.getBoundingClientRect().top + 72 };
+        })()
     };
     state.root?.classList.add("xan-combat-targeting");
     state.targetingLayer = element("div", "xan-targeting-layer");
@@ -4567,6 +4576,21 @@ function commitCombatTargeting(candidate = null) {
         } else {
             command += ":" + selected.id;
         }
+    }
+
+    const actorName = state.activeCombatTurn?.participant?.name || "PLAYER";
+    const skillName = String(targeting.policy.actionId || "skill").replace(/_/g, " ").toUpperCase();
+    const targetName = selected.participant?.name || selected.id;
+    try {
+        state.battle?.addParticipantLog?.(
+            targeting.policy.mode === "multiple"
+                ? `${actorName} uses ${skillName}.`
+                : `${actorName} uses ${skillName} on ${targetName}.`,
+            "combat",
+            { actorId: targeting.actorId, actionId: targeting.policy.actionId, targetIds: targeting.policy.mode === "multiple" ? targeting.candidates.map(entry => entry.id) : [selected.id] }
+        );
+    } catch (error) {
+        console.warn("[XANADU] Could not publish combat action message:", error);
     }
 
     endCombatTargeting();
