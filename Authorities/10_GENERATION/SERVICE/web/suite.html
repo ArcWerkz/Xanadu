@@ -152,6 +152,18 @@ button{padding:6px 8px;border-radius:5px;font-size:10px}
 #workspace-grid.freeform-workspace>.workspace-primary.center>.lower{flex:0 0 120px}
 @media(max-width:900px){#workspace-grid.freeform-workspace{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(130px,auto)}#workspace-grid.freeform-workspace>.workspace-primary{grid-column:span 2}#workspace-grid.freeform-workspace>.workspace-primary.center{grid-column:span 4;min-height:480px}}
 @media(max-width:650px){#workspace-grid.freeform-workspace{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(120px,auto)}#workspace-grid.freeform-workspace>.workspace-primary{grid-column:span 1}#workspace-grid.freeform-workspace>.workspace-primary.center{grid-column:1/-1;min-height:520px}.workspace-panel-head{font-size:7px}}
+
+/* Narrow authoring rail: the vertical label has 8px clearance on each side. */
+main.authoring-collapsed{grid-template-columns:116px 116px 26px minmax(0,1fr)}
+.authoring-sidebar.collapsed{width:26px;min-width:26px}
+.authoring-sidebar.collapsed .authoring-sidebar-head{width:26px;min-width:26px;align-items:center;padding:8px 0}
+.authoring-sidebar.collapsed .authoring-sidebar-head span{display:block;max-width:10px;white-space:nowrap}
+.authoring-sidebar.collapsed .authoring-sidebar-head button{max-width:26px;padding:7px 0}
+@media(max-width:650px){
+ main.authoring-collapsed{grid-template-columns:88px 88px 26px minmax(0,1fr)}
+ .authoring-sidebar.collapsed{width:26px;min-width:26px}
+ .authoring-sidebar.collapsed .authoring-sidebar-head{width:26px;min-width:26px}
+}
 </style>
 </head>
 <body>
