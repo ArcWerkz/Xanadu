@@ -70,6 +70,9 @@ console.info("[XANADU] Explicit MAPS source selected.", {
 
 import "./BOOTSTRAP.js";
 
+import AUDIO_SCENE_CONTROLLER
+    from "../09_AUDIO/AUDIO_SCENE_CONTROLLER.js";
+
 import { ensureSessionSeed, plantSessionSeed, getSessionSeed }
     from "./SESSION_SEED.js";
 
@@ -9221,6 +9224,9 @@ function connectBattleSystems(runtime) {
         if (snapshot?.phase === "active" && snapshot.encounterId !== loggedEncounterId) {
             loggedEncounterId = snapshot.encounterId;
             const isTalkEncounter = snapshot.metadata?.encounterType === "talk";
+            if (!isTalkEncounter) {
+                void AUDIO_SCENE_CONTROLLER.enterBattle();
+            }
             const sourceMarker = activeStalkerMarkers.find(marker => marker.id === snapshot.metadata?.sourceMarkerId);
             activeBattleRoomId = sourceMarker?.roomId || activeBattleWorldContext?.sourceRoomId || getMapRoomId(WORLD_AUTHORITY.getPlayerState());
             activeBattleIsStalkerFollowUp = snapshot.metadata?.stalkerFollowUp === true;
@@ -9868,6 +9874,10 @@ function activateMapContent(mapData, persistence = null) {
             spans: nurikabeRuns.map(run => run.length)
         });
     }
+
+    // Map music follows successful map-content activation, including
+    // exploration restoration and committed floor/map transitions.
+    void AUDIO_SCENE_CONTROLLER.enterMap();
 }
 
 
@@ -10369,6 +10379,22 @@ async function startXanadu() {
             throw new Error(
                 "Runtime startup function is unavailable."
             );
+        }
+
+        // The launcher created this context synchronously from its LOAD
+        // gesture. Adopt it before asynchronous world setup so browser
+        // autoplay policy does not silently block the first scene track.
+        const gestureAudioContext = window.__XANADU_AUDIO_CONTEXT || null;
+        if (gestureAudioContext) {
+            const audioStatus = await AUDIO_SCENE_CONTROLLER.initializeFromGesture(
+                gestureAudioContext
+            );
+            try { delete window.__XANADU_AUDIO_CONTEXT; } catch {}
+            if (audioStatus?.initialized) {
+                void AUDIO_SCENE_CONTROLLER.enterFrontEnd();
+            } else {
+                console.warn("[XANADU] Audio unavailable; continuing without music.", audioStatus);
+            }
         }
 
         const launchParameters = new URLSearchParams(window.location.search);
