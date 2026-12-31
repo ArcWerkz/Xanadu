@@ -239,11 +239,11 @@ function evaluateRuntimeCache(){
 const cacheHistory=[];
 function compileRuntimeCache(){
  const normalized=tracks.map(t=>({track:t.id,section:t.section,parameter:t.key,baseValue:params[t.section][t.key],impulses:Object.fromEntries(Object.keys(impulseNames).map(name=>[name,t.nodes.filter(n=>n.impulse===name).map(n=>({time:n.time,value:n.value,nodeId:n.id}))]))}));
- return Object.freeze({schema:'xanadu.runtime.movement-cache',version:1,syntax:'xanadu.movedata.track-keynode',dependencies:['xanadu.hero.locomotion-authority','xanadu.hero.camera-rig','xanadu.hero.movement-state'],revision:cacheRevision+1,createdAt:new Date().toISOString(),tracks:normalized});
+ return Object.freeze({schema:'xanadu.runtime.movement-cache',version:1,syntax:'xanadu.movedata.track-keynode',dependencies:['xanadu.hero.locomotion-authority','xanadu.hero.camera-rig','xanadu.hero.movement-state'],revision:cacheRevision,createdAt:new Date().toISOString(),tracks:normalized});
 }
 let activeRuntimeCache=compileRuntimeCache();
-function activateCache(reason){
- cacheRevision++;const cache=compileRuntimeCache();activeRuntimeCache=Object.freeze({...cache,revision:cacheRevision,reason});cacheHistory.push(activeRuntimeCache);$('cache-state').textContent='CACHE '+cacheRevision;setStatus('Runtime movement cache '+cacheRevision+' compiled from confirmed timeline nodes ('+reason+').');
+function activateCache(reason,change){
+ cacheRevision++;activeRuntimeCache=null;activeRuntimeCache=Object.freeze({...compileRuntimeCache(),reason});if(change)cacheHistory.push(change);$('cache-state').textContent='CACHE '+cacheRevision;setStatus('Runtime movement cache '+cacheRevision+' compiled from confirmed timeline nodes ('+reason+').');
 }
 function snapshotTracks(){return tracks.map(t=>({...t,nodes:t.nodes.map(n=>({...n}))}))}
 function restoreTracks(snap){for(let i=0;i<tracks.length;i++){tracks[i].nodes=(snap[i]?.nodes||[]).map(n=>({...n}))}renderTracks()}
@@ -259,7 +259,7 @@ function renderTracks(){
    const nodeList=document.createElement('div');const nodes=t.nodes.filter(n=>n.impulse===impulse).sort((a,b)=>a.time-b.time);
    if(!nodes.length){const empty=document.createElement('span');empty.className='muted';empty.textContent='No key nodes';nodeList.append(empty)}
    if(stagedNode&&stagedNode.track===t.id&&stagedNode.impulse===impulse){const chip=document.createElement('span');chip.className='node-chip staged';chip.textContent=stagedNode.time.toFixed(2)+'s · '+stagedNode.value.toFixed(2)+' · STAGED';nodeList.append(chip)}
-   for(const n of nodes){const chip=document.createElement('span');chip.className='node-chip confirmed';chip.textContent=n.time.toFixed(2)+'s · '+n.value.toFixed(2);const del=document.createElement('button');del.textContent='×';del.title='Delete node and rebuild runtime cache';del.onclick=e=>{e.stopPropagation();const before=snapshotTracks();t.nodes=t.nodes.filter(x=>x.id!==n.id);activateCache('node deletion');renderTracks()};chip.append(del);nodeList.append(chip)}
+   for(const n of nodes){const chip=document.createElement('span');chip.className='node-chip confirmed';chip.textContent=n.time.toFixed(2)+'s · '+n.value.toFixed(2);const del=document.createElement('button');del.textContent='×';del.title='Delete node and rebuild runtime cache';del.onclick=e=>{e.stopPropagation();t.nodes=t.nodes.filter(x=>x.id!==n.id);activateCache('node deletion',{type:'delete',trackId:t.id,node:{...n}});renderTracks()};chip.append(del);nodeList.append(chip)}
    const add=document.createElement('button');add.textContent='Select';add.onclick=()=>{$('node-track').value=t.id;$('node-impulse').value=impulse;$('node-value').value=t.value};row.append(name,nodeList,add);children.append(row);
   }
   wrap.append(head,children);host.append(wrap);
@@ -267,8 +267,8 @@ function renderTracks(){
 }
 for(const t of tracks){const o=document.createElement('option');o.value=t.id;o.textContent=t.label+' · '+t.section;$('node-track').append(o)}
 $('stage-node').onclick=()=>{const t=tracks.find(x=>x.id===$('node-track').value);if(!t)return;stagedNode={id:'node-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),track:t.id,impulse:$('node-impulse').value,time:Math.max(0,Math.min(10,+$('timeline-time').value||0)),value:+$('node-value').value};$('confirm-node').disabled=false;$('timeline-scrub').value=stagedNode.time;renderTracks();setStatus('Node staged at '+stagedNode.time.toFixed(2)+'s. Confirm placement to compile it into runtime data.');};
-$('confirm-node').onclick=()=>{if(!stagedNode)return;const t=tracks.find(x=>x.id===stagedNode.track);t.nodes.push({...stagedNode});stagedNode=null;$('confirm-node').disabled=true;activateCache('confirmed key-node placement');renderTracks()};
-$('undo-cache').onclick=()=>{if(!cacheHistory.length){setStatus('No runtime cache revision to undo.');return}cacheHistory.pop();cacheRevision=Math.max(0,cacheRevision-1);const previous=cacheHistory[cacheHistory.length-1];if(previous){activeRuntimeCache=previous;const valid=new Set(previous.tracks.flatMap(t=>Object.values(t.impulses).flat().map(n=>n.nodeId)));for(const t of tracks)t.nodes=t.nodes.filter(n=>valid.has(n.id));}else{for(const t of tracks)t.nodes=[];activeRuntimeCache=compileRuntimeCache()}$('cache-state').textContent='CACHE '+cacheRevision;renderTracks();setStatus('Undid the latest runtime cache instance and restored the previous compiled dependency snapshot.');};
+$('confirm-node').onclick=()=>{if(!stagedNode)return;const t=tracks.find(x=>x.id===stagedNode.track);const confirmed={...stagedNode};t.nodes.push(confirmed);stagedNode=null;$('confirm-node').disabled=true;activateCache('confirmed key-node placement',{type:'add',trackId:t.id,node:confirmed});renderTracks()};
+$('undo-cache').onclick=()=>{const change=cacheHistory.pop();if(!change){setStatus('No runtime cache revision to undo.');return}const t=tracks.find(x=>x.id===change.trackId);if(t){if(change.type==='add')t.nodes=t.nodes.filter(n=>n.id!==change.node.id);else if(change.type==='delete'&&!t.nodes.some(n=>n.id===change.node.id))t.nodes.push({...change.node})}activeRuntimeCache=null;cacheRevision++;activeRuntimeCache=compileRuntimeCache();$('cache-state').textContent='CACHE '+cacheRevision;renderTracks();setStatus('Removed the latest runtime cache instance, reversed its node operation, and rebuilt the active cache.');};
 $('rebuild-cache').onclick=()=>activateCache('full timeline rebuild');
 $('export-cache').onclick=()=>download(activeRuntimeCache,'hero-runtime-movement-cache.json');
 renderTracks();
