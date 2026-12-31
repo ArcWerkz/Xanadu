@@ -95,6 +95,7 @@ Keep cue identifiers stable and area-scoped in the manifest. Shared sounds shoul
 - One-shot SFX are appropriate for footsteps, attacks, impacts, status application, equipment handling, interactions and vocalizations.
 - The existing one-shot SFX playback path is the intended model for these events. Do not add a separate playback engine for Player attacks.
 - Persistent or repeating sound beds belong to Ambience or another explicitly loop-designated category, not to ordinary one-shot SFX.
+- FrontEnd title/menu beds that should sit behind the interface rather than present themselves as a featured soundtrack belong under FrontEnd/Ambience and should use a restrained per-cue playback level.
 - If a status effect needs both an application sound and a continuing sound, treat them as separate cues with separate event lifetimes. For example, Burn application can trigger a brief flame-billow/ignition one-shot; any sustained burning layer would be a separately specified loop and must not be inferred from the application cue.
 
 ### Player SFX event guidance
@@ -232,15 +233,15 @@ This pass adds the event vocabulary only. It does not import the catalogue into 
 
 | Scene event | Route | Playback |
 |---|---|---|
-| `presentation.front-end.entered` | `frontEnd.music.plightOfTheNomad` | Looping music |
+| `presentation.front-end.entered` | `frontEnd.ambience.plightOfTheNomad` | Looping FrontEnd ambience bed; restrained cue level |
 | `presentation.map.entered` | `map.music.theLurkingBeast` | Looping music |
-| `battle.encounter.started` | Stop current music | Fade out; no Battle track is invented |
+| `battle.encounter.started` | Stop current music and FrontEnd ambience | Fade out; no Battle track is invented |
 
-The FrontEnd route starts after the launcher's LOAD gesture. `index.html` creates and resumes the Web Audio context synchronously inside that click handler. CORE adopts that context after the selected runtime module loads. This preserves browser autoplay requirements without making audio initialization a gameplay-authority dependency. If Web Audio is unavailable or initialization fails, the runtime continues silently.
+The FrontEnd ambience route starts after the launcher's LOAD gesture. Its playback gain is intentionally restrained so the menu remains the primary presentation. The FrontEnd ambience is faded out when transitioning to Map or Battle. `index.html` creates and resumes the Web Audio context synchronously inside that click handler. CORE adopts that context after the selected runtime module loads. This preserves browser autoplay requirements without making audio initialization a gameplay-authority dependency. If Web Audio is unavailable or initialization fails, the runtime continues silently.
 
 The Map route is requested after `activateMapContent()` completes. That boundary covers initial world activation, committed map/floor transitions, and exploration restoration after Battle. The Battle route is requested only for non-Talk encounters when Battle Authority reports the encounter active. Talk encounters do not silence exploration music. Returning to exploration activates the Map route again.
 
-Scene transitions are serialized by the scene controller so a delayed FrontEnd track load cannot overtake the Map request. Repeated activation of the same scene does not restart the current track. Music replacement fades the previous track out while the new track fades in. Gameplay never waits for music asset loading or playback.
+Scene transitions are serialized by the scene controller so a delayed FrontEnd ambience load cannot overtake the Map request. Repeated activation of the same scene does not restart the current track. Music replacement fades the previous track out while the new track fades in; the FrontEnd ambience uses its own loop slot and is faded out on leaving the FrontEnd. Gameplay never waits for music asset loading or playback.
 
 ### Scope and remaining work
 

@@ -168,8 +168,9 @@ async function startLoop(kind, key, options = {}) {
         source.start();
 
         const fadeSeconds = Math.max(0, Number(options.fadeSeconds ?? 0.8) || 0);
-        if (fadeSeconds === 0) gain.gain.setValueAtTime(1, audioContext.currentTime);
-        else gain.gain.linearRampToValueAtTime(1, audioContext.currentTime + fadeSeconds);
+        const targetVolume = clamp(options.volume, 1);
+        if (fadeSeconds === 0) gain.gain.setValueAtTime(targetVolume, audioContext.currentTime);
+        else gain.gain.linearRampToValueAtTime(targetVolume, audioContext.currentTime + fadeSeconds);
 
         const playback = { source, gain, key, url: entry.src };
         if (slot === "music") musicPlayback = playback;
@@ -280,7 +281,7 @@ export function shutdown() {
 export const AUDIO_AUTHORITY = Object.freeze({
     id: "audio",
     name: "Audio Authority",
-    version: "0.4.0",
+    version: "0.4.1",
     initializeFromGesture,
     playMusic,
     stopMusic,

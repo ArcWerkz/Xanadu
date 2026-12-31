@@ -15,9 +15,9 @@ const SCENES = Object.freeze({
     frontEnd: Object.freeze({
         event: "presentation.front-end.entered",
         route: {
-            kind: "music",
-            cue: "frontEnd.music.plightOfTheNomad",
-            options: { fadeSeconds: 1.1, fadeOutSeconds: 1.1 }
+            kind: "ambience",
+            cue: "frontEnd.ambience.plightOfTheNomad",
+            options: { fadeSeconds: 1.1, fadeOutSeconds: 1.1, volume: 0.18 }
         }
     }),
     map: Object.freeze({
@@ -38,6 +38,14 @@ const SCENES = Object.freeze({
     })
 });
 
+const TRANSITION_ROUTES = Object.freeze([
+    ["presentation.front-end.ambience.stopped", {
+        kind: "ambience",
+        operation: "stop",
+        options: { fadeSeconds: 0.9 }
+    }]
+]);
+
 const UI_ROUTES = Object.freeze([
     ["presentation.front-end.menu.navigated", { kind: "sfx", cue: "frontEnd.sfx.ui.menu.navigate" }],
     ["presentation.front-end.menu.item.selected", { kind: "sfx", cue: "frontEnd.sfx.ui.menu.select" }],
@@ -57,8 +65,8 @@ function installRoutes() {
             throw new Error("[XANADU] Could not register audio scene route: " + scene.event);
         }
     }
-    for (const [event, route] of UI_ROUTES) {
-        if (!registerRoute(event, route)) throw new Error("[XANADU] Could not register audio UI route: " + event);
+    for (const [event, route] of [...TRANSITION_ROUTES, ...UI_ROUTES]) {
+        if (!registerRoute(event, route)) throw new Error("[XANADU] Could not register audio route: " + event);
     }
 }
 
@@ -112,6 +120,9 @@ function transitionTo(sceneName) {
                 });
             }
 
+            if (sceneName !== "frontEnd") {
+                await dispatch("presentation.front-end.ambience.stopped");
+            }
             const result = await dispatch(scene.event);
             if (result.success) {
                 activeScene = sceneName;

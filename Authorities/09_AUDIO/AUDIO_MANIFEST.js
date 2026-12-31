@@ -8,14 +8,14 @@
 
 export const AUDIO_MANIFEST = Object.freeze({
     frontEnd: Object.freeze({
-        music: Object.freeze({
+        music: Object.freeze({}),
+        sfx: Object.freeze({}),
+        ambience: Object.freeze({
             plightOfTheNomad: Object.freeze({
-                src: "./Assets/Audio/FrontEnd/Music/plight%20of%20the%20nomad.wav",
+                src: "./Assets/Audio/FrontEnd/Ambience/plight%20of%20the%20nomad.wav",
                 loop: true
             })
-        }),
-        sfx: Object.freeze({}),
-        ambience: Object.freeze({})
+        })
     }),
     player: Object.freeze({
         music: Object.freeze({}),
