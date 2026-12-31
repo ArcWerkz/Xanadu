@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-31T02:41:39.210Z",
+  "generatedAt": "2026-12-31T02:46:03.457Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -68,22 +68,24 @@
       ]
     },
     "Designer/map-suite": {
-      "commit": "929e98241a4a621bb9942853795615ec82443ad2",
+      "commit": "7e1eed69e4e2aafee354a068c5657b09accd0e98",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "929e98241a4a621bb9942853795615ec82443ad2",
+      "mapSourceCommit": "7e1eed69e4e2aafee354a068c5657b09accd0e98",
       "mapSourceAvailable": true,
       "xmapArchives": [
+        "mapsize-backup.xmap",
         "mapsize-test.xmap",
         "mapsize-text.xmap"
       ],
       "legacyBmpMaps": []
     },
     "Performance/garbage-collection": {
-      "commit": "dcaf460df1ea6341ee93346e48ab61d338ec4e54",
+      "commit": "2d5f868b16d9a6b279222f1772f9815f49c4f436",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "929e98241a4a621bb9942853795615ec82443ad2",
+      "mapSourceCommit": "7e1eed69e4e2aafee354a068c5657b09accd0e98",
       "mapSourceAvailable": true,
       "xmapArchives": [
+        "mapsize-backup.xmap",
         "mapsize-test.xmap",
         "mapsize-text.xmap"
       ],
