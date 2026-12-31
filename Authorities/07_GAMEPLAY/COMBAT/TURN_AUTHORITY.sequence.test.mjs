@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import {
     createTurnAuthority,
+    TURN_PHASES,
     TURN_STAGES
 } from "./TURN_AUTHORITY.js";
 
@@ -16,11 +17,21 @@ function createHarness(overrides = {}) {
             { id: "enemy-1", name: "Warden", side: "enemy", vitals: { hp: 8, maxHp: 8 } }
         ]
     };
+    let battleSubscriber = null;
+    let finishBattleCalls = 0;
     const battleAuthority = {
         getState: () => battleState,
         subscribe: callback => {
-            const subscribers = new Set([callback]);
-            return () => subscribers.clear();
+            battleSubscriber = callback;
+            return () => { if (battleSubscriber === callback) battleSubscriber = null; };
+        },
+        finishBattle: result => {
+            finishBattleCalls += 1;
+            battleState.phase = result.outcome;
+            battleState.result = result;
+            battleSubscriber?.({ ...battleState }, "battle-finished");
+            battleState.phase = "ended";
+            battleSubscriber?.({ ...battleState }, "battle-ended");
         }
     };
     const turnAuthority = createTurnAuthority({
@@ -29,7 +40,15 @@ function createHarness(overrides = {}) {
     });
     turnAuthority.initialize();
     turnAuthority.start();
-    return { turnAuthority, battleState };
+    return {
+        turnAuthority,
+        battleState,
+        finishBattleCalls: () => finishBattleCalls,
+        emitBattleUpdate: (patch, eventType) => {
+            Object.assign(battleState, patch);
+            battleSubscriber?.({ ...battleState }, eventType);
+        }
+    };
 }
 
 test("actor prompt advances from turn_prompt to action_selection", async () => {
@@ -148,4 +167,49 @@ test("restoring an active turn returns to a fresh prompt, not an in-flight actio
 
     assert.equal(turnAuthority.getState().stage, TURN_STAGES.TURN_PROMPT);
     assert.equal(turnAuthority.getState().currentAction, null);
+});
+
+
+test("defeat enters a dedicated loss/results state and survives the ended event", () => {
+    const { turnAuthority, battleState, emitBattleUpdate } = createHarness();
+
+    emitBattleUpdate({
+        phase: "defeat",
+        result: { outcome: "defeat", reason: "The Player was defeated." }
+    }, "battle-finished");
+
+    assert.equal(turnAuthority.getState().phase, TURN_PHASES.LOSS);
+    assert.equal(turnAuthority.getState().stage, TURN_STAGES.RESULTS);
+    assert.equal(turnAuthority.getState().activeActorId, null);
+    assert.deepEqual(turnAuthority.getState().activeActorIds, []);
+
+    emitBattleUpdate({ phase: "ended" }, "battle-ended");
+
+    assert.equal(turnAuthority.getState().phase, TURN_PHASES.LOSS);
+    assert.equal(turnAuthority.getState().stage, TURN_STAGES.RESULTS);
+});
+
+test("Turn Authority does not independently finish victory before CORE drains rewards", () => {
+    const { turnAuthority, battleState, emitBattleUpdate, finishBattleCalls } = createHarness();
+    const participants = battleState.participants.filter(participant => participant.side !== "enemy");
+
+    emitBattleUpdate({ participants }, "participant-removed");
+
+    assert.equal(battleState.phase, "active");
+    assert.equal(finishBattleCalls(), 0);
+    assert.equal(turnAuthority.getState().phase, TURN_PHASES.PLAYER);
+});
+
+test("restoring a persisted loss returns to the results state", () => {
+    const { turnAuthority, emitBattleUpdate } = createHarness();
+    emitBattleUpdate({
+        phase: "defeat",
+        result: { outcome: "defeat", reason: "The party was defeated." }
+    }, "battle-finished");
+
+    const snapshot = turnAuthority.getPersistenceSnapshot();
+    turnAuthority.restoreSnapshot(snapshot);
+
+    assert.equal(turnAuthority.getState().phase, TURN_PHASES.LOSS);
+    assert.equal(turnAuthority.getState().stage, TURN_STAGES.RESULTS);
 });
