@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XANADU · Hero Locomotion Tuner</title>
+<style>
+:root{color-scheme:dark;font:13px/1.45 Inter,ui-sans-serif,system-ui,sans-serif;background:#090a0c;color:#e8e5dd;--panel:#121416;--line:#343638;--muted:#92928d;--gold:#b99b69;--white:#e8e5dd}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#090a0c}button,input,select{font:inherit}button,select,input[type=number]{border:1px solid #454746;background:#181b1c;color:var(--white);border-radius:3px;padding:8px 10px}button{cursor:pointer}button:hover{border-color:var(--gold)}button.active,.primary{border-color:var(--gold);background:#2a251c;color:#e8d6b2}.muted{color:var(--muted)}header{height:58px;padding:0 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}header strong{letter-spacing:.16em;font-size:12px;color:var(--gold)}header span{font-size:11px;color:var(--muted)}main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);gap:12px;padding:12px;height:calc(100vh - 58px);min-height:600px}.panel{border:1px solid var(--line);background:var(--panel);min-width:0}.preview-panel{display:flex;flex-direction:column;min-height:0}.preview-head,.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}.preview-head strong,.section-head strong{font-size:11px;letter-spacing:.13em;text-transform:uppercase}.preview-head small{color:var(--muted)}#viewport{width:100%;flex:1;min-height:300px;display:block;background:#08090a;touch-action:none}.readout{display:flex;flex-wrap:wrap;gap:8px 18px;padding:9px 12px;border-top:1px solid var(--line);font:11px ui-monospace,monospace;color:#b7b5ad}.readout b{color:var(--gold);font-weight:500}.controls{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;padding-right:2px}.group{border:1px solid var(--line);background:var(--panel)}.group-body{padding:10px 12px;display:grid;gap:10px}.button-row{display:flex;flex-wrap:wrap;gap:6px}.button-row button{flex:1;min-width:64px}.field{display:grid;grid-template-columns:minmax(90px,1fr) minmax(110px,1.5fr) 42px;gap:8px;align-items:center}.field label{color:#c6c3bb;font-size:11px}.field output{text-align:right;color:var(--gold);font:11px ui-monospace,monospace}.field input[type=range]{width:100%;accent-color:var(--gold)}select{width:100%;min-width:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.save-row{display:flex;align-items:center;gap:8px}.save-row button{flex:1}.save-row input{display:none}.subhead{font-size:10px;color:var(--gold);letter-spacing:.14em;text-transform:uppercase;margin:2px 0}.hint{font-size:10px;color:var(--muted);line-height:1.5}.status{padding:8px 12px;border-top:1px solid var(--line);font-size:10px;color:var(--muted);min-height:31px}.section-head .save{font-size:10px;padding:6px 9px}.section-head .tag{font-size:10px;color:var(--muted);margin-left:auto;margin-right:8px}.input-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.input-grid button{font-size:11px}.analog{display:grid;grid-template-columns:1fr 1fr;gap:10px}.analog label{display:flex;flex-direction:column;gap:5px;font-size:10px;color:var(--muted)}.analog input{width:100%;accent-color:var(--gold)}.modal-note{font-size:10px;color:var(--muted)}@media(max-width:900px){main{height:auto;min-height:0;grid-template-columns:1fr}.preview-panel{height:58vh;min-height:400px}.controls{overflow:visible}.group-body{gap:9px}}@media(max-width:480px){main{padding:7px;gap:8px}.field{grid-template-columns:85px 1fr 38px}.preview-panel{height:48vh;min-height:340px}header{padding:0 10px}}
+</style>
+</head>
+<body>
+<header><div><strong>XANADU / HERO LOCOMOTION</strong><div class="muted" style="font-size:10px;margin-top:2px">Procedural movement laboratory · camera-as-body proxy</div></div><span>DATA / HERO</span></header>
+<main>
+<section class="panel preview-panel">
+ <div class="preview-head"><strong>Live WebGL preview</strong><small id="mode-label">IDLE · TRACK LOCKED</small></div>
+ <canvas id="viewport" aria-label="Procedural humanoid movement preview"></canvas>
+ <div class="readout"><span>STATE <b id="state-read">IDLE</b></span><span>CADENCE <b id="cadence-read">0.0 Hz</b></span><span>GAIT <b id="phase-read">0°</b></span><span>HEADING <b id="heading-read">0°</b></span><span>CAMERA PITCH <b id="pitch-read">0°</b></span><span>CAMERA ROLL <b id="roll-read">0°</b></span></div>
+ <div class="status" id="status" role="status">Ready. Select Walk or Jog to begin a cycle. The proxy remains stationary in the checker room.</div>
+</section>
+<aside class="controls">
+ <section class="group">
+  <div class="section-head"><strong>Playback transport</strong><span class="tag" id="transport-state">STOPPED</span></div>
+  <div class="group-body">
+   <div class="button-row"><button id="walk-btn">Walk</button><button id="jog-btn">Jog</button><button id="stop-btn" class="primary">Stop</button></div>
+   <div class="two"><label class="hint">Walk cycle<select id="walk-cycle"><option value="natural">Natural walk</option><option value="brisk">Brisk walk</option><option value="cautious">Cautious / quiet</option><option value="wounded">Wounded walk</option></select></label><label class="hint">Jog cycle<select id="jog-cycle"><option value="natural">Natural jog</option><option value="heavy">Heavy jog</option><option value="urgent">Urgent run-up</option><option value="wounded">Wounded jog</option></select></label></div>
+   <div class="two"><label class="hint">Movement condition<select id="condition"><option value="normal">Normal</option><option value="wounded">Wounded</option><option value="pressure">Intense pressure · Stalker near</option></select></label><label class="hint">Motion blend<select id="blend"><option value="balanced">Balanced</option><option value="loose">Loose / unrestrained</option><option value="controlled">Controlled / damped</option></select></label></div>
+  </div>
+ </section>
+ <section class="group">
+  <div class="section-head"><strong>Turn response</strong><span class="tag">PELVIS → TORSO → HEAD</span><button class="save" data-save="turn">Save impulse</button></div>
+  <div class="group-body">
+   <div class="button-row"><button id="turn-left">Turn left</button><button id="turn-right">Turn right</button><button id="turn-back">Turn back</button></div>
+   <div class="hint">Turns are impulses, not continuous rotations. Repeated input can be used to test directional chaining and settling.</div>
+  </div>
+ </section>
+ <section class="group">
+  <div class="section-head"><strong>Game input · direct test</strong><span class="tag">WASD / ARROWS</span></div>
+  <div class="group-body">
+   <div class="input-grid"><button data-game="forward">↑ Forward · W</button><button data-game="back">↓ Back / 180 · S</button><button data-game="left">← Turn left · A</button><button data-game="right">→ Turn right · D</button></div>
+   <div class="analog"><label>Analog X <input id="analog-x" type="range" min="-1" max="1" step=".01" value="0"></label><label>Analog Y <input id="analog-y" type="range" min="-1" max="1" step=".01" value="0"></label></div>
+   <div class="hint">Analog input maps horizontal deflection to turn impulse and forward deflection to gait intensity. Movement stays on the spot; no world translation.</div>
+  </div>
+ </section>
+ <section class="group" id="section-gait">
+  <div class="section-head"><strong>01 · Gait & cadence</strong><span class="tag">RHYTHM BUS</span><button class="save" data-save="gait">Save impulse</button></div>
+  <div class="group-body">
+   <div class="field"><label>Cadence</label><input data-param="gait.cadence" type="range" min=".6" max="3.6" step=".05" value="1.65"><output>1.65</output></div>
+   <div class="field"><label>Stride amplitude</label><input data-param="gait.stride" type="range" min="0" max="1.5" step=".01" value=".72"><output>.72</output></div>
+   <div class="field"><label>Alternation</label><input data-param="gait.alternation" type="range" min="0" max="1" step=".01" value="1"><output>1.00</output></div>
+   <div class="field"><label>Arm counter-swing</label><input data-param="gait.armSwing" type="range" min="0" max="1.5" step=".01" value=".68"><output>.68</output></div>
+  </div>
+ </section>
+ <section class="group" id="section-impact">
+  <div class="section-head"><strong>02 · Footfall & recoil</strong><span class="tag">IMPACT BUS</span><button class="save" data-save="impact">Save impulse</button></div>
+  <div class="group-body">
+   <div class="field"><label>Impact force</label><input data-param="impact.force" type="range" min="0" max="1.8" step=".01" value=".65"><output>.65</output></div>
+   <div class="field"><label>Compression</label><input data-param="impact.compression" type="range" min="0" max="1.5" step=".01" value=".58"><output>.58</output></div>
+   <div class="field"><label>Recoil / rebound</label><input data-param="impact.recoil" type="range" min="0" max="1.5" step=".01" value=".72"><output>.72</output></div>
+   <div class="field"><label>Recovery damping</label><input data-param="impact.damping" type="range" min=".05" max="1" step=".01" value=".48"><output>.48</output></div>
+  </div>
+ </section>
+ <section class="group" id="section-sway">
+  <div class="section-head"><strong>03 · Hip & shoulder sway</strong><span class="tag">SWAY BUS</span><button class="save" data-save="sway">Save impulse</button></div>
+  <div class="group-body">
+   <div class="field"><label>Hip lateral</label><input data-param="sway.hip" type="range" min="0" max="1.5" step=".01" value=".34"><output>.34</output></div>
+   <div class="field"><label>Shoulder counter-roll</label><input data-param="sway.shoulder" type="range" min="0" max="1.5" step=".01" value=".24"><output>.24</output></div>
+   <div class="field"><label>Torso twist</label><input data-param="sway.twist" type="range" min="0" max="1.5" step=".01" value=".28"><output>.28</output></div>
+   <div class="field"><label>Head pitch from sway</label><input data-param="sway.headPitch" type="range" min="0" max="1.5" step=".01" value=".22"><output>.22</output></div>
+  </div>
+ </section>
+ <section class="group" id="section-stabilize">
+  <div class="section-head"><strong>04 · Head stabilization</strong><span class="tag">STABILIZER BUS</span><button class="save" data-save="stabilize">Save impulse</button></div>
+  <div class="group-body">
+   <div class="field"><label>Pitch compensation</label><input data-param="stabilize.pitch" type="range" min="0" max="1.5" step=".01" value=".78"><output>.78</output></div>
+   <div class="field"><label>Roll compensation</label><input data-param="stabilize.roll" type="range" min="0" max="1.5" step=".01" value=".82"><output>.82</output></div>
+   <div class="field"><label>Follow damping</label><input data-param="stabilize.damping" type="range" min=".02" max="1" step=".01" value=".24"><output>.24</output></div>
+   <div class="field"><label>Head lag</label><input data-param="stabilize.lag" type="range" min="0" max="1.2" step=".01" value=".3"><output>.30</output></div>
+  </div>
+ </section>
+ <section class="group" id="section-turn">
+  <div class="section-head"><strong>05 · Rotational follow-through</strong><span class="tag">TURN BUS</span><button class="save" data-save="turn">Save impulse</button></div>
+  <div class="group-body">
+   <div class="field"><label>Pelvis lead</label><input data-param="turn.pelvisLead" type="range" min=".05" max="1" step=".01" value=".28"><output>.28</output></div>
+   <div class="field"><label>Torso follow</label><input data-param="turn.torsoFollow" type="range" min=".05" max="1" step=".01" value=".48"><output>.48</output></div>
+   <div class="field"><label>Head trailing</label><input data-param="turn.headTrail" type="range" min=".05" max="1.5" step=".01" value=".48"><output>.48</output></div>
+   <div class="field"><label>Settle damping</label><input data-param="turn.settle" type="range" min=".02" max="1" step=".01" value=".28"><output>.28</output></div>
+  </div>
+ </section>
+ <section class="group">
+  <div class="section-head"><strong>06 · Idle & balance</strong><span class="tag">IDLE BUS</span><button class="save" data-save="idle">Save impulse</button></div>
+  <div class="group-body">
+   <div class="field"><label>Breathing</label><input data-param="idle.breath" type="range" min="0" max="1" step=".01" value=".16"><output>.16</output></div>
+   <div class="field"><label>Balance correction</label><input data-param="idle.balance" type="range" min="0" max="1" step=".01" value=".12"><output>.12</output></div>
+  </div>
+ </section>
+ <section class="group">
+  <div class="section-head"><strong>Movement data</strong><span class="tag">JSON IMPULSES</span></div>
+  <div class="group-body">
+   <div class="save-row"><button id="save-character" class="primary">Save character movedata</button><button id="load-data">Load .json</button><input id="file-input" type="file" accept=".json,application/json"></div>
+   <div class="hint">Each Save impulse exports the selected section as its own reusable JSON movement impulse. Character movedata packages all sections, cycle selections, and state modifiers together.</div>
+  </div>
+ </section>
+</aside>
+</main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+const defaults={gait:{cadence:1.65,stride:.72,alternation:1,armSwing:.68},impact:{force:.65,compression:.58,recoil:.72,damping:.48},sway:{hip:.34,shoulder:.24,twist:.28,headPitch:.22},stabilize:{pitch:.78,roll:.82,damping:.24,lag:.3},turn:{pelvisLead:.28,torsoFollow:.48,headTrail:.48,settle:.28},idle:{breath:.16,balance:.12}};
+let params=structuredClone(defaults),mode='idle',cyclePhase=0,turnTarget=0,heading=0,turnVelocity=0,elapsed=0,last=performance.now(),analogX=0,analogY=0;
+const stateMods={normal:{cadence:1,stride:1,impact:1,sway:1,stabilize:1},wounded:{cadence:.78,stride:.62,impact:.72,sway:.72,stabilize:.62},pressure:{cadence:1.12,stride:.9,impact:1.08,sway:1.18,stabilize:.68}};
+const cycleMods={natural:{cadence:1,stride:1,impact:1},brisk:{cadence:1.25,stride:.92,impact:.86},cautious:{cadence:.78,stride:.65,impact:.52},wounded:{cadence:.78,stride:.58,impact:.78},heavy:{cadence:.92,stride:1.12,impact:1.35},urgent:{cadence:1.4,stride:1.18,impact:1.18}};
+const canvas=$('viewport'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x090a0c);scene.fog=new THREE.Fog(0x090a0c,12,28);
+const camera=new THREE.PerspectiveCamera(42,1,.1,60);camera.position.set(4.7,3.2,6.8);camera.lookAt(0,1.15,0);
+scene.add(new THREE.HemisphereLight(0xe8e5dc,0x343434,2.0));const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(4,7,4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);const rim=new THREE.DirectionalLight(0x9da9b4,1.1);rim.position.set(-4,3,-5);scene.add(rim);
+function checkerTexture(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),n=8,s=64;for(let y=0;y<n;y++)for(let z=0;z<n;z++){x.fillStyle=(y+z)%2?'#d6d6d6':'#55585b';x.fillRect(z*s,y*s,s,s)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,4);t.colorSpace=THREE.SRGBColorSpace;return t}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(18,18),new THREE.MeshStandardMaterial({map:checkerTexture(),roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.025;floor.receiveShadow=true;scene.add(floor);
+const wallMat=new THREE.MeshStandardMaterial({color:0x777777,roughness:1});const wall1=new THREE.Mesh(new THREE.PlaneGeometry(18,5),wallMat);wall1.position.set(0,2.5,-6);scene.add(wall1);const wall2=wall1.clone();wall2.rotation.y=Math.PI/2;wall2.position.set(-6,2.5,0);scene.add(wall2);
+const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness});const bone=mat(0xd5d2c9),joint=mat(0x8e8d88),dark=mat(0x35383a),accent=mat(0xb99b69),headMat=mat(0xe2ded4);
+const root=new THREE.Group();scene.add(root);
+function capsule(parent,r1,r2,len,material,pos){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,12),material);mesh.position.set(...pos);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
+function ball(parent,r,material,pos){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);m.position.set(...pos);m.castShadow=true;parent.add(m);return m}
+const pelvis=new THREE.Group();pelvis.position.y=1.02;root.add(pelvis);const hipBlock=new THREE.Mesh(new THREE.BoxGeometry(.48,.25,.27),dark);hipBlock.castShadow=true;pelvis.add(hipBlock);
+const torso=new THREE.Group();torso.position.y=.18;pelvis.add(torso);capsule(torso,.23,.3,.62,bone,[0,.36,0]);const chest=new THREE.Mesh(new THREE.BoxGeometry(.62,.43,.3),bone);chest.position.y=.43;chest.castShadow=true;torso.add(chest);ball(torso,.105,joint,[0,.68,0]);
+const neck=new THREE.Group();neck.position.y=.69;torso.add(neck);capsule(neck,.075,.085,.16,joint,[0,.09,0]);const head=new THREE.Group();head.position.y=.23;neck.add(head);const skull=new THREE.Mesh(new THREE.SphereGeometry(.19,20,16),headMat);skull.scale.set(.86,1.12,.88);skull.castShadow=true;head.add(skull);const face=new THREE.Mesh(new THREE.BoxGeometry(.1,.045,.035),dark);face.position.set(0,-.01,.168);head.add(face);const cameraDot=ball(head,.035,accent,[0,.02,.22]);
+const arms=[];for(const sign of [-1,1]){const shoulder=new THREE.Group();shoulder.position.set(sign*.34,.55,0);torso.add(shoulder);ball(shoulder,.105,joint,[0,0,0]);capsule(shoulder,.075,.09,.36,bone,[0,-.22,0]);const elbow=new THREE.Group();elbow.position.y=-.4;shoulder.add(elbow);ball(elbow,.065,joint,[0,0,0]);capsule(elbow,.055,.07,.34,bone,[0,-.19,0]);ball(elbow,.065,bone,[0,-.39,.015]);arms.push({shoulder,elbow,sign})}
+const legs=[];for(const sign of [-1,1]){const hip=new THREE.Group();hip.position.set(sign*.16,-.08,0);pelvis.add(hip);ball(hip,.095,joint,[0,0,0]);capsule(hip,.105,.13,.48,bone,[0,-.26,0]);const knee=new THREE.Group();knee.position.y=-.5;hip.add(knee);ball(knee,.08,joint,[0,0,0]);capsule(knee,.075,.095,.46,bone,[0,-.23,0]);const foot=new THREE.Group();foot.position.set(0,-.48,.08);knee.add(foot);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.19,.09,.32),dark);shoe.position.z=.08;shoe.castShadow=true;foot.add(shoe);legs.push({hip,knee,foot,sign})}
+const spineLine=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.62,6),accent);spineLine.position.set(0,.35,-.16);torso.add(spineLine);
+function resize(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
+function setStatus(s){$('status').textContent=s}
+function effective(){const c=stateMods[$('condition').value]||stateMods.normal,cy=cycleMods[mode==='jog'?$('jog-cycle').value:$('walk-cycle').value]||cycleMods.natural;return {cadence:params.gait.cadence*c.cadence*cy.cadence,stride:params.gait.stride*c.stride*cy.stride,impact:params.impact.force*c.impact*cy.impact,sway:c.sway,stabilize:c.stabilize}}
+function setMode(next){mode=next;cyclePhase=0;$('mode-label').textContent=next.toUpperCase()+' · TRACK LOCKED';$('state-read').textContent=next.toUpperCase();$('transport-state').textContent=next==='idle'?'STOPPED':'PLAYING';$('walk-btn').classList.toggle('active',next==='walk');$('jog-btn').classList.toggle('active',next==='jog');setStatus(next==='idle'?'Playback stopped. Turn impulses and direct input remain available.':(next==='walk'?'Walking cycle started.':'Jog cycle started.'))}
+$('walk-btn').onclick=()=>setMode('walk');$('jog-btn').onclick=()=>setMode('jog');$('stop-btn').onclick=()=>{setMode('idle');turnTarget=0;};
+function turn(direction){turnTarget+=direction;setStatus(direction<0?'Left-turn impulse applied.':direction>0?'Right-turn impulse applied.':'Back-turn impulse applied.')}
+$('turn-left').onclick=()=>turn(-Math.PI/2);$('turn-right').onclick=()=>turn(Math.PI/2);$('turn-back').onclick=()=>turn(Math.PI);
+function gameInput(k){if(k==='forward'){if(mode==='idle')setMode('walk')}else if(k==='back'){turn(Math.PI)}else if(k==='left')turn(-Math.PI/2);else if(k==='right')turn(Math.PI/2)}
+document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>gameInput(b.dataset.game));
+window.addEventListener('keydown',e=>{if(e.repeat||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const k=e.key.toLowerCase();if(k==='w'||k==='arrowup'){gameInput('forward');e.preventDefault()}if(k==='a'||k==='arrowleft'){gameInput('left');e.preventDefault()}if(k==='d'||k==='arrowright'){gameInput('right');e.preventDefault()}if(k==='s'||k==='arrowdown'){gameInput('back');e.preventDefault()}if(k===' '){setMode('idle');e.preventDefault()}});
+$('analog-x').oninput=e=>{analogX=+e.target.value;if(Math.abs(analogX)>.55)turnTarget+=Math.sign(analogX)*.025};$('analog-y').oninput=e=>{analogY=+e.target.value;if(analogY<-.25&&mode==='idle')setMode(Math.abs(analogY)>.7?'jog':'walk');if(analogY>-.15&&mode!=='idle')setMode('idle')};
+document.querySelectorAll('[data-param]').forEach(input=>{const path=input.dataset.param.split('.'),out=input.parentElement.querySelector('output');input.oninput=()=>{params[path[0]][path[1]]=+input.value;out.value=(+input.value).toFixed(2)}}); 
+function damp(current,target,rate,dt){return current+(target-current)*(1-Math.exp(-rate*dt))}
+let pelvisYaw=0,torsoYaw=0,headYaw=0,headPitch=0,headRoll=0;
+function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;elapsed+=dt;const p=effective(),active=mode!=='idle';if(active)cyclePhase+=dt*p.cadence*(mode==='jog'?2.65:1.65)*Math.PI*2;
+const phase=cyclePhase,side=Math.sin(phase),lift=Math.max(0,Math.cos(phase)),walk=mode==='jog'?1.48:1,impactPulse=Math.pow(Math.max(0,Math.cos(phase*2)),8)*p.impact;
+const gait=active?p.stride:0,vertical=active?(-impactPulse*params.impact.compression*.075+Math.max(0,Math.sin(phase*2))*params.impact.recoil*.035):0;
+const impactPitch=-impactPulse*.055*params.stabilize.pitch*p.stabilize;
+pelvis.position.y=1.02+vertical+Math.sin(elapsed*1.4)*params.idle.breath*.012;
+pelvis.position.x=active?side*params.sway.hip*.045*p.sway:Math.sin(elapsed*1.2)*params.idle.balance*.015;
+pelvis.rotation.z=active?side*params.sway.hip*.10*p.sway:Math.sin(elapsed*1.2)*params.idle.balance*.018;
+pelvis.rotation.y=pelvisYaw;
+torso.rotation.z=active?-side*params.sway.shoulder*.085*p.sway:0;torso.rotation.x=active?Math.sin(phase*2)*params.sway.twist*.035*p.sway:0;torso.rotation.y=torsoYaw+ (active?side*params.sway.twist*.055*p.sway:0);
+arms.forEach(a=>{a.shoulder.rotation.x=active?Math.sin(phase+Math.PI*(a.sign<0?0:1))*params.gait.armSwing*.72*g:Math.sin(elapsed*1.4)*.025;a.shoulder.rotation.z=a.sign*-.12;a.elbow.rotation.x=active?-.18-Math.max(0,Math.sin(phase+(a.sign<0?0:Math.PI)))*.32*walk: -.12});
+legs.forEach(l=>{const ph=phase+(l.sign>0?Math.PI:0);l.hip.rotation.x=active?Math.sin(ph)*.48*g:0;l.knee.rotation.x=active?Math.max(0,Math.cos(ph))*(mode==='jog'?.9:.42)*g:0;l.foot.rotation.x=active?-Math.max(0,Math.cos(ph))*.18:0});
+const targetYaw=turnTarget;pelvisYaw=damp(pelvisYaw,targetYaw,1/Math.max(.05,params.turn.pelvisLead),dt);torsoYaw=damp(torsoYaw,pelvisYaw,1/Math.max(.05,params.turn.torsoFollow),dt);headYaw=damp(headYaw,torsoYaw,1/Math.max(.05,params.turn.headTrail),dt);if(Math.abs(turnTarget-pelvisYaw)<.015&&Math.abs(pelvisYaw)<.02){turnTarget=0;pelvisYaw=damp(pelvisYaw,0,1/params.turn.settle,dt)}
+const rawPitch=impactPitch+ (active?Math.sin(phase*2)*params.sway.headPitch*.06*p.sway:0);headPitch=damp(headPitch,rawPitch,1/Math.max(.02,params.stabilize.damping),dt);headRoll=damp(headRoll,active?-side*params.sway.shoulder*.035*(1-params.stabilize.roll*p.stabilize):0,1/Math.max(.02,params.stabilize.damping),dt);head.rotation.set(headPitch,headYaw,headRoll);
+$('cadence-read').textContent=active?(p.cadence*(mode==='jog'?2.65:1.65)).toFixed(2)+' Hz':'0.0 Hz';$('phase-read').textContent=((phase%(Math.PI*2))*180/Math.PI).toFixed(0)+'°';$('heading-read').textContent=(heading*180/Math.PI+headYaw*180/Math.PI).toFixed(0)+'°';$('pitch-read').textContent=(headPitch*180/Math.PI).toFixed(1)+'°';$('roll-read').textContent=(headRoll*180/Math.PI).toFixed(1)+'°';
+const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h)renderer.render(scene,camera)}
+requestAnimationFrame(animate);
+function payload(section){return {schema:'xanadu.movedata.impulse',version:1,section,createdAt:new Date().toISOString(),parameters:section==='turn'?{turn:params.turn}:section==='gait'?{gait:params.gait}:section==='impact'?{impact:params.impact}:section==='sway'?{sway:params.sway}:section==='stabilize'?{stabilize:params.stabilize}:section==='idle'?{idle:params.idle}:{...params},context:{mode,walkCycle:$('walk-cycle').value,jogCycle:$('jog-cycle').value,condition:$('condition').value,blend:$('blend').value}}}
+function download(obj,name){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const section=b.dataset.save;download(payload(section),'hero-movedata-'+section+'.json');setStatus('Saved '+section+' impulse JSON.')});
+$('save-character').onclick=()=>{download({schema:'xanadu.movedata.character',version:1,character:'hero',createdAt:new Date().toISOString(),parameters:params,cycles:{walk:$('walk-cycle').value,jog:$('jog-cycle').value},conditions:stateMods,selectedCondition:$('condition').value,blend:$('blend').value},'hero-character-movedata.json');setStatus('Character movement data exported.')};
+$('load-data').onclick=()=>$('file-input').click();$('file-input').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const incoming=data.parameters||data;if(data.schema?.includes('impulse')){Object.keys(incoming).forEach(k=>{if(params[k])Object.assign(params[k],incoming[k])})}else Object.keys(defaults).forEach(k=>{if(incoming[k])Object.assign(params[k],incoming[k])});document.querySelectorAll('[data-param]').forEach(input=>{const [a,b]=input.dataset.param.split('.');input.value=params[a][b];input.parentElement.querySelector('output').value=params[a][b].toFixed(2)});if(data.cycles){$('walk-cycle').value=data.cycles.walk||'natural';$('jog-cycle').value=data.cycles.jog||'natural'}if(data.selectedCondition)$('condition').value=data.selectedCondition;setStatus('Loaded movement data from '+f.name)}catch(err){setStatus('Could not load movement data: '+err.message)}e.target.value=''};
+$('blend').onchange=()=>{const v=$('blend').value;if(v==='loose'){params.stabilize.damping=.48;params.stabilize.pitch=.42;params.stabilize.roll=.4}else if(v==='controlled'){params.stabilize.damping=.12;params.stabilize.pitch=1.05;params.stabilize.roll=1.08}else{params.stabilize.damping=.24;params.stabilize.pitch=.78;params.stabilize.roll=.82}document.querySelectorAll('[data-param^="stabilize."]').forEach(i=>{const k=i.dataset.param.split('.')[1];i.value=params.stabilize[k];i.parentElement.querySelector('output').value=params.stabilize[k].toFixed(2)})};
+</script>
+</body>
+</html>
