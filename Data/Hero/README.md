@@ -4,7 +4,7 @@ A browser-based movement authoring and simulation toolkit for XANADU. It uses th
 
 ## Launch
 
-Serve the repository root over HTTP (for example, `python -m http.server` from the repository root), then open `/Data/Hero/LOCOMOTION_TUNER.html`. WebGL and network access for the Three.js ES module are required. Opening the file directly with `file://` may block module imports.
+Serve the repository root over HTTP (for example, `python -m http.server` from the repository root), then open `/Data/Hero/LOCOMOTION_TUNER.html`. WebGL and network access for the Three.js ES module are required. Opening the file directly with `file://` may block module imports. The utility's delegated interface interactions use jQuery 3.7.1; the CDN must also be reachable when launching the tuner.
 
 ## Camera-first workspace and pose authoring
 
