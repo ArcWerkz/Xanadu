@@ -14,6 +14,7 @@ export const AUDIO_MANIFEST = Object.freeze({
         music: Object.freeze({
             plightOfTheNomad: Object.freeze({
                 src: "./Assets/Audio/FrontEnd/Music/plight%20of%20the%20nomad.wav"
+                loop: true
             })
         }),
         sfx: Object.freeze({}),
@@ -44,6 +45,7 @@ export const AUDIO_MANIFEST = Object.freeze({
             music: Object.freeze({
                 fateOfTheNovice: Object.freeze({
                     src: "./Assets/Audio/Battle/Victory/fate%20of%20the%20novice.wav"
+                loop: true
                 })
             })
         })
@@ -52,6 +54,7 @@ export const AUDIO_MANIFEST = Object.freeze({
         music: Object.freeze({
             theLurkingBeast: Object.freeze({
                 src: "./Assets/Audio/Map/Music/the%20lurking%20beast.wav"
+                loop: true
             })
         }),
         sfx: Object.freeze({}),
@@ -61,9 +64,11 @@ export const AUDIO_MANIFEST = Object.freeze({
         music: Object.freeze({
             bitterWinds: Object.freeze({
                 src: "./Assets/Audio/Death/Music/bitter%20winds.wav"
+                loop: true
             }),
             pathToObscurity: Object.freeze({
                 src: "./Assets/Audio/Death/Music/path%20to%20obscurity.wav"
+                loop: true
             })
         }),
         sfx: Object.freeze({}),
