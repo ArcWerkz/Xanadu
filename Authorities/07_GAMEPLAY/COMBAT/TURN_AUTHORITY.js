@@ -10,7 +10,8 @@ const TURN_STAGES = Object.freeze({
     ACTION_SELECTION: "action_selection",
     ACTION_DECLARATION: "action_declaration",
     ACTION_EXECUTION: "action_execution",
-    ACTION_RESOLUTION: "action_resolution"
+    ACTION_RESOLUTION: "action_resolution",
+    ROUND_END: "round_end"
 });
 
 const TURN_PHASES = Object.freeze({
@@ -365,7 +366,8 @@ function createTurnAuthority(dependencies = {}) {
         actionRequired = false
     ) {
         state.phase = phase;
-        state.stage = phase === TURN_PHASES.IDLE ? TURN_STAGES.IDLE : TURN_STAGES.TURN_PROMPT;
+        state.stage = phase === TURN_PHASES.IDLE ? TURN_STAGES.IDLE :
+            phase === TURN_PHASES.ROUND_END ? TURN_STAGES.ROUND_END : TURN_STAGES.TURN_PROMPT;
         state.currentAction = null;
         state.actionSequence += 1;
         state.activeActorId = activeActorId;
@@ -1032,7 +1034,12 @@ function createTurnAuthority(dependencies = {}) {
         const value = validateSnapshot(input);
         cancelPhaseEntry();
         Object.assign(state, {
-            phase: value.phase, round: value.round, activeActorId: value.activeActorId,
+            phase: value.phase,
+            stage: value.phase === TURN_PHASES.IDLE ? TURN_STAGES.IDLE :
+                value.phase === TURN_PHASES.ROUND_END ? TURN_STAGES.ROUND_END : TURN_STAGES.TURN_PROMPT,
+            currentAction: null,
+            actionSequence: state.actionSequence + 1,
+            round: value.round, activeActorId: value.activeActorId,
             activeActorIds: [...value.activeActorIds], actionRequired: value.actionRequired,
             playerBonusActions: value.playerBonusActions, playerActionConsumed: value.playerActionConsumed,
             pressTurns: { party: { ...value.pressTurns.party, glyphs: value.pressTurns.party.glyphs.map(glyph => ({ ...glyph })) }, enemy: { ...value.pressTurns.enemy, glyphs: value.pressTurns.enemy.glyphs.map(glyph => ({ ...glyph })) } },
