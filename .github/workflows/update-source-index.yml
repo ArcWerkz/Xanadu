@@ -1,4 +1,4 @@
-name: Update published source index
+name: Update published source index\n# Audio is indexed as an independent pinned source beside the existing map source.
 
 on:
   push:
