@@ -34,7 +34,12 @@ export const AUDIO_MANIFEST = Object.freeze({
     }),
     battle: Object.freeze({
         mob: Object.freeze({
-            music: Object.freeze({}),
+            music: Object.freeze({
+                shadowyFigures: Object.freeze({
+                    src: "./Assets/Audio/Battle/Mob/Music/shadowy%20figures.wav",
+                    loop: true
+                })
+            }),
             sfx: Object.freeze({}),
             ambience: Object.freeze({})
         }),
@@ -49,7 +54,12 @@ export const AUDIO_MANIFEST = Object.freeze({
             ambience: Object.freeze({})
         }),
         boss: Object.freeze({
-            music: Object.freeze({}),
+            music: Object.freeze({
+                theUpperHand: Object.freeze({
+                    src: "./Assets/Audio/Battle/Boss/Music/the%20upper%20hand.wav",
+                    loop: true
+                })
+            }),
             sfx: Object.freeze({}),
             ambience: Object.freeze({})
         }),
