@@ -11,7 +11,8 @@ Serve the repository root over HTTP (for example, `python -m http.server` from t
 - **The dummy is the driver; the camera is the recorder.** The procedural articulated rig is the authoritative pose source. The camera is mounted to a selected body segment and inherits its world transform; it is not animated by a separate camera-bob approximation.
 - **Dummy / Rig View** displays the articulated skeleton and joint handles. Click-drag a joint handle to pose it, or select a joint and use pitch/yaw/roll controls. Engaged limbs illuminate according to gait phase.
 - **In-Game / Camera View** uses `createWorldInstance({ previewOnly: true })` with a small, static 3×17 corridor track. It renders through the World Instance's own scene, camera, and renderer. The wearable camera mount defaults to head/eye and can be changed to chest or either shoulder.
-- Pause freezes the pose for inspection and manual placement. A manual pose remains a temporary override unless **Store tween key** is explicitly selected at the current timeline step.
+- Pause freezes the pose for inspection and manual placement. A manual pose remains a temporary override unless **Store tween key** is explicitly selected at the current timeline step; stored pose keys are evaluated by the step timeline.
+- Low-level parameter mixer panels are hidden by default behind **Show internal movement parameters**. The normal workflow is visual posing, movement controls, and crossfading rather than exposing every implementation parameter.
 - Camera recording captures time, timeline step, mount, position, orientation, heading, and movement mode. Saving creates a `.plyrmv` ZIP container with manifest, skeleton, locomotion, camera recording, and metadata JSON entries.
 - Either preview pane can be disabled independently. The preview World Instance is shut down when the tuner page is left.
 - Either pane can be disabled independently. The preview World Instance is shut down when the tuner page is left.
