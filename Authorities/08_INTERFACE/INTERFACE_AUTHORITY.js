@@ -8,6 +8,7 @@ import { parseMapBitmap, parseMapDataText, parseMapObjectData, parseDungeonManif
 import { getCachedXmapSnapshot, generateXmapSnapshots } from "../03_GEOMETRY/MAP_SNAPSHOT_CACHE.js";
 import { getDogGpCap, getPlayerExperienceToNextLevel, getInventoryKeyType } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
+import { dispatch as dispatchAudioEvent } from "../09_AUDIO/AUDIO_EVENT_ROUTER.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
@@ -115,6 +116,7 @@ const state = {
     menuMapId: null,
     menuSelectedMapId: null,
     menuConfirmedMapId: null,
+    menuAudioTarget: null,
     helpCategory: "GETTING_STARTED",
     helpTopic: "WELCOME",
     minimapFrame: 0,
@@ -8475,6 +8477,26 @@ function handleProductContextDocumentClick(event) {
     if (!state.root.contains(target)) closeProductContext();
 }
 
+function dispatchMenuAudio(eventName) {
+    dispatchAudioEvent(eventName).catch(error => console.warn('[XANADU] Menu audio dispatch failed.', error));
+}
+
+function handleMenuAudioNavigation(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const control = target.closest('.xan-main-menu button, .xan-main-menu [role=button]');
+    if (!control || !state.root.contains(control) || control.disabled || state.menuAudioTarget === control) return;
+    state.menuAudioTarget = control;
+    dispatchMenuAudio('presentation.front-end.menu.navigated');
+}
+
+function handleMenuAudioDisabledAttempt(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const control = target.closest('.xan-main-menu button:disabled, .xan-main-menu [role=button][aria-disabled=true]');
+    if (!control || !state.root.contains(control)) return;
+    dispatchMenuAudio('presentation.front-end.menu.item.disabled');
+}
 function handleClick(event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
