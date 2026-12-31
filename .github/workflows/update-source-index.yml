@@ -105,9 +105,10 @@ jobs:
                 .filter(item => item.type === "blob" && item.path.startsWith(modulePrefix) && item.path.endsWith(".js"))
                 .map(item => item.path.slice(modulePrefix.length))
                 .sort();
+              const audioAssetExtensions = [".wav", ".mp3", ".ogg", ".m4a", ".aac", ".flac", ".opus", ".webm"];
               const audioAssetFiles = entries
                 .filter(item => item.type === "blob" && item.path.startsWith(assetPrefix) &&
-                  /\\.(?:wav|mp3|ogg|m4a|aac|flac|opus|webm)$/i.test(item.path))
+                  audioAssetExtensions.some(extension => item.path.toLowerCase().endsWith(extension)))
                 .map(item => item.path.slice(assetPrefix.length))
                 .sort();
               const required = [
