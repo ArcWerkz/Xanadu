@@ -1,20 +1,5 @@
 {
   "version": 1,
-  "maps": [
-    { "id": "dungeon-test-floor-001", "sidecarFormat": "mapdata", "dungeonId": "dungeon-test" },
-    { "id": "dungeon-test-floor-002", "sidecarFormat": "mapdata", "dungeonId": "dungeon-test" },
-    { "id": "dungeon-test-floor-003", "sidecarFormat": "mapdata", "dungeonId": "dungeon-test" },
-    { "id": "dungeon-test1-floor-1", "sidecarFormat": "objects", "dungeonId": "dungeon-test1" },
-    { "id": "dungeon-test1-floor-2", "sidecarFormat": "objects", "dungeonId": "dungeon-test1" },
-    { "id": "prison-tower1-floor-001", "sidecarFormat": "mapdata", "dungeonId": "prison-tower1" },
-    { "id": "prison-tower1-floor-002", "sidecarFormat": "mapdata", "dungeonId": "prison-tower1" },
-    { "id": "prison-tower1-floor-003", "sidecarFormat": "mapdata", "dungeonId": "prison-tower1" },
-    { "id": "test-001", "sidecarFormat": "objects", "dungeonId": null },
-    { "id": "test-002", "sidecarFormat": "objects", "dungeonId": null }
-  ],
-  "dungeons": [
-    "dungeon-test",
-    "dungeon-test1",
-    "prison-tower1"
-  ]
+  "maps": [],
+  "dungeons": []
 }
