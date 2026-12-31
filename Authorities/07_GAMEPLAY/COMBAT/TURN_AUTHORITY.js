@@ -777,6 +777,7 @@ function createTurnAuthority(dependencies = {}) {
                     const player = getLivingParticipant("player");
                     if (player) {
                         setPhase(TURN_PHASES.PLAYER, player.id, [player.id], true);
+                        await presentActorPrompt(player);
                         return true;
                     }
                 }
