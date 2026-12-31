@@ -519,3 +519,16 @@ Status ticks, passive effects, round-end processing, and actions prevented by a 
 The declaration is a real execution gate: the action executor is not called until the declaration presentation completes. This creates a consistent pause between actors and prevents an action from resolving before its actor/action announcement. Press Turn consumption for deliberate Player, Companion, and Enemy actions occurs after declaration and immediately as execution begins. Target validation, target-selection ownership, action executors, bonus-action registration, defeat/reward narration, and battle-ending interruption remain with their existing authorities.
 
 The stage is transient runtime state rather than a resumable in-flight operation. Restoring a saved active turn returns it to Turn Prompt so the actor can be presented again; an interrupted declaration or executor is never resumed from the middle of an action.
+
+
+## Terminal encounter resolution and loss results
+
+CORE is the single owner of encounter outcome resolution. Turn Authority reconciles Press Turn participants but does not finish a battle merely because the last Enemy participant was removed. CORE waits for enemy death processing and pending reward transactions to drain, then applies terminal durability/expiry effects and resolves the outcome exactly once.
+
+Defeat is represented as a dedicated Turn Authority terminal phase, `loss`, with the `results` stage. It clears the active actor, action, and Press Turn pools and cannot advance back into the ordinary Player / Companion / Enemy loop. The Battle Authority's ended result remains available while the result screen is shown.
+
+On defeat, the battle-map context is retained while the Player reviews the result. The result panel displays the outcome and reason and offers Return to World, Retry Encounter, and Return to Main Menu. Returning to the world restores the saved exploration map and player position, releases the world movement lock, clears combat targeting and actor commands, and resets the interaction button to Inspect. Retry restores the original pre-encounter state and exploration map before recreating the encounter.
+
+Victory returns to exploration immediately after the same terminal cleanup. All temporary Soul Etcher clone participants are removed before the Battle Authority is finished; they cannot remain in a Companion slot or retain a command menu after the encounter. Terminal handling clears the active Companion turn and Interface command selection for every outcome.
+
+The world restore retains its battle context until the exploration world has been rebound and movement has been successfully unlocked. If there was no map replacement context, the terminal return still releases the movement lock for scripted encounters that stayed on the current map.
