@@ -57,6 +57,112 @@ const LEGACY_BMP_FILES = (() => {
 const MAPS_RAW_BASE = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" +
     MAP_SOURCE_COMMIT + "/Authorities/03_GEOMETRY/MAPS/";
 
+const AUDIO_SOURCE_PARAMETERS = new URL(import.meta.url).searchParams;
+const AUDIO_SOURCE_REF = AUDIO_SOURCE_PARAMETERS.get("audioSourceRef") || "";
+const AUDIO_SOURCE_COMMIT = AUDIO_SOURCE_PARAMETERS.get("audioSourceCommit") || "";
+const AUDIO_SOURCE_AVAILABLE = AUDIO_SOURCE_PARAMETERS.get("audioSourceAvailable") === "true";
+const AUDIO_MODULE_FILES = (() => {
+    const raw = AUDIO_SOURCE_PARAMETERS.get("audioModuleFiles");
+    if (raw === null) return Object.freeze([]);
+    let files;
+    try { files = JSON.parse(raw); } catch { throw new Error("[XANADU] The Audio module inventory is not valid JSON."); }
+    if (!Array.isArray(files) || files.some(name =>
+        typeof name !== "string" || !/^[A-Za-z0-9._/-]+\\.js$/.test(name) ||
+        name.startsWith("/") || name.split("/").includes("..")
+    ) || new Set(files).size !== files.length) {
+        throw new Error("[XANADU] The Audio module inventory contains invalid or duplicate paths.");
+    }
+    return Object.freeze([...files].sort());
+})();
+const AUDIO_ASSET_FILES = (() => {
+    const raw = AUDIO_SOURCE_PARAMETERS.get("audioAssetFiles");
+    if (raw === null) return Object.freeze([]);
+    let files;
+    try { files = JSON.parse(raw); } catch { throw new Error("[XANADU] The Audio asset inventory is not valid JSON."); }
+    if (!Array.isArray(files) || files.some(name =>
+        typeof name !== "string" || !name || name.startsWith("/") ||
+        name.split("/").includes("..") || name.includes("\\\\")
+    ) || new Set(files).size !== files.length) {
+        throw new Error("[XANADU] The Audio asset inventory contains invalid or duplicate paths.");
+    }
+    return Object.freeze([...files].sort());
+})();
+let AUDIO_SCENE_CONTROLLER = null;
+let AUDIO_EVENT_ROUTER = null;
+
+async function importPinnedAudioModule(filename) {
+    const path = "Authorities/09_AUDIO/" + filename;
+    const cdnUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" + AUDIO_SOURCE_COMMIT + "/" + path;
+    const rawUrl = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" + AUDIO_SOURCE_COMMIT + "/" + path;
+    try {
+        return await import(cdnUrl);
+    } catch (cdnError) {
+        console.warn("[XANADU] Audio module CDN acquisition failed; retrying the same pinned revision through raw GitHub.", {
+            filename, audioSourceCommit: AUDIO_SOURCE_COMMIT, error: cdnError?.message || String(cdnError)
+        });
+        return import(rawUrl);
+    }
+}
+
+function installPinnedAudioAssetResolver() {
+    const marker = "__xanaduPinnedAudioFetch";
+    if (window[marker] === true) return;
+    const nativeFetch = window.fetch.bind(window);
+    const assetBaseUrl = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" +
+        AUDIO_SOURCE_COMMIT + "/";
+    const audioFetch = function(input, init) {
+        const requestUrl = typeof input === "string"
+            ? input
+            : input instanceof URL ? input.href : null;
+        if (requestUrl && requestUrl.startsWith("./Assets/Audio/")) {
+            return nativeFetch(new URL(requestUrl, assetBaseUrl).href, init);
+        }
+        return nativeFetch(input, init);
+    };
+    window.fetch = audioFetch;
+    window[marker] = true;
+}
+
+if (AUDIO_SOURCE_AVAILABLE) {
+    const requiredAudioModules = [
+        "AUDIO_AUTHORITY.js",
+        "AUDIO_EVENT_ROUTER.js",
+        "AUDIO_MANIFEST.js",
+        "AUDIO_PROCEDURAL_SFX.js",
+        "AUDIO_SCENE_CONTROLLER.js"
+    ];
+    if (!/^[a-f0-9]{40}$/i.test(AUDIO_SOURCE_COMMIT) ||
+        !requiredAudioModules.every(filename => AUDIO_MODULE_FILES.includes(filename))) {
+        throw new Error("[XANADU] The selected Audio source is missing a valid immutable revision or required module inventory.");
+    }
+    try {
+        const [sceneModule, routerModule] = await Promise.all([
+            importPinnedAudioModule("AUDIO_SCENE_CONTROLLER.js"),
+            importPinnedAudioModule("AUDIO_EVENT_ROUTER.js")
+        ]);
+        AUDIO_SCENE_CONTROLLER = sceneModule.default || sceneModule.AUDIO_SCENE_CONTROLLER || null;
+        AUDIO_EVENT_ROUTER = routerModule.default || routerModule.AUDIO_EVENT_ROUTER || null;
+        if (!AUDIO_SCENE_CONTROLLER || typeof AUDIO_SCENE_CONTROLLER.initializeFromGesture !== "function" ||
+            !AUDIO_EVENT_ROUTER || typeof AUDIO_EVENT_ROUTER.dispatch !== "function") {
+            throw new Error("Pinned Audio modules did not expose the expected public API.");
+        }
+        installPinnedAudioAssetResolver();
+        window.XANADU_AUDIO_EVENT_ROUTER = AUDIO_EVENT_ROUTER;
+        console.info("[XANADU] Pinned Audio source acquired and substantiated.", {
+            audioSourceRef: AUDIO_SOURCE_REF,
+            audioSourceCommit: AUDIO_SOURCE_COMMIT,
+            audioModuleCount: AUDIO_MODULE_FILES.length,
+            audioAssetCount: AUDIO_ASSET_FILES.length
+        });
+    } catch (error) {
+        AUDIO_SCENE_CONTROLLER = null;
+        AUDIO_EVENT_ROUTER = null;
+        console.warn("[XANADU] Pinned Audio source could not be initialized; gameplay will continue without audio.", error);
+    }
+} else {
+    console.info("[XANADU] No Audio source is published for this runtime branch; audio remains optional.");
+}
+
 console.info("[XANADU] Explicit MAPS source selected.", {
     runtimeBranch: XANADU_SOURCE_REF,
     mapSourceBranch: MAP_SOURCE_REF,
@@ -10379,6 +10485,14 @@ async function startXanadu() {
             ? "dosa"
             : requestedClassParameter;
         const requestedMapId = launchParameters.get("map");
+        if (AUDIO_SCENE_CONTROLLER && shell?.audioContext) {
+            try {
+                const audioStatus = await AUDIO_SCENE_CONTROLLER.initializeFromGesture(shell.audioContext);
+                console.info("[XANADU] Audio initialization result.", audioStatus);
+            } catch (error) {
+                console.warn("[XANADU] Audio initialization failed; gameplay will continue without audio.", error);
+            }
+        }
         const classNames = {
             dosa: "Dosa",
             mercenary: "Mercenary",
@@ -10667,6 +10781,12 @@ console.info(
            ================================================= */
 
         await runtime.start();
+
+        if (AUDIO_SCENE_CONTROLLER) {
+            AUDIO_SCENE_CONTROLLER.enterFrontEnd().catch(error =>
+                console.warn("[XANADU] Front-end audio scene transition failed.", error)
+            );
+        }
 
         installWorldInvestigator({
             worldAuthority: WORLD_AUTHORITY,
