@@ -8496,7 +8496,7 @@ function handleMenuAudioNavigation(event) {
 
 function handleMenuAudioExit(event) {
     const related = event.relatedTarget;
-    if (!(related instanceof Element) || !related.closest(".xan-menu-button")) {
+    if (!(related instanceof Node) || !event.currentTarget.contains(related)) {
         menuAudioTarget = null;
     }
 }
