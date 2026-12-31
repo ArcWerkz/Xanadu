@@ -588,8 +588,7 @@ function createTurnAuthority(dependencies = {}) {
                 }
                 return;
             }
-            state.revision += 1;
-            notifySubscribers();
+            publish();
         }
 
         if (state.phase === TURN_PHASES.IDLE && !state.advancing) {
