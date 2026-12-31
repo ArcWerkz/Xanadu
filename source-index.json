@@ -99,7 +99,7 @@
       "audioAssetFiles": []
     },
     "Feature/audio-system": {
-      "commit": "455f6c90c1edad576e06a06691623b8f62856687",
+      "commit": "935e44ae4b88d7aad3781d266b12578460f77a5e",
       "mapSourceRef": "Feature/audio-system",
       "mapSourceCommit": "038a8086b003efe0b3c269576c9b2afdadc31656",
       "mapSourceAvailable": true,
@@ -126,7 +126,7 @@
         "test-002.bmp"
       ],
       "audioSourceRef": "Feature/audio-system",
-      "audioSourceCommit": "455f6c90c1edad576e06a06691623b8f62856687",
+      "audioSourceCommit": "935e44ae4b88d7aad3781d266b12578460f77a5e",
       "audioSourceAvailable": true,
       "audioModuleFiles": [
         "AUDIO_AUTHORITY.js",
@@ -148,7 +148,7 @@
       ]
     },
     "Performance/garbage-collection": {
-      "commit": "9f6d049ccb072ab125fa853d4f59163b355f8df6",
+      "commit": "f3afff6718d7ccc76dba32c105ab3a8a5c5e0a87",
       "mapSourceRef": "Designer/map-suite",
       "mapSourceCommit": "c9e1a0c916371bdd0d255a861f1a7787396320bd",
       "mapSourceAvailable": true,
@@ -158,7 +158,7 @@
       ],
       "legacyBmpMaps": [],
       "audioSourceRef": "Feature/audio-system",
-      "audioSourceCommit": "455f6c90c1edad576e06a06691623b8f62856687",
+      "audioSourceCommit": "935e44ae4b88d7aad3781d266b12578460f77a5e",
       "audioSourceAvailable": true,
       "audioModuleFiles": [
         "AUDIO_AUTHORITY.js",
