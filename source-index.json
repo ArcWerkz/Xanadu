@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-31T19:08:28.789Z",
+  "generatedAt": "2026-12-31T19:15:59.011Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -126,7 +126,7 @@
         "test-002.bmp"
       ],
       "audioSourceRef": "Feature/audio-system",
-      "audioSourceCommit": "038a8086b003efe0b3c269576c9b2afdadc31656",
+      "audioSourceCommit": "455f6c90c1edad576e06a06691623b8f62856687",
       "audioSourceAvailable": true,
       "audioModuleFiles": [
         "AUDIO_AUTHORITY.js",
@@ -148,7 +148,7 @@
       ]
     },
     "Performance/garbage-collection": {
-      "commit": "0d0020cddf9af5dddb6c5f9ec918a80cffe7bf2c",
+      "commit": "9f6d049ccb072ab125fa853d4f59163b355f8df6",
       "mapSourceRef": "Designer/map-suite",
       "mapSourceCommit": "c9e1a0c916371bdd0d255a861f1a7787396320bd",
       "mapSourceAvailable": true,
