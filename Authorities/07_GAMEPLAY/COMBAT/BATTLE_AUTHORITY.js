@@ -296,6 +296,20 @@ export function createBattleAuthority() {
     }
 
     function getSnapshot() {
+        const participants = Array.from(state.participants.values());
+        let partyCount = 0;
+        let enemyCount = 0;
+
+        for (const participant of participants) {
+            if (participant.side === "party") partyCount += 1;
+            else if (participant.side === "enemy") enemyCount += 1;
+        }
+
+        participants.sort((a, b) =>
+            (a.registrationOrder ?? Number.MAX_SAFE_INTEGER) -
+            (b.registrationOrder ?? Number.MAX_SAFE_INTEGER)
+        );
+
         return {
             id: AUTHORITY_ID,
             version: AUTHORITY_VERSION,
@@ -305,12 +319,10 @@ export function createBattleAuthority() {
             encounterId: state.encounterId,
             source: state.source,
             metadata: clone(state.metadata),
-            participants: getParticipantArray(),
-            participantCount: state.participants.size,
-            partyCount: Array.from(state.participants.values())
-                .filter(participant => participant.side === "party").length,
-            enemyCount: Array.from(state.participants.values())
-                .filter(participant => participant.side === "enemy").length,
+            participants: participants.map(clone),
+            participantCount: participants.length,
+            partyCount,
+            enemyCount,
             result: clone(state.result),
             participantLog: clone(state.participantLog),
             startedAt: state.startedAt,
@@ -320,6 +332,7 @@ export function createBattleAuthority() {
     }
 
     function notify(eventType) {
+        if (subscribers.size === 0) return;
         const snapshot = getSnapshot();
 
         for (const subscriber of subscribers) {
@@ -406,8 +419,10 @@ export function createBattleAuthority() {
         if (state.participants.has(participant.id)) {
             throw new Error(`Participant already exists: ${participant.id}`);
         }
-        if (getParticipantArray().some(existing => existing.registrationOrder === participant.registrationOrder)) {
-            throw new Error("Battle participant registration order is already assigned: " + participant.registrationOrder);
+        for (const existing of state.participants.values()) {
+            if (existing.registrationOrder === participant.registrationOrder) {
+                throw new Error("Battle participant registration order is already assigned: " + participant.registrationOrder);
+            }
         }
 
         state.participants.set(participant.id, participant);
