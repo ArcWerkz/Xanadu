@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.215
+   Version: 1.9.216
 
    Responsibilities:
    - Register all runtime authorities.
@@ -8994,6 +8994,10 @@ function completeBattleWorldReturn(options = {}) {
     INTERFACE_AUTHORITY.setPressTurnState(null);
     INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");
     INTERFACE_AUTHORITY.setDoorPrompt(null);
+    INTERFACE_AUTHORITY.closeDoorKeyInventory();
+    INTERFACE_AUTHORITY.setTalkEncounter(null);
+    pendingDoorUnlock = null;
+    pendingDeceptivePrompt = null;
     INTERFACE_AUTHORITY.dismissBattleResults?.();
 
     pendingBattleResults = null;
