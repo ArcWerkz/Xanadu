@@ -7459,8 +7459,12 @@ function handleTurnPhaseChange(phase) {
     // combat phase transitions. The first combat phase also opens directly.
     if (!previousKey || battle.metadata?.encounterType === "talk") {
         handleTurnPhaseEntry(phase);
+        const afterEntry = TURN_AUTHORITY.getState();
         if (BATTLE_AUTHORITY.getState().phase === "active" &&
-            TURN_AUTHORITY.getState().stage === "turn_prompt") {
+            afterEntry.phase === phase.phase &&
+            afterEntry.round === phase.round &&
+            afterEntry.activeActorId === phase.activeActorId &&
+            afterEntry.stage === "turn_prompt") {
             if (battle.metadata?.encounterType === "talk") {
                 TURN_AUTHORITY.setActionStage("action_selection");
             } else {
@@ -7481,7 +7485,10 @@ function handleTurnPhaseChange(phase) {
             return;
         }
         handleTurnPhaseEntry(phase);
-        if (TURN_AUTHORITY.getState().stage === "turn_prompt") {
+        const afterEntry = TURN_AUTHORITY.getState();
+        if (afterEntry.phase === phase.phase &&
+            afterEntry.round === phase.round &&
+            afterEntry.stage === "turn_prompt") {
             TURN_AUTHORITY.setActionStage("action_selection");
         }
         TURN_AUTHORITY.releasePhaseEntry(gateToken);
@@ -7492,7 +7499,10 @@ function handleTurnPhaseChange(phase) {
             BATTLE_AUTHORITY.getState().phase === "active" &&
             getBattlePhasePresentationKey(current) === key) {
             handleTurnPhaseEntry(phase);
-            if (TURN_AUTHORITY.getState().stage === "turn_prompt") {
+            const afterEntry = TURN_AUTHORITY.getState();
+            if (afterEntry.phase === phase.phase &&
+                afterEntry.round === phase.round &&
+                afterEntry.stage === "turn_prompt") {
                 TURN_AUTHORITY.setActionStage("action_selection");
             }
             TURN_AUTHORITY.releasePhaseEntry(gateToken);
