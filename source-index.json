@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2026-12-31T18:11:00.000Z",
+  "generatedAt": "2026-12-31T18:45:00.000Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -126,7 +126,7 @@
         "test-002.bmp"
       ],
       "audioSourceRef": "Feature/audio-system",
-      "audioSourceCommit": "9bd044fa3cfc55270ed5532be587d627be203459",
+      "audioSourceCommit": "410b6cda382f31511cfcb360cac3d97ac4c5b370",
       "audioSourceAvailable": true,
       "audioModuleFiles": [
         "AUDIO_AUTHORITY.js",
@@ -137,6 +137,8 @@
         "AUDIO_SCENE_CONTROLLER.js"
       ],
       "audioAssetFiles": [
+        "Battle/Boss/Music/the upper hand.wav",
+        "Battle/Mob/Music/shadowy figures.wav",
         "Battle/Stalker/Music/true form.wav",
         "Battle/Victory/fate of the novice.wav",
         "Death/Music/bitter winds.wav",
@@ -156,7 +158,7 @@
       ],
       "legacyBmpMaps": [],
       "audioSourceRef": "Feature/audio-system",
-      "audioSourceCommit": "9bd044fa3cfc55270ed5532be587d627be203459",
+      "audioSourceCommit": "410b6cda382f31511cfcb360cac3d97ac4c5b370",
       "audioSourceAvailable": true,
       "audioModuleFiles": [
         "AUDIO_AUTHORITY.js",
@@ -167,6 +169,8 @@
         "AUDIO_SCENE_CONTROLLER.js"
       ],
       "audioAssetFiles": [
+        "Battle/Boss/Music/the upper hand.wav",
+        "Battle/Mob/Music/shadowy figures.wav",
         "Battle/Stalker/Music/true form.wav",
         "Battle/Victory/fate of the novice.wav",
         "Death/Music/bitter winds.wav",
