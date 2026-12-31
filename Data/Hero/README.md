@@ -87,6 +87,6 @@ This remains a tuner and preview tool; the exported movedata has not yet been co
 
 ## Movement Card boundary
 
-The Movement Card is a separate first-class authoring card alongside Character Identity. It organizes versioned authored base movement and references existing locomotion assets; it does not own gameplay procedurals. See `Authorities/07_GAMEPLAY/MOVEMENT_CARD_DOSSIER.md` for the contract and implementation sequence.
+The Movement Card is a separate first-class authoring card alongside Character Identity. Schema 1.0.0 is defined in `Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.mjs`; it declares rig compatibility, versioned authored movement asset references, and named base movement profiles. It does not own gameplay procedurals. See `Authorities/07_GAMEPLAY/MOVEMENT_CARD_DOSSIER.md` for the contract and remaining implementation sequence.
 
 The tuner runtime cache and complete character movement export now omit procedural modifier definitions and activation metadata. Legacy movement imports may contain a `modifiers` field; it is ignored rather than imported into movement data. Modifier preview controls remain available in the tuner and are isolated from exported base movement.
