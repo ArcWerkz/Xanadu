@@ -100,6 +100,16 @@ const PLAYER_ROUTES = Object.freeze([
     ["player.reaction.hurt", { kind: "sfx", cue: "player.sfx.combat.reactions.hurt" }]
 ]);
 
+const WORLD_INTERACTION_ROUTES = Object.freeze([
+    ["world.door.opened", { kind: "sfx", cue: "map.sfx.interactions.door.open" }],
+    ["world.door.unlocked", { kind: "sfx", cue: "map.sfx.interactions.door.unlock" }],
+    ["world.door.damaged", { kind: "sfx", cue: "map.sfx.interactions.door.damage" }],
+    ["world.chest.opened", { kind: "sfx", cue: "map.sfx.interactions.chest.open" }],
+    ["world.chest.destroyed", { kind: "sfx", cue: "map.sfx.interactions.chest.break" }],
+    ["world.structure.false-wall.destroyed", { kind: "sfx", cue: "map.sfx.interactions.structure.falseWallBreak" }],
+    ["world.candle.extinguished", { kind: "sfx", cue: "map.sfx.interactions.candle.extinguish" }]
+]);
+
 let initialized = false;
 let activeScene = null;
 let requestedScene = null;
@@ -111,7 +121,7 @@ function installRoutes() {
             throw new Error("[XANADU] Could not register audio scene route: " + scene.event);
         }
     }
-    for (const [event, route] of [...TRANSITION_ROUTES, ...UI_ROUTES, ...PLAYER_ROUTES]) {
+    for (const [event, route] of [...TRANSITION_ROUTES, ...UI_ROUTES, ...PLAYER_ROUTES, ...WORLD_INTERACTION_ROUTES]) {
         if (!registerRoute(event, route)) {
             throw new Error("[XANADU] Could not register audio route: " + event);
         }
