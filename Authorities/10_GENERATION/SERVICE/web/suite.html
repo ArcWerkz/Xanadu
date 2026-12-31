@@ -228,6 +228,17 @@ header{flex-wrap:wrap;align-items:center}
 #editor-rack.header-docked-rack .toolbox{display:flex;flex:1 1 auto;min-width:0;max-width:none;flex-wrap:wrap;align-items:center;gap:5px;padding:5px 7px;border:0;border-radius:0;background:transparent;box-shadow:none}
 #editor-rack.header-docked-rack .toolbox[hidden]{display:none!important}
 @media(max-width:760px){#editor-header-dock{flex-basis:100%}.editor-header-tabs{overflow-x:auto}.editor-header-tab{padding:7px 10px;white-space:nowrap}#editor-rack.header-docked-rack .toolbox{gap:4px}}
+
+/* Individual editor tools can be detached from the header and placed in any workspace panel. */
+#editor-rack.header-docked-rack .toolbox.workspace-panel{position:relative;display:flex;flex:1 1 auto;min-width:0;max-width:none;min-height:38px;overflow:visible;resize:none;padding:5px 7px 5px 9px;border:0;border-radius:0;background:transparent;box-shadow:none}
+#editor-rack.header-docked-rack .toolbox.workspace-panel>.workspace-panel-head{position:absolute;left:0;top:0;width:18px;height:100%;min-height:30px;padding:0;margin:0;border:0;border-radius:0;background:transparent;opacity:.65;cursor:grab;z-index:2}
+#editor-rack.header-docked-rack .toolbox.workspace-panel>.workspace-panel-head .panel-dock-actions{display:none}
+#editor-rack.header-docked-rack .toolbox.workspace-panel>.toolbox-label{margin-left:14px;cursor:grab}
+.toolbox.workspace-docked-window{grid-column:span 4;min-width:0;max-width:100%;width:auto!important;height:auto!important;min-height:0;overflow:visible;display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px;padding:8px;background:#111923;border:1px solid #344454;border-radius:7px}
+.toolbox.floating-panel{display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px;padding:8px;min-width:220px;max-width:calc(100vw - 16px);background:#111923f5;border:1px solid #4a6478;border-radius:8px;box-shadow:0 14px 42px #000a}
+.toolbox.workspace-docked-window>.workspace-panel-head,.toolbox.floating-panel>.workspace-panel-head{flex:0 0 100%;height:26px;min-height:26px;margin:-2px -2px 5px;padding:0 6px;background:#1b2a37;border-radius:5px}
+.toolbox.workspace-docked-window>.toolbox-label,.toolbox.floating-panel>.toolbox-label{display:none}
+.toolbox.workspace-docked-window .workspace-grid-resize,.toolbox.floating-panel .workspace-grid-resize{display:block}
 </style>
 </head>
 <body>
@@ -1653,7 +1664,7 @@ function initToolboxDock(){
   tab.addEventListener('click',()=>{activeHeaderTool=index;showHeaderTool()});headerNav.appendChild(tab);
  });
  function showHeaderTool(){
-  toolboxes.forEach((toolbox,index)=>{toolbox.hidden=index!==activeHeaderTool;});
+  toolboxes.forEach((toolbox,index)=>{if(toolbox.parentElement===tabs)toolbox.hidden=index!==activeHeaderTool;});
   [...headerNav.querySelectorAll('.editor-header-tab')].forEach((tab,index)=>{tab.classList.toggle('active',index===activeHeaderTool);tab.setAttribute('aria-selected',String(index===activeHeaderTool));});
  }
  function dockRackToHeader(){
@@ -1757,6 +1768,8 @@ function initToolboxDock(){
   };
   handle.addEventListener('pointerup',finish);handle.addEventListener('pointercancel',()=>{drag=null;panel.classList.remove('workspace-dragging')});
  }
+ // Each editor tool is its own draggable/resizable workspace panel. Its title is the pickup handle.
+ toolboxes.forEach(toolbox=>addPanelControls(toolbox,toolbox.querySelector('.toolbox-label')));
  // The primary shelves and viewport are modules inside the bounded workspace.
  const primary=[...root.children].filter(el=>el.matches('aside,.center'));
  const gridColumns=()=>matchMedia('(max-width:650px)').matches?2:matchMedia('(max-width:900px)').matches?6:12;
