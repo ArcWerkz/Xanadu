@@ -192,6 +192,31 @@ export const AUDIO_EVENT_CATALOGUE = Object.freeze({
     }),
 
     presentation: Object.freeze({
+        menuNavigated: EVENT(
+            "presentation.front-end.menu.navigated", "frontEnd", "sfx",
+            "When keyboard, controller, or pointer navigation changes the active menu item.",
+            "Short procedural-friendly navigation feedback; do not emit for every pointer movement."
+        ),
+        menuItemSelected: EVENT(
+            "presentation.front-end.menu.item.selected", "frontEnd", "sfx",
+            "When a menu item becomes the committed selection.",
+            "Selection feedback is distinct from confirming or activating the item."
+        ),
+        menuConfirmed: EVENT(
+            "presentation.front-end.menu.confirmed", "frontEnd", "sfx",
+            "When a valid menu action is activated.",
+            "Confirmation feedback; do not emit for disabled or rejected actions."
+        ),
+        menuBack: EVENT(
+            "presentation.front-end.menu.back", "frontEnd", "sfx",
+            "When a menu back/cancel navigation action is accepted.",
+            "Back/cancel feedback; not emitted for ignored input."
+        ),
+        menuItemDisabled: EVENT(
+            "presentation.front-end.menu.item.disabled", "frontEnd", "sfx",
+            "When the user attempts to activate a visibly disabled menu item.",
+            "Disabled feedback; do not emit merely because an item is disabled on screen."
+        ),
         frontEndEntered: EVENT(
             "presentation.front-end.entered", "frontEnd", "music",
             "When the front-end scene becomes the active presentation.",
