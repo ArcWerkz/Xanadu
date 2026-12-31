@@ -7471,10 +7471,20 @@ function getBattlePhasePresentationKey(phase) {
 function handleTurnPhaseChange(phase) {
     INTERFACE_AUTHORITY.setPressTurnState(phase);
     const battle = BATTLE_AUTHORITY.getState();
-    if (!battle || battle.phase !== "active" || !phase || phase.phase === "idle") {
+    if (!battle || battle.phase !== "active" || !phase ||
+        phase.phase === "idle" || phase.phase === "loss") {
         lastBattlePhasePresentationKey = null;
         INTERFACE_AUTHORITY.cancelBattlePhaseTransition();
         TURN_AUTHORITY.cancelPhaseEntry();
+        // Never leave the last actor's command menu or target selection alive
+        // after the encounter has entered a terminal state.
+        INTERFACE_AUTHORITY.setCombatTurn(null);
+        INTERFACE_AUTHORITY.setCombatDataTarget(null);
+        INTERFACE_AUTHORITY.setPressTurnState(null);
+        if (battle?.phase !== "active") {
+            INTERFACE_AUTHORITY.setDoorPrompt(null);
+            INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");
+        }
         return;
     }
 
