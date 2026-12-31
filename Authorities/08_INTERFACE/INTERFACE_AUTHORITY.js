@@ -8490,6 +8490,12 @@ function handleMenuAudioNavigation(event) {
     dispatchMenuAudio('presentation.front-end.menu.navigated');
 }
 
+function handleMenuAudioExit(event) {
+    const related = event.relatedTarget;
+    if (!(related instanceof Node) || !event.currentTarget.contains(related)) {
+        state.menuAudioTarget = null;
+    }
+}
 function handleMenuAudioDisabledAttempt(event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
@@ -9351,7 +9357,9 @@ function initialize(context = {}) {
 
         state.root.addEventListener("click", clickHandler);
         state.root.addEventListener("focusin", handleMenuAudioNavigation);
+        state.root.addEventListener("focusout", handleMenuAudioExit);
         state.root.addEventListener("pointerover", handleMenuAudioNavigation);
+        state.root.addEventListener("pointerout", handleMenuAudioExit);
         state.root.addEventListener("pointerdown", handleMenuAudioDisabledAttempt);
         const fusionDragStartHandler = event => handleFusionDragStart(event);
         const fusionDragOverHandler = event => handleFusionDragOver(event);
