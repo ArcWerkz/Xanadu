@@ -5,6 +5,10 @@ on:
     branches:
       - Data/Hero
     paths:
+      - "Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.mjs"
+      - "Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.test.mjs"
+      - "Authorities/07_GAMEPLAY/MOVEMENT_CARD_DOSSIER.md"
+      - "Data/Hero/LOCOMOTION_TUNER.html"
       - "Authorities/07_GAMEPLAY/CHARACTER_BUILDER.html"
       - "Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.mjs"
       - "Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.test.mjs"
@@ -31,6 +35,8 @@ jobs:
           node-version: 22
       - name: Check schema and test syntax
         run: |
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.mjs
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.test.mjs
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.mjs
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.test.mjs
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.browser.test.mjs
@@ -39,6 +45,7 @@ jobs:
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.browser.test.mjs
       - name: Run schema regression tests
         run: |
+          node --experimental-default-type=module --test Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.test.mjs
           node --experimental-default-type=module --test Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.test.mjs
           node --experimental-default-type=module --test Authorities/07_GAMEPLAY/AUTHORING_CATALOGUE_SCHEMA.test.mjs
       - name: Install Chromium test dependencies
