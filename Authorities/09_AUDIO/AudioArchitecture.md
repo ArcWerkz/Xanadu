@@ -192,3 +192,24 @@ The surface suffix is only used when the caller can provide a grounded surface i
 ### Integration boundary
 
 This pass adds the event vocabulary only. It does not import the catalogue into gameplay authorities, alter World movement, change Player Action Pipeline behavior, add combat callbacks, or connect audio to CORE. The next implementation pass can wire one event at a time at the owning authority's committed event boundary, beginning with the actual animation contact marker for footsteps. Music scene transitions should be connected through the existing scene/encounter lifecycle, not polling or repeated state snapshots.
+
+
+## Initial Scene Music Routing — implementation
+
+`AUDIO_SCENE_CONTROLLER.js` provides the first concrete scene routes using only registered assets:
+
+| Scene event | Route | Playback |
+|---|---|---|
+| `presentation.front-end.entered` | `frontEnd.music.plightOfTheNomad` | Looping music |
+| `presentation.map.entered` | `map.music.theLurkingBeast` | Looping music |
+| `battle.encounter.started` | Stop current music | Fade out; no Battle track is invented |
+
+The FrontEnd route starts after the launcher's LOAD gesture. `index.html` creates and resumes the Web Audio context synchronously inside that click handler. CORE adopts that context after the selected runtime module loads. This preserves browser autoplay requirements without making audio initialization a gameplay-authority dependency. If Web Audio is unavailable or initialization fails, the runtime continues silently.
+
+The Map route is requested after `activateMapContent()` completes. That boundary covers initial world activation, committed map/floor transitions, and exploration restoration after Battle. The Battle route is requested only for non-Talk encounters when Battle Authority reports the encounter active. Talk encounters do not silence exploration music. Returning to exploration activates the Map route again.
+
+Scene transitions are serialized by the scene controller so a delayed FrontEnd track load cannot overtake the Map request. Repeated activation of the same scene does not restart the current track. Music replacement fades the previous track out while the new track fades in. Gameplay never waits for music asset loading or playback.
+
+### Scope and remaining work
+
+This pass wires only scene music. It does not add Player footstep timing, action/impact SFX, status sounds, or Battle/Mob/Stalker/Boss music. The two Death tracks and Battle victory track remain registered but deliberately unmapped until their presentation lifecycle and selection rules are wired. Browser playback, autoplay behavior, and transition audibility still require live runtime verification.
