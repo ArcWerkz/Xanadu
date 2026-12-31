@@ -3,10 +3,9 @@
 /**
  * Xanadu canonical Player Character Card contract.
  * Authoring data only: cards reference gameplay authorities and never execute mechanics.
- * Migrated from Performance/garbage-collection Character Select and live authorities.
  */
 export const SCHEMA_ID = "xanadu.character-card";
-export const SCHEMA_VERSION = "0.3.0";
+export const SCHEMA_VERSION = "0.4.0";
 export const SOURCE_AUTHORITIES = Object.freeze({
   playerClassCombat: "1.4.11",
   skillPool: "1.3.20",
@@ -15,13 +14,15 @@ export const SOURCE_AUTHORITIES = Object.freeze({
   interface: "1.27.27"
 });
 
+// Every selectable Player action belongs to one collection.
+// Discipline abilities and Companion actions are deliberately excluded.
 export const PLAYER_CLASS_CATALOGUE = Object.freeze({
-  dosa: { name:"Dosa", classAbilities:["lantern","mirror"], combatActions:[], playerActionCommands:[], disciplines:{occultism:["embalm"],purification:["purify","osmose"]}, companion:"dog" },
-  mercenary: { name:"Mercenary", classAbilities:["shoot","grenade"], combatActions:[], playerActionCommands:[], disciplines:{combat_stim:["adrenaline","sedative"],bullet_arts:["craft_bullet","fire_shot","ice_shot"]}, companion:null },
-  hunter: { name:"Hunter", classAbilities:["mark","shot_correction","shoot","poach"], combatActions:[], playerActionCommands:[], disciplines:{hunt:["bodyguard","assault"]}, companion:"hound" },
-  brawler: { name:"Brawler", classAbilities:[], combatActions:["stinger","athletics"], playerActionCommands:["pummel"], disciplines:{stance:["guard_stance","release","killer_stance"]}, companion:null },
-  gambler: { name:"Gambler", classAbilities:["shoot","coin_toss"], combatActions:["take_cover"], playerActionCommands:[], disciplines:{miser:["haggle","bribe","extort"],twelve_chambers:["twelve_chambers"]}, companion:null },
-  soul_etcher: { name:"Soul Etcher", classAbilities:["shoot","absorb","point","detonate"], combatActions:[], playerActionCommands:[], disciplines:{homunculus_arts:["crystallize","process","prime","re_genesis"],body_horror:["body_horror_heart"]}, companion:null }
+  dosa: { name:"Dosa", actionCommands:["lantern","mirror"], disciplines:{occultism:["embalm"],purification:["purify","osmose"]}, companion:"dog" },
+  mercenary: { name:"Mercenary", actionCommands:["shoot","grenade"], disciplines:{combat_stim:["adrenaline","sedative"],bullet_arts:["craft_bullet","fire_shot","ice_shot"]}, companion:null },
+  hunter: { name:"Hunter", actionCommands:["mark","shot_correction","shoot","poach"], disciplines:{hunt:["bodyguard","assault"]}, companion:"hound" },
+  brawler: { name:"Brawler", actionCommands:["stinger","athletics","pummel"], disciplines:{stance:["guard_stance","release","killer_stance"]}, companion:null },
+  gambler: { name:"Gambler", actionCommands:["shoot","coin_toss","take_cover"], disciplines:{miser:["haggle","bribe","extort"],twelve_chambers:["twelve_chambers"]}, companion:null },
+  soul_etcher: { name:"Soul Etcher", actionCommands:["shoot","absorb","point","detonate"], disciplines:{homunculus_arts:["crystallize","process","prime","re_genesis"],body_horror:["body_horror_heart"]}, companion:null }
 });
 
 export const COMPANION_CATALOGUE = Object.freeze({
@@ -51,19 +52,9 @@ export function validateCard(card) {
     const cls = PLAYER_CLASS_CATALOGUE[build.classId];
     if (!cls) add("build.classId","Unknown Player Class.");
     const commands = build.actionCommands;
-    if (!Array.isArray(commands)) add("build.actionCommands","Action Commands must be an array.");
-    else {
-      const expectedKind = id => cls?.classAbilities.includes(id) ? "class_ability" :
-        cls?.combatActions.includes(id) ? "combat_action" :
-        cls?.playerActionCommands.includes(id) ? "player_action_command" : null;
-      const seen = new Set();
-      commands.forEach((entry,i) => {
-        const kind = isRecord(entry) ? expectedKind(entry.id) : null;
-        if (!isRecord(entry) || !kind || entry.kind !== kind) add("build.actionCommands["+i+"]","Command ID and kind must match the registered Player Class source.");
-        else if (seen.has(entry.id)) add("build.actionCommands["+i+"]","Duplicate Action Command.");
-        else seen.add(entry.id);
-      });
-    }
+    if (!uniqueStrings(commands)) add("build.actionCommands","Action Commands must be unique canonical action IDs.");
+    else if (cls && (commands.length !== cls.actionCommands.length || cls.actionCommands.some(id => !commands.includes(id)) || commands.some(id => !cls.actionCommands.includes(id))))
+      add("build.actionCommands","Action Commands must exactly match the registered Player Class commands.");
     if (!Array.isArray(build.disciplines)) add("build.disciplines","Disciplines must be an array.");
     else {
       const seen = new Set();

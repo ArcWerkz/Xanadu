@@ -1,6 +1,6 @@
 {
   "schema": "xanadu.character-card",
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "id": "hunter",
   "player": {
     "name": "Hunter",
@@ -15,22 +15,10 @@
   "build": {
     "classId": "hunter",
     "actionCommands": [
-      {
-        "id": "mark",
-        "kind": "class_ability"
-      },
-      {
-        "id": "shot_correction",
-        "kind": "class_ability"
-      },
-      {
-        "id": "shoot",
-        "kind": "class_ability"
-      },
-      {
-        "id": "poach",
-        "kind": "class_ability"
-      }
+      "mark",
+      "shot_correction",
+      "shoot",
+      "poach"
     ],
     "disciplines": [
       {

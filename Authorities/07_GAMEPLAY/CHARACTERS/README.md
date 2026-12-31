@@ -7,9 +7,11 @@ Six additive authoring cards migrated from the Character Select screen on `Perfo
 - `player`: Player identity and presentation copy.
 - `build.starting`: Player Stats, level, resource overrides, and equipment references.
 - `build.classId`: Player Class identity.
-- `build.actionCommands`: class abilities, Player Combat actions, and explicitly registered Player Action Commands.
-- `build.disciplines`: Discipline references and their registered skill IDs.
+- `build.actionCommands`: One unified collection of executable Player actions, including attacks, abilities, and tactical actions. Examples include Lantern, Mirror, Shoot, Pummel, Athletics, Take Cover, Point, and Absorb.
+- `build.disciplines`: Discipline references and their registered skill IDs. Discipline abilities are not Action Commands.
 - `build.plusOnes`: Companion association; generated Homunculi are not starting Companions.
+
+Action Commands are not split into class abilities, combat actions, or Player Action Commands. Those labels describe legacy implementation/source classifications only; the Player-facing card model exposes one Action Commands collection. The class catalogue validates the complete command set against the current Player Class authority. Discipline skills and Companion actions remain separate.
 
 ## Migration safeguards
 
@@ -18,7 +20,6 @@ Six additive authoring cards migrated from the Character Select screen on `Perfo
 - HP and MP are null overrides so existing Gameplay State defaults remain authoritative.
 - Starting equipment is empty because no canonical starting equipment assignment was established by the source screen.
 - Dosa maps to Dog; Hunter maps to Hunter's Hound. Other cards have no starting Companion.
-- Brawler's Pummel is kept as a Player Action Command, not misclassified as a Discipline skill. Stinger and Athletics remain Player Combat actions.
 - Soul Etcher's generated Homunculi are not starting Companions.
 - Cards keep `compiler.runtimeReady=false`; this migration does not make imported cards executable or alter saves.
 - Combat costs, effects, targeting, eligibility, and execution remain owned by gameplay authorities.

@@ -1,6 +1,6 @@
 {
   "schema": "xanadu.character-card",
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "id": "brawler",
   "player": {
     "name": "Brawler",
@@ -15,18 +15,9 @@
   "build": {
     "classId": "brawler",
     "actionCommands": [
-      {
-        "id": "stinger",
-        "kind": "combat_action"
-      },
-      {
-        "id": "athletics",
-        "kind": "combat_action"
-      },
-      {
-        "id": "pummel",
-        "kind": "player_action_command"
-      }
+      "stinger",
+      "athletics",
+      "pummel"
     ],
     "disciplines": [
       {

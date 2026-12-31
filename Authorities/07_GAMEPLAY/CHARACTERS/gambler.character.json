@@ -1,6 +1,6 @@
 {
   "schema": "xanadu.character-card",
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "id": "gambler",
   "player": {
     "name": "Gambler",
@@ -15,18 +15,9 @@
   "build": {
     "classId": "gambler",
     "actionCommands": [
-      {
-        "id": "shoot",
-        "kind": "class_ability"
-      },
-      {
-        "id": "coin_toss",
-        "kind": "class_ability"
-      },
-      {
-        "id": "take_cover",
-        "kind": "combat_action"
-      }
+      "shoot",
+      "coin_toss",
+      "take_cover"
     ],
     "disciplines": [
       {

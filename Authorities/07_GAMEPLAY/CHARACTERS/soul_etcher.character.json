@@ -1,6 +1,6 @@
 {
   "schema": "xanadu.character-card",
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "id": "soul_etcher",
   "player": {
     "name": "Soul Etcher",
@@ -15,22 +15,10 @@
   "build": {
     "classId": "soul_etcher",
     "actionCommands": [
-      {
-        "id": "shoot",
-        "kind": "class_ability"
-      },
-      {
-        "id": "absorb",
-        "kind": "class_ability"
-      },
-      {
-        "id": "point",
-        "kind": "class_ability"
-      },
-      {
-        "id": "detonate",
-        "kind": "class_ability"
-      }
+      "shoot",
+      "absorb",
+      "point",
+      "detonate"
     ],
     "disciplines": [
       {

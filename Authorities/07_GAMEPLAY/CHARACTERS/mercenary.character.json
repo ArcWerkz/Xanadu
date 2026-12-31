@@ -1,6 +1,6 @@
 {
   "schema": "xanadu.character-card",
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "id": "mercenary",
   "player": {
     "name": "Mercenary",
@@ -15,14 +15,8 @@
   "build": {
     "classId": "mercenary",
     "actionCommands": [
-      {
-        "id": "shoot",
-        "kind": "class_ability"
-      },
-      {
-        "id": "grenade",
-        "kind": "class_ability"
-      }
+      "shoot",
+      "grenade"
     ],
     "disciplines": [
       {

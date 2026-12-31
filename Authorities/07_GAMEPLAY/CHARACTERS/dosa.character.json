@@ -1,6 +1,6 @@
 {
   "schema": "xanadu.character-card",
-  "schemaVersion": "0.3.0",
+  "schemaVersion": "0.4.0",
   "id": "dosa",
   "player": {
     "name": "Dosa",
@@ -15,14 +15,8 @@
   "build": {
     "classId": "dosa",
     "actionCommands": [
-      {
-        "id": "lantern",
-        "kind": "class_ability"
-      },
-      {
-        "id": "mirror",
-        "kind": "class_ability"
-      }
+      "lantern",
+      "mirror"
     ],
     "disciplines": [
       {
