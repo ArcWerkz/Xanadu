@@ -53,3 +53,8 @@ test("optional source content hashes are validated",()=>{
  const card=validCard();card.assets[0].sha256="not-a-hash";
  assert.ok(validateMovementCard(card).some(x=>x.path==="assets[0].sha256"));
 });
+
+test("modifier exclusion is case-insensitive",()=>{
+ const card=validCard();card.profiles.default.ModifierActivation={enabled:true};
+ assert.ok(validateMovementCard(card).some(x=>x.path.endsWith(".ModifierActivation")));
+});
