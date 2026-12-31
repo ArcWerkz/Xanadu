@@ -9,7 +9,7 @@ Serve the repository root over HTTP (for example, `python -m http.server` from t
 ## Dual preview
 
 - **Dummy / Rig View** is the faceless procedural pelvis → torso → head rig in the checkerboard room.
-- **In-Game / Camera View** uses `createWorldInstance({ previewOnly: true })` with a small, static 13×13 test track. It renders through the World Instance's own scene, camera, and renderer.
+- **In-Game / Camera View** uses `createWorldInstance({ previewOnly: true })` with a small, static 3×17 corridor track. It renders through the World Instance's own scene, camera, and renderer.
 - Both panes are driven by the same evaluated movement parameters. The in-game camera receives the matching bob, sway, pitch, roll, and heading response while the test track and logical player tile remain stationary.
 - Either pane can be disabled independently. The preview World Instance is shut down when the tuner page is left.
 
@@ -29,7 +29,7 @@ The static track follows the isolated-preview pattern used by `Authorities/03_GE
 
 The editor borrows its hierarchy from After Effects: parameter tracks expand into impulse lanes, and each lane contains editable key nodes. Its timeline behavior combines Blender-style frame/step scrubbing and playback range with After Effects-style keyframe interpolation and profile blending.
 
-- The timeline is measured in **steps**, not seconds.
+- The timeline is measured in **steps**, not seconds. Confirmed key nodes are positioned horizontally on each impulse lane against the step ruler.
 - Set the walk-cycle length from 1 to 16 steps. The default is two alternating footfalls for one complete gait cycle.
 - Scrub with the numeric playhead or timeline slider. Playback can loop the selected cycle or play to its end.
 - Place a node at the current step, choose its value and interpolation, then explicitly confirm placement.
