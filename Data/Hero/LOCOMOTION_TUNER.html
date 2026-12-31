@@ -134,7 +134,7 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
 </style>
 </head>
 <body>
-<header><div class="brand"><strong>XANADU / HERO LOCOMOTION</strong><span>DATA / HERO · AUTHORING</span></div><nav class="app-toolbar"><button id="save-character" class="primary">Save character</button><button id="load-data">Load data</button><button id="save-modifiers">Export modifiers</button><button id="export-cache">Export cache</button><input id="file-input" type="file" accept=".json,application/json" hidden></nav></header>
+<header><div class="brand"><strong>XANADU / HERO LOCOMOTION</strong><span>DATA / HERO · AUTHORING</span></div><nav class="app-toolbar"><button id="save-character" class="primary">Save character</button><button id="load-data">Load data</button><button id="save-modifiers">Export modifiers</button><button id="undo-cache">Undo</button><button id="rebuild-cache">Rebuild</button><button id="export-cache">Export cache</button><input id="file-input" type="file" accept=".json,application/json" hidden></nav></header>
 <main>
 <section class="panel preview-panel">
  <div class="preview-head"><strong>Composition / Camera Viewer</strong><small id="mode-label">CAMERA READY · DISCONNECTED</small></div>
@@ -173,7 +173,7 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
   </div>
  </section>
  <section class="group">
-  <div class="section-head"><strong>Turn response</strong><span class="tag">PELVIS → TORSO → HEAD</span><button class="save" data-save="turn">Save impulse</button><button class="save" data-load="turn">Load input</button></div>
+  <div class="section-head"><strong>Turn response</strong><span class="tag">PELVIS → TORSO → HEAD</span></div>
   <div class="group-body">
    <div class="button-row"><button id="turn-left">Turn left</button><button id="turn-right">Turn right</button><button id="turn-back">Turn back</button></div>
    <div class="hint">Turns are impulses, not continuous rotations. Repeated input can be used to test directional chaining and settling.</div>
@@ -188,7 +188,7 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
   </div>
  </section>
  <section class="group" id="section-gait">
-  <div class="section-head"><strong>01 · Gait & cadence</strong><span class="tag">RHYTHM BUS</span><button class="save" data-save="gait">Save impulse</button><button class="save" data-load="gait">Load input</button></div>
+  <div class="section-head"><strong>01 · Gait & cadence</strong><span class="tag">RHYTHM BUS</span></div>
   <div class="group-body">
    <div class="field"><label>Cadence</label><input data-param="gait.cadence" type="range" min=".6" max="3.6" step=".05" value="1.65"><output>1.65</output></div>
    <div class="field"><label>Stride amplitude</label><input data-param="gait.stride" type="range" min="0" max="1.5" step=".01" value=".72"><output>.72</output></div>
@@ -197,7 +197,7 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
   </div>
  </section>
  <section class="group" id="section-impact">
-  <div class="section-head"><strong>02 · Footfall & recoil</strong><span class="tag">IMPACT BUS</span><button class="save" data-save="impact">Save impulse</button><button class="save" data-load="impact">Load input</button></div>
+  <div class="section-head"><strong>02 · Footfall & recoil</strong><span class="tag">IMPACT BUS</span></div>
   <div class="group-body">
    <div class="field"><label>Impact force</label><input data-param="impact.force" type="range" min="0" max="1.8" step=".01" value=".65"><output>.65</output></div>
    <div class="field"><label>Compression</label><input data-param="impact.compression" type="range" min="0" max="1.5" step=".01" value=".58"><output>.58</output></div>
@@ -206,7 +206,7 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
   </div>
  </section>
  <section class="group" id="section-sway">
-  <div class="section-head"><strong>03 · Hip & shoulder sway</strong><span class="tag">SWAY BUS</span><button class="save" data-save="sway">Save impulse</button><button class="save" data-load="sway">Load input</button></div>
+  <div class="section-head"><strong>03 · Hip & shoulder sway</strong><span class="tag">SWAY BUS</span></div>
   <div class="group-body">
    <div class="field"><label>Hip lateral</label><input data-param="sway.hip" type="range" min="0" max="1.5" step=".01" value=".34"><output>.34</output></div>
    <div class="field"><label>Shoulder counter-roll</label><input data-param="sway.shoulder" type="range" min="0" max="1.5" step=".01" value=".24"><output>.24</output></div>
@@ -215,7 +215,7 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
   </div>
  </section>
  <section class="group" id="section-stabilize">
-  <div class="section-head"><strong>04 · Head stabilization</strong><span class="tag">STABILIZER BUS</span><button class="save" data-save="stabilize">Save impulse</button><button class="save" data-load="stabilize">Load input</button></div>
+  <div class="section-head"><strong>04 · Head stabilization</strong><span class="tag">STABILIZER BUS</span></div>
   <div class="group-body">
    <div class="field"><label>Pitch compensation</label><input data-param="stabilize.pitch" type="range" min="0" max="1.5" step=".01" value=".78"><output>.78</output></div>
    <div class="field"><label>Roll compensation</label><input data-param="stabilize.roll" type="range" min="0" max="1.5" step=".01" value=".82"><output>.82</output></div>
@@ -224,7 +224,7 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
   </div>
  </section>
  <section class="group" id="section-turn">
-  <div class="section-head"><strong>05 · Rotational follow-through</strong><span class="tag">TURN BUS</span><button class="save" data-save="turn">Save impulse</button><button class="save" data-load="turn">Load input</button></div>
+  <div class="section-head"><strong>05 · Rotational follow-through</strong><span class="tag">TURN BUS</span></div>
   <div class="group-body">
    <div class="field"><label>Pelvis lead</label><input data-param="turn.pelvisLead" type="range" min=".05" max="1" step=".01" value=".28"><output>.28</output></div>
    <div class="field"><label>Torso follow</label><input data-param="turn.torsoFollow" type="range" min=".05" max="1" step=".01" value=".48"><output>.48</output></div>
@@ -233,7 +233,7 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
   </div>
  </section>
  <section class="group" id="section-idle">
-  <div class="section-head"><strong>06 · Idle & balance</strong><span class="tag">IDLE BUS</span><button class="save" data-save="idle">Save impulse</button><button class="save" data-load="idle">Load input</button></div>
+  <div class="section-head"><strong>06 · Idle & balance</strong><span class="tag">IDLE BUS</span></div>
   <div class="group-body">
    <div class="field"><label>Breathing</label><input data-param="idle.breath" type="range" min="0" max="1" step=".01" value=".16"><output>.16</output></div>
    <div class="field"><label>Balance correction</label><input data-param="idle.balance" type="range" min="0" max="1" step=".01" value=".12"><output>.12</output></div>
@@ -283,7 +283,7 @@ button,select,input[type=number]{padding:4px 6px}.field{gap:5px;grid-template-co
    <button id="confirm-profile">Confirm blend profile</button>
   </div>
   <div class="timeline-workspace"><aside class="channel-sidebar" id="channel-sidebar" aria-label="Impulse channels"></aside><div class="timeline-tracks" id="timeline-tracks"></div></div>
-  <div class="timeline-actions"><button id="undo-cache">Undo revision</button><button id="rebuild-cache">Rebuild cache</button><span class="hint">Confirmed edits create immutable runtime cache instances. Undo removes the newest instance and restores its predecessor.</span></div>
+  <div class="timeline-actions"><span class="hint">Confirmed edits create immutable runtime cache instances. Procedural modifier attachments remain preview-only.</span></div>
  </section>
 </main>
 <script type="module">
