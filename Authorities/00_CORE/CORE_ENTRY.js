@@ -239,6 +239,7 @@ let activeBattleRoomId = null;
 let activeBattleIsStalkerFollowUp = false;
 let activeBattleWorldContext = null;
 let pendingBattleResults = null;
+let loggedEncounterId = null;
 let activeBattleRoomTileKeys = null;
 let activeBattleRoomTiles = null;
 let stalkerEncounterNumber = 0;
@@ -3402,6 +3403,18 @@ function resolveCharmDurabilityForBattle() {
     }
 }
 
+function removeEncounterTemporaryCompanions() {
+    const temporaryClones = BATTLE_AUTHORITY.getParticipants("party").filter(participant =>
+        participant.metadata?.soulEtcherClone === true
+    );
+    for (const clone of temporaryClones) {
+        BATTLE_AUTHORITY.removeParticipant(clone.id);
+    }
+    companionTurnState = null;
+    INTERFACE_AUTHORITY.setCombatTurn(null);
+    return temporaryClones.length;
+}
+
 function finishBattleIfResolved() {
     flushPendingEnemyRewards();
     if (BATTLE_AUTHORITY.getState().phase !== "active") return false;
@@ -3410,6 +3423,7 @@ function finishBattleIfResolved() {
     if (!player || player.vitals?.hp <= 0) {
         resolveCharmDurabilityForBattle();
         activateUnstableTalismanExpiry();
+        removeEncounterTemporaryCompanions();
         BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The Player was defeated." });
         logCombat("DEFEAT — the Player has fallen.");
         return true;
@@ -3417,6 +3431,7 @@ function finishBattleIfResolved() {
     if (getLivingEnemies().length === 0) {
         resolveCharmDurabilityForBattle();
         activateUnstableTalismanExpiry();
+        removeEncounterTemporaryCompanions();
         BATTLE_AUTHORITY.finishBattle({ outcome: "victory", reason: "No hostile Yōma remain." });
         logCombat("VICTORY — no hostile Yōma remain.");
         return true;
@@ -3424,6 +3439,7 @@ function finishBattleIfResolved() {
     if (getLivingParty().length === 0) {
         resolveCharmDurabilityForBattle();
         activateUnstableTalismanExpiry();
+        removeEncounterTemporaryCompanions();
         BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The party was defeated." });
         logCombat("DEFEAT — the party has fallen.");
         return true;
@@ -9027,7 +9043,6 @@ function connectBattleSystems(runtime) {
         manifestation
     });
 
-    let loggedEncounterId = null;
     battle.subscribe(snapshot => {
         // Battle notifications may be nested: an earlier subscriber can finish
         // this encounter before this callback receives its older snapshot.
