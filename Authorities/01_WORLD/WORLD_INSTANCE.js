@@ -524,15 +524,28 @@ export function createWorldInstance(options = {}) {
         const settings = mapMapObjects?.[placementKey]?.light;
         if (!settings || settings.enabled !== true) continue;
 
-        const intensity = Number(settings.intensity);
-        const warmth = Number(settings.warmth);
-        const offsetX = Number(settings.offsetX);
-        const offsetZ = Number(settings.offsetZ);
+        const intensity = Number(settings.intensity ?? 1);
+        const warmth = Number(settings.warmth ?? 0);
+        const range = Number(settings.range ?? 8);
+        const decay = Number(settings.decay ?? 2);
+        const offsetX = Number(settings.offsetX ?? 0);
+        const offsetY = Number(settings.offsetY ?? 0);
+        const offsetZ = Number(settings.offsetZ ?? 0);
+        const shadowMapSize = Number(settings.shadowMapSize ?? 512);
+        const shadowBias = Number(settings.shadowBias ?? -0.0001);
+        const shadowRadius = Number(settings.shadowRadius ?? 2);
         if (
             !Number.isFinite(intensity) || intensity < 0 || intensity > 10 ||
             !Number.isFinite(warmth) || warmth < -1 || warmth > 1 ||
+            !Number.isFinite(range) || range < 0.1 || range > 30 ||
+            !Number.isFinite(decay) || decay < 0 || decay > 4 ||
             !Number.isFinite(offsetX) || offsetX < -10 || offsetX > 10 ||
+            !Number.isFinite(offsetY) || offsetY < -5 || offsetY > 5 ||
             !Number.isFinite(offsetZ) || offsetZ < -10 || offsetZ > 10 ||
+            ![256, 512, 1024].includes(shadowMapSize) ||
+            !Number.isFinite(shadowBias) || shadowBias < -0.01 || shadowBias > 0.01 ||
+            !Number.isFinite(shadowRadius) || shadowRadius < 0 || shadowRadius > 8 ||
+            (settings.castShadow !== undefined && typeof settings.castShadow !== "boolean") ||
             typeof settings.color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(settings.color)
         ) {
             throw new TypeError("[XANADU] Map-Map Light settings are outside their supported ranges.");
@@ -541,13 +554,23 @@ export function createWorldInstance(options = {}) {
         const color = new THREE.Color(settings.color);
         const warmthTarget = new THREE.Color(warmth < 0 ? 0x9bbcff : 0xffa45c);
         color.lerp(warmthTarget, Math.abs(warmth) * 0.65);
-        const light = new THREE.PointLight(color, intensity, 8, 2);
+        const light = new THREE.PointLight(color, intensity, range, decay);
         light.name = "MAP_MAP_LIGHT_" + placementKey;
         light.position.set(
             placement.x + 0.5 + offsetX,
-            1.4,
+            1.4 + offsetY,
             placement.z + 0.5 + offsetZ
         );
+        light.castShadow = settings.castShadow === true;
+        if (light.castShadow) {
+            light.shadow.mapSize.set(shadowMapSize, shadowMapSize);
+            light.shadow.bias = shadowBias;
+            light.shadow.radius = shadowRadius;
+            light.shadow.camera.near = 0.1;
+            light.shadow.camera.far = Math.max(0.2, range);
+            light.shadow.camera.updateProjectionMatrix();
+            light.userData.mapMapShadowMapSize = shadowMapSize;
+        }
         world.add(light);
         mapMapLights.set(placementKey, light);
     }
