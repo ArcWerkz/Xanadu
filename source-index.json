@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2027-01-01T23:29:44.496Z",
+  "generatedAt": "2027-01-01T23:30:56.971Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -62,9 +62,9 @@
       "characterProfilePackages": []
     },
     "Data/Hero": {
-      "commit": "64502290dc291ee619f616a2b13ce6ea3c5616c3",
+      "commit": "58ab0db930065d31ce0f9ac54972b573021f13eb",
       "mapSourceRef": "Data/Hero",
-      "mapSourceCommit": "64502290dc291ee619f616a2b13ce6ea3c5616c3",
+      "mapSourceCommit": "58ab0db930065d31ce0f9ac54972b573021f13eb",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "prison-tester1-map.xmap"
@@ -89,21 +89,21 @@
         "test-002.bmp"
       ],
       "audioSourceRef": "Data/Hero",
-      "audioSourceCommit": "64502290dc291ee619f616a2b13ce6ea3c5616c3",
+      "audioSourceCommit": "58ab0db930065d31ce0f9ac54972b573021f13eb",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
       "audioAssetFiles": [],
       "heroSourceRef": "Data/Hero",
-      "heroSourceCommit": "64502290dc291ee619f616a2b13ce6ea3c5616c3",
+      "heroSourceCommit": "58ab0db930065d31ce0f9ac54972b573021f13eb",
       "heroSourceAvailable": true,
       "heroAuthoringPackageAvailable": true,
       "skillChipDatabaseAvailable": true,
       "characterProfilePackages": []
     },
     "Designer/map-suite": {
-      "commit": "b601212a5d2e55e8e3b8700a475ea4b48c27175e",
+      "commit": "0390a0df0456ed78b4a16094fc6257d8145caa4b",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "b601212a5d2e55e8e3b8700a475ea4b48c27175e",
+      "mapSourceCommit": "0390a0df0456ed78b4a16094fc6257d8145caa4b",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "mapsize-backup.xmap",
@@ -112,12 +112,12 @@
       ],
       "legacyBmpMaps": [],
       "audioSourceRef": "Designer/map-suite",
-      "audioSourceCommit": "b601212a5d2e55e8e3b8700a475ea4b48c27175e",
+      "audioSourceCommit": "0390a0df0456ed78b4a16094fc6257d8145caa4b",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
       "audioAssetFiles": [],
       "heroSourceRef": "Designer/map-suite",
-      "heroSourceCommit": "b601212a5d2e55e8e3b8700a475ea4b48c27175e",
+      "heroSourceCommit": "0390a0df0456ed78b4a16094fc6257d8145caa4b",
       "heroSourceAvailable": false,
       "heroAuthoringPackageAvailable": false,
       "skillChipDatabaseAvailable": false,
@@ -179,9 +179,9 @@
       "characterProfilePackages": []
     },
     "Performance/garbage-collection": {
-      "commit": "0dace756db41305e662aa11e55134a5779755999",
+      "commit": "b58a0b63d50812663bb37b8b7c24dc94e0c6a7fe",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "b601212a5d2e55e8e3b8700a475ea4b48c27175e",
+      "mapSourceCommit": "0390a0df0456ed78b4a16094fc6257d8145caa4b",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "mapsize-backup.xmap",
@@ -211,7 +211,7 @@
         "Map/Ambience/the lurking beast.wav"
       ],
       "heroSourceRef": "Data/Hero",
-      "heroSourceCommit": "64502290dc291ee619f616a2b13ce6ea3c5616c3",
+      "heroSourceCommit": "58ab0db930065d31ce0f9ac54972b573021f13eb",
       "heroSourceAvailable": true,
       "heroAuthoringPackageAvailable": true,
       "skillChipDatabaseAvailable": true,
