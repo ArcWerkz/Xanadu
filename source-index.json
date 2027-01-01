@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2027-01-01T23:30:56.971Z",
+  "generatedAt": "2027-01-01T23:31:08.343Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -101,9 +101,9 @@
       "characterProfilePackages": []
     },
     "Designer/map-suite": {
-      "commit": "0390a0df0456ed78b4a16094fc6257d8145caa4b",
+      "commit": "85ab76baddf1c2053e962757162eb4ddf17afe38",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "0390a0df0456ed78b4a16094fc6257d8145caa4b",
+      "mapSourceCommit": "85ab76baddf1c2053e962757162eb4ddf17afe38",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "mapsize-backup.xmap",
@@ -112,12 +112,12 @@
       ],
       "legacyBmpMaps": [],
       "audioSourceRef": "Designer/map-suite",
-      "audioSourceCommit": "0390a0df0456ed78b4a16094fc6257d8145caa4b",
+      "audioSourceCommit": "85ab76baddf1c2053e962757162eb4ddf17afe38",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
       "audioAssetFiles": [],
       "heroSourceRef": "Designer/map-suite",
-      "heroSourceCommit": "0390a0df0456ed78b4a16094fc6257d8145caa4b",
+      "heroSourceCommit": "85ab76baddf1c2053e962757162eb4ddf17afe38",
       "heroSourceAvailable": false,
       "heroAuthoringPackageAvailable": false,
       "skillChipDatabaseAvailable": false,
@@ -179,9 +179,9 @@
       "characterProfilePackages": []
     },
     "Performance/garbage-collection": {
-      "commit": "b58a0b63d50812663bb37b8b7c24dc94e0c6a7fe",
+      "commit": "a2fb31384bd528cd0757b07ce6c9701313382f8c",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "0390a0df0456ed78b4a16094fc6257d8145caa4b",
+      "mapSourceCommit": "85ab76baddf1c2053e962757162eb4ddf17afe38",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "mapsize-backup.xmap",
