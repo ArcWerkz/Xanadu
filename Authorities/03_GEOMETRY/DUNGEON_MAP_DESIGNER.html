@@ -1011,7 +1011,7 @@ function renderMapMapControls(key){
   };
   const simple=document.createElement("div");simple.style.display="grid";simple.style.gap="6px";
   simple.append(makeCheck("Enable object light",light.enabled===true,enabled=>updateMapMapRecord(key,"light",{...light,enabled})));
-  simple.append(makeSelect("Emitter type",light.type||"point",["point","spot","directional"],input=>updateMapMapRecord(key,"light",{...light,type:input.value})));
+  simple.append(makeSelect("Emitter type",light.type||"point",["point","spot","directional","area"],input=>updateMapMapRecord(key,"light",{...light,type:input.value})));
   simple.append(makeInput("Color","color",/^#[0-9a-f]{6}$/i.test(light.color||"")?light.color:"#ffd39a",null,null,null,input=>updateMapMapRecord(key,"light",{...light,color:input.value})));
   simple.append(makeInput("Intensity","range",Number.isFinite(light.intensity)?light.intensity:1,0,10,.05,input=>updateMapMapRecord(key,"light",{...light,intensity:Number(input.value)})));
   simple.append(makeInput("Range (world units)","number",Number.isFinite(light.range)?light.range:8,.1,30,.1,input=>updateMapMapRecord(key,"light",{...light,range:Number(input.value)})));
@@ -1022,7 +1022,9 @@ function renderMapMapControls(key){
   advanced.append(makeInput("Decay","number",Number.isFinite(light.decay)?light.decay:2,0,4,.1,input=>updateMapMapRecord(key,"light",{...light,decay:Number(input.value)})));
   advanced.append(makeInput("Spot cone angle (degrees)","number",Number.isFinite(light.angle)?light.angle:35,5,85,1,input=>updateMapMapRecord(key,"light",{...light,angle:Number(input.value)})));
   advanced.append(makeInput("Spot penumbra","number",Number.isFinite(light.penumbra)?light.penumbra:.25,0,1,.05,input=>updateMapMapRecord(key,"light",{...light,penumbra:Number(input.value)})));
-  advanced.append(makeCheck("Cast shadows (higher GPU cost)",light.castShadow===true,enabled=>updateMapMapRecord(key,"light",{...light,castShadow:enabled})));
+  advanced.append(makeInput("Area emitter width","number",Number.isFinite(light.width)?light.width:2,.1,20,.1,input=>updateMapMapRecord(key,"light",{...light,width:Number(input.value)})));
+  advanced.append(makeInput("Area emitter height","number",Number.isFinite(light.height)?light.height:1,.1,20,.1,input=>updateMapMapRecord(key,"light",{...light,height:Number(input.value)})));
+  advanced.append(makeCheck("Cast shadows (higher GPU cost; area emitters do not support shadows)",light.castShadow===true&&light.type!=="area",enabled=>updateMapMapRecord(key,"light",{...light,castShadow:enabled&&light.type!=="area"})));
   advanced.append(makeSelect("Shadow map resolution",Number.isFinite(light.shadowMapSize)?light.shadowMapSize:512,[256,512,1024],input=>updateMapMapRecord(key,"light",{...light,shadowMapSize:Number(input.value)})));
   advanced.append(makeInput("Shadow bias","number",Number.isFinite(light.shadowBias)?light.shadowBias:-.0001,-.01,.01,.0001,input=>updateMapMapRecord(key,"light",{...light,shadowBias:Number(input.value)})));
   advanced.append(makeInput("Shadow softness","number",Number.isFinite(light.shadowRadius)?light.shadowRadius:2,0,8,.25,input=>updateMapMapRecord(key,"light",{...light,shadowRadius:Number(input.value)})));
