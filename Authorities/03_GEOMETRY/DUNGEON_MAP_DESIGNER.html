@@ -963,7 +963,7 @@ function ensureMapMapObject(key){
   if(!mapMapData)mapMapData={version:1,data:{objects:{}}};
   if(!mapMapData.data||typeof mapMapData.data!=="object")mapMapData.data={};
   if(!mapMapData.data.objects||typeof mapMapData.data.objects!=="object")mapMapData.data.objects={};
-  if(!mapMapData.data.objects[key])mapMapData.data.objects[key]={light:{enabled:false,color:"#ffd39a",intensity:1,range:8,decay:2,offsetX:0,offsetY:0,offsetZ:0,castShadow:false,shadowMapSize:512,shadowBias:-0.0001,shadowRadius:2},ambient:{power:0.5},candleholder:{offsetX:0,offsetY:0,offsetZ:0}};
+  if(!mapMapData.data.objects[key])mapMapData.data.objects[key]={light:{enabled:false,type:"point",color:"#ffd39a",intensity:1,range:8,decay:2,angle:35,penumbra:0.25,offsetX:0,offsetY:0,offsetZ:0,castShadow:false,shadowMapSize:512,shadowBias:-0.0001,shadowRadius:2},ambient:{power:0.5},candleholder:{offsetX:0,offsetY:0,offsetZ:0}};
   return mapMapData.data.objects[key];
 }
 function getMapMapObjectRecord(key){return mapMapData?.data?.objects?.[key]||null;}
@@ -1011,6 +1011,7 @@ function renderMapMapControls(key){
   };
   const simple=document.createElement("div");simple.style.display="grid";simple.style.gap="6px";
   simple.append(makeCheck("Enable object light",light.enabled===true,enabled=>updateMapMapRecord(key,"light",{...light,enabled})));
+  simple.append(makeSelect("Emitter type",light.type||"point",["point","spot","directional"],input=>updateMapMapRecord(key,"light",{...light,type:input.value})));
   simple.append(makeInput("Color","color",/^#[0-9a-f]{6}$/i.test(light.color||"")?light.color:"#ffd39a",null,null,null,input=>updateMapMapRecord(key,"light",{...light,color:input.value})));
   simple.append(makeInput("Intensity","range",Number.isFinite(light.intensity)?light.intensity:1,0,10,.05,input=>updateMapMapRecord(key,"light",{...light,intensity:Number(input.value)})));
   simple.append(makeInput("Range (world units)","number",Number.isFinite(light.range)?light.range:8,.1,30,.1,input=>updateMapMapRecord(key,"light",{...light,range:Number(input.value)})));
@@ -1019,6 +1020,8 @@ function renderMapMapControls(key){
   advanced.append(makeInput("Position Y","number",Number.isFinite(light.offsetY)?light.offsetY:0,-5,5,.05,input=>updateMapMapRecord(key,"light",{...light,offsetY:Number(input.value)})));
   advanced.append(makeInput("Position Z","number",Number.isFinite(light.offsetZ)?light.offsetZ:0,-10,10,.05,input=>updateMapMapRecord(key,"light",{...light,offsetZ:Number(input.value)})));
   advanced.append(makeInput("Decay","number",Number.isFinite(light.decay)?light.decay:2,0,4,.1,input=>updateMapMapRecord(key,"light",{...light,decay:Number(input.value)})));
+  advanced.append(makeInput("Spot cone angle (degrees)","number",Number.isFinite(light.angle)?light.angle:35,5,85,1,input=>updateMapMapRecord(key,"light",{...light,angle:Number(input.value)})));
+  advanced.append(makeInput("Spot penumbra","number",Number.isFinite(light.penumbra)?light.penumbra:.25,0,1,.05,input=>updateMapMapRecord(key,"light",{...light,penumbra:Number(input.value)})));
   advanced.append(makeCheck("Cast shadows (higher GPU cost)",light.castShadow===true,enabled=>updateMapMapRecord(key,"light",{...light,castShadow:enabled})));
   advanced.append(makeSelect("Shadow map resolution",Number.isFinite(light.shadowMapSize)?light.shadowMapSize:512,[256,512,1024],input=>updateMapMapRecord(key,"light",{...light,shadowMapSize:Number(input.value)})));
   advanced.append(makeInput("Shadow bias","number",Number.isFinite(light.shadowBias)?light.shadowBias:-.0001,-.01,.01,.0001,input=>updateMapMapRecord(key,"light",{...light,shadowBias:Number(input.value)})));
