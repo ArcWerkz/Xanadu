@@ -1222,8 +1222,7 @@ function mapMapCreate3DEditor(host,kind){
   },{passive:false});
   renderer.domElement.addEventListener("dragover",event=>{if(kind==="structure"&&mapMapSnapMode){event.preventDefault();event.dataTransfer.dropEffect="copy";}});
   renderer.domElement.addEventListener("drop",event=>{if(kind!=="structure"||!mapMapSnapMode)return;event.preventDefault();const key=event.dataTransfer.getData("text/x-xanadu-placement");if(key&&placements.has(key))mapMapAttachProp(key,event);});
-  renderer.domElement.addEventListener("dragstart",event=>{if(kind==="prop"&&mapMapSelectedPropKey){event.dataTransfer.setData("text/x-xanadu-placement",mapMapSelectedPropKey);event.dataTransfer.effectAllowed="copy";}});
-  renderer.domElement.draggable=kind==="prop";
+  // Keep the viewport free for orbit gestures; drag a placement from the adjacent Prop Browser list to attach it.
   editor.setCameraView("front");
   return editor;
 }
