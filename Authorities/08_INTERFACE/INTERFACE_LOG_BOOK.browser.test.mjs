@@ -42,6 +42,7 @@ try {
             subscribe: callback => gameplay.subscribe(callback)
         };
         let highlighted = null;
+        let activeCharacterProfile = null;
         const worldState = {
             mapId: "logbook-test-map",
             fieldObjects: [{ id: "door-1", kind: "door", x: 3, z: 4 }],
@@ -57,6 +58,25 @@ try {
             releaseEyeLook: () => true,
             getEyeLookState: () => ({ active: false }),
             getEyeObservation: () => ({ available: false }),
+            setLegacyCharacterForTesting: identityCard => {
+                if (identityCard?.schema !== "xanadu.character-card") throw new Error("Legacy identity input was not a Character Card.");
+                activeCharacterProfile = {
+                    identityCardId:identityCard.id, identityName:identityCard.player.name,
+                    classId:identityCard.build.classId, movementCardId:"legacy-" + identityCard.id,
+                    movementProfileId:"default", sourceMode:"xanadu.legacy-tile-movement-bridge"
+                };
+                return activeCharacterProfile;
+            },
+            setCharacterProfilePackage: packageData => {
+                if (packageData?.schema !== "xanadu.character-profile-package") throw new Error("Profile package schema was not forwarded.");
+                activeCharacterProfile = {
+                    identityCardId:"test-profile-identity", identityName:"Profile Test Hero",
+                    classId:"hunter", movementCardId:"test-profile-movement",
+                    movementProfileId:"default", sourceMode:"published-card-pair"
+                };
+                return activeCharacterProfile;
+            },
+            getCharacterProfile: () => activeCharacterProfile,
             getState: () => structuredClone(worldState),
             getMapData: () => null,
             getPlayerState: () => null
@@ -146,10 +166,31 @@ try {
         root.querySelector("[data-logbook-tab='Runtime']").click();
         if (!root.querySelector('[data-role="logbook-content"]').textContent.includes("talk updated")) throw new Error("Refresh UI did not reread the latest Runtime segment.");
         if (gameplay.getState().session.steps !== beforeSessionSteps || window.location.href !== beforeLocation) throw new Error("Refresh UI changed the live session or reloaded the page.");
+        root.querySelector("[data-menu-action='CHARACTER']").click();
+        const legacyButton = root.querySelector("[data-legacy-profile-current]");
+        if (!legacyButton) throw new Error("Character Select did not expose the legacy Movement Card test bridge.");
+        legacyButton.click();
+        await new Promise(resolve => setTimeout(resolve, 80));
+        if (activeCharacterProfile?.sourceMode !== "xanadu.legacy-tile-movement-bridge") throw new Error("Legacy Character + Movement Card pair was not activated.");
+        if (!root.querySelector('[data-menu-action="MAP"]:not([disabled])')) throw new Error("Character Select did not unlock map continuation after paired validation.");
+        const profileInput = root.querySelector("[data-character-profile-file]");
+        if (!profileInput) throw new Error("Character Select did not expose the .xprofile loader.");
+        const profileFile = new File([JSON.stringify({schema:"xanadu.character-profile-package",schemaVersion:"1.0.0"})], "test.xprofile", {type:"application/json"});
+        const transfer = new DataTransfer();
+        transfer.items.add(profileFile);
+        Object.defineProperty(profileInput, "files", {configurable:true, value:transfer.files});
+        profileInput.dispatchEvent(new Event("change", {bubbles:true}));
+        await new Promise(resolve => setTimeout(resolve, 50));
+        if (activeCharacterProfile?.sourceMode !== "published-card-pair" || activeCharacterProfile.classId !== "hunter") {
+            throw new Error(".xprofile package was not routed through the paired World Authority loader.");
+        }
+        if (!root.querySelector('[data-role="character-profile-status"]').textContent.includes("CARD PAIR")) {
+            throw new Error("Character Select did not display the validated paired-card status.");
+        }
         const persistedSpeed = interfaceAuthority.getPersistenceState().messageSpeed;
         interfaceAuthority.shutdown();
         gameplay.shutdown();
-        return { opened: true, mainTabs: 6, runtimeSegments: 3, worldLinkDelegated: true, messageSpeed: persistedSpeed, uiuxHistoryRendered: true, refreshUiAvailable: true };
+        return { opened: true, mainTabs: 6, runtimeSegments: 3, worldLinkDelegated: true, messageSpeed: persistedSpeed, uiuxHistoryRendered: true, refreshUiAvailable: true, legacyPairActivated:true, profilePackageLoaded:true };
     });
     assert.equal(result.opened, true);
     assert.equal(result.mainTabs, 6);
@@ -158,6 +199,8 @@ try {
     assert.equal(result.messageSpeed, 1.5);
     assert.equal(result.uiuxHistoryRendered, true);
     assert.equal(result.refreshUiAvailable, true);
+    assert.equal(result.legacyPairActivated, true);
+    assert.equal(result.profilePackageLoaded, true);
     console.log("Browser Log Book integration passed:", JSON.stringify(result));
 } finally {
     if (browser) await browser.close();
