@@ -26,6 +26,13 @@ const FORBIDDEN = new Set([
 ]);
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const isText = value => typeof value === "string" && value.trim().length > 0;
+const deepFreeze = value => {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    Object.values(value).forEach(deepFreeze);
+  }
+  return value;
+};
 const finiteTree = value => {
   if (typeof value === "number") return Number.isFinite(value);
   if (Array.isArray(value)) return value.every(finiteTree);
@@ -164,7 +171,7 @@ export function createRuntimeCharacterProfile({identityCard, movementCard, movem
   const identity = normalizeIdentity(identityCard);
   const params = movementSource.parameters;
   const legacy = movementSource.compatibility?.preservedWorldValues || {};
-  const movement = Object.freeze({
+  const movement = deepFreeze({
     cardId: movementCard.id,
     schemaVersion: movementCard.schemaVersion,
     profileId,
@@ -191,7 +198,7 @@ export function createRuntimeCharacterProfile({identityCard, movementCard, movem
       settle: Number.isFinite(params.turn?.settle) ? params.turn.settle : 0.28
     })
   });
-  const profile = Object.freeze({
+  const profile = deepFreeze({
     schema: CHARACTER_PROFILE_SCHEMA,
     version: CHARACTER_PROFILE_VERSION,
     runtimeReady: true,
