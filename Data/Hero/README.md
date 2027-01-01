@@ -10,7 +10,7 @@ Open HERO_AUTHORING_SUITE.html as the unified entry point for Hero, class, Compa
 4. In Character Profile Builder, load the identity JSON and .xmove, validate the pair, build .xprofile, then publish it to Data/Hero/Packages/.
 5. Refresh the Performance source index and load the published profile from Character Select. Performance validates the pair again before activation.
 
-Custom classes, creature/Companion drafts, pending skill definitions, and condition records remain authoring data until canonical runtime authorities and executable handlers are explicitly implemented. The Character Profile bridge does not claim to compile those drafts. The Skill Chip Database can restore and publish its IndexedDB workspace backup to Data/Hero/Authoring/.
+The pinned Performance runtime registers the saved Hero authoring package and Skill Chip backup as read-only catalogue assets. Custom classes, creature/Companion drafts, pending skill definitions, and conditions are not executable until canonical runtime authorities and handlers are implemented. The Character Profile bridge does not compile those drafts. The Skill Chip Database can restore and publish its IndexedDB workspace backup to Data/Hero/Authoring/.
 
 ---
 
