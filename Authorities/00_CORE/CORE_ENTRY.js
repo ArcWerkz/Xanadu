@@ -6959,7 +6959,10 @@ function getPartyThreat(participant) {
 }
 
 function selectEnemyTarget(enemy, party) {
-    const mirror = party.find(participant => participant.metadata?.profileId === "cursed_mirror");
+    const mirror = party.find(participant =>
+        participant.metadata?.profileId === "cursed_mirror" &&
+        Number(participant.vitals?.hp) > 0
+    );
     if (mirror) return mirror;
     const player = party.find(participant => participant.id === "player");
     if ((player?.conditions || []).some(condition => condition.type === "spellbook_condition" && condition.conditionId === "curse_word" && Number(condition.remainingTurns) > 0)) return player;
