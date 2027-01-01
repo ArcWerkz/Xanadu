@@ -5781,8 +5781,8 @@ function createInventoryCard(item) {
         if (String(item.category || "").toUpperCase() === "CHARM") {
             const pendingCall = state.pendingCharmCall;
             if (pendingCall?.inventoryIndex === item.inventoryIndex) {
-                const prompt = element("section", "xan-call-confirmation");
-                prompt.appendChild(element("strong", "xan-call-confirmation-title", "CONFIRM CALL"));
+                const prompt = element("section", "xan-transfer-prompt");
+                prompt.appendChild(element("div", "xan-transfer-prompt-title", "CONFIRM CALL"));
                 prompt.appendChild(element("div", "", "Summon this Yōma into an empty Companion slot for exactly 3 MP?"));
                 const actions = element("div", "xan-command-grid");
                 actions.appendChild(makeCommand("YES", "inventory.callCharm.confirm." + item.inventoryIndex));
