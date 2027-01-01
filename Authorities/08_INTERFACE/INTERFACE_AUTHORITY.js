@@ -8207,6 +8207,14 @@ function renderCharacterSelect() {
     const profileStatusClass = state.characterProfileError ? "is-error" : (profileSummary ? "is-ready" : "");
     const profileLedger = window.XANADU_RUNTIME?.getAsset?.("characterProfileLedger");
     const publishedProfiles = Array.isArray(profileLedger?.entries) ? profileLedger.entries : [];
+    const heroAuthoringLedger = window.XANADU_RUNTIME?.getAsset?.("heroAuthoringLedger");
+    const skillChipLedger = window.XANADU_RUNTIME?.getAsset?.("skillChipDatabase");
+    const authoringSummary = heroAuthoringLedger?.available
+        ? heroAuthoringLedger.heroes.length + " HEROES · " + heroAuthoringLedger.classes.length + " CUSTOM CLASSES · " + heroAuthoringLedger.creatures.length + " CREATURES"
+        : "AUTHORING PACKAGE NOT PUBLISHED";
+    const skillChipSummary = skillChipLedger?.available
+        ? skillChipLedger.chips.length + " SKILL CHIPS"
+        : "SKILL CHIP BACKUP NOT PUBLISHED";
     const currentClassId = String(state.data?.player?.class || "")
         .trim().toLowerCase().replace(/[ōö]/g, "o").replace(/[\s-]+/g, "_");
     const selectedClass = classes.find(playerClass => playerClass.id === currentClassId) || {
@@ -8272,6 +8280,7 @@ function renderCharacterSelect() {
                     ${publishedProfiles.map(entry => '<option value="' + escapeProfileText(entry.id) + '">' + escapeProfileText(entry.name) + ' · ' + escapeProfileText(entry.id) + '</option>').join("")}
                 </select>
                 <small>Source: ${escapeProfileText(profileLedger?.sourceBranch || "not configured")} · ${escapeProfileText(profileLedger?.sourceCommit?.slice(0,7) || "—")}</small>
+                <small>ROSTER: ${escapeProfileText(authoringSummary)} · ${escapeProfileText(skillChipSummary)}</small>
             </div>
             <p class="xan-character-profile-status ${profileStatusClass}" data-role="character-profile-status">${escapeProfileText(profileStatus)}</p>
         </section>
