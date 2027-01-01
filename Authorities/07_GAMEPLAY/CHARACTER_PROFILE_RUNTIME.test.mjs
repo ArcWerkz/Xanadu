@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
 import {
   createLegacyMovementPair,
   createRuntimeCharacterProfile,
@@ -101,4 +102,20 @@ test("profile package rejects a missing movement source asset", () => {
   const result = createRuntimeCharacterProfileFromPackage(packageData);
   assert.equal(result.valid, false);
   assert.ok(result.errors.some(error => error.path === "movementPackage.sources"));
+});
+
+test("all six existing Performance identity cards pair with the explicit legacy movement bridge", async () => {
+  const manifest = JSON.parse(await readFile(new URL("./CHARACTERS/manifest.json", import.meta.url), "utf8"));
+  assert.equal(manifest.cards.length, 6);
+  for (const entry of manifest.cards) {
+    const identity = JSON.parse(await readFile(new URL("./CHARACTERS/" + entry.path.replace(/^\.\//, ""), import.meta.url), "utf8"));
+    const pair = createLegacyMovementPair(identity.id);
+    const result = createRuntimeCharacterProfile({
+      identityCard:identity,
+      movementCard:pair.card,
+      movementSource:pair.source
+    });
+    assert.equal(result.valid, true, identity.id + " should validate with the migration bridge");
+    assert.equal(result.profile.identity.classId, identity.build.classId);
+  }
 });
