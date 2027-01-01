@@ -479,6 +479,35 @@ export function createWorldInstance(options = {}) {
 
     scene.add(overhead);
 
+    // One bounded directional key light provides coherent world shadows.
+    // Per-object PointLight shadows remain opt-in because each uses six views.
+    let shadowMinX = Infinity, shadowMaxX = -Infinity, shadowMinZ = Infinity, shadowMaxZ = -Infinity;
+    for (const tile of worldTiles) {
+        shadowMinX = Math.min(shadowMinX, tile.x);
+        shadowMaxX = Math.max(shadowMaxX, tile.x);
+        shadowMinZ = Math.min(shadowMinZ, tile.z);
+        shadowMaxZ = Math.max(shadowMaxZ, tile.z);
+    }
+    const shadowCenterX = (shadowMinX + shadowMaxX + 1) / 2;
+    const shadowCenterZ = (shadowMinZ + shadowMaxZ + 1) / 2;
+    const shadowSpan = Math.max(shadowMaxX - shadowMinX + 1, shadowMaxZ - shadowMinZ + 1, 12) * 1.2;
+    const globalKey = new THREE.DirectionalLight(0xfff1dd, 0.55);
+    globalKey.name = "XANADU_GLOBAL_SHADOW_KEY";
+    globalKey.position.set(shadowCenterX - shadowSpan * 0.45, shadowSpan * 0.9, shadowCenterZ + shadowSpan * 0.45);
+    globalKey.target.position.set(shadowCenterX, 0, shadowCenterZ);
+    globalKey.castShadow = true;
+    globalKey.shadow.mapSize.set(1024, 1024);
+    globalKey.shadow.camera.left = -shadowSpan / 2;
+    globalKey.shadow.camera.right = shadowSpan / 2;
+    globalKey.shadow.camera.top = shadowSpan / 2;
+    globalKey.shadow.camera.bottom = -shadowSpan / 2;
+    globalKey.shadow.camera.near = 0.1;
+    globalKey.shadow.camera.far = shadowSpan * 3;
+    globalKey.shadow.camera.updateProjectionMatrix();
+    globalKey.shadow.bias = -0.0002;
+    globalKey.shadow.radius = 3;
+    world.add(globalKey, globalKey.target);
+
     /* -----------------------------------------------------
        MAP-MAP LIGHT OVERRIDES
        ----------------------------------------------------- */
