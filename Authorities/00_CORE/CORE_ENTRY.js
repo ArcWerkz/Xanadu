@@ -19,19 +19,20 @@
    - Register shared combat target validation.
    ========================================================= */
 
-const XANADU_SOURCE_REF = new URL(import.meta.url).searchParams.get("xanaduRef") || "main";
+const XANADU_SOURCE_PARAMETERS = new URLSearchParams(window.XANADU_SOURCE_CONFIG || new URL(import.meta.url).searchParams);
+const XANADU_SOURCE_REF = XANADU_SOURCE_PARAMETERS.get("xanaduRef") || "main";
 const MAP_SOURCE_REF = (() => {
-    const requested = new URL(import.meta.url).searchParams.get("mapSource");
+    const requested = XANADU_SOURCE_PARAMETERS.get("mapSource");
     return typeof requested === "string" && /^[A-Za-z0-9._/-]+$/.test(requested)
         ? requested.replace(/^\/+|\/+$/g, "")
         : XANADU_SOURCE_REF;
 })();
-const MAP_SOURCE_COMMIT = new URL(import.meta.url).searchParams.get("mapSourceCommit") || "";
+const MAP_SOURCE_COMMIT = XANADU_SOURCE_PARAMETERS.get("mapSourceCommit") || "";
 if (!/^[a-f0-9]{40}$/i.test(MAP_SOURCE_COMMIT)) {
     throw new Error("[XANADU] A valid immutable map-source commit is required.");
 }
 const XMAP_ARCHIVE_FILES = (() => {
-    const raw = new URL(import.meta.url).searchParams.get("xmapArchives");
+    const raw = XANADU_SOURCE_PARAMETERS.get("xmapArchives");
     if (raw === null) throw new Error("[XANADU] The source index did not provide an XMAP archive inventory.");
     let files;
     try { files = JSON.parse(raw); } catch { throw new Error("[XANADU] The XMAP archive inventory is not valid JSON."); }
@@ -43,7 +44,7 @@ const XMAP_ARCHIVE_FILES = (() => {
     return Object.freeze([...files].sort());
 })();
 const LEGACY_BMP_FILES = (() => {
-    const raw = new URL(import.meta.url).searchParams.get("legacyBmpMaps");
+    const raw = XANADU_SOURCE_PARAMETERS.get("legacyBmpMaps");
     if (raw === null) throw new Error("[XANADU] The source index did not provide a legacy BMP inventory.");
     let files;
     try { files = JSON.parse(raw); } catch { throw new Error("[XANADU] The legacy BMP inventory is not valid JSON."); }
@@ -58,7 +59,7 @@ const MAPS_RAW_BASE = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" +
     MAP_SOURCE_COMMIT + "/Authorities/03_GEOMETRY/MAPS/";
 
 // Audio is an independently pinned dependency; it does not share the runtime or MAPS revision.
-const AUDIO_SOURCE_PARAMETERS = new URL(import.meta.url).searchParams;
+const AUDIO_SOURCE_PARAMETERS = XANADU_SOURCE_PARAMETERS;
 const AUDIO_SOURCE_REF = AUDIO_SOURCE_PARAMETERS.get("audioSourceRef") || "";
 const AUDIO_SOURCE_COMMIT = AUDIO_SOURCE_PARAMETERS.get("audioSourceCommit") || "";
 const AUDIO_SOURCE_AVAILABLE = AUDIO_SOURCE_PARAMETERS.get("audioSourceAvailable") === "true";
