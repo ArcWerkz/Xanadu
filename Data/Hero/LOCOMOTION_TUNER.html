@@ -607,6 +607,11 @@ const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness}
 const root=new THREE.Group();scene.add(root);
 function capsule(parent,r1,r2,len,material,pos){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,12),material);mesh.position.set(...pos);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
 function ball(parent,r,material,pos){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);m.position.set(...pos);m.castShadow=true;parent.add(m);return m}
+function hingeAssembly(parent,radius,width,material){
+ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,width*.72,16),material);barrel.rotation.z=Math.PI/2;barrel.castShadow=true;parent.add(barrel);
+ for(const side of [-1,1]){const cheek=new THREE.Mesh(new THREE.CylinderGeometry(radius*1.18,radius*1.18,.022,16),dark);cheek.rotation.z=Math.PI/2;cheek.position.x=side*width*.38;cheek.castShadow=true;parent.add(cheek)}
+ const axle=new THREE.Mesh(new THREE.CylinderGeometry(radius*.34,radius*.34,width+.04,12),accent);axle.rotation.z=Math.PI/2;axle.castShadow=true;parent.add(axle);
+}
 /* Proportioned artist-mannequin rig: segmented trunk, shoulder girdle, and anatomically distinct joints. */
 const RIG_PROPORTIONS=Object.freeze({headUnit:.294,totalHeight:2.35,shoulderWidth:.62,pelvisWidth:.48,upperArm:.40,forearm:.39,thigh:.50,shank:.48});
 const pelvis=new THREE.Group();pelvis.position.y=1.02;root.add(pelvis);
@@ -627,7 +632,7 @@ for(const sign of [-1,1]){
  const clavicle=capsule(scapula,.035,.04,.24,bone,[sign*.12,.055,0]);clavicle.rotation.z=-sign*Math.PI/2;
  const shoulder=new THREE.Group();shoulder.position.set(sign*.12,.06,.015);scapula.add(shoulder);ball(shoulder,.09,joint,[0,0,0]);
  capsule(shoulder,.075,.085,RIG_PROPORTIONS.upperArm,bone,[0,-.20,0]);
- const elbow=new THREE.Group();elbow.position.y=-RIG_PROPORTIONS.upperArm;shoulder.add(elbow);ball(elbow,.065,joint,[0,0,0]);
+ const elbow=new THREE.Group();elbow.position.y=-RIG_PROPORTIONS.upperArm;shoulder.add(elbow);hingeAssembly(elbow,.052,.15,joint);
  capsule(elbow,.055,.065,RIG_PROPORTIONS.forearm,bone,[0,-.19,0]);
  const wrist=new THREE.Group();wrist.position.y=-RIG_PROPORTIONS.forearm;elbow.add(wrist);ball(wrist,.045,joint,[0,0,0]);
  const palm=new THREE.Mesh(new THREE.BoxGeometry(.115,.075,.16),bone);palm.position.set(0,-.055,.035);palm.castShadow=true;wrist.add(palm);
@@ -637,11 +642,11 @@ const legs=[];
 for(const sign of [-1,1]){
  const hip=new THREE.Group();hip.position.set(sign*.16,-.08,0);pelvis.add(hip);ball(hip,.095,joint,[0,0,0]);
  capsule(hip,.105,.125,RIG_PROPORTIONS.thigh,bone,[0,-.25,0]);
- const knee=new THREE.Group();knee.position.y=-RIG_PROPORTIONS.thigh;hip.add(knee);ball(knee,.075,joint,[0,0,0]);
+ const knee=new THREE.Group();knee.position.y=-RIG_PROPORTIONS.thigh;hip.add(knee);hingeAssembly(knee,.062,.18,joint);
  capsule(knee,.075,.09,RIG_PROPORTIONS.shank,bone,[0,-.24,0]);
- const foot=new THREE.Group();foot.position.set(0,-RIG_PROPORTIONS.shank,.075);knee.add(foot);
+ const foot=new THREE.Group();foot.position.set(0,-RIG_PROPORTIONS.shank,.075);knee.add(foot);hingeAssembly(foot,.038,.13,joint);
  const heel=new THREE.Mesh(new THREE.BoxGeometry(.14,.09,.13),dark);heel.position.set(0,-.025,-.025);heel.castShadow=true;foot.add(heel);
- const subtalar=new THREE.Group();subtalar.position.set(0,-.015,.035);foot.add(subtalar);
+ const subtalar=new THREE.Group();subtalar.position.set(0,-.015,.035);foot.add(subtalar);ball(subtalar,.032,accent,[0,0,0]);
  const sole=new THREE.Mesh(new THREE.BoxGeometry(.16,.075,.23),bone);sole.position.set(0,-.01,.085);sole.castShadow=true;subtalar.add(sole);
  const toe=new THREE.Group();toe.position.set(0,0,.19);subtalar.add(toe);
  const toeMass=new THREE.Mesh(new THREE.BoxGeometry(.15,.065,.10),bone);toeMass.position.z=.035;toeMass.castShadow=true;toe.add(toeMass);
@@ -702,7 +707,7 @@ function evaluateStoredPose(){if(!poseKeys.length)return;const keys=[...poseKeys
 function syncHeadPoseControls(){const v=manualPose.head||[0,0,0];['head-pose-pitch','head-pose-yaw','head-pose-roll'].forEach((id,i)=>{$(id).value=Math.round(v[i]*180/Math.PI);$(id).parentElement.querySelector('output').value=Math.round(v[i]*180/Math.PI)+'°'})}
 function readPoseControls(){poseOverrideEnabled=true;const key=$('pose-joint').value,v=clampJointRotation(key,[+$('pose-pitch').value*Math.PI/180,+$('pose-yaw').value*Math.PI/180,+$('pose-roll').value*Math.PI/180]);manualPose[key]=v;selectedJoint().rotation.set(...v);syncPoseControls();if(key==='head')syncHeadPoseControls()}
 function syncPoseControls(){const v=manualPose[$('pose-joint').value]||[0,0,0];['pose-pitch','pose-yaw','pose-roll'].forEach((id,i)=>{$(id).value=Math.round(v[i]*180/Math.PI);$(id).parentElement.querySelector('output').value=Math.round(v[i]*180/Math.PI)+'°'});if($('pose-joint').value==='head')syncHeadPoseControls()}
-['head-pose-pitch','head-pose-yaw','head-pose-roll'].forEach((id,i)=>$(id).oninput=()=>{const v=['head-pose-pitch','head-pose-yaw','head-pose-roll'].map(k=>+$(k).value*Math.PI/180);manualPose.head=v;poseOverrideEnabled=true;head.rotation.set(...v);$(id).parentElement.querySelector('output').value=$(id).value+'°';if($('pose-joint').value==='head')syncPoseControls()});
+['head-pose-pitch','head-pose-yaw','head-pose-roll'].forEach(id=>$(id).oninput=()=>{const v=clampJointRotation('head',['head-pose-pitch','head-pose-yaw','head-pose-roll'].map(k=>+$(k).value*Math.PI/180));manualPose.head=v;poseOverrideEnabled=true;head.rotation.set(...v);syncHeadPoseControls();if($('pose-joint').value==='head')syncPoseControls()});
 $('pose-joint').onchange=syncPoseControls;
 ['pose-pitch','pose-yaw','pose-roll'].forEach(id=>$(id).oninput=()=>{const key=$('pose-joint').value,v=clampJointRotation(key,[+$('pose-pitch').value*Math.PI/180,+$('pose-yaw').value*Math.PI/180,+$('pose-roll').value*Math.PI/180]);poseOverrideEnabled=true;manualPose[key]=v;selectedJoint().rotation.set(...v);syncPoseControls()});
 $('pose-place').onclick=()=>{readPoseControls();setStatus('Temporary pose placed. It will not be stored in the locomotion profile unless keyed.')};
