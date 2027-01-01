@@ -2992,13 +2992,12 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             if(light.isRectAreaLight){light.width=Number(settings.width??2);light.height=Number(settings.height??1);}
             light.color.copy(color);
             light.intensity = intensity;
-            light.distance = range;
-            light.decay = decay;
+            if(light.isPointLight||light.isSpotLight){light.distance=range;light.decay=decay;}
             light.position.set(placement.x + 0.5 + offsetX, 1.4 + offsetY, placement.z + 0.5 + offsetZ);
             if(light.target){light.target.position.set(placement.x+0.5,0,placement.z+0.5);light.target.updateMatrixWorld();}
             if(light.isRectAreaLight)light.lookAt(placement.x+0.5,0,placement.z+0.5);
-            light.castShadow = settings.castShadow === true;
-            if (light.castShadow) {
+            light.castShadow = settings.castShadow === true && !light.isRectAreaLight;
+            if (light.castShadow && light.shadow) {
                 if (light.userData.mapMapShadowMapSize !== shadowMapSize) {
                     light.shadow.map?.dispose();
                     light.shadow.map = null;
@@ -3011,7 +3010,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
                 light.shadow.camera.far = Math.max(0.2, range);
                 light.shadow.camera.updateProjectionMatrix();
                 light.shadow.needsUpdate = true;
-            } else if (light.shadow.map) {
+            } else if (light.shadow?.map) {
                 light.shadow.map.dispose();
                 light.shadow.map = null;
                 light.userData.mapMapShadowMapSize = null;
