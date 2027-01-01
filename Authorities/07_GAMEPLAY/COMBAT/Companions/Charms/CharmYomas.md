@@ -27,7 +27,7 @@ The profile data is defined in `CHARM_YOMA_PROFILE.js`. The current runtime conn
 
 | Summoned Yōma | Implemented behavior |
 |---|---|
-| Raven | During its Companion action, uses Needle Rain when at least two living enemies remain; otherwise it uses Snipe against one randomly selected living enemy. If Snipe is unavailable because Raven cannot pay its HP cost, it falls back to a basic attack. Both skills execute through Skill Execution, including HUMANITY, Mark, and Sad Flute modifiers. |
+| Raven | During its Companion action, uses Needle Rain when at least two living enemies remain; otherwise it uses Snipe against one randomly selected living enemy. There is no additional passive random-damage tick. If Snipe is unavailable because Raven cannot pay its HP cost, it falls back to a basic attack. Both skills execute through Skill Execution, including HUMANITY, Mark, and Sad Flute modifiers. |
 | Prodigy Child | At round end, restores 1 MP to the Player when Player MP is below maximum. |
 | Sad Flute | While summoned, doubles outgoing damage from friendly Companions. |
 | Inugami | Takes an automatic Companion action. Uses Gnash normally; selects Devour when its current enemy target is at 30% HP or less. |
@@ -36,8 +36,10 @@ The profile data is defined in `CHARM_YOMA_PROFILE.js`. The current runtime conn
 | Spectre | While summoned in combat, reduces incoming damage to all combatants by 1. Outside combat, Inventory **Invoke** reduces random-encounter threshold progress to one quarter for the next six successful movement steps. Carrying Spectre alone has no field effect. |
 | Cursed Mirror | Enemies preferentially target it; Player XP from enemy defeats is halved while it is alive; enemy Gold rewards are doubled while it is alive; when it is defeated, it deals damage equal to half the attacker's current HP to the attacker. |
 
-The following profile effect is not implemented by the current runtime:
-- Spectre's outside-combat stationary-party cloak. The meaning and gameplay consequence of `cloak` remain unspecified.
+The following proposed behavior is not implemented by the current runtime:
+- Spectre's outside-combat stationary-party cloak. Its detection model, duration, and Stalker interaction are not yet specified. The Merchant must describe this as unimplemented rather than an active effect.
+
+Profile effect declarations are audited against the runtime's supported effect and skill identifiers at startup. Unsupported declarations are written to the event log as unresolved effects; they do not silently execute or imply behavior.
 
 Cursed Pot's Gold payment, one-time curse trigger, and two-resolution departure are handled by CORE at combat-turn resolution.
 
@@ -52,7 +54,7 @@ The General Merchant offers all eight canonical physical Charms. Each offer rece
 | Herald | 3 Lucky Tarots | Breaks after being summoned in 10 battles |
 | Master | 5 Lucky Tarots | Does not break |
 
-A purchased physical Charm retains its rarity and remaining durability in Inventory. Dosa Call and Soul Etcher Substitute count as summons: repeated use of the same physical Charm within one encounter does not spend additional durability, and each marked Charm loses one use at battle completion. Inventory **Invoke** is available only for a Charm whose summoned Yōma profile defines an outside-combat effect; invoking consumes one durability use immediately, using the same durability accounting as a combat summon. A finite Charm at zero is removed from Inventory. Master Charms do not lose durability. Carrying a qualifying Charm without invoking it does not activate its outside-combat effect. Crafting consumes Tarots or Lucky Tarots, not Gold; this is separate from Call's in-battle cost.
+A purchased physical Charm retains its rarity and remaining durability in Inventory. Inventory **CALL** and Soul Etcher **SUBSTITUTE** count as summons: repeated use of the same physical Charm within one encounter does not spend additional durability, and each marked Charm loses one use at battle completion. Inventory **Invoke** is available only for a Charm whose summoned Yōma profile defines an outside-combat effect; invoking consumes one durability use immediately, using the same durability accounting as a combat summon. A finite Charm at zero is removed from Inventory. Master Charms do not lose durability. Carrying a qualifying Charm without invoking it does not activate its outside-combat effect. Crafting consumes Tarots or Lucky Tarots, not Gold; this is separate from Call's in-battle cost.
 
 A summoned Yōma is a battle participant, not a permanent party member. Battle cleanup removes the summoned participant; the physical Charm remains in Inventory unless its finite durability expires.
 
@@ -65,10 +67,11 @@ A summoned Yōma is a battle participant, not a permanent party member. Battle c
 - During the following Enemy turn, incoming damage to that Yōma is capped at 1 per hit. Guard expires at round end.
 - Guard is not an autonomous action.
 
-### Dosa — Call
-- Summons the Yōma stored in a physical Charm into an empty Companion slot.
+### Inventory — CALL
+- Available to every Player class from a physical Charm Inventory context action.
+- Opens a confirmation prompt before summoning.
+- Summons the Yōma stored in that Charm into an empty Companion slot.
 - Costs exactly 3 Player MP. No Talismans are required.
-- Requires an empty Companion slot.
 
 ### Soul Etcher — Substitute
 - Runtime connected: selects a targetable Charm Yōma by Charm ID and summons it as a temporary protector.
