@@ -15,6 +15,28 @@ test("only the explicitly unresolved Spectre cloak remains unimplemented", () =>
     ]);
 });
 
+test("catalogue discrepancies are represented by canonical profile data", () => {
+    assert.deepEqual(CHARM_YOMA_PROFILES.raven.skills, ["needle_rain", "snipe"]);
+    assert.deepEqual(CHARM_YOMA_PROFILES.raven.effects, []);
+    assert.equal(CHARM_YOMA_PROFILES.prodigy_child.effects[0].target, "player");
+    assert.deepEqual(CHARM_YOMA_PROFILES.inugami.skills, ["gnash", "devour"]);
+
+    const potEffects = CHARM_YOMA_PROFILES.cursed_pot.effects;
+    assert.equal(potEffects.find(effect => effect.id === "gold_cost").amount, 1000);
+    assert.equal(potEffects.find(effect => effect.id === "combat_departure").count, 2);
+
+    assert.equal(
+        CHARM_YOMA_PROFILES.spectre.effects.find(effect => effect.id === "stationary_stalker_cloak").status,
+        "unresolved"
+    );
+    assert.ok(CHARM_YOMA_PROFILES.spectre.effects.some(effect => effect.id === "combat_damage_reduction"));
+
+    assert.deepEqual(
+        CHARM_YOMA_PROFILES.cursed_mirror.effects.map(effect => effect.id),
+        ["double_kill_gold", "half_experience", "enemy_attention", "shatter_on_death"]
+    );
+});
+
 test("unsupported effects and skills are returned for event-log reporting", () => {
     const profiles = {
         test_yoma: {
