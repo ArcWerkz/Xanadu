@@ -381,7 +381,7 @@ function makeMarkerPalette(){
 }
 makeMarkerPalette();
 function updateRoomBoundsStatus(){const el=document.getElementById("roomBoundsStatus");if(el)el.textContent=roomBounds.length+" room bound(s) authored."}
-function setRoomBoundsTool(tool){active=tool;mode=tool==="none"?"terrain":"roomBounds";roomBoundsDrag=null;document.getElementById("roomBoundsDraw").setAttribute("aria-pressed",String(tool==="drawRoomBounds"));document.getElementById("roomBoundsErase").setAttribute("aria-pressed",String(tool==="eraseRoomBounds"));document.getElementById("status").textContent=tool==="drawRoomBounds"?"Draw Room Bound · drag corner to corner across room terrain.":tool==="eraseRoomBounds"?"Erase Room Bound · click inside the blue outline to remove it.":"Room Bounds tool cancelled." ;render();}
+function setRoomBoundsTool(tool){active=tool==="none"?"select":tool;mode=tool==="none"?"select":"roomBounds";roomBoundsDrag=null;document.getElementById("roomBoundsDraw").setAttribute("aria-pressed",String(tool==="drawRoomBounds"));document.getElementById("roomBoundsErase").setAttribute("aria-pressed",String(tool==="eraseRoomBounds"));document.getElementById("status").textContent=tool==="drawRoomBounds"?"Draw Room Bound · drag corner to corner across room terrain.":tool==="eraseRoomBounds"?"Erase Room Bound · click inside the blue outline to remove it.":"Room Bounds tool cancelled; Select is active." ;render();}
 document.getElementById("roomBoundsDraw").addEventListener("click",()=>setRoomBoundsTool("drawRoomBounds"));
 document.getElementById("roomBoundsErase").addEventListener("click",()=>setRoomBoundsTool("eraseRoomBounds"));
 document.getElementById("roomBoundsCancel").addEventListener("click",()=>setRoomBoundsTool("none"));
