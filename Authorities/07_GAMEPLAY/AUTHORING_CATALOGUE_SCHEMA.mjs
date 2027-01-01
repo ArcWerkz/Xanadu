@@ -26,7 +26,7 @@ export function createEmptyCustomClass(){
  return {id:"",name:"",description:"",classAbilities:[],disciplines:[],combatActions:[],companionSpeciesIds:[],runtimeReady:false};
 }
 export function createEmptyCatalogue(){
- return {schema:CATALOGUE_SCHEMA_ID,schemaVersion:CATALOGUE_SCHEMA_VERSION,creatures:SEED_CREATURES.map(x=>({...x,worldRoles:[...x.worldRoles]})),customClasses:[]};
+ return {schema:CATALOGUE_SCHEMA_ID,schemaVersion:CATALOGUE_SCHEMA_VERSION,creatures:SEED_CREATURES.map(x=>({...x,worldRoles:[...x.worldRoles]})),skillDefinitions:[],customClasses:[]};
 }
 const idPattern=/^[a-z][a-z0-9_]*$/;
 const unique=(values)=>new Set(values).size===values.length;
@@ -41,7 +41,8 @@ export function validateCreature(entry){
  if(typeof entry.companionEligible!=="boolean")errors.push({path:"companionEligible",message:"Companion eligibility must be true or false."});
  return errors;
 }
-export function validateCustomClass(entry,creatures=SEED_CREATURES){
+export function validateCustomClass(entry,creatures=SEED_CREATURES,skillDefinitions=[]){
+ const customSkillIds=new Set((Array.isArray(skillDefinitions)?skillDefinitions:[]).map(x=>x?.id));
  const errors=[];
  if(!entry||typeof entry!=="object"||Array.isArray(entry))return [{path:"$",message:"Class definition must be an object."}];
  if(typeof entry.id!=="string"||!idPattern.test(entry.id))errors.push({path:"id",message:"ID must be lowercase snake_case and start with a letter."});
@@ -52,8 +53,8 @@ export function validateCustomClass(entry,creatures=SEED_CREATURES){
   else if(entry[key].some(x=>typeof x!=="string"||!x.trim()))errors.push({path:key,message:key+" entries must be non-empty IDs."});
   else if(!unique(entry[key]))errors.push({path:key,message:key+" contains duplicate IDs."});
  }
- if(Array.isArray(entry.classAbilities))entry.classAbilities.forEach((id,i)=>{if(!SKILL_CATALOGUE[id])errors.push({path:"classAbilities["+i+"]",message:"Unknown canonical Skill Pool ID."});});
- if(Array.isArray(entry.combatActions))entry.combatActions.forEach((id,i)=>{if(!SKILL_CATALOGUE[id])errors.push({path:"combatActions["+i+"]",message:"Unknown canonical Skill Pool ID."});});
+ if(Array.isArray(entry.classAbilities))entry.classAbilities.forEach((id,i)=>{if(!SKILL_CATALOGUE[id]&&!customSkillIds.has(id))errors.push({path:"classAbilities["+i+"]",message:"Unknown skill ID. Add it to the Custom Skill Library or select a canonical Skill Pool entry."});});
+ if(Array.isArray(entry.combatActions))entry.combatActions.forEach((id,i)=>{if(!SKILL_CATALOGUE[id]&&!customSkillIds.has(id))errors.push({path:"combatActions["+i+"]",message:"Unknown skill ID. Add it to the Custom Skill Library or select a canonical Skill Pool entry."});});
  if(!Array.isArray(entry.disciplines))errors.push({path:"disciplines",message:"Disciplines must be an array."});
  else{
   const seen=new Set();
@@ -63,7 +64,7 @@ export function validateCustomClass(entry,creatures=SEED_CREATURES){
    if(seen.has(d.id))errors.push({path:"disciplines["+i+"].id",message:"Duplicate Discipline ID."});seen.add(d.id);
    if(typeof d.name!=="string"||!d.name.trim())errors.push({path:"disciplines["+i+"].name",message:"Discipline name is required."});
    if(!Array.isArray(d.skillIds))errors.push({path:"disciplines["+i+"].skillIds",message:"Discipline skill IDs must be an array."});
-   else d.skillIds.forEach((id,j)=>{if(!SKILL_CATALOGUE[id])errors.push({path:"disciplines["+i+"].skillIds["+j+"]",message:"Unknown canonical Skill Pool ID."});});
+   else d.skillIds.forEach((id,j)=>{if(!SKILL_CATALOGUE[id]&&!customSkillIds.has(id))errors.push({path:"disciplines["+i+"].skillIds["+j+"]",message:"Unknown skill ID. Add it to the Custom Skill Library or select a canonical Skill Pool entry."});});
   });
  }
  if(Array.isArray(entry.companionSpeciesIds)){
@@ -71,6 +72,16 @@ export function validateCustomClass(entry,creatures=SEED_CREATURES){
   entry.companionSpeciesIds.forEach((id,i)=>{if(!known.has(id))errors.push({path:"companionSpeciesIds["+i+"]",message:"Species is missing or not marked Companion-eligible."});});
  }
  if(entry.runtimeReady!==false)errors.push({path:"runtimeReady",message:"Custom class definitions must remain authoring-only (runtimeReady false)."});
+ return errors;
+}
+export function validateSkillDefinition(entry){
+ const errors=[];
+ if(!entry||typeof entry!=="object"||Array.isArray(entry))return [{path:"$",message:"Skill definition must be an object."}];
+ if(typeof entry.id!=="string"||!idPattern.test(entry.id))errors.push({path:"id",message:"Skill ID must be lowercase snake_case and start with a letter."});
+ if(typeof entry.name!=="string"||!entry.name.trim())errors.push({path:"name",message:"Skill name is required."});
+ if(!["passive","action","discipline","companion","general"].includes(entry.category))errors.push({path:"category",message:"Choose a supported skill type."});
+ if(typeof entry.description!=="string")errors.push({path:"description",message:"Description must be text."});
+ if(SKILL_CATALOGUE[entry.id])errors.push({path:"id",message:"This ID belongs to the canonical Skill Pool and cannot be overridden."});
  return errors;
 }
 export function validateCatalogue(value){
@@ -83,10 +94,15 @@ export function validateCatalogue(value){
   const seen=new Set();
   value.creatures.forEach((x,i)=>{validateCreature(x).forEach(e=>errors.push({path:"creatures["+i+"]."+e.path,message:e.message}));if(x?.id&&seen.has(x.id))errors.push({path:"creatures["+i+"].id",message:"Duplicate creature ID."});if(x?.id)seen.add(x.id);});
  }
+ if(!Array.isArray(value.skillDefinitions))errors.push({path:"skillDefinitions",message:"Custom skill definitions must be an array."});
+ else{
+  const seenSkills=new Set();
+  value.skillDefinitions.forEach((x,i)=>{validateSkillDefinition(x).forEach(e=>errors.push({path:"skillDefinitions["+i+"]."+e.path,message:e.message}));if(x?.id&&seenSkills.has(x.id))errors.push({path:"skillDefinitions["+i+"].id",message:"Duplicate custom skill ID."});if(x?.id)seenSkills.add(x.id);});
+ }
  if(!Array.isArray(value.customClasses))errors.push({path:"customClasses",message:"Custom classes must be an array."});
  else{
   const seen=new Set();
-  value.customClasses.forEach((x,i)=>{validateCustomClass(x,value.creatures||[]).forEach(e=>errors.push({path:"customClasses["+i+"]."+e.path,message:e.message}));if(x?.id&&seen.has(x.id))errors.push({path:"customClasses["+i+"].id",message:"Duplicate custom class ID."});if(x?.id)seen.add(x.id);});
+  value.customClasses.forEach((x,i)=>{validateCustomClass(x,value.creatures||[],value.skillDefinitions||[]).forEach(e=>errors.push({path:"customClasses["+i+"]."+e.path,message:e.message}));if(x?.id&&seen.has(x.id))errors.push({path:"customClasses["+i+"].id",message:"Duplicate custom class ID."});if(x?.id)seen.add(x.id);});
  }
  return errors;
 }
