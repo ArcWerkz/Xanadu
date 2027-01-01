@@ -55,6 +55,6 @@ Room ID is the event scope. A silver key placed in Room A is visible and collect
 
 ## Known current discrepancy
 
-The Map Designer's `moveSelectedPlacement()` transfers the Map-Map object record when a placement moves. However, the facing-handle path rekeys a placement without moving the corresponding Map-Map record. This is a concrete identity/association defect to fix as part of stable placement IDs.
+The Map Designer now routes both placement movement and facing-handle rekeying through `moveMapMapPlacementRecords()`. That helper transfers the placement's `objects`, `props`, and `zones` records together, preventing Map-Map settings and prop/event metadata from being stranded under the old coordinate key. This is an incremental key-consistency fix, not yet a replacement for stable `objectId` identity.
 
 The audited source does not yet define Room Maker geometry or persist Room IDs. This document defines the integration contract; it does not claim that Room Maker or room-scoped runtime enforcement is implemented.
