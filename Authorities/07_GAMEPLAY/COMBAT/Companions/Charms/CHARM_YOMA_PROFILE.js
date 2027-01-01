@@ -113,6 +113,7 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
         ]),
         // Raven's Companion action is Needle Rain / Snipe. No passive
         // random-damage tick is defined for this profile.
+        effects: Object.freeze([]),
         stats: deriveCombatStats("small")
     }),
 
