@@ -1,3 +1,10 @@
+## 2027-01-01 — Validate explicit room bounds
+
+- Dungeon Builder 1.7.18 now rejects a non-array `roomBounds` collection.
+- Authored room bounds remain inclusive, in-bounds rectangles of at least 2×2 cells and may not overlap. When decoded terrain is available, every cell in each bound must be `room`, `startRoom`, or `safeRoom`.
+- The existing mapdata parser already accepts additive `roomBounds=x1|z1|x2|z2` records and returns normalized bounds to CORE. Maps without bounds remain compatible and use automatic connected-room detection.
+- Source-level cross-file consistency checks only. Browser import, XMAP round-trip fixtures, and in-game room-identity behavior remain unverified.
+
 ## 2026-12-30 — Make optional backdrop loading non-blocking
 
 - Missing or non-array sidecar backdrop data falls back to an empty collection. Invalid and duplicate backdrop records are skipped; unknown preset geometry resolves to null.
