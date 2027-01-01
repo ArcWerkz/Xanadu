@@ -64,6 +64,37 @@ $("movement-file").addEventListener("change",async e=>{
 function downloadPackage(data,filename){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
+async function refreshPerformanceHeroIndex(filename,heroCommit,headers){
+ const indexPath="source-index.json";
+ const apiUrl="https://api.github.com/repos/ArcWerkz/Xanadu/contents/"+indexPath;
+ for(let attempt=0;attempt<2;attempt++){
+  const current=await fetch(apiUrl+"?ref=Performance%2Fgarbage-collection",{headers});
+  if(!current.ok)throw new Error("Could not read Performance source-index.json: HTTP "+current.status);
+  const record=await current.json(),binary=atob(String(record.content||"").replace(/\\s/g,""));
+  const bytes=Uint8Array.from(binary,char=>char.charCodeAt(0));
+  const index=JSON.parse(new TextDecoder().decode(bytes));
+  const performance=index.branches?.["Performance/garbage-collection"],hero=index.branches?.["Data/Hero"];
+  if(!performance||!hero)throw new Error("The published source index is missing the Performance or Data/Hero branch entry.");
+  for(const entry of [performance,hero]){
+   entry.heroSourceRef="Data/Hero";
+   entry.heroSourceCommit=heroCommit;
+   entry.heroSourceAvailable=true;
+   entry.characterProfilePackages=[...new Set([...(entry.characterProfilePackages||[]),filename])].sort();
+  }
+  hero.commit=heroCommit;
+  index.generatedAt=new Date().toISOString();
+  const contentBytes=new TextEncoder().encode(JSON.stringify(index,null,2)+"\\n");
+  let contentBinary="";for(let i=0;i<contentBytes.length;i+=0x8000)contentBinary+=String.fromCharCode(...contentBytes.subarray(i,Math.min(i+0x8000,contentBytes.length)));
+  const payload={message:"Index published Hero profile "+filename,content:btoa(contentBinary),branch:"Performance/garbage-collection",sha:record.sha};
+  const response=await fetch(apiUrl,{method:"PUT",headers,body:JSON.stringify(payload)});
+  if(response.ok)return await response.json();
+  if(response.status===409&&attempt===0)continue;
+  let detail="Performance source index update failed: HTTP "+response.status;
+  try{const body=await response.json();if(body.message)detail+=": "+body.message;}catch{}
+  throw new Error(detail);
+ }
+ throw new Error("Performance source index update conflicted twice.");
+}
 async function publishProfileToRuntime(){
  if(!profilePackage)throw new Error("Build and validate a Character Profile package before publishing.");
  const token=window.prompt("GitHub fine-grained token with Contents: Read and write for ArcWerkz/Xanadu. It is used only for this request and is not saved.");
@@ -86,7 +117,14 @@ async function publishProfileToRuntime(){
  const response=await fetch(apiUrl,{method:"PUT",headers,body:JSON.stringify(payload)});
  if(!response.ok){let detail="GitHub returned HTTP "+response.status;try{const body=await response.json();if(body.message)detail+=": "+body.message;}catch{}throw new Error(detail);}
  const result=await response.json();
- status("status","Published "+path+" to Data/Hero. Performance will discover it after the pinned Hero source index refreshes.");
+ const heroCommit=result.commit?.sha;
+ if(!heroCommit)throw new Error("GitHub saved the Hero package but did not return its commit SHA.");
+ try{
+  await refreshPerformanceHeroIndex(safeName+".xprofile",heroCommit,headers);
+  status("status","Published "+path+" and updated the Performance source index. Reload Performance; the package will appear in Character Select.");
+ }catch(indexError){
+  status("status","The package was saved to Data/Hero, but the Performance source index could not be refreshed: "+indexError.message+". The package will not appear in Character Select until the index is updated.",true);
+ }
  if(result.content?.html_url)window.open(result.content.html_url,"_blank","noopener");
 }
 $("publish-profile").addEventListener("click",()=>{const button=$("publish-profile");button.disabled=true;publishProfileToRuntime().catch(error=>status("status",error.message,true)).finally(()=>{button.disabled=!profilePackage;});});
