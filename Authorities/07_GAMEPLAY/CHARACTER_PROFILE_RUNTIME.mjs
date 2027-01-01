@@ -285,3 +285,33 @@ export function createRuntimeCharacterProfile({identityCard, movementCard, movem
   });
   return Object.freeze({valid:true, errors:Object.freeze([]), profile});
 }
+
+/** Unpack a published authoring package and resolve both required card inputs. */
+export function createRuntimeCharacterProfileFromPackage(packageData) {
+  if (!isRecord(packageData) || packageData.schema !== "xanadu.character-profile-package" ||
+      packageData.schemaVersion !== "1.0.0" || !isRecord(packageData.identityCard) ||
+      !isRecord(packageData.movementPackage) ||
+      packageData.movementPackage.schema !== "xanadu.character-movement-package") {
+    return Object.freeze({
+      valid:false,
+      errors:Object.freeze([{path:"$", message:"Unsupported or incomplete Character Profile package; both .xchar and .xmove inputs are required."}]),
+      profile:null
+    });
+  }
+  const movementCard = packageData.movementPackage.card;
+  const assetId = movementCard?.assets?.[0]?.id;
+  const sourceEntry = packageData.movementPackage.sources?.find(entry => entry?.assetId === assetId);
+  if (!sourceEntry?.source) {
+    return Object.freeze({
+      valid:false,
+      errors:Object.freeze([{path:"movementPackage.sources", message:"The Movement Card source asset is missing from its package."}]),
+      profile:null
+    });
+  }
+  return createRuntimeCharacterProfile({
+    identityCard:packageData.identityCard,
+    movementCard,
+    movementSource:sourceEntry.source,
+    profileId:packageData.profileId || "default"
+  });
+}
