@@ -149,6 +149,33 @@ async function loadPublishedAuthoringPackage(){
  status("hero-status","Loaded "+data.heroes.length+" Hero(s), "+data.companions.length+" Companion(s), "+data.creatures.length+" creature(s), and "+data.classes.length+" custom class(es) from the Hero repository.");
  return true;
 }
+async function refreshPerformanceHeroSourceIndex(heroCommit,headers){
+ const apiUrl="https://api.github.com/repos/ArcWerkz/Xanadu/contents/source-index.json";
+ for(let attempt=0;attempt<2;attempt++){
+  const current=await fetch(apiUrl+"?ref=Performance%2Fgarbage-collection",{headers});
+  if(!current.ok)throw new Error("Could not read Performance source index: HTTP "+current.status);
+  const record=await current.json(),binary=atob(String(record.content||"").replace(/\\s/g,""));
+  const bytes=Uint8Array.from(binary,char=>char.charCodeAt(0));
+  const index=JSON.parse(new TextDecoder().decode(bytes));
+  const performance=index.branches?.["Performance/garbage-collection"],hero=index.branches?.["Data/Hero"];
+  if(!performance||!hero)throw new Error("Performance source index is missing its runtime or Hero branch entry.");
+  for(const entry of [performance,hero]){
+   entry.heroSourceRef="Data/Hero";entry.heroSourceCommit=heroCommit;entry.heroSourceAvailable=true;
+   entry.heroAuthoringPackageAvailable=true;
+   entry.characterProfilePackages=entry.characterProfilePackages||[];
+  }
+  hero.commit=heroCommit;index.generatedAt=new Date().toISOString();
+  const bytesOut=new TextEncoder().encode(JSON.stringify(index,null,2)+"\\n");
+  let encoded="";for(let i=0;i<bytesOut.length;i+=0x8000)encoded+=String.fromCharCode(...bytesOut.subarray(i,Math.min(i+0x8000,bytesOut.length)));
+  const response=await fetch(apiUrl,{method:"PUT",headers,body:JSON.stringify({
+   message:"Index published Hero authoring workspace",content:btoa(encoded),branch:"Performance/garbage-collection",sha:record.sha
+  })});
+  if(response.ok)return await response.json();
+  if(response.status===409&&attempt===0)continue;
+  throw new Error("Performance source index update failed: HTTP "+response.status);
+ }
+ throw new Error("Performance source index update conflicted twice.");
+}
 async function publishAuthoringPackage(){
  const token=window.prompt("GitHub fine-grained token with Contents: Read and write for ArcWerkz/Xanadu. It is used only for this request and is not saved.");
  if(!token)return;
@@ -166,7 +193,14 @@ async function publishAuthoringPackage(){
  const response=await fetch(apiUrl,{method:"PUT",headers,body:JSON.stringify(payload)});
  if(!response.ok){let detail="GitHub returned HTTP "+response.status;try{const body=await response.json();if(body.message)detail+=": "+body.message;}catch{}throw new Error(detail);}
  const result=await response.json();
- status("hero-status","Saved the complete Hero / class / Companion / creature / skill / condition authoring workspace to Data/Hero.");
+ const heroCommit=result.commit?.sha;
+ if(!heroCommit)throw new Error("GitHub saved the Hero workspace but did not return its commit SHA.");
+ try{
+  await refreshPerformanceHeroSourceIndex(heroCommit,headers);
+  status("hero-status","Saved the complete Hero authoring workspace and updated Performance's pinned source index.");
+ }catch(indexError){
+  status("hero-status","The Hero workspace was saved, but Performance's source index could not be updated: "+indexError.message,true);
+ }
  if(result.content?.html_url)window.open(result.content.html_url,"_blank","noopener");
 }
 $("publish-authoring").onclick=()=>{const button=$("publish-authoring");button.disabled=true;publishAuthoringPackage().catch(error=>status("hero-status",error.message,false)).finally(()=>button.disabled=false)};
