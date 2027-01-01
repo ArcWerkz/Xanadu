@@ -16,6 +16,18 @@ Serve the repository root over HTTP (for example, `python -m http.server` from t
 - Each impulse channel expands into anatomical groups mapped to the dummy: Head, Torso / Shoulders, Core / Pelvis, Arms, and Legs / Footfall. Each body-part group can be expanded independently to expose only its relevant effect sliders and matching timeline lanes.
 - Each effect has its own slider and glyph lane. Global mode applies the selected value across the whole animation. Time-scoped mode uses one glyph as a start point that continues to the end, or two glyphs as start and stop. Glyphs can be dragged to retime the effect. Effect values and timing are compiled into the base movement cache; gameplay modifier preview stacks remain excluded.
 - **Dummy / Gimbal View** displays the articulated reference skeleton and joint handles. Click-drag a joint handle to pose it, or select a joint and use pitch/yaw/roll controls. Engaged limbs illuminate according to gait phase when movement playback is active.
+
+### Anatomical mannequin rig v2
+
+The dummy is a poseable artist-mannequin reference built on a versioned hierarchical rig, not a set of independently spinning primitives.
+
+- Proportion reference: an approximately eight-head figure (2.35 m reference height / 0.294 m head unit), with pelvis, chest, shoulder width, limb lengths, and distal landmarks defined as rig proportions.
+- Trunk: pelvis root, lumbar segment, thoracic torso, cervical neck, and head.
+- Shoulder girdle: independent left/right scapulae and clavicle geometry leading to ball-jointed shoulders, hinged elbows, wrists, and palm masses.
+- Lower limbs: ball-jointed hips, hinge-dominant knees, ankle pivots, subtalar pivots, and toe hinges.
+- Each pose joint has per-axis rotational limits in degrees. Drag posing, sliders, stored tween keys, and playback all pass through those limits.
+- The existing joint names (head, neck, torso, pelvis, shoulders, elbows, hips, knees, feet) remain present. New joints extend the map rather than renaming the legacy controls.
+- `.plyrmv` remains a version 1 ZIP container, while its skeleton payload identifies `xanadu.humanoid-rig` version 2 and joint map 2.0.0. The payload carries explicit parent links, local pivots, limits, proportion metadata, and a legacy joint-name list.
 - **Camera View** renders the active camera transform. The selected dummy mount only affects it while the explicit connection is enabled.
 - Pause freezes the pose for inspection and manual placement. A manual pose remains a temporary override unless **Store tween key** is explicitly selected at the current timeline step; stored pose keys are evaluated by the step timeline.
 - Low-level parameter mixer panels are hidden by default behind **Show internal movement parameters**.
@@ -90,7 +102,7 @@ This remains a tuner and preview tool; the exported movedata has not yet been co
 
 ## Movement Card boundary
 
-The Movement Card is a separate first-class authoring card alongside Character Identity. Schema 1.0.0 is defined in `Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.mjs`; it declares rig compatibility, versioned authored movement asset references, and named base movement profiles. It does not own gameplay procedurals. See `Authorities/07_GAMEPLAY/MOVEMENT_CARD_DOSSIER.md` for the contract and remaining implementation sequence.
+The Movement Card is a separate first-class authoring card alongside Character Identity. Schema 1.0.0 is defined in `Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.mjs`; it declares compatibility with `xanadu.humanoid` joint map 2.0.0, versioned authored movement asset references, and named base movement profiles. It does not own gameplay procedurals. See `Authorities/07_GAMEPLAY/MOVEMENT_CARD_DOSSIER.md` for the contract and remaining implementation sequence.
 
 The tuner runtime cache and complete character movement export now omit procedural modifier definitions and activation metadata. Legacy movement imports may contain a `modifiers` field; it is ignored rather than imported into movement data. Modifier preview controls remain available in the tuner and are isolated from exported base movement.
 
