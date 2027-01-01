@@ -17,6 +17,8 @@ on:
       - "Authorities/07_GAMEPLAY/AUTHORING_CATALOGUE_SCHEMA.mjs"
       - "Authorities/07_GAMEPLAY/AUTHORING_CATALOGUE_SCHEMA.test.mjs"
       - "Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.browser.test.mjs"
+      - "Authorities/07_GAMEPLAY/publish-character-authoring.mjs"
+      - "Authorities/07_GAMEPLAY/publish-character-authoring.test.mjs"
       - ".github/workflows/character-card-prototype-tests.yml"
   workflow_dispatch:
 
@@ -43,11 +45,14 @@ jobs:
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/AUTHORING_CATALOGUE_SCHEMA.mjs
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/AUTHORING_CATALOGUE_SCHEMA.test.mjs
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.browser.test.mjs
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/publish-character-authoring.mjs
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/publish-character-authoring.test.mjs
       - name: Run schema regression tests
         run: |
           node --experimental-default-type=module --test Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.test.mjs
           node --experimental-default-type=module --test Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.test.mjs
           node --experimental-default-type=module --test Authorities/07_GAMEPLAY/AUTHORING_CATALOGUE_SCHEMA.test.mjs
+          node --experimental-default-type=module --test Authorities/07_GAMEPLAY/publish-character-authoring.test.mjs
       - name: Install Chromium test dependencies
         run: |
           npm install --no-save playwright
