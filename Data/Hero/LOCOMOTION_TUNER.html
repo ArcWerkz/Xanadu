@@ -607,12 +607,47 @@ const mat=(color,roughness=.8)=>new THREE.MeshStandardMaterial({color,roughness}
 const root=new THREE.Group();scene.add(root);
 function capsule(parent,r1,r2,len,material,pos){const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,12),material);mesh.position.set(...pos);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh}
 function ball(parent,r,material,pos){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);m.position.set(...pos);m.castShadow=true;parent.add(m);return m}
-const pelvis=new THREE.Group();pelvis.position.y=1.02;root.add(pelvis);const hipBlock=new THREE.Mesh(new THREE.BoxGeometry(.48,.25,.27),dark);hipBlock.castShadow=true;pelvis.add(hipBlock);
-const torso=new THREE.Group();torso.position.y=.18;pelvis.add(torso);capsule(torso,.23,.3,.62,bone,[0,.36,0]);const chest=new THREE.Mesh(new THREE.BoxGeometry(.62,.43,.3),bone);chest.position.y=.43;chest.castShadow=true;torso.add(chest);ball(torso,.105,joint,[0,.68,0]);
-const neck=new THREE.Group();neck.position.y=.69;torso.add(neck);capsule(neck,.075,.085,.16,joint,[0,.09,0]);const head=new THREE.Group();head.position.y=.23;neck.add(head);const skull=new THREE.Mesh(new THREE.SphereGeometry(.19,20,16),headMat);skull.scale.set(.86,1.12,.88);skull.castShadow=true;head.add(skull);const face=new THREE.Mesh(new THREE.BoxGeometry(.1,.045,.035),dark);face.position.set(0,-.01,.168);head.add(face);const cameraDot=ball(head,.035,accent,[0,.02,.22]);
-const arms=[];for(const sign of [-1,1]){const shoulder=new THREE.Group();shoulder.position.set(sign*.34,.55,0);torso.add(shoulder);ball(shoulder,.105,joint,[0,0,0]);capsule(shoulder,.075,.09,.36,bone,[0,-.22,0]);const elbow=new THREE.Group();elbow.position.y=-.4;shoulder.add(elbow);ball(elbow,.065,joint,[0,0,0]);capsule(elbow,.055,.07,.34,bone,[0,-.19,0]);ball(elbow,.065,bone,[0,-.39,.015]);arms.push({shoulder,elbow,sign})}
-const legs=[];for(const sign of [-1,1]){const hip=new THREE.Group();hip.position.set(sign*.16,-.08,0);pelvis.add(hip);ball(hip,.095,joint,[0,0,0]);capsule(hip,.105,.13,.48,bone,[0,-.26,0]);const knee=new THREE.Group();knee.position.y=-.5;hip.add(knee);ball(knee,.08,joint,[0,0,0]);capsule(knee,.075,.095,.46,bone,[0,-.23,0]);const foot=new THREE.Group();foot.position.set(0,-.48,.08);knee.add(foot);const shoe=new THREE.Mesh(new THREE.BoxGeometry(.19,.09,.32),dark);shoe.position.z=.08;shoe.castShadow=true;foot.add(shoe);legs.push({hip,knee,foot,sign})}
-const spineLine=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.62,6),accent);spineLine.position.set(0,.35,-.16);torso.add(spineLine);
+/* Proportioned artist-mannequin rig: segmented trunk, shoulder girdle, and anatomically distinct joints. */
+const RIG_PROPORTIONS=Object.freeze({headUnit:.294,totalHeight:2.35,shoulderWidth:.62,pelvisWidth:.48,upperArm:.40,forearm:.39,thigh:.50,shank:.48});
+const pelvis=new THREE.Group();pelvis.position.y=1.02;root.add(pelvis);
+const hipBlock=new THREE.Mesh(new THREE.BoxGeometry(RIG_PROPORTIONS.pelvisWidth,.25,.27),dark);hipBlock.castShadow=true;pelvis.add(hipBlock);
+const lumbar=new THREE.Group();lumbar.position.y=.13;pelvis.add(lumbar);capsule(lumbar,.14,.18,.24,bone,[0,.11,-.015]);
+const torso=new THREE.Group();torso.position.y=.05;lumbar.add(torso);
+capsule(torso,.23,.27,.48,bone,[0,.29,0]);
+const chest=new THREE.Mesh(new THREE.BoxGeometry(RIG_PROPORTIONS.shoulderWidth,.43,.3),bone);chest.position.y=.43;chest.castShadow=true;torso.add(chest);ball(torso,.09,joint,[0,.68,0]);
+const neck=new THREE.Group();neck.position.y=.69;torso.add(neck);capsule(neck,.065,.075,.16,joint,[0,.09,0]);
+const head=new THREE.Group();head.position.y=.23;neck.add(head);
+const skull=new THREE.Mesh(new THREE.SphereGeometry(.145,20,16),headMat);skull.scale.set(.86,1.02,.88);skull.castShadow=true;head.add(skull);
+const jaw=new THREE.Mesh(new THREE.BoxGeometry(.13,.075,.13),headMat);jaw.position.set(0,-.085,.035);head.add(jaw);
+const face=new THREE.Mesh(new THREE.BoxGeometry(.09,.035,.025),dark);face.position.set(0,-.015,.132);head.add(face);const cameraDot=ball(head,.028,accent,[0,.02,.16]);
+const arms=[];
+for(const sign of [-1,1]){
+ const scapula=new THREE.Group();scapula.position.set(sign*.22,.49,-.015);torso.add(scapula);
+ const scapulaPlate=new THREE.Mesh(new THREE.BoxGeometry(.13,.24,.055),dark);scapulaPlate.position.set(sign*-.015,-.035,-.045);scapula.add(scapulaPlate);
+ const clavicle=capsule(scapula,.035,.04,.24,bone,[sign*.12,.055,0]);clavicle.rotation.z=-sign*Math.PI/2;
+ const shoulder=new THREE.Group();shoulder.position.set(sign*.12,.06,.015);scapula.add(shoulder);ball(shoulder,.09,joint,[0,0,0]);
+ capsule(shoulder,.075,.085,RIG_PROPORTIONS.upperArm,bone,[0,-.20,0]);
+ const elbow=new THREE.Group();elbow.position.y=-RIG_PROPORTIONS.upperArm;shoulder.add(elbow);ball(elbow,.065,joint,[0,0,0]);
+ capsule(elbow,.055,.065,RIG_PROPORTIONS.forearm,bone,[0,-.19,0]);
+ const wrist=new THREE.Group();wrist.position.y=-RIG_PROPORTIONS.forearm;elbow.add(wrist);ball(wrist,.045,joint,[0,0,0]);
+ const palm=new THREE.Mesh(new THREE.BoxGeometry(.115,.075,.16),bone);palm.position.set(0,-.055,.035);palm.castShadow=true;wrist.add(palm);
+ ball(wrist,.032,bone,[sign*-.065,-.045,.025]);arms.push({scapula,shoulder,elbow,wrist,sign});
+}
+const legs=[];
+for(const sign of [-1,1]){
+ const hip=new THREE.Group();hip.position.set(sign*.16,-.08,0);pelvis.add(hip);ball(hip,.095,joint,[0,0,0]);
+ capsule(hip,.105,.125,RIG_PROPORTIONS.thigh,bone,[0,-.25,0]);
+ const knee=new THREE.Group();knee.position.y=-RIG_PROPORTIONS.thigh;hip.add(knee);ball(knee,.075,joint,[0,0,0]);
+ capsule(knee,.075,.09,RIG_PROPORTIONS.shank,bone,[0,-.24,0]);
+ const foot=new THREE.Group();foot.position.set(0,-RIG_PROPORTIONS.shank,.075);knee.add(foot);
+ const heel=new THREE.Mesh(new THREE.BoxGeometry(.14,.09,.13),dark);heel.position.set(0,-.025,-.025);heel.castShadow=true;foot.add(heel);
+ const subtalar=new THREE.Group();subtalar.position.set(0,-.015,.035);foot.add(subtalar);
+ const sole=new THREE.Mesh(new THREE.BoxGeometry(.16,.075,.23),bone);sole.position.set(0,-.01,.085);sole.castShadow=true;subtalar.add(sole);
+ const toe=new THREE.Group();toe.position.set(0,0,.19);subtalar.add(toe);
+ const toeMass=new THREE.Mesh(new THREE.BoxGeometry(.15,.065,.10),bone);toeMass.position.z=.035;toeMass.castShadow=true;toe.add(toeMass);
+ legs.push({hip,knee,foot,subtalar,toe,sign});
+}
+const spineLine=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.48,6),accent);spineLine.position.set(0,.27,-.16);torso.add(spineLine);
 function resize(){const a=canvas.getBoundingClientRect();if(a.width&&a.height){renderer.setSize(a.width,a.height,false);camera.aspect=a.width/a.height;camera.updateProjectionMatrix()}const b=gameCanvas.getBoundingClientRect();if(b.width&&b.height){gameRenderer.setSize(b.width,b.height,false);gameCamera.aspect=b.width/b.height;gameCamera.updateProjectionMatrix()}}new ResizeObserver(resize).observe(canvas.parentElement);new ResizeObserver(resize).observe(gameCanvas.parentElement);resize();
 window.addEventListener('pagehide',()=>gameWorld.shutdown(),{once:true});
 $('dummy-enabled').onchange=e=>{$('dummy-pane').classList.toggle('off',!e.target.checked);resize()};
