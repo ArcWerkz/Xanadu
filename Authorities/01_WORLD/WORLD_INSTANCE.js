@@ -2838,7 +2838,7 @@ export function createWorldInstance(options = {}) {
             const settings = objects[key]?.light;
             let light = mapMapLights.get(key);
             if (!settings || settings.enabled !== true) {
-                if (light) { world.remove(light); mapMapLights.delete(key); }
+                if (light) { world.remove(light); light.shadow?.map?.dispose(); mapMapLights.delete(key); }
                 continue;
             }
             const intensity = Number(settings.intensity ?? 1), warmth = Number(settings.warmth ?? 0);
@@ -2888,6 +2888,48 @@ export function createWorldInstance(options = {}) {
                 light.shadow.camera.updateProjectionMatrix();
                 light.shadow.needsUpdate = true;
             }
+        }
+        const propConfigs = payload?.data?.props || {};
+        const mountPointSets = payload?.data?.snapPoints || {};
+        for (const placement of mapData?.placements || []) {
+            const key = [placement.x, placement.z, placement.slot || "center", placement.direction || "", placement.type].join(",");
+            const config = propConfigs[key];
+            if (!config || !config.structureId || !config.position) continue;
+            const mountId = config.mountPointId || config.snapPointId;
+            const mountPoints = mountPointSets[config.structureId];
+            if (typeof mountId !== "string" || !Array.isArray(mountPoints) ||
+                !mountPoints.some(point => point && point.id === mountId && [point.x, point.y, point.z].every(value => Number.isFinite(Number(value))))) {
+                throw new TypeError("[XANADU] Map-Map prop attachment references a missing structure mount point.");
+            }
+            const position = [config.position.x, config.position.y, config.position.z].map(Number);
+            const pin = [config.pin?.x ?? 0, config.pin?.y ?? 0, config.pin?.z ?? 0].map(Number);
+            const transform = config.transform || {};
+            const offset = [transform.offset?.x ?? 0, transform.offset?.y ?? 0, transform.offset?.z ?? 0].map(Number);
+            const rotation = [
+                transform.rotation?.x ?? 0,
+                transform.rotation?.y ?? (Number(config.rotation || 0) * Math.PI / 180),
+                transform.rotation?.z ?? 0
+            ].map(Number);
+            const scale = [transform.scale?.x ?? 1, transform.scale?.y ?? 1, transform.scale?.z ?? 1].map(Number);
+            if (![...position, ...pin, ...offset, ...rotation, ...scale].every(Number.isFinite) ||
+                scale.some(value => value < 0.02 || value > 20)) {
+                throw new TypeError("[XANADU] Map-Map prop mount transform contains invalid coordinates or scale.");
+            }
+            const suffix = "_" + placement.x + "_" + placement.z;
+            let target = null;
+            world.traverse(object => {
+                if (target || object === world || object.isLight) return;
+                const name = String(object.name || "");
+                if ((name.endsWith(suffix) || name.includes(suffix + "_")) && (object.isGroup || object.isMesh)) target = object;
+            });
+            if (!target) throw new Error("[XANADU] Map-Map mounted prop target was not found for " + key + ".");
+            target.position.set(
+                position[0] - pin[0] + offset[0],
+                position[1] - pin[1] + offset[1],
+                position[2] - pin[2] + offset[2]
+            );
+            target.rotation.set(rotation[0], rotation[1], rotation[2]);
+            target.scale.set(scale[0], scale[1], scale[2]);
         }
         for (const placement of mapData?.placements || []) {
             const key = [placement.x, placement.z, placement.slot || "center", placement.direction || "", placement.type].join(",");
