@@ -1185,7 +1185,7 @@ function mapMapCreate3DEditor(host,kind){
     const propHits=kind==="structure"&&editor.prop?editor.raycast(event,[editor.prop]):[];
     if(propHits.length&&editor.points?.length){
       const config=mapMapSnapStore().props[selectedPlacementKey];
-      if(config){const p=propHits[0].point;editor.drag={kind:"prop",plane:new THREE.Plane(),offset:new THREE.Vector3()};editor.drag.plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()),p);editor.drag.offset.copy(p).sub(editor.prop.position);down={point:true};return;}
+      if(config){const p=propHits[0].point;editor.drag={kind:"prop",plane:new THREE.Plane(),offset:new THREE.Vector3()};editor.pendingSurfaceSnap=null;editor.drag.plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()),p);editor.drag.offset.copy(p).sub(editor.prop.position);down={point:true};return;}
     }
     const hits=editor.raycast(event,editor.pointMeshes);
     if(kind==="structure"&&hits.length){
@@ -1204,13 +1204,13 @@ function mapMapCreate3DEditor(host,kind){
       const hit=new THREE.Vector3();if(raycaster.ray.intersectPlane(editor.drag.plane,hit)){
         hit.sub(editor.drag.offset);const local=editor.content.worldToLocal(hit.clone()),box=editor.box;
         if(editor.drag.kind==="prop"){
-          let nearest=null,best=Infinity;
-          for(const point of editor.points){const distance=point.position.distanceToSquared(local);if(distance<best){best=distance;nearest=point;}}
-          if(nearest){
-            const config=mapMapSnapStore().props[selectedPlacementKey],offset=config.transform?.offset||{x:0,y:0,z:0},pin=config.pin||{x:0,y:0,z:0};
-            editor.prop.position.set(nearest.position.x-pin.x+Number(offset.x||0),nearest.position.y-pin.y+Number(offset.y||0),nearest.position.z-pin.z+Number(offset.z||0));
-            config.snapPointId=nearest.id;config.mountPointId=nearest.id;config.position={x:nearest.position.x,y:nearest.position.y,z:nearest.position.z};
-            editor.updateTransformGizmo?.();editor.render();
+          const target=document.getElementById("mapMapSnapTarget")?.value||"mount",config=mapMapSnapStore().props[selectedPlacementKey],offset=config.transform?.offset||{x:0,y:0,z:0},pin=config.pin||{x:0,y:0,z:0};
+          if(target!=="mount"){
+            const snapped=mapMapSurfaceSnap(event,editor,target);
+            if(snapped){const snapLocal=editor.content.worldToLocal(snapped.position.clone());editor.pendingSurfaceSnap={position:snapLocal,normal:snapped.normal.clone()};editor.prop.position.set(snapLocal.x-pin.x+Number(offset.x||0),snapLocal.y-pin.y+Number(offset.y||0),snapLocal.z-pin.z+Number(offset.z||0));if(target==="face")editor.prop.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),snapped.normal);editor.updateTransformGizmo?.();editor.render();}
+          }else{
+            let nearest=null,best=Infinity;for(const point of editor.points){const distance=point.position.distanceToSquared(local);if(distance<best){best=distance;nearest=point;}}
+            if(nearest){editor.prop.position.set(nearest.position.x-pin.x+Number(offset.x||0),nearest.position.y-pin.y+Number(offset.y||0),nearest.position.z-pin.z+Number(offset.z||0));config.snapPointId=nearest.id;config.mountPointId=nearest.id;config.position={x:nearest.position.x,y:nearest.position.y,z:nearest.position.z};editor.updateTransformGizmo?.();editor.render();}
           }
         }else{
           local.x=THREE.MathUtils.clamp(local.x,box.min.x,box.max.x);local.y=THREE.MathUtils.clamp(local.y,box.min.y,box.max.y);local.z=THREE.MathUtils.clamp(local.z,box.min.z,box.max.z);
@@ -1235,7 +1235,10 @@ function mapMapCreate3DEditor(host,kind){
   });
   const finish=event=>{
     if(editor.paintStroke&&(event?.pointerId===undefined||editor.paintStroke.pointerId===event.pointerId)){const stroke=editor.paintStroke;editor.paintStroke=null;mapMapCommitPaintStroke(stroke);}
-    if(editor.drag){const wasProp=editor.drag.kind==="prop";editor.drag=null;if(wasProp)mapMapPersistSnap("Attached prop snapped to mount point "+(mapMapSnapStore().props[selectedPlacementKey]?.snapPointId||"")+".");else mapMapCommitEditorPoints();}
+    if(editor.drag){const wasProp=editor.drag.kind==="prop";editor.drag=null;if(wasProp&&editor.pendingSurfaceSnap){
+      const data=mapMapSnapStore(),config=data.props[selectedPlacementKey],record=mapMapSelectedStructureRecord,snap=editor.pendingSurfaceSnap;editor.pendingSurfaceSnap=null;
+      if(config&&record){const normalLocal=snap.normal.clone().applyMatrix3(new THREE.Matrix3().getNormalMatrix(editor.content.matrixWorld.clone().invert())).normalize(),id="surface_"+Date.now().toString(36)+"_"+Math.floor(Math.random()*10000).toString(36),point={id,kind:"surface",position:snap.position.clone(),normal:normalLocal};point.mesh=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),new THREE.MeshBasicMaterial({color:0xffc66d,depthTest:false}));point.mesh.position.copy(point.position);point.mesh.userData.mountPoint=point;editor.content.add(point.mesh);editor.pointMeshes.push(point.mesh);editor.points.push(point);config.snapPointId=id;config.mountPointId=id;config.position={x:point.position.x,y:point.position.y,z:point.position.z};config.attachmentNormal={x:normalLocal.x,y:normalLocal.y,z:normalLocal.z};mapMapCommitEditorPoints(false);mapMapSaveSelectedPropTransform();mapMapPersistSnap("Prop repositioned using surface "+(document.getElementById("mapMapSnapTarget")?.value||"face")+" snapping.");}
+    }else if(wasProp)mapMapPersistSnap("Attached prop snapped to mount point "+(mapMapSnapStore().props[selectedPlacementKey]?.snapPointId||"")+".");else mapMapCommitEditorPoints();}
     down=null;
   };
   renderer.domElement.addEventListener("pointerup",finish);renderer.domElement.addEventListener("pointercancel",finish);
