@@ -676,10 +676,10 @@ let posePaused=false,poseOverrideEnabled=false,manualPose={},poseKeys=[],cameraS
 const jointMap=()=>({head,neck,torso,lumbar,pelvis,leftScapula:arms[0].scapula,leftShoulder:arms[0].shoulder,leftElbow:arms[0].elbow,leftWrist:arms[0].wrist,rightScapula:arms[1].scapula,rightShoulder:arms[1].shoulder,rightElbow:arms[1].elbow,rightWrist:arms[1].wrist,leftHip:legs[0].hip,leftKnee:legs[0].knee,leftFoot:legs[0].foot,leftSubtalar:legs[0].subtalar,leftToe:legs[0].toe,rightHip:legs[1].hip,rightKnee:legs[1].knee,rightFoot:legs[1].foot,rightSubtalar:legs[1].subtalar,rightToe:legs[1].toe});
 const JOINT_LIMITS_DEG=Object.freeze({
  head:[[-55,55],[-75,75],[-50,50]],neck:[[-45,45],[-65,65],[-45,45]],
- torso:[[-35,35],[-45,45],[-35,35]],lumbar:[[-25,25],[-25,25],[-20,20]],pelvis:[[-20,20],[-35,35],[-20,20]],
+ torso:[[-35,35],[-45,45],[-35,35]],lumbar:[[-25,25],[-25,25],[-20,20]],pelvis:[[-20,20],[-180,180],[-20,20]],
  leftScapula:[[-35,35],[-25,25],[-30,30]],rightScapula:[[-35,35],[-25,25],[-30,30]],
  leftShoulder:[[-120,160],[-90,90],[-110,110]],rightShoulder:[[-120,160],[-90,90],[-110,110]],
- leftElbow:[[-5,150],[-15,15],[-15,15]],rightElbow:[[-5,150],[-15,15],[-15,15]],
+ leftElbow:[[-150,5],[-15,15],[-15,15]],rightElbow:[[-150,5],[-15,15],[-15,15]],
  leftWrist:[[-70,80],[-25,25],[-30,30]],rightWrist:[[-70,80],[-25,25],[-30,30]],
  leftHip:[[-110,40],[-45,45],[-35,45]],rightHip:[[-110,40],[-45,45],[-35,45]],
  leftKnee:[[-5,155],[-10,10],[-10,10]],rightKnee:[[-5,155],[-10,10],[-10,10]],
