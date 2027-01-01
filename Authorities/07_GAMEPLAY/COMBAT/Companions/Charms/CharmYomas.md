@@ -111,6 +111,18 @@ Hound takes a player-commanded Companion turn:
 
 Hound's control model must not be generalized to ordinary Charm Yōma.
 
+## Field, world, and reaction event direction
+
+The current runtime has specific hooks for successful movement-step encounter modifiers and direct combat reactions, but it does not yet expose one shared event dispatcher for all effect domains. Future procedural effects should remain separated by event context:
+
+- **Field events:** successful movement steps, stationary intervals, encounter-threshold changes, and Stalker detection attempts.
+- **World events:** room/floor entry, world-object interactions, and authored environmental state changes.
+- **Combat reactions:** being hit, a participant being defeated, reward resolution, and Companion action completion.
+
+Events should carry a stable event ID and actor/target context so one movement step or defeat cannot be counted twice by multiple effects. A profile declaration must name its event context and have a registered executor before it is considered implemented.
+
+Spectre's stationary cloak is intentionally retained as an unresolved profile effect. Its activation threshold, duration, whether it suppresses ordinary encounters or only Stalker detection, and how Stalkers reacquire the party must be specified before implementation. The current Spectre Invoke effect is separate and remains a six-successful-step encounter-progress modifier.
+
 ## Remaining unspecified design details
 
 - Visual appearance and personality for the individual summoned Yōma.
