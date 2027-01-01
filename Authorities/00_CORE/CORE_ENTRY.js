@@ -404,7 +404,8 @@ import {
 import {
     getCharmProfile,
     getSummonedYoma,
-    CHARM_PROFILES
+    CHARM_PROFILES,
+    CHARM_YOMA_PROFILES
 } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 
@@ -1867,6 +1868,27 @@ const CHARM_YOMA_AUTHORITY =
     createCharmYomaAuthority({
         battleAuthority: BATTLE_AUTHORITY
     });
+
+const CHARM_YOMA_RUNTIME_EFFECT_IDS = new Set([
+    "player_mp_regeneration",
+    "companion_double_damage",
+    "gold_cost",
+    "random_target_damage",
+    "combat_departure",
+    "enemy_hit_retaliation",
+    "encounter_frequency_reduction",
+    "combat_damage_reduction",
+    "double_kill_gold",
+    "half_experience",
+    "enemy_attention",
+    "shatter_on_death"
+]);
+const CHARM_YOMA_RUNTIME_SKILL_IDS = new Set([
+    "needle_rain",
+    "snipe",
+    "gnash",
+    "devour"
+]);
 
 const abilityCooldowns = new Map();
 const recordedEnemyDefeats = new Set();
@@ -11002,6 +11024,26 @@ console.info(
             }
             return 0.25;
         });
+        for (const profile of Object.values(CHARM_YOMA_PROFILES)) {
+            for (const effect of profile.effects || []) {
+                if (!CHARM_YOMA_RUNTIME_EFFECT_IDS.has(effect.id)) {
+                    GAME_STATE_AUTHORITY.addLog(
+                        "UNRESOLVED CHARM EFFECT: " + profile.name + " declares " + effect.id +
+                        " (trigger: " + (effect.trigger || "unspecified") + "). No runtime handler is registered.",
+                        "system"
+                    );
+                }
+            }
+            for (const skillId of profile.skills || []) {
+                if (!CHARM_YOMA_RUNTIME_SKILL_IDS.has(skillId)) {
+                    GAME_STATE_AUTHORITY.addLog(
+                        "UNRESOLVED CHARM SKILL: " + profile.name + " declares " + skillId +
+                        ". No Companion runtime handler is registered.",
+                        "system"
+                    );
+                }
+            }
+        }
 
         /* =================================================
            DOG TAROT FEED COMMAND
@@ -11415,7 +11457,7 @@ console.info(
                 }
                 return;
             }
-            const charmMatch = /^inventory\.callCharm\.(\d+)(?::([12]))?$/.exec(command);
+            const charmMatch = /^inventory\.callCharm\.(\d+)(?::([12]))?\.confirmed$/.exec(command);
             if (charmMatch) {
                 try {
                     if (!TURN_AUTHORITY.isPlayerTurn()) {
@@ -11440,7 +11482,7 @@ console.info(
                     const charm = getCharmProfile(charmId) || namedCharm;
                     if (!charm) throw new Error("Charm does not identify a known Yōma.");
                     const playerMp = GAME_STATE_AUTHORITY.getPlayerState().mp;
-                    const callMpCost = getAccessoryAdjustedPlayerMpCost(3);
+                    const callMpCost = 3;
                     if (!Number.isFinite(playerMp) || playerMp < callMpCost) {
                         throw new Error("Call requires " + callMpCost + " MP.");
                     }
