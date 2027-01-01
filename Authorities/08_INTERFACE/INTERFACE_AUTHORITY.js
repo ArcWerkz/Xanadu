@@ -8203,7 +8203,7 @@ function renderCharacterSelect() {
         : profileSummary
             ? "PAIRED // " + profileSummary.identityName + " / " + profileSummary.classId.toUpperCase() +
               " // " + profileSummary.movementCardId + " // " + (profileSummary.sourceMode === "xanadu.legacy-tile-movement-bridge" ? "LEGACY TEST BRIDGE" : "CARD PAIR")
-            : "REQUIRED // LOAD A .XPROFILE OR CREATE A LEGACY TEST PAIR BEFORE CONTINUING.";
+            : "REQUIRED // SELECT A PUBLISHED PROFILE, LOAD A LOCAL .XPROFILE, OR USE THE LEGACY TEST PAIR.";
     const profileStatusClass = state.characterProfileError ? "is-error" : (profileSummary ? "is-ready" : "");
     const profileLedger = window.XANADU_RUNTIME?.getAsset?.("characterProfileLedger");
     const publishedProfiles = Array.isArray(profileLedger?.entries) ? profileLedger.entries : [];
