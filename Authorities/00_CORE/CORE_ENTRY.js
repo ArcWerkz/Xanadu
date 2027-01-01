@@ -407,6 +407,9 @@ import {
     CHARM_PROFILES,
     CHARM_YOMA_PROFILES
 } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
+import {
+    getUnresolvedCharmProfileEntries
+} from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_EFFECT_AUDIT.js";
 
 
 let gameplayBlobRuntime = null;
@@ -1868,27 +1871,6 @@ const CHARM_YOMA_AUTHORITY =
     createCharmYomaAuthority({
         battleAuthority: BATTLE_AUTHORITY
     });
-
-const CHARM_YOMA_RUNTIME_EFFECT_IDS = new Set([
-    "player_mp_regeneration",
-    "companion_double_damage",
-    "gold_cost",
-    "random_target_damage",
-    "combat_departure",
-    "enemy_hit_retaliation",
-    "encounter_frequency_reduction",
-    "combat_damage_reduction",
-    "double_kill_gold",
-    "half_experience",
-    "enemy_attention",
-    "shatter_on_death"
-]);
-const CHARM_YOMA_RUNTIME_SKILL_IDS = new Set([
-    "needle_rain",
-    "snipe",
-    "gnash",
-    "devour"
-]);
 
 const abilityCooldowns = new Map();
 const recordedEnemyDefeats = new Set();
@@ -11027,25 +11009,13 @@ console.info(
             }
             return 0.25;
         });
-        for (const profile of Object.values(CHARM_YOMA_PROFILES)) {
-            for (const effect of profile.effects || []) {
-                if (!CHARM_YOMA_RUNTIME_EFFECT_IDS.has(effect.id)) {
-                    GAME_STATE_AUTHORITY.addLog(
-                        "UNRESOLVED CHARM EFFECT: " + profile.name + " declares " + effect.id +
-                        " (trigger: " + (effect.trigger || "unspecified") + "). No runtime handler is registered.",
-                        "system"
-                    );
-                }
-            }
-            for (const skillId of profile.skills || []) {
-                if (!CHARM_YOMA_RUNTIME_SKILL_IDS.has(skillId)) {
-                    GAME_STATE_AUTHORITY.addLog(
-                        "UNRESOLVED CHARM SKILL: " + profile.name + " declares " + skillId +
-                        ". No Companion runtime handler is registered.",
-                        "system"
-                    );
-                }
-            }
+        for (const unresolved of getUnresolvedCharmProfileEntries(CHARM_YOMA_PROFILES)) {
+            GAME_STATE_AUTHORITY.addLog(
+                "UNRESOLVED CHARM " + unresolved.kind.toUpperCase() + ": " +
+                unresolved.profileName + " declares " + unresolved.id +
+                " (trigger: " + unresolved.trigger + "). No runtime handler is registered.",
+                "system"
+            );
         }
 
         /* =================================================
