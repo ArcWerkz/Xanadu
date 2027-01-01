@@ -52,6 +52,8 @@ const HERO_PROFILE_FILES = (() => {
 const HERO_PROFILES_RAW_BASE = HERO_SOURCE_AVAILABLE
     ? "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" + HERO_SOURCE_COMMIT + "/Data/Hero/Packages/"
     : null;
+const HERO_AUTHORING_PACKAGE_AVAILABLE = XANADU_SOURCE_PARAMETERS.get("heroAuthoringPackageAvailable") === "true";
+const SKILL_CHIP_DATABASE_AVAILABLE = XANADU_SOURCE_PARAMETERS.get("skillChipDatabaseAvailable") === "true";
 const XMAP_ARCHIVE_FILES = (() => {
     const raw = XANADU_SOURCE_PARAMETERS.get("xmapArchives");
     if (raw === null) throw new Error("[XANADU] The source index did not provide an XMAP archive inventory.");
@@ -1539,6 +1541,8 @@ async function registerHeroProfileInventory(runtime) {
     }
     async function fetchOptionalHeroAuthoringFile(filename) {
         if (!HERO_SOURCE_AVAILABLE) return null;
+        if (filename === "character-authoring-package.json" && !HERO_AUTHORING_PACKAGE_AVAILABLE) return null;
+        if (filename === "skill-chip-database.json" && !SKILL_CHIP_DATABASE_AVAILABLE) return null;
         const rawUrl = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" +
             HERO_SOURCE_COMMIT + "/Data/Hero/Authoring/" + encodeURIComponent(filename);
         let response = await fetch(rawUrl, { cache: "no-store" });
