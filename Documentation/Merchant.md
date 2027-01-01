@@ -129,7 +129,7 @@ Spellbook and Charm product cards expose **PURCHASE** when their session offer i
 4. The required Tarot or Lucky Tarot stacks are consumed and one physical Charm is added to Player inventory with its rarity and durability in the same state commit.
 5. Core writes the acquisition result to the gameplay log.
 
-The catalogue offers remain present after acquisition; no finite stock, rotation, or refresh rule has been defined. Purchasing a Spellbook does not grant its contents; the physical book continues through Inventory READ / TRANSFER. Acquiring a Charm stores it for later summoning and does not trigger Dosa Call.
+The catalogue offers remain present after acquisition; no finite stock, rotation, or refresh rule has been defined. Purchasing a Spellbook does not grant its contents; the physical book continues through Inventory READ / TRANSFER. Acquiring a Charm stores it in Inventory for later class-independent CALL; acquisition does not summon it or consume MP.
 
 
 
