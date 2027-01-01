@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<chip schemaVersion="1.0">
+  <identity>
+    <id>new_chip</id>
+    <name>New Chip</name>
+    <description></description>
+  </identity>
+  <actions>
+    <action type="attack"/>
+  </actions>
+  <targets>
+    <target type="single" value="enemy"/>
+  </targets>
+  <costs>
+    <!-- Add one cost element per resource or requirement. -->
+    <cost resource="MP" amount="0"/>
+  </costs>
+  <effects>
+    <!-- Add one effect element per result. -->
+    <effect type="damage" amount="0" target="enemy"/>
+  </effects>
+  <durations>
+    <duration unit="turns" value="0"/>
+  </durations>
+  <penalties>
+    <!-- Penalties are explicit; omit this element when there is no penalty. -->
+  </penalties>
+  <metadata>
+    <status>draft</status>
+  </metadata>
+</chip>
