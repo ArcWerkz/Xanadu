@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   createLegacyMovementPair,
   createRuntimeCharacterProfile,
+  createRuntimeCharacterProfileFromPackage,
   validateIdentityCard,
   validateMovementCard
 } from "./CHARACTER_PROFILE_RUNTIME.mjs";
@@ -67,4 +68,37 @@ test("movement profile references must resolve to declared assets", () => {
   const card = structuredClone(pair.card);
   card.profiles.default.walk.assetId = "missing";
   assert.ok(validateMovementCard(card, pair.source).some(error => error.path === "profiles.default.walk"));
+});
+
+test("profile package unpacks and validates both authoring cards", () => {
+  const pair = createLegacyMovementPair("test_hero");
+  const packageData = {
+    schema:"xanadu.character-profile-package",
+    schemaVersion:"1.0.0",
+    identityCard:identityCard(),
+    movementPackage:{
+      schema:"xanadu.character-movement-package",
+      schemaVersion:"1.0.0",
+      card:pair.card,
+      sources:[{assetId:pair.card.assets[0].id,source:pair.source}]
+    },
+    profileId:"default"
+  };
+  const result = createRuntimeCharacterProfileFromPackage(packageData);
+  assert.equal(result.valid, true);
+  assert.equal(result.profile.identity.cardId, "test_hero");
+  assert.equal(result.profile.movement.cardId, pair.card.id);
+});
+
+test("profile package rejects a missing movement source asset", () => {
+  const pair = createLegacyMovementPair("test_hero");
+  const packageData = {
+    schema:"xanadu.character-profile-package",
+    schemaVersion:"1.0.0",
+    identityCard:identityCard(),
+    movementPackage:{schema:"xanadu.character-movement-package",schemaVersion:"1.0.0",card:pair.card,sources:[]}
+  };
+  const result = createRuntimeCharacterProfileFromPackage(packageData);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some(error => error.path === "movementPackage.sources"));
 });
