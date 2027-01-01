@@ -845,11 +845,9 @@ function buildMapRoomLookup(mapData, includeSpecialRooms = true) {
     };
     let roomNumber=0;
     for(const bounds of mapData?.roomBounds||[]){
-        const roomId="room-bound-"+(++roomNumber);
-        for(let z=bounds.z1;z<=bounds.z2;z++)for(let x=bounds.x1;x<=bounds.x2;x++){
-            const key=x+","+z;
-            if(roomTerrain.has(String(tiles.get(key)?.terrain||"").toLowerCase()))lookup.set(key,roomId);
-        }
+        const roomId="room-bound-"+(++roomNumber),points=bounds.points||[{x:bounds.x1,z:bounds.z1},{x:bounds.x2,z:bounds.z1},{x:bounds.x2,z:bounds.z2},{x:bounds.x1,z:bounds.z2}];
+        const contains=(x,z)=>{let inside=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const a=points[j],b=points[i],cross=(x-a.x)*(b.z-a.z)-(z-a.z)*(b.x-a.x);if(Math.abs(cross)<1e-7&&x>=Math.min(a.x,b.x)&&x<=Math.max(a.x,b.x)&&z>=Math.min(a.z,b.z)&&z<=Math.max(a.z,b.z))return true;if(((a.z>z)!==(b.z>z))&&x<(b.x-a.x)*(z-a.z)/(b.z-a.z)+a.x)inside=!inside;}return inside;};
+        const xs=points.map(p=>p.x),zs=points.map(p=>p.z);for(let z=Math.floor(Math.min(...zs));z<=Math.ceil(Math.max(...zs));z++)for(let x=Math.floor(Math.min(...xs));x<=Math.ceil(Math.max(...xs));x++){const key=x+","+z;if(contains(x,z)&&roomTerrain.has(String(tiles.get(key)?.terrain||"").toLowerCase()))lookup.set(key,roomId);}
     }
     const visited=new Set(lookup.keys());
     for(const tile of mapData?.tiles||[]){
