@@ -15,16 +15,25 @@ The goal is to extend the existing Three.js/XMAP architecture rather than import
 | Domain | Existing capability | Limitation / risk | Assessment |
 |---|---|---|---|
 | Object selection | Map-Map selects placements and structure records; a selected model is previewed in a dedicated viewport. | Selection is driven primarily by the adjacent lists and placement identity. There is no general scene outliner with arbitrary mesh/submesh selection. | Partial |
-| Transform manipulation | Custom translate/rotate/scale gizmo with axis handles. | Gizmo is editor-authored, not Three.js TransformControls; no explicit world/local mode, numeric transform fields, or independently editable pivot. | Partial |
-| Precision transforms | Axis-constrained drag operations. | No increment snapping while manipulating. | Improved: hold Ctrl during gizmo drag to quantize translation to 0.25 world units, rotation to 15-degree increments, and scale factor to 0.1 increments. Release Ctrl for free movement. |
-| Surface snapping | Raycaster selects visible mount-point meshes; prop attachment requires a nearby visible point. | No general vertex, edge, face, face-normal, grid, or origin snapping. Current mount points are generated from a bounding envelope, not actual source-mesh topology. | Partial |
+| Transform manipulation | Custom translate/rotate/scale gizmo with axis handles. | Still custom rather than Three.js TransformControls; no hierarchy-wide arbitrary mesh selection. | Improved: World/Local gizmo orientation, numeric position/rotation/scale, independently editable local pivot, and pivot-preserving rotate/scale. |
+| Precision transforms | Axis-constrained drag operations. | No user-configurable snap increments. | Implemented fixed Ctrl increments: 0.25 world units, 15 degrees, and 0.1 scale factor. |
+| Surface snapping | Raycaster selects mount points. | No grid/origin target, no persistent topology identity beyond selected snap record. | Improved: mount, vertex, edge, and face attachment; face normals align local +Y. Surface hits become persisted local-space snap records. |
 | Mount points | Local-space points are persisted; attached props retain structure and point IDs. | Generated points are virtual envelope points. No user-authored pivot/base selection or per-point semantic type/normal is currently established. | Partial |
-| Material editing | Object/material target selection, material overrides/layers, UV paint strokes, and persistence exist. | Not a complete Substance Painter model. No robust texture-set lifecycle, mask stack, non-destructive paint masks, procedural curvature/position generators, or channel bake pipeline. | Partial |
+| Material editing | Object/material target selection, material overrides/layers, UV paint strokes, persistence, procedural local-height masks, and optional roughness/metalness layer channels. | Still lacks full texture-set lifecycle, painted mask textures, curvature/normal/world-position generators, normal-map painting, and channel baking. | Improved: non-destructive height mask and PBR scalar channels now flow through the runtime layer shader. |
 | Material isolation | Preview clones material instances and edits selected targets. | Shared material versus object-instance override semantics need explicit UI and tests to prevent accidental cross-object edits. | Needs verification |
-| Lighting | Per-object point-light controls, advanced emitter offsets, decay, range, color/intensity, optional point shadows, and global directional key. | No area/spot light authoring contract, environment map/PMREM lifecycle, reflection probes, irradiance probes, or baked GI. | Partial |
+| Lighting | Point, spot, and directional emitters; authored intensity/range, cone/penumbra, shadows, and procedural studio IBL. | No imported HDRI asset library, reflection/irradiance probes, lightmaps, or baked GI. | Improved: procedural environment texture is assigned to scene.environment with intensity/rotation and explicit disposal. |
 | Render quality | Three.js raster renderer with PCF soft shadows, hemisphere/key/fill preview rig, and AO approximations. | This is not path tracing. No multi-bounce indirect transport, MIS, Light Tree, Cycles-style path controls, or denoising in the normal editor renderer. | Explicit limitation |
 | Asset pipeline | XMAP references authored data and model assets; runtime creates GPU resources. | No audited automated glTF validation/optimization pipeline with texture compression, mesh compression, or reproducible asset reports. | Needs work |
 | Verification | Source-level syntax/static checks have been performed in earlier work. | Actual browser interaction, visual output, save/reload, and runtime tests are still outstanding. | Not verified end-to-end |
+
+## Implemented in the current continuation
+
+- World/Local transform gizmo orientation, numeric position/rotation/scale fields, editable local pivot, and pivot-preserving rotation/scaling.
+- Ctrl precision increments for translate/rotate/scale.
+- Vertex, edge, face, and authored mount-point attachment targets. Surface hits are serialized as local-space snap records and validated through the existing attachment reference contract.
+- Material-layer procedural local-height masks, inversion, and roughness/metalness channel overrides in the runtime shader.
+- Procedural studio equirectangular image-based lighting with enable/intensity/rotation controls and lifecycle cleanup.
+- Point, spot, and directional object emitters; spot cone angle and penumbra.
 
 ## Implemented in this assessment
 
