@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>XANADU · Movement Card Builder</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0c;--panel:#121417;--line:#37342d;--gold:#b99b69;--ink:#e9e5dc;--muted:#969187;--red:#c87868;--green:#8eae8b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Arial,sans-serif}.shell{max-width:1000px;margin:auto;padding:28px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:end;gap:20px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}
+.eyebrow,label,.kicker{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold)}
+h1{font-size:27px;font-weight:400;letter-spacing:.12em;margin:5px 0}p,.hint,.muted{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);padding:18px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.full{grid-column:1/-1}
+input,textarea,button{font:inherit;border-radius:0}input,textarea{background:#0b0c0e;border:1px solid #3b3933;color:var(--ink);padding:10px;width:100%}textarea{min-height:78px}
+button,.link{background:transparent;color:var(--ink);border:1px solid var(--line);padding:9px 13px;text-decoration:none;font-size:10px;letter-spacing:.1em;cursor:pointer}
+button.primary{border-color:var(--gold);color:var(--gold)}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.status{min-height:24px;white-space:pre-wrap;color:var(--muted);font-size:12px;margin-top:12px}.status.good{color:var(--green)}.status.bad{color:var(--red)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0c0e;border:1px solid var(--line);padding:12px;color:#c9c3b7;font:11px/1.5 Consolas,monospace;max-height:300px;overflow:auto}
+ol{padding-left:20px;color:var(--muted)}li{margin:7px 0}
+@media(max-width:650px){header{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main class="shell">
+<header><div><div class="eyebrow">XANADU / DATA / HERO</div><h1>MOVEMENT CARD BUILDER</h1><p>Package a clean Locomotion Tuner export as a reusable Movement Card.</p></div><a class="link" href="./LOCOMOTION_TUNER.html">OPEN LOCOMOTION TUNER</a></header>
+<section class="panel">
+<div class="kicker">01 · Source movement data</div>
+<p class="hint">In the Locomotion Tuner, choose <b>Save character</b>. Load the resulting <code>hero-character-movedata.json</code> here. The camera recording and dummy session are not required for a Movement Card.</p>
+<div class="field"><label for="source-file">Tuner movement JSON · version 4</label><input id="source-file" type="file" accept=".json,application/json"></div>
+<div id="source-status" class="status">No movement source loaded.</div>
+</section>
+<section class="panel">
+<div class="kicker">02 · Card identity and profiles</div>
+<div class="grid">
+<div class="field"><label for="card-id">Stable Movement Card ID</label><input id="card-id" value="hero_movement" autocomplete="off"></div>
+<div class="field"><label for="card-name">Display name</label><input id="card-name" value="Hero Movement"></div>
+<div class="field full"><label for="card-description">Description</label><textarea id="card-description">Base humanoid locomotion authored in the XANADU Locomotion Tuner.</textarea></div>
+</div>
+<p class="hint">The card binds the authored idle, walk, jog, run and turn slots to the clean movement source. Empty runtime slots can be refined later; the source is preserved as authored.</p>
+<div class="actions"><button class="primary" id="validate">VALIDATE MOVEMENT SOURCE + BUILD CARD</button><button id="export" disabled>EXPORT .XMOVE PACKAGE</button></div>
+<div id="status" class="status">Load a tuner movement JSON to begin.</div>
+</section>
+<section class="panel">
+<div class="kicker">03 · Package inspection</div>
+<p class="hint">The .xmove package contains the Movement Card manifest and its referenced version-4 movement source. It does not include camera-session recordings or gameplay procedural modifiers.</p>
+<pre id="preview">No package built.</pre>
+</section>
+<section class="panel">
+<div class="kicker">Creation sequence</div>
+<ol>
+<li>Create and validate the Character Identity Card in Character Builder; export <code>.xchar</code>.</li>
+<li>Author gait, turns, anatomical response and step timeline in Locomotion Tuner; use <b>Save character</b>.</li>
+<li>Load that JSON here, name the Movement Card, validate and export <code>.xmove</code>.</li>
+<li>Pair the two cards into a Character Profile. Performance requires both inputs and checks rig compatibility before activation.</li>
+</ol>
+<p class="hint">Gameplay modifiers remain procedural. They may be previewed in the tuner, but they are never packaged into the Movement Card.</p>
+<div class="actions"><a class="link" href="./CHARACTER_BUILDER.html">CHARACTER BUILDER</a><a class="link" href="./LOCOMOTION_TUNER.html">LOCOMOTION TUNER</a></div>
+</section>
+</main>
+<script type="module">
+import {createMovementAssetReference,createEmptyMovementCard,validateMovementCard,validateMovementSource} from "./Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.mjs";
+const $=id=>document.getElementById(id);
+let movementSource=null,packageData=null;
+function setStatus(message,bad=false){$("status").textContent=message;$("status").className="status "+(bad?"bad":"good")}
+function setSourceStatus(message,bad=false){$("source-status").textContent=message;$("source-status").className="status "+(bad?"bad":"good")}
+function download(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
+$("source-file").addEventListener("change",async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ try{
+  const parsed=JSON.parse(await file.text());
+  const errors=validateMovementSource(parsed);
+  if(errors.length)throw new Error(errors.map(x=>x.path+": "+x.message).join("\n"));
+  movementSource=parsed;packageData=null;$("export").disabled=true;$("preview").textContent="Source loaded: "+file.name+"\nSchema: "+parsed.schema+" v"+parsed.version+"\nCycle length: "+parsed.cycleLengthSteps+" steps\nCache tracks: "+parsed.runtimeCache.tracks.length+"\nCamera recording: excluded.";
+  setSourceStatus("Valid clean movement source loaded · "+file.name);
+  setStatus("Source ready. Give the Movement Card a stable ID and display name, then validate.");
+ }catch(error){movementSource=null;packageData=null;$("export").disabled=true;setSourceStatus("Could not load movement source: "+error.message,true);setStatus("Source validation failed.",true)}
+});
+$("validate").addEventListener("click",()=>{
+ if(!movementSource){setStatus("Load a version-4 tuner movement JSON first.",true);return}
+ const id=$("card-id").value.trim(),name=$("card-name").value.trim();
+ if(!/^[a-z0-9][a-z0-9._-]*$/.test(id)){setStatus("Movement Card ID must use lowercase letters, numbers, dots, underscores or hyphens.",true);return}
+ if(!name){setStatus("Movement Card display name is required.",true);return}
+ const card=createEmptyMovementCard(),assetId=id+".base";
+ card.id=id;card.name=name;card.description=$("card-description").value;
+ card.assets=[createMovementAssetReference({id:assetId,uri:"embedded://movement/"+assetId,version:"4"})];
+ card.profiles={default:{
+  idle:{assetId,profile:"idle"},
+  walk:{assetId,profile:"walk"},
+  jog:{assetId,profile:"jog"},
+  run:{assetId,profile:"run"},
+  turnLeft:{assetId,profile:"turn-left"},
+  turnRight:{assetId,profile:"turn-right"},
+  turnBack:{assetId,profile:"turn-back"}
+ }};
+ const errors=validateMovementCard(card);
+ if(errors.length){setStatus(errors.map(x=>x.path+": "+x.message).join("\n"),true);return}
+ packageData={
+  schema:"xanadu.character-movement-package",
+  schemaVersion:"1.0.0",
+  card,
+  sources:[{assetId,source:movementSource}],
+  packageMetadata:{createdAt:new Date().toISOString(),sourceSchema:movementSource.schema,sourceVersion:movementSource.version,cameraRecordingIncluded:false}
+ };
+ $("preview").textContent=JSON.stringify({card,sourceSummary:{assetId,sourceSchema:movementSource.schema,sourceVersion:movementSource.version,cycleLengthSteps:movementSource.cycleLengthSteps,trackCount:movementSource.runtimeCache.tracks.length}},null,2);
+ $("export").disabled=false;setStatus("Movement Card and source package validated. Ready to export.");
+});
+$("export").addEventListener("click",()=>{
+ if(!packageData){setStatus("Validate and build the Movement Card before exporting.",true);return}
+ download(packageData,packageData.card.id+".xmove");setStatus("Exported "+packageData.card.id+".xmove. Keep the package with its paired .xchar identity card.");
+});
+</script>
+</body></html>
