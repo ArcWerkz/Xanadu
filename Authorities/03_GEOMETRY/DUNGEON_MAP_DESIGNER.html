@@ -1296,7 +1296,7 @@ function mapMapBuildTransformGizmo(editor){
     const axis=mapMapTransformAxisVector(THREE,handle.axis);if(document.getElementById("mapMapTransformSpace")?.value==="local")axis.applyQuaternion(editor.prop.quaternion).normalize();const pivot=editor.prop.getWorldPosition(new THREE.Vector3());
     const plane=handle.mode==="rotate"?new THREE.Plane(axis,pivot):new THREE.Plane(editor.camera.getWorldDirection(new THREE.Vector3()),pivot);
     const hit=new THREE.Vector3();if(!ray.ray.intersectPlane(plane,hit))return;
-    editor.transformDrag={axis,mode:handle.mode,plane,startPoint:hit.clone(),startPosition:editor.prop.position.clone(),startQuaternion:editor.prop.quaternion.clone(),startScale:editor.prop.scale.clone(),pivotLocal:(editor.pivot||new THREE.Vector3()).clone(),pivotWorld:editor.prop.localToWorld((editor.pivot||new THREE.Vector3()).clone()),pointerId:event.pointerId};
+    editor.transformDrag={axis,axisName:handle.axis,mode:handle.mode,plane,startPoint:hit.clone(),startPosition:editor.prop.position.clone(),startQuaternion:editor.prop.quaternion.clone(),startScale:editor.prop.scale.clone(),pivotLocal:(editor.pivot||new THREE.Vector3()).clone(),pivotWorld:editor.prop.localToWorld((editor.pivot||new THREE.Vector3()).clone()),pointerId:event.pointerId};
     editor.renderer.domElement.setPointerCapture(event.pointerId);
   },true);
   editor.renderer.domElement.addEventListener("pointermove",event=>{
@@ -1307,13 +1307,13 @@ function mapMapBuildTransformGizmo(editor){
       editor.prop.position.copy(drag.startPosition).addScaledVector(drag.axis,distance);
     }else if(drag.mode==="scale"){
       const delta=hit.sub(drag.startPoint),distance=delta.dot(drag.axis),rawFactor=Math.max(.02,1+distance/Math.max(.2,editor.camera.position.distanceTo(editor.orbit)*.18)),factor=event.ctrlKey?Math.max(.02,Math.round(rawFactor/.1)*.1):rawFactor;
-      const component=drag.axis.x? "x":drag.axis.y?"y":"z";
+      const component=drag.axisName;
       editor.prop.scale.copy(drag.startScale);editor.prop.scale[component]=Math.max(.02,Math.min(20,drag.startScale[component]*factor));const scaledPivot=drag.pivotLocal.clone().multiply(editor.prop.scale).applyQuaternion(drag.startQuaternion);editor.prop.position.copy(drag.pivotWorld).sub(scaledPivot);
     }else{
-      const pivot=editor.prop.getWorldPosition(new THREE.Vector3()),start=drag.startPoint.clone().sub(pivot),current=hit.sub(pivot);
+      const pivot=drag.pivotWorld.clone(),start=drag.startPoint.clone().sub(pivot),current=hit.sub(pivot);
       if(start.lengthSq()>.000001&&current.lengthSq()>.000001){
-        const rawAngle=Math.atan2(drag.axis.dot(start.clone().cross(current)),start.dot(current)),angle=event.ctrlKey?Math.round(rawAngle/(Math.PI/12))*(Math.PI/12):rawAngle,deltaRotation=new THREE.Quaternion().setFromAxisAngle(drag.axis,angle);
-        editor.prop.quaternion.copy(document.getElementById("mapMapTransformSpace")?.value==="local"?drag.startQuaternion.clone().multiply(deltaRotation):deltaRotation.multiply(drag.startQuaternion));const rotatedPivot=drag.pivotLocal.clone().multiply(drag.startScale).applyQuaternion(editor.prop.quaternion);editor.prop.position.copy(drag.pivotWorld).sub(rotatedPivot);
+        const rawAngle=Math.atan2(drag.axis.dot(start.clone().cross(current)),start.dot(current)),angle=event.ctrlKey?Math.round(rawAngle/(Math.PI/12))*(Math.PI/12):rawAngle,localSpace=document.getElementById("mapMapTransformSpace")?.value==="local",rotationAxis=localSpace?mapMapTransformAxisVector(THREE,drag.axisName):drag.axis,deltaRotation=new THREE.Quaternion().setFromAxisAngle(rotationAxis,angle);
+        editor.prop.quaternion.copy(localSpace?drag.startQuaternion.clone().multiply(deltaRotation):deltaRotation.multiply(drag.startQuaternion));const rotatedPivot=drag.pivotLocal.clone().multiply(drag.startScale).applyQuaternion(editor.prop.quaternion);editor.prop.position.copy(drag.pivotWorld).sub(rotatedPivot);
       }
     }
     editor.updateTransformGizmo();editor.render();
