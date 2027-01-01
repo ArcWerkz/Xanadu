@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>XANADU · Hero Authoring Suite</title>
+<style>
+:root{color-scheme:dark;--bg:#090b0d;--panel:#14181c;--line:#343b42;--ink:#e7e9e7;--muted:#9aa3a9;--gold:#c3a36d;--blue:#6c91a4}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.45 Arial,sans-serif}
+.shell{height:100%;display:grid;grid-template-rows:auto auto 1fr}.top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 18px;border-bottom:1px solid var(--line);background:#101418}.brand{display:flex;align-items:center;gap:12px}.mark{width:28px;height:28px;border:1px solid var(--gold);display:grid;place-items:center;color:var(--gold);font-size:17px}.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--gold)}h1{font-size:16px;font-weight:500;letter-spacing:.12em;margin:1px 0}.sub{font-size:10px;color:var(--muted)}.actions{display:flex;gap:8px;align-items:center}.actions a{color:var(--muted);text-decoration:none;font-size:10px;border:1px solid var(--line);padding:7px 10px}
+.tabs{display:flex;gap:2px;overflow-x:auto;padding:7px 10px;background:#0d1114;border-bottom:1px solid var(--line)}.tab{white-space:nowrap;background:transparent;border:1px solid transparent;color:var(--muted);padding:9px 12px;font-size:10px;letter-spacing:.1em;cursor:pointer}.tab[aria-selected=true]{border-color:var(--gold);color:var(--gold);background:#1a1c1d}.workspace{min-height:0;position:relative;background:#080a0c}.workspace iframe{display:none;width:100%;height:100%;border:0;background:#090a0c}.workspace iframe.active{display:block}.welcome{height:100%;overflow:auto;max-width:1100px;margin:auto;padding:28px 22px 60px}.welcome h2{font-size:22px;font-weight:400;letter-spacing:.08em}.welcome p{color:var(--muted);max-width:780px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:22px}.card{background:var(--panel);border:1px solid var(--line);padding:16px}.card strong{display:block;color:var(--gold);font-size:11px;letter-spacing:.1em}.card p{font-size:12px}.card button{margin-top:8px;background:transparent;border:1px solid var(--line);color:var(--ink);padding:8px 11px;cursor:pointer;font-size:10px}.flow{margin-top:24px;padding:15px;border-left:2px solid var(--blue);background:#101519}.flow b{color:var(--gold)}.foot{font-size:10px!important;margin-top:18px}
+@media(max-width:680px){.top{align-items:flex-start}.sub{display:none}.actions a{padding:6px}.tabs{padding:5px}.tab{padding:8px 10px}}
+</style></head><body><main class="shell">
+<header class="top"><div class="brand"><div class="mark">H</div><div><div class="eyebrow">XANADU / DATA / HERO</div><h1>HERO AUTHORING SUITE</h1><div class="sub">One authoring environment · shared workspace navigation · runtime-bound packages</div></div></div><div class="actions"><a href="../../index.html" target="_top">XANADU</a><a href="./README.md" target="_blank">WORKFLOW NOTES</a></div></header>
+<nav class="tabs" aria-label="Hero authoring workspaces">
+<button class="tab" data-workspace="home" aria-selected="true">OVERVIEW</button><button class="tab" data-workspace="studio">HERO / CLASS / CREATURE</button><button class="tab" data-workspace="locomotion">LOCOMOTION</button><button class="tab" data-workspace="movement">MOVEMENT CARD</button><button class="tab" data-workspace="profile">CHARACTER PROFILE</button><button class="tab" data-workspace="skills">SKILL CHIPS</button>
+</nav>
+<section class="workspace">
+<div class="welcome" data-home>
+<h2>AUTHOR ONCE. VALIDATE. PUBLISH. LOAD.</h2>
+<p>Hero Workshop brings the existing XANADU character, class, Companion, creature, skill, condition, locomotion, and profile tools into one navigable authoring suite. Each workspace retains its existing domain logic and schema; the profile package is the explicit bridge into Performance.</p>
+<div class="cards">
+<article class="card"><strong>01 · IDENTITY & ROSTER</strong><p>Author Heroes, canonical/custom classes, Companions, creatures, assigned skills, and condition records. Export a validated Character Identity JSON card from a Hero roster entry.</p><button data-open="studio">OPEN HERO STUDIO</button></article>
+<article class="card"><strong>02 · MOVEMENT AUTHORING</strong><p>Use the locomotion stage, pose rig, timeline, camera controls, and compiled movement cache to author the movement source.</p><button data-open="locomotion">OPEN LOCOMOTION TUNER</button></article>
+<article class="card"><strong>03 · MOVEMENT CARD</strong><p>Package a validated movement source with its rig declaration and named profiles as a reusable .xmove card.</p><button data-open="movement">OPEN MOVEMENT CARD BUILDER</button></article>
+<article class="card"><strong>04 · RUNTIME PROFILE</strong><p>Bind the Character Identity and Movement Card, validate the pair, create .xprofile, and publish it to the Data/Hero package directory.</p><button data-open="profile">OPEN PROFILE BUILDER</button></article>
+<article class="card"><strong>05 · SKILL CHIP LIBRARY</strong><p>Author and manage skill-chip records in the local IndexedDB library. Export portable XML chips or a complete JSON workspace backup.</p><button data-open="skills">OPEN SKILL CHIP DATABASE</button></article>
+</div>
+<div class="flow"><b>Runtime connection:</b> Hero Studio → Character Identity JSON → Locomotion Tuner → Movement Card → Character Profile → publish to Data/Hero/Packages/ → Performance discovers the pinned package inventory → Character Select validates and activates the paired profile.</div>
+<p class="foot">Important boundary: custom classes, creature drafts, Companion drafts, pending skills, and conditions remain authoring data until their respective canonical runtime authorities and execution handlers are implemented. Publishing a Character Profile does not silently compile those drafts into executable game behavior.</p>
+</div>
+<iframe data-frame="studio" title="Hero, class, Companion and creature authoring" src="../../Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.html"></iframe>
+<iframe data-frame="locomotion" title="Hero locomotion tuner" src="./LOCOMOTION_TUNER.html" allow="fullscreen; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
+<iframe data-frame="movement" title="Movement Card builder" src="./MOVEMENT_CARD_BUILDER.html"></iframe>
+<iframe data-frame="profile" title="Character Profile builder" src="./CHARACTER_PROFILE_BUILDER.html"></iframe>
+<iframe data-frame="skills" title="Skill Chip Database" src="./Skill/SKILL_CHIP_DATABASE.html"></iframe>
+</section></main>
+<script>
+"use strict";
+const tabs=[...document.querySelectorAll("[data-workspace]")],frames=[...document.querySelectorAll("[data-frame]")],home=document.querySelector("[data-home]");
+function openWorkspace(id){const valid=["home","studio","locomotion","movement","profile","skills"];if(!valid.includes(id))id="home";for(const tab of tabs)tab.setAttribute("aria-selected",String(tab.dataset.workspace===id));home.hidden=id!=="home";for(const frame of frames)frame.classList.toggle("active",frame.dataset.frame===id);if(id==="home")history.replaceState(null,"",location.pathname+location.search);else history.replaceState(null,"","#"+id);}
+tabs.forEach(tab=>tab.addEventListener("click",()=>openWorkspace(tab.dataset.workspace)));
+document.querySelectorAll("[data-open]").forEach(button=>button.addEventListener("click",()=>openWorkspace(button.dataset.open)));
+window.addEventListener("hashchange",()=>openWorkspace(location.hash.slice(1)||"home"));
+if(location.hash)openWorkspace(location.hash.slice(1));
+</script></body></html>
