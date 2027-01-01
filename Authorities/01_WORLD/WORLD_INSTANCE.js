@@ -2037,7 +2037,7 @@ export function createWorldInstance(options = {}) {
 
         if (progress >= 1) {
             world.position.set(movementAnimation.toX, 0, movementAnimation.toZ);
-            camera.position.set(0, CAMERA_REST_HEIGHT, 0);
+            camera.position.set(0, movementFeel.cameraRestHeight, 0);
             camera.rotation.z = 0;
             movementAnimation = null;
         }
@@ -2085,7 +2085,7 @@ export function createWorldInstance(options = {}) {
             direction: position.direction
         });
         renderedDirectionYaw = -player.direction * Math.PI / 2;
-        camera.position.set(0, CAMERA_REST_HEIGHT, 0); camera.rotation.z = 0;
+        camera.position.set(0, movementFeel.cameraRestHeight, 0); camera.rotation.z = 0;
         syncWorldPosition();
         return Object.freeze({ ...player });
     }
@@ -2096,7 +2096,7 @@ export function createWorldInstance(options = {}) {
         eyeLookYaw = 0; eyeLookPitch = 0; eyeLookEngaged = false; eyeReturnAnimation = null;
         Object.assign(player, initialPlayerPosition);
         renderedDirectionYaw = -player.direction * Math.PI / 2;
-        camera.position.set(0, CAMERA_REST_HEIGHT, 0); camera.rotation.z = 0;
+        camera.position.set(0, movementFeel.cameraRestHeight, 0); camera.rotation.z = 0;
         syncWorldPosition();
         return Object.freeze({ ...player });
     }
