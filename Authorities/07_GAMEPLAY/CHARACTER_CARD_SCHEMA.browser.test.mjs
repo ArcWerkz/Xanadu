@@ -79,6 +79,7 @@ test("Hero Studio exports a validated Character Identity JSON card for the runti
   assert.deepEqual(errors,[]);
  }finally{
   await browser.close();
+  server.closeAllConnections?.();
   await new Promise(done=>server.close(done));
  }
 });
