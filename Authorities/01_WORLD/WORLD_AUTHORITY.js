@@ -655,7 +655,6 @@ function getPlayerState() {
     return requireWorld().getPlayerState();
 }
 
-function setCharacterProfile(profile) { return requireWorld().setCharacterProfile(profile); }
 function setCharacterCards(inputs) { return requireWorld().setCharacterCards(inputs); }
 function setCharacterProfilePackage(packageData) { return requireWorld().setCharacterProfilePackage(packageData); }
 function setLegacyCharacterForTesting(identityCard) { return requireWorld().setLegacyCharacterForTesting(identityCard); }
@@ -1135,7 +1134,6 @@ export const WORLD_AUTHORITY = Object.freeze({
     replaceWorld,
     getWorldRoot,
     getPlayerState,
-    setCharacterProfile,
     setCharacterCards,
     setCharacterProfilePackage,
     setLegacyCharacterForTesting,
