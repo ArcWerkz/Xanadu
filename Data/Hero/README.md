@@ -134,3 +134,10 @@ Performance now exposes `setCharacterProfilePackage(packageData)` on the World I
 The legacy bridge preserves the current World Instance's 380 ms step animation and 230 / 360 ms turn timings. A newly authored Movement Card uses the tuner cadence to derive step timing and its stride / hip / shoulder / head-trail parameters to shape camera response. Full pelvis, torso and limb articulation still requires the runtime character-body rig; those authoring values are retained in the profile rather than falsely represented as camera-only effects.
 
 Gameplay procedural modifiers remain outside all cards and packages.
+
+
+### Performance test entry
+
+Performance's Character Select now exposes **LOAD .XPROFILE** and **USE LEGACY TEST PAIR**. Loading a `.xprofile` validates and activates the actual Character + Movement Card pair. Selecting a legacy Player class or pressing the legacy test action loads that class's existing Character Identity Card and explicitly generates its temporary Movement Card through the migration adapter. The Continue action remains unavailable until one of those two paired inputs has validated.
+
+This is the intended first test loop: author both cards here, bind them with Character Profile Builder, then load the resulting `.xprofile` in Performance. The legacy option exists only to keep the six current classes testable during migration.
