@@ -1536,6 +1536,93 @@ async function registerHeroProfileInventory(runtime) {
             }));
         }
     }
+    async function fetchOptionalHeroAuthoringFile(filename) {
+        if (!HERO_SOURCE_AVAILABLE) return null;
+        const rawUrl = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" +
+            HERO_SOURCE_COMMIT + "/Data/Hero/Authoring/" + encodeURIComponent(filename);
+        let response = await fetch(rawUrl, { cache: "no-store" });
+        if (response.status === 404) return null;
+        if (!response.ok) {
+            const cdnUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
+                HERO_SOURCE_COMMIT + "/Data/Hero/Authoring/" + encodeURIComponent(filename);
+            response = await fetch(cdnUrl, { cache: "no-store" });
+        }
+        if (response.status === 404) return null;
+        if (!response.ok) throw new Error('[XANADU] Hero authoring data "' + filename +
+            '" could not be retrieved from pinned source ' + HERO_SOURCE_REF + "@" + HERO_SOURCE_COMMIT + ".");
+        try { return await response.json(); }
+        catch { throw new Error('[XANADU] Hero authoring data "' + filename + '" is not valid JSON.'); }
+    }
+
+    const rawAuthoringPackage = await fetchOptionalHeroAuthoringFile("character-authoring-package.json");
+    const authoringCollections = ["classes", "heroes", "companions", "creatures", "pendingSkills", "pendingConditions"];
+    let authoringLedger;
+    if (rawAuthoringPackage) {
+        if (rawAuthoringPackage.schema !== "xanadu.character-authoring" ||
+            rawAuthoringPackage.schemaVersion !== "2.0.0" ||
+            authoringCollections.some(key => !Array.isArray(rawAuthoringPackage[key]))) {
+            throw new Error("[XANADU] Published Hero authoring package has an unsupported schema or incomplete collections.");
+        }
+        for (const key of authoringCollections) {
+            const ids = rawAuthoringPackage[key].map(item => item?.id);
+            if (ids.some(id => typeof id !== "string" || !id.trim()) || new Set(ids).size !== ids.length) {
+                throw new Error("[XANADU] Published Hero authoring collection " + key + " has missing or duplicate IDs.");
+            }
+        }
+        authoringLedger = Object.freeze({
+            available: true,
+            sourceBranch: HERO_SOURCE_REF,
+            sourceCommit: HERO_SOURCE_COMMIT,
+            schema: rawAuthoringPackage.schema,
+            schemaVersion: rawAuthoringPackage.schemaVersion,
+            classes: Object.freeze(rawAuthoringPackage.classes),
+            heroes: Object.freeze(rawAuthoringPackage.heroes),
+            companions: Object.freeze(rawAuthoringPackage.companions),
+            creatures: Object.freeze(rawAuthoringPackage.creatures),
+            pendingSkills: Object.freeze(rawAuthoringPackage.pendingSkills),
+            pendingConditions: Object.freeze(rawAuthoringPackage.pendingConditions)
+        });
+    } else {
+        authoringLedger = Object.freeze({
+            available: false,
+            sourceBranch: HERO_SOURCE_REF || null,
+            sourceCommit: HERO_SOURCE_COMMIT || null,
+            classes: Object.freeze([]),
+            heroes: Object.freeze([]),
+            companions: Object.freeze([]),
+            creatures: Object.freeze([]),
+            pendingSkills: Object.freeze([]),
+            pendingConditions: Object.freeze([])
+        });
+    }
+    const rawSkillChipDatabase = await fetchOptionalHeroAuthoringFile("skill-chip-database.json");
+    let skillChipDatabase;
+    if (rawSkillChipDatabase) {
+        if (rawSkillChipDatabase.schema !== "xanadu.skill-chip-database" ||
+            rawSkillChipDatabase.version !== "1.0.0" || !Array.isArray(rawSkillChipDatabase.chips)) {
+            throw new Error("[XANADU] Published Skill Chip database has an unsupported schema.");
+        }
+        const chipIds = rawSkillChipDatabase.chips.map(chip => chip?.id);
+        if (chipIds.some(id => typeof id !== "string" || !id.trim()) || new Set(chipIds).size !== chipIds.length) {
+            throw new Error("[XANADU] Published Skill Chip database has missing or duplicate IDs.");
+        }
+        skillChipDatabase = Object.freeze({
+            available: true,
+            sourceBranch: HERO_SOURCE_REF,
+            sourceCommit: HERO_SOURCE_COMMIT,
+            schema: rawSkillChipDatabase.schema,
+            version: rawSkillChipDatabase.version,
+            chips: Object.freeze(rawSkillChipDatabase.chips)
+        });
+    } else {
+        skillChipDatabase = Object.freeze({
+            available: false,
+            sourceBranch: HERO_SOURCE_REF || null,
+            sourceCommit: HERO_SOURCE_COMMIT || null,
+            chips: Object.freeze([])
+        });
+    }
+
     entries.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
     const ledger = Object.freeze({
         sourceBranch: HERO_SOURCE_REF || null,
@@ -1546,6 +1633,25 @@ async function registerHeroProfileInventory(runtime) {
         packages: Object.freeze(packages)
     });
     runtime.registerAsset("characterProfileLedger", ledger);
+    runtime.registerAsset("heroAuthoringLedger", authoringLedger);
+    runtime.registerAsset("authoringClassCatalogue", authoringLedger.classes);
+    runtime.registerAsset("authoringHeroCatalogue", authoringLedger.heroes);
+    runtime.registerAsset("authoringCompanionCatalogue", authoringLedger.companions);
+    runtime.registerAsset("authoringCreatureCatalogue", authoringLedger.creatures);
+    runtime.registerAsset("authoringSkillCatalogue", authoringLedger.pendingSkills);
+    runtime.registerAsset("authoringConditionCatalogue", authoringLedger.pendingConditions);
+    runtime.registerAsset("skillChipDatabase", skillChipDatabase);
+    console.info("[XANADU] Pinned Hero authoring data registered.", {
+        authoringAvailable: authoringLedger.available,
+        heroes: authoringLedger.heroes.length,
+        customClasses: authoringLedger.classes.length,
+        companions: authoringLedger.companions.length,
+        creatures: authoringLedger.creatures.length,
+        pendingSkills: authoringLedger.pendingSkills.length,
+        pendingConditions: authoringLedger.pendingConditions.length,
+        skillChipsAvailable: skillChipDatabase.available,
+        skillChipCount: skillChipDatabase.chips.length
+    });
     console.info("[XANADU] Pinned Hero Profile inventory registered.", {
         heroSourceBranch: HERO_SOURCE_REF || null,
         heroSourceCommit: HERO_SOURCE_COMMIT || null,
