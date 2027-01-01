@@ -620,6 +620,9 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             !Number.isFinite(shadowBias) || shadowBias < -0.01 || shadowBias > 0.01 ||
             !Number.isFinite(shadowRadius) || shadowRadius < 0 || shadowRadius > 8 ||
             (settings.castShadow !== undefined && typeof settings.castShadow !== "boolean") ||
+            (settings.type !== undefined && !["point","spot","directional"].includes(settings.type)) ||
+            (settings.angle !== undefined && (!Number.isFinite(Number(settings.angle)) || Number(settings.angle)<5 || Number(settings.angle)>85)) ||
+            (settings.penumbra !== undefined && (!Number.isFinite(Number(settings.penumbra)) || Number(settings.penumbra)<0 || Number(settings.penumbra)>1)) ||
             typeof settings.color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(settings.color)
         ) {
             throw new TypeError("[XANADU] Map-Map Light settings are outside their supported ranges.");
@@ -628,13 +631,16 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
         const color = new THREE.Color(settings.color);
         const warmthTarget = new THREE.Color(warmth < 0 ? 0x9bbcff : 0xffa45c);
         color.lerp(warmthTarget, Math.abs(warmth) * 0.65);
-        const light = new THREE.PointLight(color, intensity, range, decay);
+        const lightType=settings.type||"point";
+        const light=lightType==="spot"?new THREE.SpotLight(color,intensity,range,THREE.MathUtils.degToRad(Number(settings.angle??35)),Number(settings.penumbra??0.25),decay):lightType==="directional"?new THREE.DirectionalLight(color,intensity):new THREE.PointLight(color,intensity,range,decay);
+        light.userData.mapMapType=lightType;
         light.name = "MAP_MAP_LIGHT_" + placementKey;
         light.position.set(
             placement.x + 0.5 + offsetX,
             1.4 + offsetY,
             placement.z + 0.5 + offsetZ
         );
+        if(light.target){light.target.position.set(placement.x+0.5,0,placement.z+0.5);world.add(light.target);}
         light.castShadow = settings.castShadow === true;
         if (light.castShadow) {
             light.shadow.mapSize.set(shadowMapSize, shadowMapSize);
@@ -2936,7 +2942,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             const settings = objects[key]?.light;
             let light = mapMapLights.get(key);
             if (!settings || settings.enabled !== true) {
-                if (light) { world.remove(light); light.shadow?.map?.dispose(); mapMapLights.delete(key); }
+                if (light) { world.remove(light);if(light.target?.parent)world.remove(light.target);light.shadow?.map?.dispose();mapMapLights.delete(key); }
                 continue;
             }
             const intensity = Number(settings.intensity ?? 1), warmth = Number(settings.warmth ?? 0);
@@ -2955,22 +2961,29 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
                 !Number.isFinite(shadowBias) || shadowBias < -0.01 || shadowBias > 0.01 ||
                 !Number.isFinite(shadowRadius) || shadowRadius < 0 || shadowRadius > 8 ||
                 (settings.castShadow !== undefined && typeof settings.castShadow !== "boolean") ||
+                (settings.type !== undefined && !["point","spot","directional"].includes(settings.type)) ||
+                (settings.angle !== undefined && (!Number.isFinite(Number(settings.angle)) || Number(settings.angle)<5 || Number(settings.angle)>85)) ||
+                (settings.penumbra !== undefined && (!Number.isFinite(Number(settings.penumbra)) || Number(settings.penumbra)<0 || Number(settings.penumbra)>1)) ||
                 typeof settings.color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(settings.color)) {
                 throw new TypeError("[XANADU] Map-Map Light settings are outside their supported ranges.");
             }
             const color = new THREE.Color(settings.color);
             color.lerp(new THREE.Color(warmth < 0 ? 0x9bbcff : 0xffa45c), Math.abs(warmth) * 0.65);
+            const lightType=settings.type||"point";
+            if(light&&light.userData.mapMapType!==lightType){world.remove(light);if(light.target?.parent)world.remove(light.target);light.shadow?.map?.dispose();mapMapLights.delete(key);light=null;}
             if (!light) {
-                light = new THREE.PointLight(color, intensity, range, decay);
-                light.name = "MAP_MAP_LIGHT_" + key;
-                mapMapLights.set(key, light);
-                world.add(light);
+                light=lightType==="spot"?new THREE.SpotLight(color,intensity,range,THREE.MathUtils.degToRad(Number(settings.angle??35)),Number(settings.penumbra??0.25),decay):lightType==="directional"?new THREE.DirectionalLight(color,intensity):new THREE.PointLight(color,intensity,range,decay);
+                light.name = "MAP_MAP_LIGHT_" + key;light.userData.mapMapType=lightType;
+                if(light.target){light.target.position.set(placement.x+0.5,0,placement.z+0.5);world.add(light.target);}
+                mapMapLights.set(key, light);world.add(light);
             }
+            if(light.isSpotLight){light.angle=THREE.MathUtils.degToRad(Number(settings.angle??35));light.penumbra=Number(settings.penumbra??0.25);light.distance=range;light.decay=decay;}
             light.color.copy(color);
             light.intensity = intensity;
             light.distance = range;
             light.decay = decay;
             light.position.set(placement.x + 0.5 + offsetX, 1.4 + offsetY, placement.z + 0.5 + offsetZ);
+            if(light.target){light.target.position.set(placement.x+0.5,0,placement.z+0.5);light.target.updateMatrixWorld();}
             light.castShadow = settings.castShadow === true;
             if (light.castShadow) {
                 if (light.userData.mapMapShadowMapSize !== shadowMapSize) {
@@ -3799,7 +3812,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             for (const id of [...stalkerFootprintDecals.keys()]) {
                 removeStalkerFootprintDecal(id);
             }
-            for (const light of mapMapLights.values()) world.remove(light);
+            for (const light of mapMapLights.values()) {world.remove(light);if(light.target?.parent)world.remove(light.target);}
             mapMapLights.clear();
             if (scene.environment === mapMapEnvironmentTexture) scene.environment = null;
             mapMapEnvironmentTexture?.dispose(); mapMapEnvironmentTexture = null;
