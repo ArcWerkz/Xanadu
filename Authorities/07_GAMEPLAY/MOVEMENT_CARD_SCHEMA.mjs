@@ -5,6 +5,8 @@
 export const SCHEMA_ID = "xanadu.character-movement";
 export const SCHEMA_VERSION = "1.0.0";
 export const PACKAGE_EXTENSION = ".xmove";
+export const HUMANOID_SKELETON_ID = "xanadu.humanoid";
+export const JOINT_MAP_VERSION = "2.0.0";
 export const SUPPORTED_SOURCE_SCHEMAS = Object.freeze({
   characterMovement: "xanadu.movedata.character",
   runtimeCache: "xanadu.runtime.movement-cache"
@@ -32,7 +34,7 @@ function scanForbidden(value,path,add) {
 export function createEmptyMovementCard() {
   return {
     schema:SCHEMA_ID,schemaVersion:SCHEMA_VERSION,id:"",name:"",description:"",
-    rig:{skeletonId:"xanadu.humanoid",jointMapVersion:"1.0.0"},
+    rig:{skeletonId:HUMANOID_SKELETON_ID,jointMapVersion:JOINT_MAP_VERSION},
     assets:[],
     profiles:{default:{idle:null,walk:null,jog:null,run:null,turnLeft:null,turnRight:null,turnBack:null}},
     compiler:{format:"XANADU-MOVEMENT-CARD",runtimeReady:false}
@@ -72,8 +74,8 @@ export function validateMovementCard(card) {
   if(typeof card.description!=="string") add("description","Description must be text.");
   if(!isObject(card.rig)) add("rig","Rig compatibility declaration is required.");
   else {
-    if(!text(card.rig.skeletonId)) add("rig.skeletonId","Skeleton ID is required.");
-    if(!text(card.rig.jointMapVersion)) add("rig.jointMapVersion","Joint-map version is required.");
+    if(card.rig.skeletonId!==HUMANOID_SKELETON_ID) add("rig.skeletonId","Unsupported skeleton ID; expected "+HUMANOID_SKELETON_ID+".");
+    if(card.rig.jointMapVersion!==JOINT_MAP_VERSION) add("rig.jointMapVersion","Unsupported joint-map version; expected "+JOINT_MAP_VERSION+".");
   }
   const ids=new Set();
   if(!Array.isArray(card.assets)) add("assets","Assets must be an array of versioned source references.");
