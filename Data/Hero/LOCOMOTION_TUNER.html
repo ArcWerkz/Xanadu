@@ -598,7 +598,7 @@ const independentCameraBasePosition=gameCamera.position.clone();
 const independentCameraBaseRotation=gameCamera.rotation.clone();
 let dummyCameraConnected=false;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x090a0c);scene.fog=new THREE.Fog(0x090a0c,12,28);
-const camera=new THREE.PerspectiveCamera(42,1,.1,60);camera.position.set(4.7,3.2,6.8);camera.lookAt(0,1.15,0);
+const camera=new THREE.PerspectiveCamera(42,1,.1,60);camera.position.set(4.7,3.0,6.8);camera.lookAt(0,.9,0);
 scene.add(new THREE.HemisphereLight(0xe8e5dc,0x343434,2.0));const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(4,7,4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);const rim=new THREE.DirectionalLight(0x9da9b4,1.1);rim.position.set(-4,3,-5);scene.add(rim);
 function checkerTexture(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),n=8,s=64;for(let y=0;y<n;y++)for(let z=0;z<n;z++){x.fillStyle=(y+z)%2?'#d6d6d6':'#55585b';x.fillRect(z*s,y*s,s,s)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(4,4);t.colorSpace=THREE.SRGBColorSpace;return t}
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(18,18),new THREE.MeshStandardMaterial({map:checkerTexture(),roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.025;floor.receiveShadow=true;scene.add(floor);
@@ -654,6 +654,17 @@ for(const sign of [-1,1]){
  legs.push({hip,knee,foot,subtalar,toe,sign});
 }
 const spineLine=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.48,6),accent);spineLine.position.set(0,.27,-.16);torso.add(spineLine);
+/* Calibrate the complete articulated mannequin envelope to the World Designer's canonical 1.8u human.
+   Measure the built geometry rather than assuming the nominal landmark table equals the rendered bounds.
+   Uniform root scaling preserves every segment proportion and joint relationship. */
+root.updateMatrixWorld(true);
+const rigBounds=new THREE.Box3().setFromObject(root);
+const rigSourceHeight=rigBounds.max.y-rigBounds.min.y;
+if(!Number.isFinite(rigSourceHeight)||rigSourceHeight<=0)throw new Error("Invalid mannequin geometry bounds; 1.8u calibration cannot be applied.");
+const RIG_CALIBRATION=Object.freeze({targetHeight:1.8,sourceHeight:rigSourceHeight,scale:1.8/rigSourceHeight});
+root.scale.setScalar(RIG_CALIBRATION.scale);
+root.position.y=-rigBounds.min.y*RIG_CALIBRATION.scale;
+root.updateMatrixWorld(true);
 function resize(){const a=canvas.getBoundingClientRect();if(a.width&&a.height){renderer.setSize(a.width,a.height,false);camera.aspect=a.width/a.height;camera.updateProjectionMatrix()}const b=gameCanvas.getBoundingClientRect();if(b.width&&b.height){gameRenderer.setSize(b.width,b.height,false);gameCamera.aspect=b.width/b.height;gameCamera.updateProjectionMatrix()}}new ResizeObserver(resize).observe(canvas.parentElement);new ResizeObserver(resize).observe(gameCanvas.parentElement);resize();
 window.addEventListener('pagehide',()=>gameWorld.shutdown(),{once:true});
 $('dummy-enabled').onchange=e=>{$('dummy-pane').classList.toggle('off',!e.target.checked);resize()};
