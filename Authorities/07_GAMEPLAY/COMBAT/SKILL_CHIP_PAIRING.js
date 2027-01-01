@@ -115,9 +115,7 @@ export function createSkillChipPairing({
             const head = { chipId: definition.id, latestToken: token, hash, updatedAt: Date.now() };
             tx.objectStore(STORES.heads).put(head);
             const revisionKey = definition.id + "::" + hash;
-            if (!await requestValue(db.transaction(STORES.revisions, "readonly").objectStore(STORES.revisions).get(revisionKey))) {
-                tx.objectStore(STORES.revisions).put({ revisionKey, chipId: definition.id, token, hash, createdAt: Date.now() });
-            }
+            tx.objectStore(STORES.revisions).put({ revisionKey, chipId: definition.id, token, hash, createdAt: Date.now() });
             await done;
             cache.set(token, definition);
             return Object.freeze({ chipId: definition.id, token, hash });
@@ -154,7 +152,9 @@ export function createSkillChipPairing({
         if (!chip) throw new Error("[XANADU] Skill-chip reference could not be resolved: " + chipRef);
         const nextAncestry = [...ancestry, chip.id];
         if (nextAncestry.length > maxDepth) throw new Error("[XANADU] Skill-chip recursive instance depth exceeded.");
-        if (ancestry.includes(chip.id)) throw new Error("[XANADU] Recursive chip cycle detected; use a bounded child-instance request instead.");
+        if (ancestry.length && chip.instancePolicy?.allowRecursiveInstances === false) {
+            throw new Error("[XANADU] This chip definition does not permit recursive instances.");
+        }
         const instance = Object.freeze({
             instanceId: makeInstanceId(),
             chipId: chip.id,
@@ -195,7 +195,7 @@ export function createSkillChipPairing({
     async function snapshot(instanceId) {
         const row = instances.get(instanceId);
         if (!row) throw new Error("[XANADU] Cannot snapshot an unknown chip instance.");
-        const payload = { schema: "xanadu.skill-chip-instance", version: "1.0.0", instance: row.instance };
+        const payload = { schema: "xanadu.skill-chip-instance", version: "1.0.0", instance: row.instance, ancestry: row.ancestry };
         const hash = await digest(payload);
         const token = "skill-chip-instance://sha256/" + hash;
         const db = await open();
@@ -211,9 +211,11 @@ export function createSkillChipPairing({
         if (!record || await digest(record.payload) !== record.hash) throw new Error("[XANADU] Chip-instance snapshot is missing or corrupt.");
         const data = record.payload;
         if (data?.schema !== "xanadu.skill-chip-instance" || !data.instance?.instanceId) throw new Error("[XANADU] Chip-instance snapshot schema is invalid.");
-        const chip = await resolve(data.instance.chipId);
+        const chip = await resolve(data.instance.definitionRef || data.instance.chipId);
         if (!chip) throw new Error("[XANADU] Chip definition required by instance snapshot is unavailable.");
-        instances.set(data.instance.instanceId, { instance: Object.freeze(data.instance), chip, ancestry: [chip.id] });
+        const ancestry = Array.isArray(data.ancestry) ? data.ancestry : [chip.id];
+        if (ancestry.length > (chip.instancePolicy?.maxDepth || 8)) throw new Error("[XANADU] Restored chip instance exceeds its recursive depth policy.");
+        instances.set(data.instance.instanceId, { instance: Object.freeze(data.instance), chip, ancestry });
         return data.instance;
     }
     async function flush() { await writeQueue; return getStatus(); }
