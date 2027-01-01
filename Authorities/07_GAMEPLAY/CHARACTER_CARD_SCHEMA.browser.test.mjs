@@ -27,6 +27,10 @@ test("Hero Studio exports a validated Character Identity JSON card for the runti
  const address=server.address();
  for(const [relative,label] of [
   ["Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.html","Hero Studio"],
+  ["Data/Hero/CHARACTER_PROFILE_BUILDER.html","Character Profile Builder"],
+  ["Data/Hero/MOVEMENT_CARD_BUILDER.html","Movement Card Builder"],
+  ["Data/Hero/LOCOMOTION_TUNER.html","Locomotion Tuner"],
+  ["Data/Hero/Skill/SKILL_CHIP_DATABASE.html","Skill Chip Database"],
   ["index.html","published runtime branch selector"]
  ]){
   const html=await readFile(resolve(root,relative),"utf8");
