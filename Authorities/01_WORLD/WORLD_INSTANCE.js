@@ -570,7 +570,8 @@ function applyMapMapEnvironment(settings = null) {
     scene.environmentIntensity = intensity;
     if (scene.environmentRotation) scene.environmentRotation.set(0, rotation * Math.PI / 180, 0);
 }
-let mapMapObjects = mapMapPayload?.data?.objects;
+applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
+    let mapMapObjects = mapMapPayload?.data?.objects;
     const mapMapLights = new Map();
     const mapMapAoMeshes = new Map();
     let mapMapAoTexture = null;
