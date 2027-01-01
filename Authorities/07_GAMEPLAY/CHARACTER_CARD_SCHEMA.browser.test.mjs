@@ -33,6 +33,15 @@ test("Hero Studio exports a validated Character Identity JSON card for the runti
  const syntax=spawnSync(process.execPath,["--check",syntaxFile],{encoding:"utf8"});
  await unlink(syntaxFile);
  assert.equal(syntax.status,0,"Hero Studio module syntax failed: "+syntax.stderr);
+ for(const relative of [
+  "Authorities/07_GAMEPLAY/COMBAT/SKILL_POOL.js",
+  "Authorities/07_GAMEPLAY/COMBAT/SKILL_LEDGER.js",
+  "Authorities/07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js",
+  "Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js"
+ ]){
+  const check=spawnSync(process.execPath,["--experimental-default-type=module","--check",resolve(root,relative)],{encoding:"utf8"});
+  assert.equal(check.status,0,relative+" syntax failed: "+check.stderr);
+ }
  const browser=await chromium.launch({headless:true});
  try{
   const page=await browser.newPage({acceptDownloads:true});
