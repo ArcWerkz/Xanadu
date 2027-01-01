@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XANADU · Skill Chip Database</title>
+<style>
+:root{color-scheme:dark;--bg:#101419;--panel:#192129;--line:#34424d;--ink:#e8edf1;--muted:#9eacb7;--accent:#83c7d4;--danger:#e58d83}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+header{padding:22px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);background:#141b22}
+h1{font-size:22px;margin:0 0 5px}h2{font-size:16px;margin:0 0 14px}p{color:var(--muted);margin:5px 0}
+main{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:18px;padding:18px clamp(12px,3vw,36px);max-width:1500px;margin:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button,.button{border:1px solid #536673;background:#24323d;color:var(--ink);border-radius:6px;padding:8px 11px;cursor:pointer;font:inherit}
+button.primary{background:#24515b;border-color:#4f929e}button.danger{border-color:#86504c;color:#ffc1b8}
+button:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}
+input,select,textarea{width:100%;background:#10171d;color:var(--ink);border:1px solid #40515d;border-radius:5px;padding:9px;font:inherit}
+textarea{min-height:78px;resize:vertical}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field.full{grid-column:1/-1}.section{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.list{display:grid;gap:7px;margin-top:12px}.chip-row{display:flex;gap:8px;align-items:center;text-align:left;width:100%;justify-content:space-between}
+.chip-row[aria-current=true]{border-color:var(--accent);background:#21343b}.chip-row small{color:var(--muted)}
+.empty{color:var(--muted);padding:18px 4px}.status{min-height:20px;color:var(--accent);margin-top:10px}.subgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+footer{padding:0 18px 24px;color:var(--muted);max-width:1500px;margin:auto;font-size:12px}
+@media(max-width:850px){main{grid-template-columns:1fr}.subgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.fields,.subgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Skill Chip Database</h1>
+  <p>Authoritative skill definitions · XML chip format · local IndexedDB workspace</p>
+  <div class="toolbar">
+    <button class="primary" id="newChip">New chip</button>
+    <button id="importXml">Import XML</button><input id="fileInput" type="file" accept=".xml,text/xml,application/xml" hidden>
+    <button id="exportXml">Export selected XML</button>
+    <button id="exportAll">Export database JSON</button>
+  </div>
+</header>
+<main>
+  <aside class="panel">
+    <h2>Chip inventory <span id="count"></span></h2>
+    <input id="search" placeholder="Filter by name or ID" aria-label="Filter chips">
+    <div id="chipList" class="list"><div class="empty">Loading local database…</div></div>
+    <div class="section">
+      <h2>Database tools</h2>
+      <div class="toolbar"><button id="deleteChip" class="danger">Delete selected</button><button id="refresh">Refresh</button></div>
+      <p>Saved in this browser's IndexedDB. Export XML for portable chip files; export JSON for a complete workspace backup.</p>
+    </div>
+  </aside>
+  <section class="panel">
+    <form id="editor">
+      <div class="fields">
+        <div class="field"><label for="chipId">Canonical ID</label><input id="chipId" required pattern="[a-z0-9]+(?:_[a-z0-9]+)*" placeholder="e.g. ember_strike"></div>
+        <div class="field"><label for="name">Name</label><input id="name" required placeholder="Skill name"></div>
+        <div class="field"><label for="classRef">Class reference (optional)</label><input id="classRef" placeholder="brawler"></div>
+        <div class="field"><label for="category">Category</label><select id="category"><option value="skill">Skill</option><option value="ability">Ability</option><option value="combat_action">Combat action</option><option value="spell">Spell</option><option value="summon">Summon</option></select></div>
+        <div class="field"><label for="action">Action</label><select id="action"><option>attack</option><option>summon</option><option>cast</option><option>nullify</option><option>reduce</option><option>evade</option></select></div>
+        <div class="field"><label for="target">Target</label><select id="target"><option value="self">Self</option><option value="single_enemy">Single enemy</option><option value="all_enemies">All enemies</option><option value="single_ally">Single ally</option><option value="all_allies">All allies</option><option value="single_target">Single target</option><option value="area">Area</option><option value="none">No target</option></select></div>
+        <div class="field"><label for="mpCost">MP cost</label><input id="mpCost" type="number" min="0" step="1" value="0"></div>
+        <div class="field"><label for="hpCost">HP cost</label><input id="hpCost" type="number" min="0" step="1" value="0"></div>
+        <div class="field"><label for="duration">Duration value</label><input id="duration" type="number" min="0" step="1" value="0"></div>
+        <div class="field"><label for="durationUnit">Duration unit</label><select id="durationUnit"><option>turns</option><option>rounds</option><option>actions</option><option>permanent</option><option>instant</option></select></div>
+        <div class="field full"><label for="effects">Effects (one per line: operation | value | target)</label><textarea id="effects" placeholder="damage | 1 | selected&#10;apply_condition | weakened | selected"></textarea></div>
+        <div class="field full"><label for="penalties">Penalties / drawbacks (one per line)</label><textarea id="penalties" placeholder="Lose 1 HP after use"></textarea></div>
+        <div class="field full"><label for="description">Description / flavor text</label><textarea id="description"></textarea></div>
+      </div>
+      <div class="section">
+        <h2>References and instance policy</h2>
+        <div class="fields">
+          <div class="field"><label for="legacySkill">Legacy Skill ref (optional)</label><input id="legacySkill" placeholder="class-scoped skill ID"></div>
+          <div class="field"><label for="legacyCondition">Legacy Condition ref (optional)</label><input id="legacyCondition" placeholder="class-scoped condition ID"></div>
+          <div class="field"><label for="parentChip">Parent chip ref (optional)</label><input id="parentChip" placeholder="another chip ID"></div>
+          <div class="field"><label for="maxDepth">Maximum recursive instance depth</label><input id="maxDepth" type="number" min="1" max="32" value="8"></div>
+        </div>
+      </div>
+      <div class="toolbar"><button class="primary" type="submit">Save chip</button><button type="button" id="duplicateChip">Duplicate as new</button><button type="button" id="clearEditor">Clear form</button></div>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+</main>
+<footer>Authoring data only. Saving a chip does not compile it or make it executable. Runtime execution requires a compiled package and registered game-owned handlers.</footer>
+<script type="module">
+const DB_NAME="xanadu-skill-chip-authoring", DB_VERSION=1, STORE="chips";
+const $=id=>document.getElementById(id);
+let db, records=[], selectedId=null;
+const openDb=()=>new Promise((resolve,reject)=>{
+  const req=indexedDB.open(DB_NAME,DB_VERSION);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE,{keyPath:"id"});};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+});
+const txDone=tx=>new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});
+const clone=x=>structuredClone(x);
+function setStatus(message,error=false){$("status").textContent=message;$("status").style.color=error?"var(--danger)":"var(--accent)";}
+function normalizeId(s){return s.trim().toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");}
+function readForm(){
+ const effects=$("effects").value.split("\n").map(s=>s.trim()).filter(Boolean).map((line,i)=>{
+  const [operation="custom",value="",target="selected"]=line.split("|").map(x=>x.trim());
+  return {id:"effect_"+(i+1),operation,value:/^-?\d+$/.test(value)?Number(value):value,target};
+ });
+ return {schema:"xanadu.skill-chip",version:"1.0.0",id:$("chipId").value.trim(),revision:1,
+  identity:{name:$("name").value.trim(),classRef:$("classRef").value.trim()||null,category:$("category").value},
+  action:$("action").value,target:$("target").value,
+  costs:{mp:Number($("mpCost").value||0),hp:Number($("hpCost").value||0)},
+  duration:{value:Number($("duration").value||0),unit:$("durationUnit").value},
+  effects,penalties:$("penalties").value.split("\n").map(x=>x.trim()).filter(Boolean),
+  references:{legacySkill:$("legacySkill").value.trim()||null,legacyCondition:$("legacyCondition").value.trim()||null,parentChip:$("parentChip").value.trim()||null},
+  instancePolicy:{mode:"shared-definition",allowRecursiveInstances:true,maxDepth:Number($("maxDepth").value||8)},
+  description:$("description").value.trim(),updatedAt:new Date().toISOString()};
+}
+function validate(chip){
+ if(!/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(chip.id))throw Error("ID must use lowercase snake_case.");
+ if(!chip.identity.name)throw Error("Name is required.");
+ if(!["attack","summon","cast","nullify","reduce","evade"].includes(chip.action))throw Error("Unsupported action.");
+ for(const key of ["hp","mp"])if(!Number.isSafeInteger(chip.costs[key])||chip.costs[key]<0)throw Error(key+" cost must be a non-negative integer.");
+ if(!Number.isSafeInteger(chip.duration.value)||chip.duration.value<0)throw Error("Duration must be a non-negative integer.");
+ if(!Number.isInteger(chip.instancePolicy.maxDepth)||chip.instancePolicy.maxDepth<1||chip.instancePolicy.maxDepth>32)throw Error("Recursive depth must be between 1 and 32.");
+}
+function escapeXml(s){return String(s??"").replace(/[<>&'"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;","'":"&apos;",'"':"&quot;"}[c]));}
+function toXml(c){
+ const effectXml=c.effects.map(e=>'    <effect id="'+escapeXml(e.id)+'" operation="'+escapeXml(e.operation)+'" value="'+escapeXml(e.value)+'" target="'+escapeXml(e.target)+'" />').join("\n");
+ const costXml=Object.entries(c.costs).map(([resource,amount])=>'    <cost resource="'+resource+'" amount="'+amount+'" />').join("\n");
+ const refs=Object.entries(c.references).map(([role,refId])=>'    <ref role="'+role+'" refId="'+escapeXml(refId||"")+'" />').join("\n");
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<skillChip schema="xanadu.skill-chip" version="${c.version}" id="${escapeXml(c.id)}" revision="${c.revision}">\n  <identity><name>${escapeXml(c.identity.name)}</name><classRef>${escapeXml(c.identity.classRef||"")}</classRef><category>${escapeXml(c.identity.category)}</category></identity>\n  <action type="${c.action}" />\n  <target type="${c.target}" />\n  <costs>\n${costXml}\n  </costs>\n  <duration value="${c.duration.value}" unit="${c.duration.unit}" />\n  <effects>\n${effectXml}\n  </effects>\n  <penalties>${c.penalties.map(p=>"<penalty>"+escapeXml(p)+"</penalty>").join("")}</penalties>\n  <references>\n${refs}\n  </references>\n  <instancePolicy mode="shared-definition" allowRecursiveInstances="true" maxDepth="${c.instancePolicy.maxDepth}" />\n  <metadata><description>${escapeXml(c.description)}</description></metadata>\n</skillChip>\n`;
+}
+function fromXml(source){
+ const doc=new DOMParser().parseFromString(source,"application/xml");
+ if(doc.querySelector("parsererror"))throw Error("XML is not well formed.");
+ const root=doc.documentElement;if(root.tagName!=="skillChip"||root.getAttribute("schema")!=="xanadu.skill-chip")throw Error("Not a XANADU skill chip.");
+ const text=(sel)=>root.querySelector(sel)?.textContent?.trim()||"";
+ const costs={};root.querySelectorAll("costs > cost").forEach(n=>costs[n.getAttribute("resource")]=Number(n.getAttribute("amount")));
+ const effects=[...root.querySelectorAll("effects > effect")].map(n=>({id:n.getAttribute("id"),operation:n.getAttribute("operation"),value:n.getAttribute("value"),target:n.getAttribute("target")}));
+ const references={};root.querySelectorAll("references > ref").forEach(n=>references[n.getAttribute("role")]=n.getAttribute("refId")||null);
+ const chip={schema:"xanadu.skill-chip",version:root.getAttribute("version")||"1.0.0",id:root.getAttribute("id"),revision:Number(root.getAttribute("revision")||1),
+ identity:{name:text("identity > name"),classRef:text("identity > classRef")||null,category:text("identity > category")||"skill"},
+ action:root.querySelector("action")?.getAttribute("type")||"attack",target:root.querySelector("target")?.getAttribute("type")||"single_enemy",
+ costs:{mp:costs.mp||0,hp:costs.hp||0},duration:{value:Number(root.querySelector("duration")?.getAttribute("value")||0),unit:root.querySelector("duration")?.getAttribute("unit")||"turns"},
+ effects,penalties:[...root.querySelectorAll("penalties > penalty")].map(n=>n.textContent),references:{legacySkill:null,legacyCondition:null,parentChip:null,...references},
+ instancePolicy:{mode:"shared-definition",allowRecursiveInstances:true,maxDepth:Number(root.querySelector("instancePolicy")?.getAttribute("maxDepth")||8)},description:text("metadata > description")};
+ validate(chip);return chip;
+}
+async function load(){db=await openDb();records=await new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});records.sort((a,b)=>a.identity.name.localeCompare(b.identity.name));renderList();}
+function renderList(){
+ const q=$("search").value.toLowerCase();const filtered=records.filter(c=>(c.id+" "+c.identity.name).toLowerCase().includes(q));
+ $("count").textContent="("+records.length+")";$("chipList").replaceChildren();
+ if(!filtered.length){const d=document.createElement("div");d.className="empty";d.textContent="No matching chips. Create a new chip to begin."; $("chipList").append(d);return;}
+ for(const c of filtered){const b=document.createElement("button");b.className="chip-row";b.type="button";b.setAttribute("aria-current",String(c.id===selectedId));const name=document.createElement("strong");name.textContent=c.identity.name;const meta=document.createElement("small");meta.textContent=c.id+" · "+c.action;b.append(name,meta);b.addEventListener("click",()=>select(c.id));$("chipList").append(b);}
+}
+function writeForm(c){
+ $("chipId").value=c?.id||"";$("name").value=c?.identity.name||"";$("classRef").value=c?.identity.classRef||"";$("category").value=c?.identity.category||"skill";
+ $("action").value=c?.action||"attack";$("target").value=c?.target||"single_enemy";$("mpCost").value=c?.costs.mp??0;$("hpCost").value=c?.costs.hp??0;
+ $("duration").value=c?.duration.value??0;$("durationUnit").value=c?.duration.unit||"turns";
+ $("effects").value=(c?.effects||[]).map(e=>[e.operation,e.value,e.target].join(" | ")).join("\n");$("penalties").value=(c?.penalties||[]).join("\n");
+ $("legacySkill").value=c?.references.legacySkill||"";$("legacyCondition").value=c?.references.legacyCondition||"";$("parentChip").value=c?.references.parentChip||"";$("maxDepth").value=c?.instancePolicy.maxDepth??8;$("description").value=c?.description||"";
+}
+function select(id){selectedId=id;const c=records.find(x=>x.id===id);writeForm(c);renderList();setStatus("Loaded "+id);}
+async function save(chip){
+ validate(chip);if(chip.references.parentChip===chip.id)throw Error("A chip cannot directly parent-reference itself; use an instance reference at runtime.");
+ const old=records.find(c=>c.id===chip.id);if(old)chip.revision=old.revision+1;
+ const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).put(chip);await txDone(tx);await load();select(chip.id);setStatus("Saved "+chip.id+" to local IndexedDB.");
+}
+function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$("editor").addEventListener("submit",async e=>{e.preventDefault();try{await save(readForm());}catch(err){setStatus(err.message,true);}});
+$("newChip").addEventListener("click",()=>{selectedId=null;writeForm(null);$("chipId").value="new_skill";$("name").focus();renderList();setStatus("New draft. Save to add it to the database.");});
+$("clearEditor").addEventListener("click",()=>{selectedId=null;writeForm(null);renderList();setStatus("Editor cleared.");});
+$("duplicateChip").addEventListener("click",()=>{$("chipId").value=normalizeId($("chipId").value+"_copy");$("name").value=$("name").value+" Copy";selectedId=null;setStatus("Duplicate draft. Save to create a new chip.");});
+$("deleteChip").addEventListener("click",async()=>{if(!selectedId)return setStatus("Select a chip first.",true);const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).delete(selectedId);await txDone(tx);selectedId=null;writeForm(null);await load();setStatus("Chip deleted from this browser.");});
+$("search").addEventListener("input",renderList);$("refresh").addEventListener("click",()=>load().then(()=>setStatus("Database refreshed.")));
+$("exportXml").addEventListener("click",()=>{const c=records.find(x=>x.id===selectedId);if(!c)return setStatus("Select a chip to export.",true);download(c.id+".xml",toXml(c),"application/xml");});
+$("exportAll").addEventListener("click",()=>download("xanadu-skill-chip-database.json",JSON.stringify({schema:"xanadu.skill-chip-database",version:"1.0.0",chips:records},null,2),"application/json"));
+$("importXml").addEventListener("click",()=>$("fileInput").click());
+$("fileInput").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const c=fromXml(await file.text());await save(c);}catch(err){setStatus("Import failed: "+err.message,true);}finally{e.target.value="";}});
+load().then(()=>setStatus("Database ready.")).catch(err=>setStatus("Database unavailable: "+err.message,true));
+</script>
+</body></html>
