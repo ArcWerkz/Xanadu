@@ -13,6 +13,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 const ROOT = process.cwd();
 const SKILL_POOL_PATH = path.join(ROOT, "Authorities/07_GAMEPLAY/COMBAT/SKILL_POOL.js");
@@ -136,7 +137,7 @@ function appendLedgerEntries(source, entries) {
   return source.slice(0, at) + "\n" + lines + source.slice(at);
 }
 
-function publish(pkg, poolSource, ledgerSource) {
+export function publish(pkg, poolSource, ledgerSource) {
   const additions = [...pkg.pendingSkills, ...pkg.pendingConditions];
   const seen = new Set();
   for (const item of additions) {
@@ -219,9 +220,11 @@ function awaitImportChildProcess() {
   return process.getBuiltinModule("node:child_process");
 }
 
-try {
-  main();
-} catch (error) {
-  console.error("[XANADU AUTHORING PUBLISH]", error.message);
-  process.exitCode = 1;
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  try {
+    main();
+  } catch (error) {
+    console.error("[XANADU AUTHORING PUBLISH]", error.message);
+    process.exitCode = 1;
+  }
 }
