@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xanadu Chip Database</title>
+<style>
+:root{color-scheme:dark;--bg:#111318;--panel:#1b1f27;--panel2:#242a34;--line:#343c49;--text:#edf0f5;--muted:#aab3c2;--accent:#b6c9e8;--danger:#d98c8c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif}
+header{padding:24px clamp(16px,4vw,48px);border-bottom:1px solid var(--line);background:#151922}
+h1{margin:0 0 4px;font-size:clamp(23px,4vw,32px)}h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0}
+p,.hint{color:var(--muted)}.shell{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:18px;padding:20px clamp(12px,3vw,36px);max-width:1500px;margin:auto}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.toolbar>*{flex:0 0 auto}
+button,.file-button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:8px;font:inherit;cursor:pointer}
+button.primary{background:#d9e5f7;color:#151922;border-color:#d9e5f7;font-weight:650}button.danger{color:#ffd0d0;border-color:#754848}button:hover,.file-button:hover{filter:brightness(1.13)}
+input,select,textarea{width:100%;background:#10141b;border:1px solid var(--line);color:var(--text);padding:9px 10px;border-radius:7px;font:inherit;min-width:0}
+textarea{min-height:76px;resize:vertical}label{display:grid;gap:5px;color:var(--muted);font-size:13px}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wide{grid-column:1/-1}
+.section{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.row-item{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:end;padding:10px;background:#161a22;border:1px solid var(--line);border-radius:9px;margin:8px 0}
+.row-item.effect{grid-template-columns:1fr 0.7fr 1fr 1fr auto}
+.row-item.target{grid-template-columns:1fr 1.5fr auto}
+.row-item.duration{grid-template-columns:1fr 1fr auto}
+.row-item.penalty{grid-template-columns:1fr 0.7fr 1fr 1fr auto}
+.row-item.cost{grid-template-columns:1fr 0.7fr 1fr auto}
+.row-item button{padding:8px}
+#chip-list{display:grid;gap:8px;margin-top:12px}.chip-entry{display:flex;justify-content:space-between;gap:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#151922;cursor:pointer;text-align:left}.chip-entry.active{border-color:var(--accent);background:#222b38}.chip-entry small{display:block;color:var(--muted)}
+.empty{padding:16px;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.status{min-height:22px;color:var(--accent);font-size:13px}.danger-text{color:var(--danger)}
+footer{max-width:1500px;margin:auto;padding:0 24px 24px;color:var(--muted);font-size:13px}
+@media(max-width:850px){.shell{grid-template-columns:1fr}.row-item,.row-item.effect,.row-item.target,.row-item.duration,.row-item.penalty,.row-item.cost{grid-template-columns:1fr 1fr}.row-item button{grid-column:1/-1}.field-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Xanadu / Chip Database</h1><p>Author, organize, import, and export portable gameplay chips.</p></header>
+<main class="shell">
+<aside class="panel">
+  <div class="topline"><h2>Chip Library</h2><button id="new-chip" class="primary" type="button">＋ New</button></div>
+  <label>Search chips<input id="search" type="search" placeholder="Name or chip ID"></label>
+  <div id="chip-list" aria-live="polite"></div>
+  <div class="toolbar">
+    <button id="import-button" type="button">Import XML</button>
+    <input id="import-file" type="file" accept=".xml,text/xml,application/xml" hidden>
+    <button id="export-library" type="button">Export library XML</button>
+  </div>
+  <p class="hint">The library is stored in this browser on this device. Export XML to back it up or move it elsewhere.</p>
+</aside>
+<section class="panel">
+  <div class="topline"><h2 id="editor-heading">New Chip</h2><div class="actions"><button id="save-chip" class="primary" type="button">Save chip</button><button id="export-chip" type="button">Export chip XML</button><button id="delete-chip" class="danger" type="button">Delete</button></div></div>
+  <div id="status" class="status" role="status"></div>
+  <form id="chip-form">
+    <div class="field-grid">
+      <label>Chip ID<input id="chip-id" required pattern="[a-z0-9]+(?:_[a-z0-9]+)*" placeholder="e.g. ember_strike"></label>
+      <label>Name<input id="chip-name" required placeholder="Chip name"></label>
+      <label class="wide">Description<textarea id="chip-description" placeholder="What does this chip do?"></textarea></label>
+      <label>Status<select id="chip-status"><option value="draft">Draft</option><option value="ready">Ready</option><option value="deprecated">Deprecated</option></select></label>
+    </div>
+    <div class="section">
+      <div class="topline"><h3>Actions</h3><button type="button" data-add="action">＋ Add action</button></div>
+      <p class="hint">Actions describe the operation this chip requests. Select one or more.</p><div id="actions-list"></div>
+    </div>
+    <div class="section">
+      <div class="topline"><h3>Targets</h3><button type="button" data-add="target">＋ Add target</button></div><div id="targets-list"></div>
+    </div>
+    <div class="section">
+      <div class="topline"><h3>Costs</h3><button type="button" data-add="cost">＋ Add cost</button></div><div id="costs-list"></div>
+    </div>
+    <div class="section">
+      <div class="topline"><h3>Effects</h3><button type="button" data-add="effect">＋ Add effect</button></div><div id="effects-list"></div>
+    </div>
+    <div class="section">
+      <div class="topline"><h3>Durations</h3><button type="button" data-add="duration">＋ Add duration</button></div><div id="durations-list"></div>
+    </div>
+    <div class="section">
+      <div class="topline"><h3>Penalties</h3><button type="button" data-add="penalty">＋ Add penalty</button></div><div id="penalties-list"></div>
+    </div>
+  </form>
+</section>
+</main>
+<footer>XML is the portable chip format. This editor stores authoring records locally; it does not execute gameplay effects or publish them into the game runtime.</footer>
+<script>
+(function(){
+"use strict";
+const STORE="xanadu.chipDatabase.v1";
+const actions=["attack","summon","cast","nullify","reduce","evade"];
+const $=id=>document.getElementById(id);
+const state={chips:[],selected:null};
+const makeId=()=> "chip_"+Date.now().toString(36);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
+const optionList=(items,value)=>items.map(v=>'<option value="'+esc(v)+'" '+(v===value?"selected":"")+'>'+esc(v)+'</option>').join("");
+function blank(){return{id:makeId(),name:"",description:"",status:"draft",actions:[{type:"attack"}],targets:[{type:"single",value:"enemy"}],costs:[],effects:[],durations:[],penalties:[]};}
+function normalize(c){return{id:String(c.id||makeId()),name:String(c.name||""),description:String(c.description||""),status:["draft","ready","deprecated"].includes(c.status)?c.status:"draft",actions:Array.isArray(c.actions)?c.actions:[],targets:Array.isArray(c.targets)?c.targets:[],costs:Array.isArray(c.costs)?c.costs:[],effects:Array.isArray(c.effects)?c.effects:[],durations:Array.isArray(c.durations)?c.durations:[],penalties:Array.isArray(c.penalties)?c.penalties:[]};}
+function load(){try{const v=JSON.parse(localStorage.getItem(STORE)||"[]");state.chips=Array.isArray(v)?v.map(normalize):[]}catch(e){state.chips=[];} }
+function persist(){localStorage.setItem(STORE,JSON.stringify(state.chips));}
+function current(){return state.chips.find(c=>c.id===state.selected)||null;}
+function setStatus(s,bad){$("status").textContent=s;$("status").className="status"+(bad?" danger-text":"");}
+function renderList(){
+ const q=$("search").value.toLowerCase();
+ const items=state.chips.filter(c=>(c.name+" "+c.id).toLowerCase().includes(q));
+ $("chip-list").innerHTML=items.length?items.map(c=>'<button type="button" class="chip-entry '+(c.id===state.selected?"active":"")+'" data-select="'+esc(c.id)+'"><span>'+esc(c.name||"Untitled chip")+'<small>'+esc(c.id)+' · '+esc(c.status)+'</small></span><span>›</span></button>').join(""):'<div class="empty">No chips yet. Create one or import a chip XML file.</div>';
+}
+const containers={action:"actions-list",target:"targets-list",cost:"costs-list",effect:"effects-list",duration:"durations-list",penalty:"penalties-list"};
+function row(type,v={},i){
+ const del='<button type="button" class="danger" data-remove="'+type+'" data-index="'+i+'" aria-label="Remove row">×</button>';
+ const inp=(label,key,placeholder,typeAttr="text")=>'<label>'+label+'<input type="'+typeAttr+'" data-field="'+key+'" value="'+esc(v[key]??"")+'" placeholder="'+esc(placeholder||"")+'"></label>';
+ if(type==="action")return '<div class="row-item"><label>Action<select data-field="type">'+optionList([...actions,...(v.type&&!actions.includes(v.type)?[v.type]:[])],v.type||"attack")+'</select></label>'+del+'</div>';
+ if(type==="target")return '<div class="row-item target">'+inp("Target type","type","single")+inp("Target selector","value","enemy, ally, self, all enemies…")+del+'</div>';
+ if(type==="cost")return '<div class="row-item cost">'+inp("Resource","resource","MP, HP, item…")+inp("Amount","amount","0","number")+inp("Requirement (optional)","requirement","e.g. once_per_battle")+del+'</div>';
+ if(type==="effect")return '<div class="row-item effect">'+inp("Effect type","type","damage, heal, status…")+inp("Amount","amount","0","number")+inp("Target","target","enemy")+inp("Details (optional)","details","effect details")+del+'</div>';
+ if(type==="duration")return '<div class="row-item duration">'+inp("Duration value","value","0","number")+'<label>Unit<select data-field="unit">'+optionList(["turns","rounds","seconds","permanent","instant"],v.unit||"turns")+'</select></label>'+del+'</div>';
+ return '<div class="row-item penalty">'+inp("Penalty type","type","recoil, weakness…")+inp("Amount","amount","0","number")+inp("Target","target","self")+inp("Details (optional)","details","penalty details")+del+'</div>';
+}
+function renderRows(type,items){$(containers[type]).innerHTML=items.map((v,i)=>row(type,v,i)).join("");}
+function renderEditor(c){
+ $("editor-heading").textContent=c?"Edit Chip":"New Chip";
+ $("chip-id").value=c?.id||"";$("chip-name").value=c?.name||"";$("chip-description").value=c?.description||"";$("chip-status").value=c?.status||"draft";
+ for(const [t,k] of Object.entries({action:"actions",target:"targets",cost:"costs",effect:"effects",duration:"durations",penalty:"penalties"}))renderRows(t,c?.[k]||[]);
+ $("delete-chip").disabled=!c;$("export-chip").disabled=!c;
+}
+function openNew(){state.selected=null;renderList();renderEditor(blank());setStatus("Unsaved chip.")}
+function edit(id){state.selected=id;renderList();renderEditor(current());setStatus("");}
+function readRows(type){
+ return [...$(containers[type]).children].map(el=>{const o={};el.querySelectorAll("[data-field]").forEach(x=>{const val=x.value.trim();if(val!=="")o[x.dataset.field]=x.type==="number"?Number(val):val;});return o;});
+}
+function readForm(){
+ const c={id:$("chip-id").value.trim(),name:$("chip-name").value.trim(),description:$("chip-description").value.trim(),status:$("chip-status").value};
+ for(const [t,k] of Object.entries({action:"actions",target:"targets",cost:"costs",effect:"effects",duration:"durations",penalty:"penalties"}))c[k]=readRows(t);
+ return c;
+}
+function validate(c){
+ if(!/^[a-z0-9]+(?:_[a-z0-9]+)*$/.test(c.id))return "Chip ID must use lowercase snake_case.";
+ if(!c.name)return "Chip name is required.";
+ if(!c.actions.length||c.actions.some(a=>!a.type))return "Add at least one action.";
+ if(!c.targets.length)return "Add at least one target.";
+ if(c.costs.some(x=>!x.resource||x.amount===undefined)||c.effects.some(x=>!x.type)||c.durations.some(x=>x.value===undefined||!x.unit)||c.penalties.some(x=>!x.type))return "Complete or remove each partially filled cost, effect, duration, or penalty row.";
+ return "";
+}
+function xmlFor(c){
+ const tag=(name,attrs={},inner="")=>"<"+name+Object.entries(attrs).filter(([,v])=>v!==undefined&&v!=="").map(([k,v])=>" "+k+'="'+esc(v)+'"').join("")+">"+inner+"</"+name+">";
+ const empty=(name,attrs={})=>"<"+name+Object.entries(attrs).filter(([,v])=>v!==undefined&&v!=="").map(([k,v])=>" "+k+'="'+esc(v)+'"').join("")+"/>";
+ const actionsXml=c.actions.map(x=>empty("action",{type:x.type})).join("");
+ const targetsXml=c.targets.map(x=>empty("target",{type:x.type,value:x.value})).join("");
+ const costsXml=c.costs.map(x=>empty("cost",{resource:x.resource,amount:x.amount,requirement:x.requirement})).join("");
+ const effectsXml=c.effects.map(x=>empty("effect",{type:x.type,amount:x.amount,target:x.target,details:x.details})).join("");
+ const durationsXml=c.durations.map(x=>empty("duration",{unit:x.unit,value:x.value})).join("");
+ const penaltiesXml=c.penalties.map(x=>empty("penalty",{type:x.type,amount:x.amount,target:x.target,details:x.details})).join("");
+ return '<?xml version="1.0" encoding="UTF-8"?>\n'+tag("chip",{schemaVersion:"1.0"},[
+ tag("identity",{},tag("id",{},esc(c.id))+tag("name",{},esc(c.name))+tag("description",{},esc(c.description))),
+ tag("actions",{},actionsXml),tag("targets",{},targetsXml),tag("costs",{},costsXml),tag("effects",{},effectsXml),tag("durations",{},durationsXml),tag("penalties",{},penaltiesXml),tag("metadata",{},tag("status",{},esc(c.status)))
+ ].join("\n"))+"\n";
+}
+function download(name,content,type){
+ const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+function save(){
+ const c=readForm(),err=validate(c);if(err){setStatus(err,true);return;}
+ const duplicate=state.chips.find(x=>x.id===c.id&&x.id!==state.selected);if(duplicate){setStatus("That Chip ID already exists.",true);return;}
+ const idx=state.chips.findIndex(x=>x.id===state.selected);
+ if(idx>=0)state.chips[idx]=c;else state.chips.push(c);
+ state.selected=c.id;persist();renderList();renderEditor(c);setStatus("Saved locally. Export XML to create a portable chip.");
+}
+function parseXml(text){
+ const doc=new DOMParser().parseFromString(text,"application/xml");
+ if(doc.querySelector("parsererror"))throw new Error("The file is not valid XML.");
+ const root=doc.documentElement;if(root.tagName!=="chip")throw new Error("The XML root element must be <chip>.");
+ const one=(path)=>root.querySelector(path)?.textContent||"";
+ const attrs=path=>[...root.querySelectorAll(path)].map(n=>Object.fromEntries([...n.attributes].map(a=>[a.name,a.value])));
+ const c=normalize({id:one("identity > id"),name:one("identity > name"),description:one("identity > description"),status:one("metadata > status")||"draft",
+ actions:attrs("actions > action"),targets:attrs("targets > target"),costs:attrs("costs > cost"),effects:attrs("effects > effect"),durations:attrs("durations > duration"),penalties:attrs("penalties > penalty")});
+ const err=validate(c);if(err)throw new Error(err);return c;
+}
+$("new-chip").addEventListener("click",openNew);
+$("search").addEventListener("input",renderList);
+$("chip-list").addEventListener("click",e=>{const b=e.target.closest("[data-select]");if(b)edit(b.dataset.select);});
+document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.add,k=({action:"actions",target:"targets",cost:"costs",effect:"effects",duration:"durations",penalty:"penalties"})[t],c=current()||blank();const vals={action:{type:"attack"},target:{type:"single",value:"enemy"},cost:{resource:"MP",amount:0},effect:{type:"damage",amount:0,target:"enemy"},duration:{value:1,unit:"turns"},penalty:{type:"",amount:0,target:"self"}};const rows=readRows(t);rows.push(vals[t]);renderRows(t,rows);}));
+Object.values(containers).forEach(id=>$(id).addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(!b)return;const t=b.dataset.remove,rows=readRows(t);rows.splice(Number(b.dataset.index),1);renderRows(t,rows);}));
+$("save-chip").addEventListener("click",save);
+$("delete-chip").addEventListener("click",()=>{if(!state.selected)return;if(!confirm("Delete this chip from this browser's library?"))return;state.chips=state.chips.filter(c=>c.id!==state.selected);state.selected=null;persist();renderList();renderEditor(null);setStatus("Chip deleted.");});
+$("export-chip").addEventListener("click",()=>{const c=current();if(!c)return;download(c.id+".xml",xmlFor(c),"application/xml");});
+$("export-library").addEventListener("click",()=>{const chips=state.chips;if(!chips.length){setStatus("There are no chips to export.",true);return;}const body=chips.map(c=>xmlFor(c).replace(/^<\?xml[^>]*>\s*/,"")).join("\n");download("xanadu-chip-library.xml",'<?xml version="1.0" encoding="UTF-8"?>\n<chipLibrary schemaVersion="1.0">\n'+body+'\n</chipLibrary>',"application/xml");});
+$("import-button").addEventListener("click",()=>$("import-file").click());
+$("import-file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const c=parseXml(await f.text());const i=state.chips.findIndex(x=>x.id===c.id);if(i>=0){if(!confirm("A chip with this ID exists. Replace it?"))return;state.chips[i]=c;}else state.chips.push(c);state.selected=c.id;persist();renderList();renderEditor(c);setStatus("Imported "+c.name+".");}catch(err){setStatus(err.message,true);}finally{e.target.value="";}});
+load();renderList();if(state.chips.length)edit(state.chips[0].id);else openNew();
+})();
+</script>
+</body>
+</html>
