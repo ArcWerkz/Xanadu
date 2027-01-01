@@ -3194,40 +3194,42 @@ export function createWorldInstance(options = {}) {
             material.defines = { ...(material.defines || {}), USE_UV: "" };
             const originalCompile = material.onBeforeCompile;
             const originalKey = material.customProgramCacheKey;
-            const signature = String(targetId) + "|" + layers.map(layer => layer.id + ":" + layer.blendMode + ":" + layer.color + ":" + layer.opacity + ":" + (layer.paintStrokes?.length || 0)).join("|");
+            const signature = String(targetId) + "|" + layers.map(layer => layer.id + ":" + layer.blendMode + ":" + layer.color + ":" + layer.opacity + ":" + (layer.maskMode||"all") + ":" + (layer.maskMin??0) + ":" + (layer.maskMax??1) + ":" + Boolean(layer.maskInvert) + ":" + (layer.paintStrokes?.length || 0)).join("|");
             const paintTextures = [];
             material.userData.xanaduPaintTextures = paintTextures;
             material.onBeforeCompile = shader => {
                 originalCompile.call(material, shader);
                 const uniforms = {};
-                let declarations = "varying vec2 xanaduPaintUv;\\n";
+                let declarations = "varying vec2 xanaduPaintUv;\\nvarying float xanaduLayerHeight;\\n";
                 let code = "";
                 layers.forEach((layer, index) => {
                     const colorName = "xanaduLayerColor" + index;
-                    const opacityName = "xanaduLayerOpacity" + index;
+                    const opacityName = "xanaduLayerOpacity" + index,maskMinName="xanaduMaskMin"+index,maskMaxName="xanaduMaskMax"+index,maskModeName="xanaduMaskMode"+index,maskInvertName="xanaduMaskInvert"+index;
                     uniforms[colorName] = { value: new THREE.Color(layer.color) };
                     uniforms[opacityName] = { value: layer.opacity };
-                    declarations += "uniform vec3 " + colorName + ";\\nuniform float " + opacityName + ";\\n";
+                    uniforms[maskMinName]={value:layer.maskMin??0};uniforms[maskMaxName]={value:layer.maskMax??1};uniforms[maskModeName]={value:layer.maskMode==="height"?1:0};uniforms[maskInvertName]={value:layer.maskInvert?1:0};
+                    declarations += "uniform vec3 " + colorName + ";\\nuniform float " + opacityName + ";\\nuniform float "+maskMinName+";\\nuniform float "+maskMaxName+";\\nuniform int "+maskModeName+";\\nuniform int "+maskInvertName+";\\n";
+                    code += "float xanaduMask"+index+" = ("+maskModeName+" == 1) ? smoothstep("+maskMinName+","+maskMaxName+",xanaduLayerHeight) : 1.0;\\nxanaduMask"+index+" = ("+maskInvertName+" == 1) ? (1.0-xanaduMask"+index+") : xanaduMask"+index+";\\n";
                     if (layer.paintStrokes?.length) {
                         const paintName = "xanaduPaintMap" + index;
                         const paintTexture = createMapMapPaintTexture(layer.paintStrokes);
                         paintTextures.push(paintTexture);
                         uniforms[paintName] = { value: paintTexture };
                         declarations += "uniform sampler2D " + paintName + ";\\n";
-                        code += "vec4 xanaduPaintSample" + index + " = texture2D(" + paintName + ", xanaduPaintUv);\\ndiffuseColor.rgb = mix(diffuseColor.rgb, xanaduPaintSample" + index + ".rgb, xanaduPaintSample" + index + ".a);\\n";
+                        code += "vec4 xanaduPaintSample" + index + " = texture2D(" + paintName + ", xanaduPaintUv);\\ndiffuseColor.rgb = mix(diffuseColor.rgb, xanaduPaintSample" + index + ".rgb, xanaduPaintSample" + index + ".a*xanaduMask"+index+");\\n";
                     }
                     if (layer.blendMode === "multiply") {
-                        code += "diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * " + colorName + ", " + opacityName + ");\\n";
+                        code += "diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * " + colorName + ", " + opacityName + "*xanaduMask"+index+");\\n";
                     } else if (layer.blendMode === "screen") {
-                        code += "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0) - (vec3(1.0) - diffuseColor.rgb) * (vec3(1.0) - " + colorName + "), " + opacityName + ");\\n";
+                        code += "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0) - (vec3(1.0) - diffuseColor.rgb) * (vec3(1.0) - " + colorName + "), " + opacityName + "*xanaduMask"+index+");\\n";
                     } else if (layer.blendMode === "overlay") {
-                        code += "vec3 xanaduOverlay" + index + " = mix(2.0 * diffuseColor.rgb * " + colorName + ", vec3(1.0) - 2.0 * (vec3(1.0) - diffuseColor.rgb) * (vec3(1.0) - " + colorName + "), step(vec3(0.5), diffuseColor.rgb));\\ndiffuseColor.rgb = mix(diffuseColor.rgb, xanaduOverlay" + index + ", " + opacityName + ");\\n";
+                        code += "vec3 xanaduOverlay" + index + " = mix(2.0 * diffuseColor.rgb * " + colorName + ", vec3(1.0) - 2.0 * (vec3(1.0) - diffuseColor.rgb) * (vec3(1.0) - " + colorName + "), step(vec3(0.5), diffuseColor.rgb));\\ndiffuseColor.rgb = mix(diffuseColor.rgb, xanaduOverlay" + index + ", " + opacityName + "*xanaduMask"+index+");\\n";
                     } else {
-                        code += "diffuseColor.rgb = mix(diffuseColor.rgb, " + colorName + ", " + opacityName + ");\\n";
+                        code += "diffuseColor.rgb = mix(diffuseColor.rgb, " + colorName + ", " + opacityName + "*xanaduMask"+index+");\\n";
                     }
                 });
                 shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\\nvarying vec2 xanaduPaintUv;\\n");
-                shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\\nxanaduPaintUv = uv;\\n");
+                shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\\nxanaduPaintUv = uv;\\nxanaduLayerHeight = transformed.y;\\n");
                 shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\\n" + declarations);
                 shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\\n" + code);
                 Object.assign(shader.uniforms, uniforms);
@@ -3262,6 +3264,10 @@ export function createWorldInstance(options = {}) {
                     !Number.isFinite(layer.opacity) || layer.opacity < 0 || layer.opacity > 1 ||
                     typeof layer.enabled !== "boolean" ||
                     !["normal", "multiply", "screen", "overlay"].includes(layer.blendMode) ||
+                    (layer.maskMode !== undefined && !["all","height"].includes(layer.maskMode)) ||
+                    (layer.maskMin !== undefined && !Number.isFinite(layer.maskMin)) || (layer.maskMax !== undefined && !Number.isFinite(layer.maskMax)) ||
+                    ((layer.maskMode==="height" || layer.maskMin!==undefined || layer.maskMax!==undefined) && Number(layer.maskMax??1)<=Number(layer.maskMin??0)) ||
+                    (layer.maskInvert !== undefined && typeof layer.maskInvert !== "boolean") ||
                     (layer.paintStrokes !== undefined && (!Array.isArray(layer.paintStrokes) || layer.paintStrokes.length > 4096)) ||
                     (layer.paintStrokes || []).some(stroke => !stroke || !Number.isFinite(stroke.u) || stroke.u < 0 || stroke.u > 1 ||
                         !Number.isFinite(stroke.v) || stroke.v < 0 || stroke.v > 1 ||
@@ -3273,7 +3279,7 @@ export function createWorldInstance(options = {}) {
                 totalPaintStrokes += layer.paintStrokes?.length || 0;
                 if (totalPaintStrokes > 16384) throw new RangeError("[XANADU] Map-Map material payload exceeds 16,384 UV paint dabs.");
                 ids.add(layer.id);
-                return Object.freeze({ id: layer.id, color: layer.color, opacity: layer.opacity, enabled: layer.enabled, blendMode: layer.blendMode,
+                return Object.freeze({ id: layer.id, color: layer.color, opacity: layer.opacity, enabled: layer.enabled, blendMode: layer.blendMode, maskMode:layer.maskMode||"all",maskMin:layer.maskMin??0,maskMax:layer.maskMax??1,maskInvert:layer.maskInvert===true,
                     ...(layer.paintStrokes?.length ? { paintStrokes: layer.paintStrokes.map(stroke => Object.freeze({u:stroke.u,v:stroke.v,radius:stroke.radius,color:stroke.color,opacity:stroke.opacity})) } : {}) });
             }).filter(layer => layer.enabled && (layer.opacity > 0 || layer.paintStrokes?.length));
             totalLayers += layers.length;
