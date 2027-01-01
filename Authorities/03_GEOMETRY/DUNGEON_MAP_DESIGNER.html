@@ -977,11 +977,26 @@ function openMapMapApplet(key){
   const dialog=document.getElementById("mapMapDialog");dialog.style.display="flex";dialog.setAttribute("aria-hidden","false");
   document.getElementById("mapMapClose").focus();
 }
+function mapMapRoomIdAt(x,z){
+  const index=roomBounds.findIndex(room=>roomPolygonContains(room,x,z));
+  return index>=0?"room-"+(index+1):"unassigned-"+x+"-"+z;
+}
+function mapMapSelectedRoomId(){
+  if(!selectedPlacementKey)return null;
+  const [x,z]=selectedPlacementKey.split(",").map(Number);
+  return mapMapRoomIdAt(x,z);
+}
 function ensureMapMapObject(key){
   if(!mapMapData)mapMapData={version:1,data:{objects:{}}};
   if(!mapMapData.data||typeof mapMapData.data!=="object")mapMapData.data={};
   if(!mapMapData.data.objects||typeof mapMapData.data.objects!=="object")mapMapData.data.objects={};
-  if(!mapMapData.data.objects[key])mapMapData.data.objects[key]={light:{enabled:false,type:"point",color:"#ffd39a",intensity:1,range:8,decay:2,angle:35,penumbra:0.25,offsetX:0,offsetY:0,offsetZ:0,castShadow:false,shadowMapSize:512,shadowBias:-0.0001,shadowRadius:2},ambient:{power:0.5},candleholder:{offsetX:0,offsetY:0,offsetZ:0}};
+  if(!mapMapData.data.objects[key]){
+    const [x,z]=key.split(",").map(Number);
+    mapMapData.data.objects[key]={roomId:mapMapRoomIdAt(x,z),light:{enabled:false,type:"point",color:"#ffd39a",intensity:1,range:8,decay:2,angle:35,penumbra:0.25,offsetX:0,offsetY:0,offsetZ:0,castShadow:false,shadowMapSize:512,shadowBias:-0.0001,shadowRadius:2},ambient:{power:0.5},candleholder:{offsetX:0,offsetY:0,offsetZ:0}};
+  }else{
+    const [x,z]=key.split(",").map(Number);
+    mapMapData.data.objects[key].roomId=mapMapRoomIdAt(x,z);
+  }
   return mapMapData.data.objects[key];
 }
 function getMapMapObjectRecord(key){return mapMapData?.data?.objects?.[key]||null;}
@@ -1134,11 +1149,24 @@ function mapMapUpdateEnvironmentSettings(){
 }
 function mapMapSetFooter(message){const el=document.getElementById("mapMapFooter");if(el)el.textContent=message;}
 function mapMapSnapStore(){if(!mapMapData)mapMapData={version:1,data:{}};if(!mapMapData.data||typeof mapMapData.data!=="object")mapMapData.data={};mapMapData.data.snapPoints??={};mapMapData.data.props??={};return mapMapData.data;}
-function mapMapPersistSnap(message){mapMapSetFooter(message+" · Pending Map-Map changes. Click RECOMPILE to add them to the floor.");scheduleMapMapViewfinder(selectedPlacementKey);}
+function mapMapPersistSnap(message){
+  const roomId=mapMapSelectedRoomId();
+  mapMapSetFooter(message+" · Room scope: "+(roomId||"none")+" · Pending Map-Map changes. Click RECOMPILE to add them to the floor.");
+  scheduleMapMapViewfinder(selectedPlacementKey);
+}
 function mapMapRecompile(){const floor=floorLayers[activeFloorIndex];if(!floor||!mapMapData)return;if(!window.confirm("Recompile this floor with the current Map-Map changes? This will add the staged Map-Map data to the active floor."))return;snapshot();floor.mapMap=JSON.parse(JSON.stringify(mapMapData));mapMapSetFooter("Map-Map recompiled · updated data added to the active floor.");render();}
 function mapMapPlacementLabel(key){const p=key.split(",");return (placements.get(key)||"object")+" · "+p[0]+", "+p[1];}
 function mapMapFindPlacementObject(key){const root=mapMapPreviewWorldInstance?.getWorldRoot?.();if(!root)return null;const [x,z]=key.split(",").map(Number),suffix="_"+x+"_"+z;let exact=null,near=null,best=Infinity;root.traverse(object=>{if(object===root||object.isLight)return;const name=String(object.name||"");if(name.endsWith(suffix)||name.includes(suffix+"_")){if(!exact||object.isGroup)exact=object;}if(object.isMesh){const p=object.getWorldPosition(new object.position.constructor()),d=Math.hypot(p.x-(x+.5),p.z-(z+.5));if(d<best){best=d;near=object;}}});return exact;}
-function mapMapFindStructureObject(record){const runtime=mapMapPreviewWorldInstance;if(!runtime||!record)return null;const targets=runtime.getMaterialTargetsById?.()||[],anchor="_"+record.anchor.x+"_"+record.anchor.z;let info=targets.find(item=>item.name.includes(anchor));if(!info){const expected=record.id.startsWith("floor:")?"MAT-FLOOR-001":"MAT-WALL-001";info=targets.find(item=>item.materialId===expected);}if(!info)return null;const meshes=runtime.getMaterialTargetMeshes?.(info.materialId)||[],target=meshes.find(mesh=>mesh.name===info.name);if(!target)return null;let owner=target,root=runtime.getWorldRoot?.();while(owner.parent&&owner.parent!==root)owner=owner.parent;return owner;}
+function mapMapFindStructureObject(record){
+  const runtime=mapMapPreviewWorldInstance;if(!runtime||!record||record.roomId!==mapMapSelectedRoomId())return null;
+  const targets=runtime.getMaterialTargetsById?.()||[],anchor="_"+record.anchor.x+"_"+record.anchor.z;
+  const info=targets.find(item=>item.name.includes(anchor));
+  if(!info)return null;
+  const meshes=runtime.getMaterialTargetMeshes?.(info.materialId)||[],target=meshes.find(mesh=>mesh.name===info.name);
+  if(!target)return null;
+  let owner=target,root=runtime.getWorldRoot?.();while(owner.parent&&owner.parent!==root)owner=owner.parent;
+  return owner;
+}
 function mapMapCreate3DEditor(host,kind){
   const THREE=mapMapThreeModule,scene=new THREE.Scene();
   scene.background=new THREE.Color(0x111519);
@@ -1400,7 +1428,24 @@ function mapMapSetTransformMode(mode){
 function mapMapEditorAddModel(editor,source){const THREE=editor.THREE;for(const child of [...editor.content.children]){editor.content.remove(child);child.traverse?.(node=>{if(node.isMesh){if(Array.isArray(node.material))node.material.forEach(m=>m.dispose());else node.material?.dispose();}});}if(editor.kind==="structure"){editor.prop=null;editor.updateTransformGizmo?.();}if(!source)return null;const model=source.clone(true);model.traverse(node=>{if(node.isMesh){node.material=Array.isArray(node.material)?node.material.map(m=>m.clone()):node.material.clone();node.castShadow=true;node.receiveShadow=true;}});editor.content.add(model);editor.model=model;const box=new THREE.Box3().setFromObject(model);if(box.isEmpty())box.setFromCenterAndSize(new THREE.Vector3(),new THREE.Vector3(1,1,1));editor.box=box;const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3()),radius=Math.max(size.x,size.y,size.z,1);editor.orbit.copy(center);editor.camera.near=Math.max(.001,radius/1000);editor.camera.far=radius*100;editor.camera.updateProjectionMatrix();editor.setCameraView("front");return model;}
 async function mapMapEnsure3DEditors(){if(mapMapPropEditor&&mapMapStructureEditor)return;mapMapThreeModule=await mapMapThreePromise;if(!mapMapPropEditor)mapMapPropEditor=mapMapCreate3DEditor(document.getElementById("mapMapPropPreview"),"prop");if(!mapMapStructureEditor)mapMapStructureEditor=mapMapCreate3DEditor(document.getElementById("mapMapSnapEditor"),"structure");}
 async function scheduleMapMapPropPreview(key){mapMapSelectedPropKey=key;mapMapPropModel=null;try{await mapMapEnsure3DEditors();const source=mapMapFindPlacementObject(key);if(!source)throw new Error("The selected placement has no runtime model in the current room.");mapMapPropModel=mapMapEditorAddModel(mapMapPropEditor,source);mapMapPropEditor.host.title=mapMapPlacementLabel(key)+" · drag this 3D model into the Structure Editor.";mapMapSetFooter("Loaded 3D prop model: "+mapMapPlacementLabel(key)+". Drag directly from its model window to the structure model window.");}catch(error){mapMapSetFooter("Prop model editor: "+(error?.message||String(error)));}}
-function mapMapStructureRecords(){const floor=floorLayers[activeFloorIndex],types=new Map();for(const [key,wall] of floor.walls||[]){const type=typeof wall==="string"?wall:wall?.profile||wall?.kind||"wall",id="wall:"+type,[x,z]=key.split(",").map(Number);if(!types.has(id))types.set(id,{id,label:"Wall · "+type,anchor:{x,z}});}for(const [key,type] of floor.edges||[]){const id="edge:"+type,[x,z]=key.split(",").map(Number);if(!types.has(id))types.set(id,{id,label:"Edge · "+type,anchor:{x,z}});}for(let z=0;z<floor.height;z++)for(let x=0;x<floor.width;x++){const terrain=floor.cells[z*floor.width+x],id="floor:"+terrain;if(terrain!=="black"&&!types.has(id))types.set(id,{id,label:"Floor tile · "+terrain,anchor:{x,z}});}return [...types.values()];}
+function mapMapStructureRecords(){
+  const floor=floorLayers[activeFloorIndex],roomId=mapMapSelectedRoomId(),records=[];
+  if(!floor||!roomId)return records;
+  const belongs=(x,z)=>mapMapRoomIdAt(x,z)===roomId;
+  for(const [key,wall] of floor.walls||[]){
+    const type=typeof wall==="string"?wall:wall?.profile||wall?.kind||"wall",[x,z]=key.split(",").map(Number);
+    if(belongs(x,z))records.push({id:"wall:"+roomId+":"+key+":"+type,label:"Wall · "+type+" · "+x+", "+z,anchor:{x,z},roomId});
+  }
+  for(const [key,type] of floor.edges||[]){
+    const [x,z]=key.split(",").map(Number);
+    if(belongs(x,z))records.push({id:"edge:"+roomId+":"+key+":"+type,label:"Edge · "+type+" · "+x+", "+z,anchor:{x,z},roomId});
+  }
+  for(let z=0;z<floor.height;z++)for(let x=0;x<floor.width;x++){
+    const terrain=floor.cells[z*floor.width+x];
+    if(terrain!=="black"&&belongs(x,z))records.push({id:"floor:"+roomId+":"+x+","+z+":"+terrain,label:"Floor tile · "+terrain+" · "+x+", "+z,anchor:{x,z},roomId});
+  }
+  return records;
+}
 function mapMapBuildEnvelope(editor,record){const THREE=editor.THREE,box=editor.box;if(!box)return;for(const m of editor.pointMeshes){editor.content.remove(m);m.geometry?.dispose();m.material?.dispose();}if(editor.envelopeEdges){editor.content.remove(editor.envelopeEdges);editor.envelopeEdges.geometry?.dispose();editor.envelopeEdges.material?.dispose();}editor.pointMeshes=[];const points=[];let index=0;for(const y of [box.min.y,(box.min.y+box.max.y)/2,box.max.y])for(const z of [box.min.z,(box.min.z+box.max.z)/2,box.max.z])for(const x of [box.min.x,(box.min.x+box.max.x)/2,box.max.x]){if(Math.abs(x-(box.min.x+box.max.x)/2)<1e-5&&Math.abs(y-(box.min.y+box.max.y)/2)<1e-5&&Math.abs(z-(box.min.z+box.max.z)/2)<1e-5)continue;const point={id:"v"+(++index),kind:"mount",x,y,z,position:new THREE.Vector3(x,y,z)};const mesh=new THREE.Mesh(new THREE.SphereGeometry(Math.max(.025,box.getSize(new THREE.Vector3()).length()*.012),12,8),new THREE.MeshStandardMaterial({color:0x63c8ef,emissive:0x16465a,roughness:.35}));mesh.position.set(x,y,z);mesh.userData.mountPoint=point;point.mesh=mesh;editor.content.add(mesh);editor.pointMeshes.push(mesh);points.push(point);}const edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(box.max.x-box.min.x,box.max.y-box.min.y,box.max.z-box.min.z)),new THREE.LineBasicMaterial({color:0x7d9aaa,transparent:true,opacity:.8}));edges.position.copy(box.getCenter(new THREE.Vector3()));editor.content.add(edges);editor.envelopeEdges=edges;const stored=mapMapSnapStore().snapPoints[record.id];if(Array.isArray(stored)&&stored.length){for(const p of points){const prior=stored.find(item=>item.id===p.id);if(prior){p.position.set(prior.x,prior.y,prior.z);p.mesh.position.copy(p.position);}}for(const prior of stored){if(!prior?.id||points.some(p=>p.id===prior.id))continue;const point={id:prior.id,kind:prior.kind||"mount",position:new THREE.Vector3(Number(prior.x)||0,Number(prior.y)||0,Number(prior.z)||0),normal:prior.normal?new THREE.Vector3(prior.normal.x,prior.normal.y,prior.normal.z):null};const mesh=new THREE.Mesh(new THREE.SphereGeometry(Math.max(.025,box.getSize(new THREE.Vector3()).length()*.012),12,8),new THREE.MeshStandardMaterial({color:point.kind==="surface"?0xffc66d:0x63c8ef,emissive:0x16465a,roughness:.35}));mesh.position.copy(point.position);mesh.userData.mountPoint=point;point.mesh=mesh;editor.content.add(mesh);editor.pointMeshes.push(mesh);points.push(point);}}editor.points=points;mapMapCommitEditorPoints(false);editor.render();}
 async function mapMapRenderStructurePreview(record){mapMapPaintMode=false;mapMapPaintLayerId=null;const paintButton=document.getElementById("mapMapPaintToggle");if(paintButton){paintButton.textContent="PAINT ON 3D MODEL";paintButton.setAttribute("aria-pressed","false");}mapMapSelectedStructureRecord=record;try{await mapMapEnsure3DEditors();const source=mapMapFindStructureObject(record);if(!source)throw new Error("No runtime structure model was found for "+record.label+".");mapMapStructureModel=mapMapEditorAddModel(mapMapStructureEditor,source);mapMapBuildEnvelope(mapMapStructureEditor,record);mapMapBuildTransformGizmo(mapMapStructureEditor);const info=mapMapPreviewWorldInstance?.getMaterialTargetsById?.().find(item=>item.name.includes("_"+record.anchor.x+"_"+record.anchor.z));const select=document.getElementById("mapMapMaterialTarget");if(info&&select){select.value=info.id;refreshMapMapMaterialSelection();}mapMapSetFooter("Loaded 3D structure model with a virtual bounding envelope. The envelope vertices are editor-only attachment points.");}catch(error){mapMapSetFooter("Structure model editor: "+(error?.message||String(error)));}}
 function mapMapCommitEditorPoints(persist=true){const editor=mapMapStructureEditor,record=mapMapSelectedStructureRecord;if(!editor||!record||!editor.points?.length)return;mapMapSnapStore().snapPoints[record.id]=editor.points.map(p=>({id:p.id,kind:p.kind||"mount",x:p.position.x,y:p.position.y,z:p.position.z,...(p.normal?{normal:{x:p.normal.x,y:p.normal.y,z:p.normal.z}}:{})}));if(persist)mapMapPersistSnap("Structure envelope vertices updated.");}
@@ -1426,9 +1471,28 @@ function mapMapAttachProp(key,event){
  selectedPlacementKey=key;mapMapCommitEditorPoints(false);editor.updateTransformGizmo?.();mapMapSyncTransformInspector();mapMapPersistSnap("Prop attached using "+target+" snapping at "+nearest.id+".");editor.render();
 }
 function mapMapSnapSelectedProp(key=selectedPlacementKey){mapMapAttachProp(key);}
-function mapMapEditProp(){if(!selectedPlacementKey)return;const data=mapMapSnapStore(),prop=data.props[selectedPlacementKey]||{rotation:0,pin:{x:0,y:0,z:0}},actions=document.getElementById("mapMapStructureActions");document.getElementById("mapMapPropEditControls")?.remove();const panel=document.createElement("div");panel.id="mapMapPropEditControls";panel.style.cssText="grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:4px;padding:5px;background:#14191e;border:1px solid #414951";const heading=document.createElement("strong");heading.textContent="EDIT PROP · "+mapMapPlacementLabel(selectedPlacementKey);const rotation=document.createElement("input");rotation.type="range";rotation.min="0";rotation.max="359";rotation.value=String(prop.rotation||0);const pin=document.createElement("select");for(const [v,l] of [["0,0,0","Center pin"],["-0.5,0,-0.5","Lower-left pin"],["0.5,0,-0.5","Lower-right pin"],["-0.5,0,0.5","Upper-left pin"],["0.5,0,0.5","Upper-right pin"]]){const o=document.createElement("option");o.value=v;o.textContent=l;pin.append(o);}pin.value=[prop.pin?.x||0,prop.pin?.y||0,prop.pin?.z||0].join(",");const save=document.createElement("button");save.type="button";save.className="action";save.textContent="APPLY PROP EDIT";save.addEventListener("click",()=>{snapshot();const a=pin.value.split(",").map(Number),next={...prop,rotation:Number(rotation.value),pin:{x:a[0],y:a[1],z:a[2]}};next.transform={...(next.transform||{}),rotation:{...(next.transform?.rotation||{}),y:next.rotation*Math.PI/180}};data.props[selectedPlacementKey]=next;if(mapMapStructureEditor?.prop){mapMapStructureEditor.prop.rotation.y=next.rotation*Math.PI/180;const offset=next.transform?.offset||{x:0,y:0,z:0};mapMapStructureEditor.prop.position.set((next.position?.x||0)-a[0]+Number(offset.x||0),(next.position?.y||0)-a[1]+Number(offset.y||0),(next.position?.z||0)-a[2]+Number(offset.z||0));mapMapStructureEditor.updateTransformGizmo?.();mapMapStructureEditor.render();}mapMapPersistSnap("Prop rotation and singular pin vertex updated.");});panel.append(heading,document.createTextNode("Rotation"),rotation,document.createTextNode("Pin vertex"),pin,save);actions.after(panel);}
+function mapMapEditProp(){if(!selectedPlacementKey)return;const data=mapMapSnapStore(),prop=data.props[selectedPlacementKey]||{roomId:mapMapSelectedRoomId(),rotation:0,pin:{x:0,y:0,z:0}},actions=document.getElementById("mapMapStructureActions");document.getElementById("mapMapPropEditControls")?.remove();const panel=document.createElement("div");panel.id="mapMapPropEditControls";panel.style.cssText="grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:4px;padding:5px;background:#14191e;border:1px solid #414951";const heading=document.createElement("strong");heading.textContent="EDIT PROP · "+mapMapPlacementLabel(selectedPlacementKey);const rotation=document.createElement("input");rotation.type="range";rotation.min="0";rotation.max="359";rotation.value=String(prop.rotation||0);const pin=document.createElement("select");for(const [v,l] of [["0,0,0","Center pin"],["-0.5,0,-0.5","Lower-left pin"],["0.5,0,-0.5","Lower-right pin"],["-0.5,0,0.5","Upper-left pin"],["0.5,0,0.5","Upper-right pin"]]){const o=document.createElement("option");o.value=v;o.textContent=l;pin.append(o);}pin.value=[prop.pin?.x||0,prop.pin?.y||0,prop.pin?.z||0].join(",");const save=document.createElement("button");save.type="button";save.className="action";save.textContent="APPLY PROP EDIT";save.addEventListener("click",()=>{snapshot();const a=pin.value.split(",").map(Number),next={...prop,roomId:mapMapSelectedRoomId(),rotation:Number(rotation.value),pin:{x:a[0],y:a[1],z:a[2]}};next.transform={...(next.transform||{}),rotation:{...(next.transform?.rotation||{}),y:next.rotation*Math.PI/180}};data.props[selectedPlacementKey]=next;if(mapMapStructureEditor?.prop){mapMapStructureEditor.prop.rotation.y=next.rotation*Math.PI/180;const offset=next.transform?.offset||{x:0,y:0,z:0};mapMapStructureEditor.prop.position.set((next.position?.x||0)-a[0]+Number(offset.x||0),(next.position?.y||0)-a[1]+Number(offset.y||0),(next.position?.z||0)-a[2]+Number(offset.z||0));mapMapStructureEditor.updateTransformGizmo?.();mapMapStructureEditor.render();}mapMapPersistSnap("Prop rotation and singular pin vertex updated.");});panel.append(heading,document.createTextNode("Rotation"),rotation,document.createTextNode("Pin vertex"),pin,save);actions.after(panel);}
 function mapMapSetStructureTab(tab){const material=tab==="material";document.getElementById("mapMapMaterialTab").classList.toggle("active",material);document.getElementById("mapMapTextureTab").classList.toggle("active",!material);document.getElementById("mapMapMaterialEditor").hidden=!material;const info=document.getElementById("mapMapTextureInfo");info.hidden=material;if(!material){const id=document.getElementById("mapMapMaterialTarget")?.value,record=mapMapPreviewWorldInstance?.getMaterialTargetsById?.().find(item=>item.id===id);info.textContent=record?"TEXTURE SOURCE · "+record.materialId+" · Texture is supplied by this runtime material profile.":"Select a material target to inspect its texture source.";}}
-function mapMapApplyPropConfigurations(runtime,payload){const root=runtime?.getWorldRoot?.();if(!root)return;const props=payload?.data?.props||{},mountPointSets=payload?.data?.snapPoints||{};for(const [key,config] of Object.entries(props)){const target=mapMapFindPlacementObject(key);if(!target||!config)continue;if(config.structureId&&config.position){const mountId=config.mountPointId||config.snapPointId,mounts=mountPointSets[config.structureId];if(typeof mountId!=="string"||!Array.isArray(mounts)||!mounts.some(point=>point?.id===mountId))throw new TypeError("Map-Map prop references a missing structure mount point: "+mountId);const pin=config.pin||{x:0,y:0,z:0},offset=config.transform?.offset||{x:0,y:0,z:0};target.position.set(Number(config.position.x)-Number(pin.x||0)+Number(offset.x||0),Number(config.position.y)-Number(pin.y||0)+Number(offset.y||0),Number(config.position.z)-Number(pin.z||0)+Number(offset.z||0));}const transform=config.transform||{};target.rotation.set(Number(transform.rotation?.x||0),Number(transform.rotation?.y??(Number(config.rotation||0)*Math.PI/180)),Number(transform.rotation?.z||0));if(transform.scale)target.scale.set(Number(transform.scale.x||1),Number(transform.scale.y||1),Number(transform.scale.z||1));}}
+function mapMapApplyPropConfigurations(runtime,payload){
+  const root=runtime?.getWorldRoot?.();if(!root)return;
+  const props=payload?.data?.props||{},mountPointSets=payload?.data?.snapPoints||{};
+  for(const [key,config] of Object.entries(props)){
+    const [x,z]=key.split(",").map(Number),owner=mapMapRoomIdAt(x,z);
+    if(config?.roomId&&config.roomId!==owner)continue;
+    const target=mapMapFindPlacementObject(key);if(!target||!config)continue;
+    if(config.structureId&&config.position){
+      const structure=mapMapStructureRecords().find(item=>item.id===config.structureId);
+      if(!structure||structure.roomId!==owner)continue;
+      const mountId=config.mountPointId||config.snapPointId,mounts=mountPointSets[config.structureId];
+      if(typeof mountId!=="string"||!Array.isArray(mounts)||!mounts.some(point=>point?.id===mountId))throw new TypeError("Map-Map prop references a missing structure mount point: "+mountId);
+      const pin=config.pin||{x:0,y:0,z:0},offset=config.transform?.offset||{x:0,y:0,z:0};
+      target.position.set(Number(config.position.x)-Number(pin.x||0)+Number(offset.x||0),Number(config.position.y)-Number(pin.y||0)+Number(offset.y||0),Number(config.position.z)-Number(pin.z||0)+Number(offset.z||0));
+    }
+    const transform=config.transform||{};
+    target.rotation.set(Number(transform.rotation?.x||0),Number(transform.rotation?.y??(Number(config.rotation||0)*Math.PI/180)),Number(transform.rotation?.z||0));
+    if(transform.scale)target.scale.set(Number(transform.scale.x||1),Number(transform.scale.y||1),Number(transform.scale.z||1));
+  }
+}
 function updateMapMapRecord(key,section,value){
   ensureMapMapObject(key);snapshot();mapMapData.data.objects[key][section]=value;
   render();renderMapMapControls(key);
