@@ -70,6 +70,7 @@ jobs:
       - name: Check Hostile source syntax
         run: |
           node --experimental-default-type=module --check Authorities/01_WORLD/WORLD_AUTHORITY.js
+          node --experimental-default-type=module --check Authorities/01_WORLD/WORLD_AUTHORITY.js
           node --experimental-default-type=module --check Authorities/01_WORLD/WORLD_INSTANCE.js
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA_V02.mjs
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.mjs
