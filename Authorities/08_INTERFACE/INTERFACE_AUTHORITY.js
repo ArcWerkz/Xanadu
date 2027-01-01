@@ -61,6 +61,8 @@ const state = {
     style: null,
     worldCanvas: null,
     world: null,
+    characterProfile: null,
+    characterProfileError: null,
     eyeDrag: null,
     eyeAcquisition: null,
     pendingEyeTarget: null,
@@ -2951,6 +2953,15 @@ function createStyles() {
         .xan-menu-panel.is-character-select > .xan-menu-subtitle,
         .xan-menu-panel.is-character-select > .xan-menu-map-label { display:none; }
         .xan-character-select-heading { flex:0 0 auto; display:flex; align-items:end; justify-content:space-between; gap:8px; margin:0 0 6px; }
+        .xan-character-profile-tools { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 7px; padding:6px 8px; background:rgba(8,8,7,.78); border:1px solid rgba(112,99,76,.48); }
+        .xan-character-profile-actions { display:flex; flex:0 0 auto; align-items:center; gap:6px; }
+        .xan-character-profile-load,.xan-character-profile-legacy { display:inline-flex; align-items:center; justify-content:center; min-height:27px; padding:5px 8px; color:#d8cfbd; background:rgba(12,12,10,.88); border:1px solid rgba(112,99,76,.62); cursor:pointer; font:9px monospace; letter-spacing:.8px; }
+        .xan-character-profile-load input { display:none; }
+        .xan-character-profile-status { min-width:0; margin:0; color:#9e927d; font:9px/1.4 monospace; overflow-wrap:anywhere; }
+        .xan-character-profile-status.is-ready { color:#b8c79a; }
+        .xan-character-profile-status.is-error { color:#d28b7b; }
+        @media(max-width:600px){.xan-character-profile-tools{align-items:flex-start;flex-direction:column}.xan-character-profile-actions{width:100%;flex-wrap:wrap}.xan-character-profile-load,.xan-character-profile-legacy{flex:1 1 auto;min-height:25px;font-size:8px}}
+
         .xan-character-select-heading h2 { margin:0 0 3px; color:#c29a54; font:normal clamp(14px,1.8vh,19px) Georgia,serif; letter-spacing:2px; }
         .xan-character-select-heading p { margin:0; color:#bdb19c; font:clamp(7px,.95vh,10px)/1.3 monospace; }
         .xan-class-selector { flex:0 0 auto; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; margin:0 0 6px; padding:5px; background:rgba(8,8,7,.78); border:1px solid rgba(112,99,76,.48); }
@@ -3844,7 +3855,7 @@ function restoreWorldCanvas() {
 
 function connectWorld(context) {
     const world=context.getAuthority?.("world")||context.runtime?.getAuthority?.("world")||window.XANADU_RUNTIME?.getAuthority?.("world")||null;
-    if(!world||typeof world.getObjectReference!=="function"||typeof world.highlightObject!=="function"||typeof world.beginEyeLook!=="function"||typeof world.registerObservationTarget!=="function"||typeof world.removeObservationTarget!=="function"||typeof world.setEyeLookOffset!=="function"||typeof world.releaseEyeLook!=="function"||typeof world.getEyeLookState!=="function"||typeof world.getEyeObservation!=="function")throw new Error("[XANADU] World Authority does not expose the Compass/Eye interface.");
+    if(!world||typeof world.getObjectReference!=="function"||typeof world.highlightObject!=="function"||typeof world.beginEyeLook!=="function"||typeof world.registerObservationTarget!=="function"||typeof world.removeObservationTarget!=="function"||typeof world.setEyeLookOffset!=="function"||typeof world.releaseEyeLook!=="function"||typeof world.getEyeLookState!=="function"||typeof world.getEyeObservation!=="function"||typeof world.setCharacterProfilePackage!=="function"||typeof world.setLegacyCharacterForTesting!=="function"||typeof world.getCharacterProfile!=="function")throw new Error("[XANADU] World Authority does not expose the Compass/Eye interface.");
     state.world=world;return true;
 }
 
