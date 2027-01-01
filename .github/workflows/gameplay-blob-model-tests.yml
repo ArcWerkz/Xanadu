@@ -44,6 +44,9 @@ on:
       - "Authorities/07_GAMEPLAY/COMBAT/BATTLE_AUTHORITY.js"
       - "Authorities/07_GAMEPLAY/COMBAT/TURN_AUTHORITY.js"
       - "Authorities/07_GAMEPLAY/COMBAT/TURN_AUTHORITY.sequence.test.mjs"
+      - "Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js"
+      - "Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_EFFECT_AUDIT.js"
+      - "Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_EFFECT_AUDIT.test.mjs"
       - "Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_COMBAT_AUTHORITY.js"
       - "Authorities/07_GAMEPLAY/BATTLE_STATE_BLOB_RECEPTACLE.js"
       - "Authorities/07_GAMEPLAY/BATTLE_BLOB_COMMIT_ADAPTER.js"
@@ -87,6 +90,9 @@ jobs:
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/BATTLE_AUTHORITY.js
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/TURN_AUTHORITY.js
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/TURN_AUTHORITY.sequence.test.mjs
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_EFFECT_AUDIT.js
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_EFFECT_AUDIT.test.mjs
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_COMBAT_AUTHORITY.js
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/BATTLE_STATE_BLOB_RECEPTACLE.js
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/BATTLE_BLOB_COMMIT_ADAPTER.js
@@ -118,6 +124,9 @@ jobs:
 
       - name: Run Turn Authority action sequence tests
         run: node --experimental-default-type=module --test Authorities/07_GAMEPLAY/COMBAT/TURN_AUTHORITY.sequence.test.mjs
+
+      - name: Run Charm Yōma effect declaration audit tests
+        run: node --experimental-default-type=module --test Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_EFFECT_AUDIT.test.mjs
 
       - name: Run Runtime blob model tests
         run: node --experimental-default-type=module --test Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.test.mjs
