@@ -70,6 +70,8 @@ test("profile assembly creates and publishes profile, then prompts for associate
   assert.equal(profilePackage.schema,"xanadu.character-profile-package");
   assert.equal(profilePackage.compiler.runtimeReady,false);
   assert.equal(profilePackage.skillBindings[0].skillId,"lantern");
+  assert.equal(profilePackage.associatedSkills[0].identity.id,"lantern");
+  assert.equal(profilePackage.associatedSkills[0].rules.id,"lantern");
   assert.equal(profilePackage.skillPublication.status,"publication-package-created");
   assert.match(await page.locator("#status").textContent(),/Associated skill publication package also created/);
   assert.deepEqual(errors,[]);
