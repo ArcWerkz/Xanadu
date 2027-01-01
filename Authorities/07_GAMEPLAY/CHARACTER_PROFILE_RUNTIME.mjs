@@ -258,7 +258,7 @@ export function createRuntimeCharacterProfile({identityCard, movementCard, movem
     cycles: Object.freeze({...movementSource.cycles}),
     cache: structuredClone(movementSource.runtimeCache),
     feel: Object.freeze({
-      stepDurationMs: Number.isFinite(legacy.stepDurationMs) ? legacy.stepDurationMs : 380,
+      stepDurationMs: Number.isFinite(legacy.stepDurationMs) ? legacy.stepDurationMs : (Number.isFinite(params.gait?.cadence) && params.gait.cadence > 0 ? 1000 / params.gait.cadence : 380),
       quarterTurnDurationMs: Number.isFinite(legacy.quarterTurnDurationMs) ? legacy.quarterTurnDurationMs : 230,
       halfTurnDurationMs: Number.isFinite(legacy.halfTurnDurationMs) ? legacy.halfTurnDurationMs : 360,
       cameraRestHeight: Number.isFinite(legacy.cameraRestHeight) ? legacy.cameraRestHeight : 1.65,
