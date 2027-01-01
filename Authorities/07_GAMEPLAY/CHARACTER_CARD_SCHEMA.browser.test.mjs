@@ -26,7 +26,7 @@ test("Hero Studio exports a validated Character Identity JSON card for the runti
  await new Promise(done=>server.listen(0,"127.0.0.1",done));
  const address=server.address();
  const html=await readFile(resolve(root,"Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.html"),"utf8");
- const moduleScript=html.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+ const moduleScript=html.match(/<script type="module">([\s\S]*?)<\/script>/);
  assert.ok(moduleScript,"Hero Studio module script was not found.");
  const syntaxFile=join(tmpdir(),"xanadu-hero-authoring-check.mjs");
  await writeFile(syntaxFile,moduleScript[1]);
