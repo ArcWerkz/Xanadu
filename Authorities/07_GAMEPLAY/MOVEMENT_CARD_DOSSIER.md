@@ -72,7 +72,7 @@ The following is a conceptual contract, not yet an implemented schema:
   "name": "Example Movement",
   "rig": {
     "skeletonId": "xanadu.humanoid",
-    "jointMapVersion": "1.0.0"
+    "jointMapVersion": "2.0.0"
   },
   "assets": [
     {
@@ -159,9 +159,10 @@ The compiler must reject modifier-bearing input rather than silently stripping i
 ## Current implementation status
 
 Implemented on `Data/Hero`:
-- `MOVEMENT_CARD_SCHEMA.mjs` defines `xanadu.character-movement` 1.0.0, rig compatibility, versioned asset references, base movement profile bindings, import normalization, and strict validation.
+- `MOVEMENT_CARD_SCHEMA.mjs` defines `xanadu.character-movement` 1.0.0, pins compatibility to `xanadu.humanoid` joint map 2.0.0, and validates versioned asset references, base movement profile bindings, import normalization, and strict modifier exclusion.
 - `MOVEMENT_CARD_SCHEMA.test.mjs` covers valid cards, dangling references, rig/compiler requirements, clean tuner movement source payloads, and rejection of gameplay procedural modifier data.
 - The authoring CI workflow runs the new schema syntax and regression tests.
 - The Locomotion Tuner exports clean base movement version 4 without modifier definitions or activation metadata; modifier preview remains editor-only.
+- The Hero dummy now uses the versioned `xanadu.humanoid-rig` v2 hierarchy: lumbar/thoracic trunk, scapula/clavicle shoulder girdle, elbow/wrist chain, hip/knee/ankle chain, subtalar and toe pivots, and per-joint rotational limits. The `.plyrmv` v1 ZIP container is retained; its `skeleton/humanoid.json` payload identifies rig version 2.0.0 and includes legacy joint names for migration.
 
 Not yet implemented: `.xmove` package serialization / asset bundling, the Movement Card authoring UI, source-asset existence and content-hash resolution, composite Character Profile, and the read-only Performance consumer. The schema's source URI is a reference contract; it does not yet prove that a referenced file exists. Browser and CI results must be checked independently before claiming full verification.
