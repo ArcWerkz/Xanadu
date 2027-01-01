@@ -189,6 +189,16 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
         const a = roomBounds[index], b = roomBounds[other];
         if (a.x1 <= b.x2 && a.x2 >= b.x1 && a.z1 <= b.z2 && a.z2 >= b.z1) throw new Error("[XANADU] Authored room bounding boxes cannot overlap.");
     }
+    if (Array.isArray(mapTiles)) {
+        const roomTerrainByCell = new Map(mapTiles.map(tile => [tile.x + "," + tile.z, String(tile.terrain || "").toLowerCase()]));
+        for (const bounds of roomBounds) {
+            for (let z = bounds.z1; z <= bounds.z2; z++) for (let x = bounds.x1; x <= bounds.x2; x++) {
+                if (!["room", "startroom", "saferoom"].includes(roomTerrainByCell.get(x + "," + z))) {
+                    throw new Error("[XANADU] Authored room bounding boxes must cover only room, start-room, or safe-room terrain.");
+                }
+            }
+        }
+    }
     const walls = (Array.isArray(data.walls) ? data.walls : []).map((wall, index) => {
         if (wall?.kind === "segment") {
             const coordinates = [wall.x1, wall.z1, wall.x2, wall.z2];
