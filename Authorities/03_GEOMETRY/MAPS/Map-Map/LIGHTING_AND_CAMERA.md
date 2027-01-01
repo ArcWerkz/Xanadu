@@ -81,7 +81,7 @@ Height masks use the selected mesh's local vertex Y coordinate; normal-up masks 
 
 The World Instance now supports an authored procedural studio equirectangular environment texture, assigned as the Three.js scene environment. The editor exposes enable, intensity, and rotation controls. Standard/physical materials can use it for environment reflections and image-based illumination. The texture is owned by the World Instance and disposed on shutdown or when disabled.
 
-Object emitters now support Point, Spot, and Directional types. Spot lights expose cone angle and penumbra; all types use the existing authored color, intensity, placement offsets, and optional shadow settings. Point and spot emitters use distance/decay falloff; directional emitters are not physically range-limited.
+Object emitters now support Point, Spot, Directional, and Rectangular Area types. Spot lights expose cone angle and penumbra. Rectangular area emitters expose width and height and use Three.js `RectAreaLightUniformsLib` for the supported physical-material LTC response; they are oriented toward the placement anchor and do not cast shadows in this renderer. Point and spot emitters use distance/decay falloff; directional emitters are not physically range-limited. Area emitters are genuine rectangular emitters, not a cluster of point lights.
 
 The studio environment is a generated LDR presentation environment, not an imported HDRI, not a baked irradiance volume, and not path-traced global illumination. It is a practical image-based lighting foundation without adding a new external asset dependency.
 
@@ -89,7 +89,7 @@ The studio environment is a generated LDR presentation environment, not an impor
 
 The current renderer uses ambient and hemisphere fill, authored point/spot/directional lights, a procedural equirectangular studio environment for image-based illumination, material AO where available, and the existing Map-Map ambient-occlusion floor treatment. These are real-time approximations, not path-traced global illumination.
 
-Imported HDRI asset management, baked irradiance/reflection probes, lightmap baking, Cycles-style multiple importance sampling, Light Tree selection, multi-bounce path transport, adaptive path sampling, and denoising are not implemented. The optional path-traced presentation renderer remains a separate future experiment; gameplay and ordinary authoring continue to use the real-time renderer.
+Imported HDRI asset management, baked irradiance/reflection probes, lightmap baking, Cycles-style multiple importance sampling, Light Tree selection, multi-bounce path transport, adaptive path sampling, and denoising are not implemented. Rectangular area emitters are supported through Three.js LTC lighting, but do not currently cast shadows. The optional path-traced presentation renderer remains a separate future experiment; gameplay and ordinary authoring continue to use the real-time renderer.
 
 ## Verification status
 
