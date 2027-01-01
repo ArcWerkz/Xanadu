@@ -2932,11 +2932,11 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
         )) {
             throw new TypeError("[XANADU] World Instance received invalid Map-Map data.");
         }
-        applyMapMapEnvironment(payload?.data?.environment || null);
         const objects = payload?.data?.objects || {};
         if (!objects || typeof objects !== "object" || Array.isArray(objects)) {
             throw new TypeError("[XANADU] Map-Map object settings must be an object.");
         }
+        applyMapMapEnvironment(payload?.data?.environment || null);
         for (const placement of mapData?.placements || []) {
             const key = [placement.x, placement.z, placement.slot || "center", placement.direction || "", placement.type].join(",");
             const settings = objects[key]?.light;
