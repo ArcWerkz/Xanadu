@@ -154,7 +154,7 @@ async function refreshPerformanceHeroSourceIndex(heroCommit,headers){
  for(let attempt=0;attempt<2;attempt++){
   const current=await fetch(apiUrl+"?ref=Performance%2Fgarbage-collection",{headers});
   if(!current.ok)throw new Error("Could not read Performance source index: HTTP "+current.status);
-  const record=await current.json(),binary=atob(String(record.content||"").replace(/\\s/g,""));
+  const record=await current.json(),binary=atob(String(record.content||"").replace(/\s/g,""));
   const bytes=Uint8Array.from(binary,char=>char.charCodeAt(0));
   const index=JSON.parse(new TextDecoder().decode(bytes));
   const performance=index.branches?.["Performance/garbage-collection"],hero=index.branches?.["Data/Hero"];
@@ -165,7 +165,7 @@ async function refreshPerformanceHeroSourceIndex(heroCommit,headers){
    entry.characterProfilePackages=entry.characterProfilePackages||[];
   }
   hero.commit=heroCommit;index.generatedAt=new Date().toISOString();
-  const bytesOut=new TextEncoder().encode(JSON.stringify(index,null,2)+"\\n");
+  const bytesOut=new TextEncoder().encode(JSON.stringify(index,null,2)+"\n");
   let encoded="";for(let i=0;i<bytesOut.length;i+=0x8000)encoded+=String.fromCharCode(...bytesOut.subarray(i,Math.min(i+0x8000,bytesOut.length)));
   const response=await fetch(apiUrl,{method:"PUT",headers,body:JSON.stringify({
    message:"Index published Hero authoring workspace",content:btoa(encoded),branch:"Performance/garbage-collection",sha:record.sha
