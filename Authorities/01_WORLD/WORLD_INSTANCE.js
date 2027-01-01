@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.52
+   Version: 1.7.53
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -2958,10 +2958,13 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             const offsetX = Number(settings.offsetX ?? 0), offsetY = Number(settings.offsetY ?? 0), offsetZ = Number(settings.offsetZ ?? 0);
             const shadowMapSize = Number(settings.shadowMapSize ?? 512);
             const shadowBias = Number(settings.shadowBias ?? -0.0001), shadowRadius = Number(settings.shadowRadius ?? 2);
+            const lightType=settings.type||"point", shadowFar=Number(settings.shadowFar??40);
+            const usesDistanceFalloff=lightType==="point"||lightType==="spot";
             if (!Number.isFinite(intensity) || intensity < 0 || intensity > 10 ||
                 !Number.isFinite(warmth) || warmth < -1 || warmth > 1 ||
-                !Number.isFinite(range) || range < 0.1 || range > 30 ||
-                !Number.isFinite(decay) || decay < 0 || decay > 4 ||
+                (usesDistanceFalloff && (!Number.isFinite(range) || range < 0.1 || range > 30)) ||
+                (usesDistanceFalloff && (!Number.isFinite(decay) || decay < 0 || decay > 4)) ||
+                (lightType==="directional" && (!Number.isFinite(shadowFar) || shadowFar < 1 || shadowFar > 200)) ||
                 !Number.isFinite(offsetX) || offsetX < -10 || offsetX > 10 ||
                 !Number.isFinite(offsetY) || offsetY < -5 || offsetY > 5 ||
                 !Number.isFinite(offsetZ) || offsetZ < -10 || offsetZ > 10 ||
@@ -2980,7 +2983,6 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             }
             const color = new THREE.Color(settings.color);
             color.lerp(new THREE.Color(warmth < 0 ? 0x9bbcff : 0xffa45c), Math.abs(warmth) * 0.65);
-            const lightType=settings.type||"point";
             if(light&&light.userData.mapMapType!==lightType){world.remove(light);if(light.target?.parent)world.remove(light.target);light.shadow?.map?.dispose();mapMapLights.delete(key);light=null;}
             if (!light) {
                 light=lightType==="spot"?new THREE.SpotLight(color,intensity,range,THREE.MathUtils.degToRad(Number(settings.angle??35)),Number(settings.penumbra??0.25),decay):lightType==="directional"?new THREE.DirectionalLight(color,intensity):lightType==="area"?new THREE.RectAreaLight(color,intensity,Number(settings.width??2),Number(settings.height??1)):new THREE.PointLight(color,intensity,range,decay);
@@ -3007,7 +3009,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
                 light.shadow.bias = shadowBias;
                 light.shadow.radius = shadowRadius;
                 light.shadow.camera.near = 0.1;
-                light.shadow.camera.far = Math.max(0.2, range);
+                light.shadow.camera.far = Math.max(0.2, light.isDirectionalLight ? shadowFar : range);
                 light.shadow.camera.updateProjectionMatrix();
                 light.shadow.needsUpdate = true;
             } else if (light.shadow?.map) {
