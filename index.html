@@ -703,6 +703,8 @@
                         entryUrl.searchParams.set("heroSourceAvailable", source.heroSourceAvailable === true ? "true" : "false");
                         entryUrl.searchParams.set("heroSourceRef", source.heroSourceRef || "");
                         entryUrl.searchParams.set("heroSourceCommit", source.heroSourceCommit || "");
+                        entryUrl.searchParams.set("heroAuthoringPackageAvailable", source.heroAuthoringPackageAvailable === true ? "true" : "false");
+                        entryUrl.searchParams.set("skillChipDatabaseAvailable", source.skillChipDatabaseAvailable === true ? "true" : "false");
                         entryUrl.searchParams.set("characterProfilePackages", JSON.stringify(source.characterProfilePackages || []));
                         window.XANADU_SOURCE_CONFIG = Object.freeze(Object.fromEntries(entryUrl.searchParams.entries()));
                         branchStatus.textContent = "LOADING " + ref + " (" + commitSha.slice(0, 7) + ")";
