@@ -1,0 +1,10 @@
+{
+  "schema": "xanadu.character-authoring",
+  "schemaVersion": "2.0.0",
+  "classes": [],
+  "heroes": [],
+  "companions": [],
+  "creatures": [],
+  "pendingSkills": [],
+  "pendingConditions": []
+}
