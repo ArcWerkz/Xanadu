@@ -71,11 +71,11 @@ Surface snap results are persisted as stable generated point records in the sele
 
 Material layers now support:
 - Existing color and UV-paint contributions.
-- Procedural local-height masks with editable minimum/maximum range and inversion.
+- Procedural local-height and local-normal-up masks with editable minimum/maximum range and inversion.
 - Optional roughness and metalness overrides, each blended by layer opacity and the active mask.
 - Existing layer order, blend mode, enable/disable, and opacity behavior.
 
-Height masks use the selected mesh's local vertex Y coordinate. They are not curvature maps, baked texture masks, or a replacement for Substance's full generator stack. Curvature, world-position, normal-direction generators, normal-map painting, texture-set baking, and mask painting remain future extensions.
+Height masks use the selected mesh's local vertex Y coordinate; normal-up masks use the local vertex-normal Y component. They are not curvature maps, baked texture masks, or a replacement for Substance's full generator stack. Curvature, world-position, normal-direction generators, normal-map painting, texture-set baking, and mask painting remain future extensions.
 
 ### Environment illumination and emitter types
 
