@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2027-01-01T23:21:04.069Z",
+  "generatedAt": "2027-01-01T23:22:54.477Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -62,7 +62,7 @@
       "characterProfilePackages": []
     },
     "Data/Hero": {
-      "commit": "a6744856bd41ad4fbb5603958661b6d9babe3b65",
+      "commit": "e19ca7c38d483299495c6f6e4c2748ca8b1ce1d9",
       "mapSourceRef": "Data/Hero",
       "mapSourceCommit": "a6744856bd41ad4fbb5603958661b6d9babe3b65",
       "mapSourceAvailable": true,
@@ -94,7 +94,7 @@
       "audioModuleFiles": [],
       "audioAssetFiles": [],
       "heroSourceRef": "Data/Hero",
-      "heroSourceCommit": "a6744856bd41ad4fbb5603958661b6d9babe3b65",
+      "heroSourceCommit": "e19ca7c38d483299495c6f6e4c2748ca8b1ce1d9",
       "heroSourceAvailable": true,
       "heroAuthoringPackageAvailable": false,
       "skillChipDatabaseAvailable": false,
@@ -211,7 +211,7 @@
         "Map/Ambience/the lurking beast.wav"
       ],
       "heroSourceRef": "Data/Hero",
-      "heroSourceCommit": "a6744856bd41ad4fbb5603958661b6d9babe3b65",
+      "heroSourceCommit": "e19ca7c38d483299495c6f6e4c2748ca8b1ce1d9",
       "heroSourceAvailable": true,
       "heroAuthoringPackageAvailable": false,
       "skillChipDatabaseAvailable": false,
