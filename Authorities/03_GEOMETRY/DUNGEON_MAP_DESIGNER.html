@@ -1221,7 +1221,7 @@ function mapMapCreate3DEditor(host,kind){
     const distance=THREE.MathUtils.clamp(offset.length(),.08,10000);offset.setLength(distance);camera.position.copy(editor.orbit).add(offset);camera.lookAt(editor.orbit);editor.render();
   },{passive:false});
   renderer.domElement.addEventListener("dragover",event=>{if(kind==="structure"&&mapMapSnapMode){event.preventDefault();event.dataTransfer.dropEffect="copy";}});
-  renderer.domElement.addEventListener("drop",event=>{if(kind!=="structure"||!mapMapSnapMode)return;event.preventDefault();const key=event.dataTransfer.getData("text/x-xanadu-placement");if(key&&placements.has(key))mapMapAttachProp(key,event);});
+  renderer.domElement.addEventListener("drop",event=>{if(kind!=="structure"||!mapMapSnapMode)return;event.preventDefault();const key=event.dataTransfer.getData("text/x-xanadu-placement");if(!key||!placements.has(key))return;if(mapMapSelectedPropKey===key&&mapMapPropModel){mapMapAttachProp(key,event);return;}scheduleMapMapPropPreview(key).then(()=>{if(mapMapSelectedPropKey===key&&mapMapPropModel)mapMapAttachProp(key,event);else mapMapSetFooter("The dropped placement could not be loaded as a 3D prop model.");});});
   // Keep the viewport free for orbit gestures; drag a placement from the adjacent Prop Browser list to attach it.
   editor.setCameraView("front");
   return editor;
