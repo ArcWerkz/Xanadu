@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createServer} from "node:http";
-import {readFile} from "node:fs/promises";
+import {readFile,writeFile,unlink} from "node:fs/promises";
+import {spawnSync} from "node:child_process";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
 import {resolve,extname,sep} from "node:path";
 import {fileURLToPath} from "node:url";
 import {chromium} from "playwright";
@@ -21,7 +24,16 @@ test("Hero Studio exports a validated Character Identity JSON card for the runti
   }catch{res.writeHead(404).end("Not found");}
  });
  await new Promise(done=>server.listen(0,"127.0.0.1",done));
- const address=server.address(),browser=await chromium.launch({headless:true});
+ const address=server.address();
+ const html=await readFile(resolve(root,"Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.html"),"utf8");
+ const moduleScript=html.match(/<script type="module">([\\s\\S]*?)<\\/script>/);
+ assert.ok(moduleScript,"Hero Studio module script was not found.");
+ const syntaxFile=join(tmpdir(),"xanadu-hero-authoring-check.mjs");
+ await writeFile(syntaxFile,moduleScript[1]);
+ const syntax=spawnSync(process.execPath,["--check",syntaxFile],{encoding:"utf8"});
+ await unlink(syntaxFile);
+ assert.equal(syntax.status,0,"Hero Studio module syntax failed: "+syntax.stderr);
+ const browser=await chromium.launch({headless:true});
  try{
   const page=await browser.newPage({acceptDownloads:true});
   const errors=[];page.on("pageerror",error=>errors.push(error.stack||error.message));page.on("console",message=>{if(message.type()==="error")errors.push(message.text());});
