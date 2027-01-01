@@ -1147,7 +1147,7 @@ function mapMapCreate3DEditor(host,kind){
     host.parentElement?.querySelectorAll("[data-mapmap-camera]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.mapmapCamera===view)));
     editor.render();
   };
-  host.title="Left-drag: orbit · Shift/Alt/Right/Middle-drag: pan · Wheel: zoom · Camera buttons: orthographic-style views";
+  host.title="Left-drag: orbit · Shift/Alt/Right/Middle-drag: pan · Wheel: zoom · Camera buttons: axis-aligned views";
   host.parentElement?.querySelectorAll("[data-mapmap-camera]").forEach(button=>button.addEventListener("click",()=>editor.setCameraView(button.dataset.mapmapCamera)));
   let down=null;
   renderer.domElement.addEventListener("contextmenu",event=>event.preventDefault());
