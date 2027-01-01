@@ -31,9 +31,9 @@ test("Hero Studio exports a validated Character Identity JSON card for the runti
  }
  const runtimeHtml=await readFile(resolve(root,"index.html"),"utf8");
  let runtimeScriptIndex=0;
- for(const match of runtimeHtml.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)){
+ for(const match of runtimeHtml.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
   const attributes=match[1]||"",source=match[2]||"";
-  if(!source.trim()||/type=["']application\\/json["']/i.test(attributes))continue;
+  if(!source.trim()||/type=["']application\/json["']/i.test(attributes))continue;
   const extension=/type=["']module["']/i.test(attributes)?".mjs":".js";
   const syntaxFile=join(tmpdir(),"xanadu-runtime-launcher-"+runtimeScriptIndex+++"-check"+extension);
   await writeFile(syntaxFile,source);
