@@ -27,7 +27,7 @@ Configure the selected object's light:
 - Enable/disable and select Point, Spot, Directional, or Area emitter type.
 - Color and intensity are available as quick controls.
 - Range is available only for Point and Spot emitters; Directional and Area emitters do not use range falloff.
-- The Light Editor exposes emitter position, Point/Spot decay, Spot cone angle and penumbra, Area width and height, and shadow controls where supported.
+- The Light Editor exposes emitter position, warmth/coolness, Point/Spot decay, Spot cone angle and penumbra, Area width and height, and shadow controls where supported. Directional lights use a separate shadow-camera distance rather than range falloff.
 - Area emitters do not cast shadows. Directional emitters do not use distance falloff.
 
 ### 3.2 Candleholder
