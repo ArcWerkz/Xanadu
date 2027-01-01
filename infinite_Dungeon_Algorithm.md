@@ -177,14 +177,14 @@ Use the **Transitions** Toolbox group to place UP and DN stairs. Use the red dir
 
 The transition validator expects ordered floors and checks counterpart relationships. It can report generated counterpart records, but authors should still inspect the actual floor connections in the Designer.
 
-For a straightforward 32-floor dungeon:
-- Floor 1 has a route down to floor 2.
-- Floors 2–31 connect to the floor above and below.
-- Floor 32 has a route up to floor 31.
-- Do not place a DN stair on the top floor.
-- Do not place an UP stair on the bottom floor.
+For a straightforward 32-floor dungeon, follow the current runtime's floor-index convention:
+- Floor 1 (index 0) has an **UP** stair to floor 2.
+- Floors 2–31 have a **DOWN** stair to the previous floor and an **UP** stair to the next floor.
+- Floor 32 (index 31) has a **DOWN** stair to floor 31.
+- Do not place a DOWN stair on floor 1.
+- Do not place an UP stair on floor 32.
 
-Use matching arrival positions so the player appears on a safe, walkable tile. Leave room around each stair for the player to turn and move.
+In the current runtime, UP advances to the next floor index (the game log describes this as descending); DOWN returns to the previous index (the log describes this as ascending). The transition validator uses this same index convention. Pair each stair with the opposite kind on the adjacent floor at the exact same tile coordinates. Use a walkable tile on both floors, keep the two stairs on a floor at different positions, and leave room around each stair for the player to turn and move.
 
 ### 5.2 Set destinations only when needed
 
