@@ -2399,7 +2399,12 @@ function populateMapMapMaterialTargets(){
   if(!targetSelect||!status)return;
   const previous=targetSelect.value;
   targetSelect.replaceChildren();
-  const targets=mapMapPreviewWorldInstance?.getMaterialTargetsById?.()||[];
+  const allTargets=mapMapPreviewWorldInstance?.getMaterialTargetsById?.()||[];
+  const roomId=mapMapSelectedRoomId();
+  const targets=allTargets.filter(target=>{
+    const match=String(target.name||"").match(/_(\d+)_(-?\d+)(?:_|$)/);
+    return !!match&&mapMapRoomIdAt(Number(match[1]),Number(match[2]))===roomId;
+  });
   for(const target of targets){
     const option=document.createElement("option");option.value=target.id;
     option.textContent=target.name+" · fallback "+target.materialId;
@@ -2407,9 +2412,9 @@ function populateMapMapMaterialTargets(){
   }
   if(previous&&targets.some(target=>target.id===previous))targetSelect.value=previous;
   if(!targets.length){
-    const option=document.createElement("option");option.value="";option.textContent="No material targets available";targetSelect.appendChild(option);
+    const option=document.createElement("option");option.value="";option.textContent="No material targets in selected room";targetSelect.appendChild(option);
   }
-  status.textContent=targets.length+" runtime material targets · XML overrides are per target ID; clearing an override restores the target's metadata material.";
+  status.textContent=targets.length+" material targets in "+(roomId||"the selected room")+" · overrides are isolated to this room's target IDs.";
   refreshMapMapMaterialSelection();
 }
 function refreshMapMapMaterialSelection(){
