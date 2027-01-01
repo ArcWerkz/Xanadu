@@ -4,12 +4,12 @@
 
 Both the Prop Browser and Structure Editor expose camera presets directly above the viewport:
 
-- Front, Back, Left, Right, Top, 3D perspective, and Fit.
+- Front, Back, Left, Right, Top, 3D perspective, and Fit. The axis-aligned presets use the perspective camera; they are not orthographic projection modes.
 - Left-drag orbits around the current focus.
 - Shift/Alt/Right/Middle-drag pans the camera target and camera together.
 - Mouse wheel dollies toward and away from the focus.
 
-Newly loaded models open in Front view. The controls remain available while the model is being edited. The 3D editor uses a capped device pixel ratio, soft shadow maps, a simple hemisphere/key/fill rig, and a receiving ground plane.
+Newly loaded models open in Front view. The controls remain available while the model is being edited. The 3D editor uses a capped device pixel ratio, on-demand rendering (no continuous idle render loop), soft shadow maps, a simple hemisphere/key/fill rig, and a receiving ground plane.
 
 ## Mount-point contract
 
