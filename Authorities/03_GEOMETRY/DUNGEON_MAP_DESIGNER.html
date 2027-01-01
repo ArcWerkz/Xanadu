@@ -1032,11 +1032,13 @@ function renderMapMapControls(key){
   advanced.append(makeInput("Position X","number",Number.isFinite(light.offsetX)?light.offsetX:0,-10,10,.05,input=>updateMapMapRecord(key,"light",{...light,offsetX:Number(input.value)})));
   advanced.append(makeInput("Position Y","number",Number.isFinite(light.offsetY)?light.offsetY:0,-5,5,.05,input=>updateMapMapRecord(key,"light",{...light,offsetY:Number(input.value)})));
   advanced.append(makeInput("Position Z","number",Number.isFinite(light.offsetZ)?light.offsetZ:0,-10,10,.05,input=>updateMapMapRecord(key,"light",{...light,offsetZ:Number(input.value)})));
+  advanced.append(makeInput("Warmth / Coolness","number",Number.isFinite(light.warmth)?light.warmth:0,-1,1,.05,input=>updateMapMapRecord(key,"light",{...light,warmth:Number(input.value)})));
   if(lightType==="point"||lightType==="spot")advanced.append(makeInput("Decay","number",Number.isFinite(light.decay)?light.decay:2,0,4,.1,input=>updateMapMapRecord(key,"light",{...light,decay:Number(input.value)})));
   if(lightType==="spot"){
     advanced.append(makeInput("Spot cone angle (degrees)","number",Number.isFinite(light.angle)?light.angle:35,5,85,1,input=>updateMapMapRecord(key,"light",{...light,angle:Number(input.value)})));
     advanced.append(makeInput("Spot penumbra","number",Number.isFinite(light.penumbra)?light.penumbra:.25,0,1,.05,input=>updateMapMapRecord(key,"light",{...light,penumbra:Number(input.value)})));
   }
+  if(lightType==="directional")advanced.append(makeInput("Shadow camera distance","number",Number.isFinite(light.shadowFar)?light.shadowFar:40,1,200,1,input=>updateMapMapRecord(key,"light",{...light,shadowFar:Number(input.value)})));
   if(lightType==="area"){
     advanced.append(makeInput("Area emitter width","number",Number.isFinite(light.width)?light.width:2,.1,20,.1,input=>updateMapMapRecord(key,"light",{...light,width:Number(input.value)})));
     advanced.append(makeInput("Area emitter height","number",Number.isFinite(light.height)?light.height:1,.1,20,.1,input=>updateMapMapRecord(key,"light",{...light,height:Number(input.value)})));
