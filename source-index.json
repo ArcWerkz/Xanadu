@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2027-01-01T23:35:04.785Z",
+  "generatedAt": "2027-01-01T23:48:21.676Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -64,7 +64,7 @@
     "Data/Hero": {
       "commit": "8fa1d1f1678d14d4a2eb898e5aea4c6861553d7a",
       "mapSourceRef": "Data/Hero",
-      "mapSourceCommit": "0ffe818c916d0082e86bfd9df77bcdf20d73a7c0",
+      "mapSourceCommit": "8fa1d1f1678d14d4a2eb898e5aea4c6861553d7a",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "prison-tester1-map.xmap"
@@ -89,7 +89,7 @@
         "test-002.bmp"
       ],
       "audioSourceRef": "Data/Hero",
-      "audioSourceCommit": "0ffe818c916d0082e86bfd9df77bcdf20d73a7c0",
+      "audioSourceCommit": "8fa1d1f1678d14d4a2eb898e5aea4c6861553d7a",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
       "audioAssetFiles": [],
@@ -101,9 +101,9 @@
       "characterProfilePackages": []
     },
     "Designer/map-suite": {
-      "commit": "e66eb1fce1814508435c293086f2f6f0b7f84a04",
+      "commit": "b24becfa523fbb0556415ca1aad1ecf06171c7e3",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "e66eb1fce1814508435c293086f2f6f0b7f84a04",
+      "mapSourceCommit": "b24becfa523fbb0556415ca1aad1ecf06171c7e3",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "mapsize-backup.xmap",
@@ -112,12 +112,12 @@
       ],
       "legacyBmpMaps": [],
       "audioSourceRef": "Designer/map-suite",
-      "audioSourceCommit": "e66eb1fce1814508435c293086f2f6f0b7f84a04",
+      "audioSourceCommit": "b24becfa523fbb0556415ca1aad1ecf06171c7e3",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
       "audioAssetFiles": [],
       "heroSourceRef": "Designer/map-suite",
-      "heroSourceCommit": "e66eb1fce1814508435c293086f2f6f0b7f84a04",
+      "heroSourceCommit": "b24becfa523fbb0556415ca1aad1ecf06171c7e3",
       "heroSourceAvailable": false,
       "heroAuthoringPackageAvailable": false,
       "skillChipDatabaseAvailable": false,
@@ -179,9 +179,9 @@
       "characterProfilePackages": []
     },
     "Performance/garbage-collection": {
-      "commit": "39b1fd01701ff0abf45e7667f48df614dd984377",
+      "commit": "3aecf727f62461512a87758119c3e775d0eade35",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "e66eb1fce1814508435c293086f2f6f0b7f84a04",
+      "mapSourceCommit": "b24becfa523fbb0556415ca1aad1ecf06171c7e3",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "mapsize-backup.xmap",
