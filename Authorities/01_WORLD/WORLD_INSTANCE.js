@@ -43,7 +43,11 @@
 import * as THREE from
     "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
 import { createWorldActuation } from "./WORLD_ACTUATION.js";
-import { CHARACTER_PROFILE_SCHEMA } from "../07_GAMEPLAY/CHARACTER_PROFILE_RUNTIME.mjs";
+import {
+    CHARACTER_PROFILE_SCHEMA,
+    createLegacyMovementPair,
+    createRuntimeCharacterProfile
+} from "../07_GAMEPLAY/CHARACTER_PROFILE_RUNTIME.mjs";
 
 /* =========================================================
    CANONICAL WORLD DATA
@@ -2008,7 +2012,7 @@ export function createWorldInstance(options = {}) {
 
     function updateMovementAnimation(timestamp) {
         if (!movementAnimation) {
-            camera.position.set(0, CAMERA_REST_HEIGHT, 0);
+            camera.position.set(0, movementFeel.cameraRestHeight, 0);
             camera.rotation.z = 0;
             return;
         }
@@ -3175,6 +3179,26 @@ export function createWorldInstance(options = {}) {
         return getCharacterProfile();
     }
 
+    function setCharacterCards({identityCard, movementCard, movementSource, profileId = "default"}) {
+        const result = createRuntimeCharacterProfile({identityCard, movementCard, movementSource, profileId});
+        if (!result.valid) {
+            const details = result.errors.map(error => error.path + ": " + error.message).join("\\n");
+            throw new TypeError("[XANADU] Character card pair failed validation:\\n" + details);
+        }
+        return setCharacterProfile(result.profile);
+    }
+
+    function setLegacyCharacterForTesting(identityCard) {
+        if (!identityCard?.id) throw new TypeError("[XANADU] A valid Character Identity Card is required for the legacy test bridge.");
+        const legacyPair = createLegacyMovementPair(identityCard.id);
+        return setCharacterCards({
+            identityCard,
+            movementCard: legacyPair.card,
+            movementSource: legacyPair.source,
+            profileId: "default"
+        });
+    }
+
     function getCharacterProfile() {
         return activeCharacterProfile ? Object.freeze({
             identityCardId: activeCharacterProfile.identity.cardId,
@@ -3213,6 +3237,8 @@ export function createWorldInstance(options = {}) {
         },
 
         setCharacterProfile,
+        setCharacterCards,
+        setLegacyCharacterForTesting,
         getCharacterProfile,
 
         createStalkerFootprintDecal,
