@@ -279,8 +279,8 @@ const MERCHANT_CATALOG = [
         resource: "TAROT",
         description: "Summons a Raven Yōma.",
         contents: [
-            "Deals 1 damage to a random enemy per turn while summoned.",
-            "Additional abilities: TBD."
+            "Companion action: Needle Rain against 2 or more living enemies; otherwise Snipe against one random living enemy.",
+            "Falls back to a basic attack if Snipe cannot resolve."
         ]
     },
     {
@@ -290,7 +290,7 @@ const MERCHANT_CATALOG = [
         resource: "TAROT",
         description: "Summons a spirit that aids the party.",
         contents: [
-            "Restores 1 MP per turn to the party while summoned."
+            "At combat round end, restores 1 MP to the Player if below maximum MP."
         ]
     },
     {
@@ -310,8 +310,8 @@ const MERCHANT_CATALOG = [
         resource: "TAROT",
         description: "Summons an Inugami.",
         contents: [
-            "Gnash.",
-            "Additional abilities: TBD."
+            "Gnash against a normal target.",
+            "Devour when the target is at 30% HP or less."
         ]
     },
     {
@@ -321,11 +321,11 @@ const MERCHANT_CATALOG = [
         resource: "TAROT",
         description: "A costly and indiscriminate force.",
         contents: [
-            "Costs gold per turn during combat.",
-            "Deals massive damage equal to 50% HP to a random target, which may be any target.",
-            "Leaves after 2 turns of combat.",
+            "Attempts to collect 1,000 Gold at each of its first 2 combat round-end resolutions.",
+            "If a payment fails, or after the second resolution, curses one random living targetable battle participant other than itself for half that target's current HP (rounded up).",
+            "Leaves after 2 combat round-end resolutions.",
             "Does nothing and costs nothing outside combat.",
-            "Gold cost: TBD."
+            "Gold cost: 1,000 per resolution."
         ]
     },
     {
@@ -346,8 +346,9 @@ const MERCHANT_CATALOG = [
         resource: "TAROT",
         description: "Conceals the party through stillness.",
         contents: [
-            "Cloaks the party after standing still for 3 seconds outside combat.",
-            "Causes all combatants to deal 1 less damage."
+            "Outside-combat stationary cloak is not implemented; detection rules and Stalker interaction remain unresolved.",
+            "While summoned in combat, reduces incoming damage to all combatants by 1.",
+            "Inventory Invoke reduces random-encounter threshold progress to one quarter for the next 6 successful movement steps."
         ]
     },
     {
@@ -359,7 +360,7 @@ const MERCHANT_CATALOG = [
         contents: [
             "Doubles gold gained from kills.",
             "Halves EXP gained.",
-            "Draws enemy attention, reducing the number of steps needed to trigger an encounter."
+            "Enemies preferentially target the Cursed Mirror while it is alive."
         ]
     }
 ];
