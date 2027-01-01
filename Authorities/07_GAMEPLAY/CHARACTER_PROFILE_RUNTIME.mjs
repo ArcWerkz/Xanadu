@@ -5,6 +5,10 @@
  * The legacy bridge is an explicit migration/test adapter; it does not write
  * cards back to Data/Hero and never serializes gameplay procedural modifiers.
  */
+import {validateCard as validateIdentityCardV02} from "./CHARACTER_CARD_SCHEMA_V02.mjs";
+import {validateCard as validateIdentityCardV04} from "./CHARACTER_CARD_SCHEMA.mjs";
+import {validateMovementCard as validateMovementCardSchema, validateMovementSource as validateMovementSourceSchema} from "./MOVEMENT_CARD_SCHEMA.mjs";
+
 export const CHARACTER_PROFILE_SCHEMA = "xanadu.runtime.character-profile";
 export const CHARACTER_PROFILE_VERSION = 1;
 export const IDENTITY_SCHEMA = "xanadu.character-card";
@@ -44,112 +48,24 @@ function scanForbidden(value, path, errors) {
 }
 
 export function validateIdentityCard(card) {
-  const errors = [];
-  const add = (path, message) => errors.push({path, message});
   if (!isRecord(card)) return [{path:"$", message:"Character Identity Card must be an object."}];
-  if (card.schema !== IDENTITY_SCHEMA) add("schema", "Unsupported Character Identity Card schema.");
-  if (!isText(card.id)) add("id", "Character Identity Card ID is required.");
-
-  if (card.schemaVersion === "0.2.0") {
-    const lore = card.lore;
-    const build = card.identityClassBuild;
-    if (!isRecord(lore) || !isText(lore.name)) add("lore.name", "Character name is required.");
-    if (!isRecord(build) || !CLASSES.has(build.classId)) add("identityClassBuild.classId", "A registered Player class is required.");
-    if (!isRecord(build?.starting)) add("identityClassBuild.starting", "Starting Player configuration is required.");
-    if (!isRecord(card.presentationArt)) add("presentationArt", "Presentation data is required.");
-  } else if (card.schemaVersion === "0.4.0") {
-    const player = card.player;
-    const build = card.build;
-    if (!isRecord(player) || !isText(player.name)) add("player.name", "Character name is required.");
-    if (!isRecord(build) || !CLASSES.has(build.classId)) add("build.classId", "A registered Player class is required.");
-    if (!isRecord(build?.starting)) add("build.starting", "Starting Player configuration is required.");
-    if (!isRecord(card.presentation)) add("presentation", "Presentation data is required.");
-  } else {
-    add("schemaVersion", "Unsupported identity version. Supported versions are 0.2.0 and 0.4.0.");
-  }
-
-  if (!isRecord(card.compiler) || card.compiler.runtimeReady !== false) {
-    add("compiler.runtimeReady", "Identity source must remain authoring data; runtimeReady must be false.");
-  }
-  return errors;
+  if (card.schema !== IDENTITY_SCHEMA) return [{path:"schema", message:"Unsupported Character Identity Card schema."}];
+  if (card.schemaVersion === "0.2.0") return validateIdentityCardV02(card);
+  if (card.schemaVersion === "0.4.0") return validateIdentityCardV04(card);
+  return [{path:"schemaVersion", message:"Unsupported identity version. Supported versions are 0.2.0 and 0.4.0."}];
 }
 
 export function validateMovementSource(source) {
-  const errors = [];
-  const add = (path, message) => errors.push({path, message});
-  if (!isRecord(source)) return [{path:"$", message:"Movement source payload is required."}];
-  scanForbidden(source, "$", errors);
-  if (source.schema !== MOVEMENT_SOURCE_SCHEMA) add("schema", "Unsupported authored movement source schema.");
-  if (source.version !== 4) add("version", "Only clean movement source version 4 is supported.");
-  if (!isRecord(source.parameters) || !finiteTree(source.parameters)) {
-    add("parameters", "Finite authored movement parameters are required.");
-  }
-  if (!isRecord(source.cycles) || !isText(source.cycles.walk) || !isText(source.cycles.jog)) {
-    add("cycles", "Walk and jog cycle selections are required.");
-  }
-  if (!Number.isInteger(source.cycleLengthSteps) || source.cycleLengthSteps < 1 || source.cycleLengthSteps > 16) {
-    add("cycleLengthSteps", "Cycle length must be a whole number from 1 to 16 steps.");
-  }
-  const cache = source.runtimeCache;
-  if (!isRecord(cache) || cache.schema !== MOVEMENT_CACHE_SCHEMA || cache.version !== 4 || !Array.isArray(cache.tracks)) {
-    add("runtimeCache", "A version 4 compiled base movement cache is required.");
-  } else {
-    cache.tracks.forEach((track, index) => {
-      if (!isRecord(track) || !isText(track.track) || !isText(track.section) ||
-          !isText(track.parameter) || !Number.isFinite(track.baseValue) || !isRecord(track.impulses)) {
-        add("runtimeCache.tracks[" + index + "]", "Movement cache track is malformed.");
-      }
-    });
-  }
-  return errors;
+  return validateMovementSourceSchema(source);
 }
 
 export function validateMovementCard(card, source) {
-  const errors = [];
-  const add = (path, message) => errors.push({path, message});
-  if (!isRecord(card)) return [{path:"$", message:"Movement Card is required."}];
-  scanForbidden(card, "$", errors);
-  if (card.schema !== MOVEMENT_SCHEMA) add("schema", "Unsupported Movement Card schema.");
-  if (card.schemaVersion !== "1.0.0") add("schemaVersion", "Only Movement Card version 1.0.0 is supported.");
-  if (!isText(card.id)) add("id", "Movement Card ID is required.");
-  if (!isText(card.name)) add("name", "Movement Card name is required.");
-  if (!isRecord(card.rig) || card.rig.skeletonId !== HUMANOID_SKELETON_ID ||
-      card.rig.jointMapVersion !== HUMANOID_JOINT_MAP_VERSION) {
-    add("rig", "Movement Card must declare the supported humanoid skeleton and joint map 2.0.0.");
-  }
-  if (!Array.isArray(card.assets) || card.assets.length === 0) {
-    add("assets", "At least one authored movement source reference is required.");
-  } else {
-    const ids = new Set();
-    card.assets.forEach((asset, index) => {
-      if (!isRecord(asset)) {
-        add("assets[" + index + "]", "Movement asset reference must be an object.");
-        return;
-      }
-      if (!isText(asset.id) || ids.has(asset.id)) add("assets[" + index + "].id", "Asset ID is required and must be unique.");
-      ids.add(asset.id);
-      if (asset.kind !== MOVEMENT_SOURCE_SCHEMA) add("assets[" + index + "].kind", "Unsupported movement asset kind.");
-      if (!isText(asset.version)) add("assets[" + index + "].version", "Movement asset version is required.");
-      if (!isRecord(asset.source) || !isText(asset.source.uri)) add("assets[" + index + "].source.uri", "Stable source URI is required.");
-    });
-  }
-  if (!isRecord(card.profiles) || !isRecord(card.profiles.default)) {
-    add("profiles.default", "A default movement profile is required.");
-  } else {
-    const ids = new Set((card.assets || []).filter(isRecord).map(asset => asset.id));
-    for (const slot of ["idle", "walk", "jog", "run", "turnLeft", "turnRight", "turnBack"]) {
-      const ref = card.profiles.default[slot];
-      if (ref == null) continue;
-      if (!isRecord(ref) || !ids.has(ref.assetId) || !isText(ref.profile)) {
-        add("profiles.default." + slot, "Movement profile slot must reference a declared asset and named source profile.");
-      }
-    }
-  }
-  if (!isRecord(card.compiler) || card.compiler.runtimeReady !== false) {
-    add("compiler.runtimeReady", "Movement source card must remain marked runtimeReady false.");
-  }
-  errors.push(...validateMovementSource(source).map(error => ({path:"source." + error.path, message:error.message})));
-  return errors;
+  const cardErrors = validateMovementCardSchema(card);
+  const sourceErrors = validateMovementSourceSchema(source).map(error => ({
+    path:"source." + error.path,
+    message:error.message
+  }));
+  return [...cardErrors, ...sourceErrors];
 }
 
 /** Convert the two supported Identity Card versions into a stable runtime identity view. */
