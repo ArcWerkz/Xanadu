@@ -21,8 +21,18 @@ on:
       - "Authorities/07_GAMEPLAY/publish-character-authoring.test.mjs"
       - "Data/Hero/CHARACTER_PROFILE_BUILDER.html"
       - "Data/Hero/CHARACTER_PROFILE_BUILDER.browser.test.mjs"
+      - "Data/Hero/HERO_AUTHORING_SUITE.html"
+      - "Data/Hero/Skill/SKILL_CHIP_DATABASE.html"
+      - "Data/Hero/Authoring/**"
+      - "Data/Hero/Packages/**"
+      - "Data/Hero/README.md"
+      - "index.html"
       - ".github/workflows/character-card-prototype-tests.yml"
   workflow_dispatch:
+
+concurrency:
+  group: hero-authoring-tests-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
