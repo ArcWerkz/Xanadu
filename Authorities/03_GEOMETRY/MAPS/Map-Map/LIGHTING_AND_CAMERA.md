@@ -22,7 +22,7 @@ A mounted prop stores:
 - `snapPointId`: retained as a legacy alias.
 - `position`, `pin`, and optional transform offset/rotation/scale.
 
-A drop must hit a visible mount point or land within the defined screen-space tolerance. The editor no longer silently attaches a prop to a distant point. Runtime validates that the referenced structure and mount point exist and that the transform values are finite and within supported scale bounds before applying the transform.
+Drag the placement from the Prop Browser list (not the viewport, so left-drag remains free for orbit) into the Structure Editor. A drop must hit a visible mount point or land within the defined screen-space tolerance. The editor no longer silently attaches a prop to a distant point. Runtime validates that the referenced structure and mount point exist and that the transform values are finite and within supported scale bounds before applying the transform.
 
 ## Two-stage lighting workflow
 
