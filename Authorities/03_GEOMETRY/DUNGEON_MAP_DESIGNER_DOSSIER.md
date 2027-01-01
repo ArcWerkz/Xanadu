@@ -1,3 +1,12 @@
+## 2027-01-01 — Room Bounds and emitter-aware Map-Map lighting
+
+- Added a dedicated **Room Bounds** Toolbox section with drag-to-draw, click-to-erase, and clear-all actions. Authored rectangles require at least 2×2 cells, cannot overlap, and must cover only room, start-room, or safe-room terrain.
+- Room bounds now survive undo/redo, floor switching/cloning, resize pruning, BMP + mapdata sidecar import/export, XMAP encode/decode, and Temporary Preview. `roomBounds=x1|z1|x2|z2` is an additive `XANADU_MAPDATA_V1` record; Dungeon Builder validates the same terrain and overlap constraints.
+- CORE already consumed `mapData.roomBounds` to assign explicit runtime room identities before its automatic connected-room fallback. This completes the Designer-to-Builder-to-CORE authoring path for room identity.
+- Map-Map quick Light controls now expose Range only for Point and Spot emitters. The Light Editor shows Spot cone/penumbra only for Spot, Width/Height only for Area, and shadow controls only for supported non-Area emitters. Decay is limited to Point/Spot.
+- World Instance now applies distance/decay only to Point/Spot lights and guards the no-shadow Area-light path. Area emitters use Three.js `RectAreaLight` dimensions and do not expose range falloff or shadows.
+- Verification: source-level cross-file consistency checks passed for Designer state, parser/serializer, Builder validation, CORE room lookup, and World Instance light application. Browser pointer interaction, rendered light appearance, and an XMAP fixture round-trip remain unverified.
+
 ## 2026-12-30 — Make backdrop data optional and non-blocking
 
 - Backdrop sidecar data now defaults to an empty collection when absent or not an array; optional backdrop records that are malformed or duplicated are skipped rather than aborting map loading.
@@ -84,7 +93,7 @@ The Dungeon Map Designer is the authoring interface for Xanadu dungeon maps and 
 
 The Designer is a desktop-first, responsive workspace presented as the **Xanadu Map Authoring Suite**:
 - Top application bar: editing and document actions, including undo, erase, object erase, Player Position rotation/removal, clear, and export actions.
-- Left Toolbox: Terrain, Backdrop Paint, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions (eight independently collapsible groups). Tool groups are independently collapsible; tool panels start closed to preserve map width.
+- Left Toolbox: Terrain, Backdrop Paint, Walls, Edge Markings, Room Bounds, Room Markers, Selection, Objects, and Transitions (nine independently collapsible groups). Tool groups are independently collapsible; tool panels start closed to preserve map width.
 - Central map viewport: checkerboard work surface and pixelated canvas, clipped to its viewport. Zoom and pan do not change map coordinates or authoring semantics.
 - Properties: existing contextual object/property controls, independently collapsible from the Toolbox.
 - Settings: one overlay sidebar over the map viewport. It contains independently collapsible DOCUMENT, FLOORS, and TRANSITIONS sections. Document dimensions, floor count/selection, and transition destination controls remain in their respective sections.
@@ -112,7 +121,7 @@ The File dropdown is positioned immediately left of Toolbox controls and provide
 
 | Action | Contract |
 |---|---|
-| Open Map | Decodes one XMAP archive, or one BMP with an optional matching `.mapdata` or `.objects.json` sidecar, into a staged candidate. A YES / NO dialog describes the replacement before the working document is changed. Supported sidecar data is restored, including placements, walls, deceptive states, transitions, and backdrop paint records. |
+| Open Map | Decodes one XMAP archive, or one BMP with an optional matching `.mapdata` or `.objects.json` sidecar, into a staged candidate. A YES / NO dialog describes the replacement before the working document is changed. Supported sidecar data is restored, including placements, walls, authored room bounds, deceptive states, transitions, and backdrop paint records. |
 | Export Map · XMAP | Exports the complete multi-floor dungeon as one ZIP-based XMAP archive. |
 | Export Map · BMP | Exports the active floor BMP plus matching `.mapdata` sidecar. |
 | Share Map | Creates an XMAP and uses the operating-system share sheet when Web Share file support exists; otherwise downloads the XMAP. Destinations such as email/Bluetooth depend on device share targets. |
@@ -129,7 +138,7 @@ Git-commit is one XMAP file per operation. It does not upload a loose BMP/sideca
 **Interchange constraints**
 - XMAP is the primary whole-dungeon package: one ZIP-based `.xmap` contains `dungeon.json`, ordered floors, BMP terrain, and complete per-floor mapdata.
 - Legacy BMP with matching `.mapdata` or `.objects.json` sidecars remains supported.
-- BMP terrain/edge channels cannot encode all authored data; sidecars preserve placements and extended map features.
+- BMP terrain/edge channels cannot encode all authored data; sidecars preserve placements and extended map features, including explicit room bounds.
 - Do not change palette, pixel dimensions, sidecar records, XMAP envelope, or compatibility behavior as a side effect of UI work.
 
 ## 5. Map and floor authoring
@@ -139,7 +148,8 @@ Git-commit is one XMAP file per operation. It does not upload a loose BMP/sideca
 - Preview rendering is temporary and is not persisted as a separate preview file.
 - Stairs and Area Portal Pairs are represented by transition records. Stair counterparts are paired across adjacent floors at matching coordinates; Area Portal Pairs have two endpoints.
 - Player Position, Battle Player, Preview Player, and stair facing use on-map directional handles where supported.
-- Existing object placement, room markers, wall profiles, Smart Trace, void geometry, deceptive states, and backdrop records remain part of the Designer's map authoring scope; their data contracts are specified in Geometry.md and the Maps README.
+- Room terrain classifies walkable cells. Room Bounds optionally assigns explicit rectangular runtime room identities; without authored bounds, CORE retains automatic connected-room detection. Room Markers place Player/Preview/Battle Player positions, encounter markers, keys, and the Obelisk. Bounds are persisted as `roomBounds=x1|z1|x2|z2` mapdata records and are validated against room terrain.
+- Existing object placement, wall profiles, Smart Trace, void geometry, deceptive states, and backdrop records remain part of the Designer's map authoring scope; their data contracts are specified in Geometry.md and the Maps README.
 
 ## 6. Map data and compatibility boundaries
 
