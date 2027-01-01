@@ -21,7 +21,7 @@ Serve the repository root over HTTP (for example, `python -m http.server` from t
 
 The dummy is a poseable artist-mannequin reference built on a versioned hierarchical rig, not a set of independently spinning primitives.
 
-- Proportion reference: an approximately eight-head figure (2.35 m reference height / 0.294 m head unit), with pelvis, chest, shoulder width, limb lengths, and distal landmarks defined as rig proportions.
+- Proportion reference: an approximately eight-head figure (2.35 m reference height / 0.294 m head unit). The rig exports measured landmark heights from heel through ankle, knee, crotch, navel, chest, shoulder, chin, and crown; shoulder/pelvis widths, upper/lower arm, thigh, shank, and foot lengths are explicit proportion data.
 - Trunk: pelvis root, lumbar segment, thoracic torso, cervical neck, and head.
 - Shoulder girdle: independent left/right scapulae and clavicle geometry leading to ball-jointed shoulders, hinged elbows, wrists, and palm masses.
 - Lower limbs: ball-jointed hips, roller/barrel-and-axle knee hinges, ankle hinge hardware, subtalar pivots, and toe hinges. Elbow and knee visuals use a transverse barrel, paired cheek plates, and an axle pin; their motion is constrained around the flexion axis instead of allowing a free ball rotation.
