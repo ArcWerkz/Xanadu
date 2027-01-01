@@ -8222,11 +8222,13 @@ function renderCharacterSelect() {
         "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
     })[character]);
     const profileSummary = state.characterProfile;
-    const profileStatus = profileSummary
-        ? "PAIRED // " + profileSummary.identityName + " / " + profileSummary.classId.toUpperCase() +
-          " // " + profileSummary.movementCardId + " // " + (profileSummary.sourceMode === "xanadu.legacy-tile-movement-bridge" ? "LEGACY TEST BRIDGE" : "CARD PAIR")
-        : (state.characterProfileError || "REQUIRED // LOAD A .XPROFILE OR CREATE A LEGACY TEST PAIR BEFORE CONTINUING.");
-    const profileStatusClass = profileSummary ? "is-ready" : (state.characterProfileError ? "is-error" : "");
+    const profileStatus = state.characterProfileError
+        ? "LOAD ERROR // " + state.characterProfileError
+        : profileSummary
+            ? "PAIRED // " + profileSummary.identityName + " / " + profileSummary.classId.toUpperCase() +
+              " // " + profileSummary.movementCardId + " // " + (profileSummary.sourceMode === "xanadu.legacy-tile-movement-bridge" ? "LEGACY TEST BRIDGE" : "CARD PAIR")
+            : "REQUIRED // LOAD A .XPROFILE OR CREATE A LEGACY TEST PAIR BEFORE CONTINUING.";
+    const profileStatusClass = state.characterProfileError ? "is-error" : (profileSummary ? "is-ready" : "");
     const currentClassId = String(state.data?.player?.class || "")
         .trim().toLowerCase().replace(/[ōö]/g, "o").replace(/[\s-]+/g, "_");
     const selectedClass = classes.find(playerClass => playerClass.id === currentClassId) || {
@@ -8888,7 +8890,7 @@ function handleClick(event) {
 
     const legacyProfileButton = target.closest("[data-legacy-profile-current]");
     if (legacyProfileButton && state.root.contains(legacyProfileButton)) {
-        const classId = String(state.data?.player?.class || "").trim().toLowerCase().replace(/[\\s-]+/g, "_");
+        const classId = String(state.data?.player?.class || "").trim().toLowerCase().replace(/[\s-]+/g, "_");
         legacyProfileButton.disabled = true;
         applyLegacyCharacterProfile(classId).catch(error => {
             state.characterProfileError = error?.message || "Legacy movement pairing failed.";
@@ -8901,7 +8903,6 @@ function handleClick(event) {
     const classSelectionButton = target.closest("[data-select-class]");
     if (classSelectionButton && state.root.contains(classSelectionButton)) {
         const classId = classSelectionButton.dataset.selectClass || "";
-        const className = classSelectionButton.dataset.className || classId;
         if (!Object.prototype.hasOwnProperty.call(PLAYER_CLASS_ABILITIES, classId)) {
             return;
         }
