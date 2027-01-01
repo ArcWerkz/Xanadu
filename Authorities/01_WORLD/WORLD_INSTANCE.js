@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.51
+   Version: 1.7.52
 
    World-space texture mapping:
    - One texture repeat per world unit.
