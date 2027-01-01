@@ -1,3 +1,19 @@
+# XANADU Hero Authoring Suite
+
+Open HERO_AUTHORING_SUITE.html as the unified entry point for Hero, class, Companion, creature, skill, movement, and Character Profile authoring. The suite retains the domain-specific editors as workspaces and provides one consistent navigation surface.
+
+## Runtime handoff
+
+1. In Hero / Class / Creature Studio, create a Hero and export its validated Character Identity JSON from the roster.
+2. In Locomotion Tuner, author movement and export the movement source JSON.
+3. In Movement Card Builder, package the source as .xmove.
+4. In Character Profile Builder, load the identity JSON and .xmove, validate the pair, build .xprofile, then publish it to Data/Hero/Packages/.
+5. Refresh the Performance source index and load the published profile from Character Select. Performance validates the pair again before activation.
+
+Custom classes, creature/Companion drafts, pending skill definitions, and condition records remain authoring data until canonical runtime authorities and executable handlers are explicitly implemented. The Character Profile bridge does not claim to compile those drafts.
+
+---
+
 # Hero Locomotion Tuner
 
 A browser-based movement authoring and simulation toolkit for XANADU. It uses the procedural rig for body-mechanics inspection and an isolated instance of the actual XANADU World Instance for the in-game camera preview.
