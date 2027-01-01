@@ -138,7 +138,7 @@ jobs:
               const packageFiles = entries
                 .filter(item => item.type === "blob" && item.path.startsWith(prefix))
                 .map(item => item.path.slice(prefix.length))
-                .filter(name => name.endsWith(".xprofile") && /^[A-Za-z0-9][A-Za-z0-9._-]*\\.xprofile$/.test(name) && !name.includes(".."))
+                .filter(name => name.endsWith(".xprofile") && /^[A-Za-z0-9][A-Za-z0-9._-]*\.xprofile$/.test(name) && !name.includes(".."))
                 .sort();
               return {
                 heroSourceAvailable: entries.some(item => item.type === "tree" && item.path === "Data/Hero/Packages") ||
