@@ -613,7 +613,7 @@ function hingeAssembly(parent,radius,width,material){
  const axle=new THREE.Mesh(new THREE.CylinderGeometry(radius*.34,radius*.34,width+.04,12),accent);axle.rotation.z=Math.PI/2;axle.castShadow=true;parent.add(axle);
 }
 /* Proportioned artist-mannequin rig: segmented trunk, shoulder girdle, and anatomically distinct joints. */
-const RIG_PROPORTIONS=Object.freeze({headUnit:.294,totalHeight:2.35,shoulderWidth:.62,pelvisWidth:.48,upperArm:.40,forearm:.39,thigh:.50,shank:.48});
+const RIG_PROPORTIONS=Object.freeze({headUnit:.294,totalHeight:2.35,shoulderWidth:.62,pelvisWidth:.48,upperArm:.40,forearm:.39,thigh:.50,shank:.48,foot:.29,landmarks:Object.freeze({heel:0,ankle:.06,knee:.54,crotch:.99,navel:1.45,chest:1.73,shoulder:1.85,chin:2.08,topOfHead:2.35})});
 const pelvis=new THREE.Group();pelvis.position.y=1.02;root.add(pelvis);
 const hipBlock=new THREE.Mesh(new THREE.BoxGeometry(RIG_PROPORTIONS.pelvisWidth,.25,.27),dark);hipBlock.castShadow=true;pelvis.add(hipBlock);
 const lumbar=new THREE.Group();lumbar.position.y=.13;pelvis.add(lumbar);capsule(lumbar,.14,.18,.24,bone,[0,.11,-.015]);
@@ -645,11 +645,11 @@ for(const sign of [-1,1]){
  const knee=new THREE.Group();knee.position.y=-RIG_PROPORTIONS.thigh;hip.add(knee);hingeAssembly(knee,.062,.18,joint);
  capsule(knee,.075,.09,RIG_PROPORTIONS.shank,bone,[0,-.24,0]);
  const foot=new THREE.Group();foot.position.set(0,-RIG_PROPORTIONS.shank,.075);knee.add(foot);hingeAssembly(foot,.038,.13,joint);
- const heel=new THREE.Mesh(new THREE.BoxGeometry(.14,.09,.13),dark);heel.position.set(0,-.025,-.025);heel.castShadow=true;foot.add(heel);
- const subtalar=new THREE.Group();subtalar.position.set(0,-.015,.035);foot.add(subtalar);ball(subtalar,.032,accent,[0,0,0]);
- const sole=new THREE.Mesh(new THREE.BoxGeometry(.16,.075,.23),bone);sole.position.set(0,-.01,.085);sole.castShadow=true;subtalar.add(sole);
- const toe=new THREE.Group();toe.position.set(0,0,.19);subtalar.add(toe);
- const toeMass=new THREE.Mesh(new THREE.BoxGeometry(.15,.065,.10),bone);toeMass.position.z=.035;toeMass.castShadow=true;toe.add(toeMass);
+ const heel=new THREE.Mesh(new THREE.BoxGeometry(.14,.09,.11),dark);heel.position.set(0,-.025,-.015);heel.castShadow=true;foot.add(heel);
+ const subtalar=new THREE.Group();subtalar.position.set(0,-.015,.025);foot.add(subtalar);ball(subtalar,.032,accent,[0,0,0]);
+ const sole=new THREE.Mesh(new THREE.BoxGeometry(.16,.075,.18),bone);sole.position.set(0,-.01,.065);sole.castShadow=true;subtalar.add(sole);
+ const toe=new THREE.Group();toe.position.set(0,0,.15);subtalar.add(toe);
+ const toeMass=new THREE.Mesh(new THREE.BoxGeometry(.15,.065,.07),bone);toeMass.position.z=.025;toeMass.castShadow=true;toe.add(toeMass);
  legs.push({hip,knee,foot,subtalar,toe,sign});
 }
 const spineLine=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.48,6),accent);spineLine.position.set(0,.27,-.16);torso.add(spineLine);
