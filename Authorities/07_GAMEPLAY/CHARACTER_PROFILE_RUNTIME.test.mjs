@@ -48,6 +48,8 @@ test("legacy movement bridge produces a valid second card and runtime profile", 
   assert.equal(result.profile.movement.feel.stepDurationMs, 380);
   assert.equal(result.profile.movement.feel.quarterTurnDurationMs, 230);
   assert.equal(result.profile.sourceMode, "xanadu.legacy-tile-movement-bridge");
+  assert.equal(Object.isFrozen(result.profile.movement.parameters.gait), true);
+  assert.equal(Object.isFrozen(result.profile.movement.cache.tracks), true);
 });
 
 test("movement card rejects procedural modifier data", () => {
