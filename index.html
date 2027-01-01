@@ -700,6 +700,8 @@
                         entryUrl.searchParams.set("audioSourceAvailable", source.audioSourceAvailable === true ? "true" : "false");
                         entryUrl.searchParams.set("audioModuleFiles", JSON.stringify(source.audioModuleFiles || []));
                         entryUrl.searchParams.set("audioAssetFiles", JSON.stringify(source.audioAssetFiles || []));
+                        // Preserve the pinned source manifest independently of CDN query handling.
+                        window.XANADU_SOURCE_CONFIG = Object.freeze(Object.fromEntries(entryUrl.searchParams.entries()));
 
                         branchStatus.textContent = "LOADING " + ref + " (" + source.commit.slice(0, 7) + ")";
                         await import(entryUrl.href);
