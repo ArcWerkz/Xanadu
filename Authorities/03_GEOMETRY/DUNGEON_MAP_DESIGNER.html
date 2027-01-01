@@ -1291,8 +1291,8 @@ function mapMapBuildTransformGizmo(editor){
     }else{
       const pivot=editor.prop.getWorldPosition(new THREE.Vector3()),start=drag.startPoint.clone().sub(pivot),current=hit.sub(pivot);
       if(start.lengthSq()>.000001&&current.lengthSq()>.000001){
-        const rawAngle=Math.atan2(drag.axis.dot(start.clone().cross(current)),start.dot(current)),angle=event.ctrlKey?Math.round(rawAngle/(Math.PI/12))*(Math.PI/12):rawAngle;
-        editor.prop.quaternion.copy(new THREE.Quaternion().setFromAxisAngle(drag.axis,angle)).multiply(drag.startQuaternion);
+        const rawAngle=Math.atan2(drag.axis.dot(start.clone().cross(current)),start.dot(current)),angle=event.ctrlKey?Math.round(rawAngle/(Math.PI/12))*(Math.PI/12):rawAngle,deltaRotation=new THREE.Quaternion().setFromAxisAngle(drag.axis,angle);
+        editor.prop.quaternion.copy(document.getElementById("mapMapTransformSpace")?.value==="local"?drag.startQuaternion.clone().multiply(deltaRotation):deltaRotation.multiply(drag.startQuaternion));
       }
     }
     editor.updateTransformGizmo();editor.render();
@@ -1363,7 +1363,7 @@ function mapMapAttachProp(key,event){
  if(!nearest){mapMapSetFooter("No eligible "+target+" snap target was hit.");return;}
  if(editor.prop){editor.content.remove(editor.prop);editor.prop.traverse(n=>{if(n.isMesh){const mats=Array.isArray(n.material)?n.material:[n.material];mats.forEach(m=>m?.dispose?.());}});}
  editor.prop=mapMapPropModel.clone(true);editor.prop.traverse(n=>{if(n.isMesh)n.material=Array.isArray(n.material)?n.material.map(m=>m.clone()):n.material.clone();});
- const pin=data.props[key]?.pin||{x:0,y:0,z:0};editor.prop.position.set(nearest.position.x-pin.x,nearest.position.y-pin.y,nearest.position.z-pin.z);if(surfaceNormal)editor.prop.quaternion.setFromUnitVectors(new editor.THREE.Vector3(0,1,0),surfaceNormal);editor.content.add(editor.prop);
+ const pin=data.props[key]?.pin||{x:0,y:0,z:0};editor.prop.position.set(nearest.position.x-pin.x,nearest.position.y-pin.y,nearest.position.z-pin.z);if(surfaceNormal){editor.prop.quaternion.setFromUnitVectors(new editor.THREE.Vector3(0,1,0),surfaceNormal);data.props[key]={...(data.props[key]||{}),transform:{...(data.props[key]?.transform||{}),offset:data.props[key]?.transform?.offset||{x:0,y:0,z:0},rotation:{x:editor.prop.rotation.x,y:editor.prop.rotation.y,z:editor.prop.rotation.z},scale:data.props[key]?.transform?.scale||{x:1,y:1,z:1}}};}editor.content.add(editor.prop);
  data.props[key]={...(data.props[key]||{}),structureId:mapMapSelectedStructureRecord.id,snapPointId:nearest.id,mountPointId:nearest.id,position:{x:nearest.position.x,y:nearest.position.y,z:nearest.position.z},pin,attachmentNormal:nearest.normal?{x:nearest.normal.x,y:nearest.normal.y,z:nearest.normal.z}:undefined};
  const transform=data.props[key].transform;if(transform){editor.prop.rotation.set(transform.rotation?.x||0,transform.rotation?.y||0,transform.rotation?.z||0);editor.prop.scale.set(transform.scale?.x||1,transform.scale?.y||1,transform.scale?.z||1);editor.prop.position.add(new editor.THREE.Vector3(transform.offset?.x||0,transform.offset?.y||0,transform.offset?.z||0));}
  selectedPlacementKey=key;mapMapCommitEditorPoints(false);editor.updateTransformGizmo?.();mapMapSyncTransformInspector();mapMapPersistSnap("Prop attached using "+target+" snapping at "+nearest.id+".");editor.render();
