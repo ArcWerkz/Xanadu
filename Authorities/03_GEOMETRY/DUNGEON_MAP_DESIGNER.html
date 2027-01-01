@@ -1142,7 +1142,7 @@ function mapMapCreate3DEditor(host,kind){
     const directions={front:new THREE.Vector3(0,0,1),back:new THREE.Vector3(0,0,-1),left:new THREE.Vector3(-1,0,0),right:new THREE.Vector3(1,0,0),top:new THREE.Vector3(0,1,0),perspective:new THREE.Vector3(1,.72,1.25)};
     const direction=directions[view]||directions.front;
     editor.orbit.copy(center);camera.position.copy(center).add(direction.normalize().multiplyScalar(distance));
-    camera.up.set(view==="top"?new THREE.Vector3(0,0,-1):new THREE.Vector3(0,1,0));
+    camera.up.copy(view==="top"?new THREE.Vector3(0,0,-1):new THREE.Vector3(0,1,0));
     camera.lookAt(center);camera.near=Math.max(.001,radius/1000);camera.far=Math.max(100,radius*100);camera.updateProjectionMatrix();
     host.parentElement?.querySelectorAll("[data-mapmap-camera]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.mapmapCamera===view)));
     editor.render();
