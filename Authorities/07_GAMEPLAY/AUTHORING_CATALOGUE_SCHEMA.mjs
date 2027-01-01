@@ -94,8 +94,8 @@ export function validateCatalogue(value){
   const seen=new Set();
   value.creatures.forEach((x,i)=>{validateCreature(x).forEach(e=>errors.push({path:"creatures["+i+"]."+e.path,message:e.message}));if(x?.id&&seen.has(x.id))errors.push({path:"creatures["+i+"].id",message:"Duplicate creature ID."});if(x?.id)seen.add(x.id);});
  }
- if(!Array.isArray(value.skillDefinitions))errors.push({path:"skillDefinitions",message:"Custom skill definitions must be an array."});
- else{
+ if(value.skillDefinitions!==undefined&&!Array.isArray(value.skillDefinitions))errors.push({path:"skillDefinitions",message:"Custom skill definitions must be an array."});
+ else if(Array.isArray(value.skillDefinitions)){
   const seenSkills=new Set();
   value.skillDefinitions.forEach((x,i)=>{validateSkillDefinition(x).forEach(e=>errors.push({path:"skillDefinitions["+i+"]."+e.path,message:e.message}));if(x?.id&&seenSkills.has(x.id))errors.push({path:"skillDefinitions["+i+"].id",message:"Duplicate custom skill ID."});if(x?.id)seenSkills.add(x.id);});
  }
