@@ -93,7 +93,7 @@ const state = {
     soulEtcherHeartFlashTimer: null,
     lastSoulEtcherPlayerHp: null,
     activeCombatTurn: null,
-    callSelectionSlot: null,
+    pendingCharmCall: null,
     activePanel: "ABILITIES",
     brawlerStatusTab: null,
     activeService: null,
@@ -4993,10 +4993,6 @@ function renderVitals() {
 
     const playerState = state.data.player || {};
     const dogState = state.data.dog || {};
-    const charmItems = (Array.isArray(state.data.inventory) ? state.data.inventory : [])
-        .map((item, index) => ({ item, index }))
-        .filter(entry => String(entry.item?.category || entry.item?.type || entry.item?.itemType || "").toUpperCase() === "CHARM");
-    const canCall = charmItems.length > 0 && Number(playerState.mp) >= 3;
     const accessoryBonuses = getEquipmentBonuses();
     const playerParticipant = state.combatParticipants.find(participant => participant.id === "player");
     const companionParticipants = [null, null];
@@ -5086,10 +5082,7 @@ function renderVitals() {
         card.appendChild(element("div", "xan-party-slot-label", slot.label));
 
         if (!slot.participant) {
-            const call = makeCommand("CALL", "companion.call", !canCall);
-            call.classList.add("xan-party-call");
-            call.dataset.companionSlot = slot.id;
-            card.appendChild(call);
+            card.appendChild(element("div", "xan-party-call-hint", "CALL FROM INVENTORY"));
             continue;
         }
 
@@ -5120,39 +5113,6 @@ function renderVitals() {
         status.appendChild(values);
         card.appendChild(status);
 
-    }
-
-    state.root.querySelector(".xan-call-picker")?.remove();
-    if (state.callSelectionSlot) {
-        const selectedCard = strip.querySelector('[data-party-slot="' + state.callSelectionSlot + '"]');
-        if (!selectedCard || !selectedCard.classList.contains("is-empty") || !canCall) {
-            state.callSelectionSlot = null;
-        } else {
-            const picker = element("section", "xan-call-picker");
-            picker.appendChild(element("h3", "xan-call-picker-title", "SELECT CHARM YŌMA"));
-            for (const entry of charmItems) {
-                const name = entry.item.name || entry.item.title || "CHARM YŌMA";
-                const slotNumber = state.callSelectionSlot === "companion-2" ? 2 : 1;
-                const choice = makeCommand(name, "inventory.callCharm." + entry.index + ":" + slotNumber);
-                choice.classList.add("xan-call-choice");
-                picker.appendChild(choice);
-            }
-            const cancel = makeCommand("CANCEL", "companion.cancelCall");
-            cancel.classList.add("xan-call-cancel");
-            picker.appendChild(cancel);
-            state.root.appendChild(picker);
-            const rootRect = state.root.getBoundingClientRect();
-            const cardRect = selectedCard.getBoundingClientRect();
-            const pickerWidth = picker.offsetWidth || 224;
-            const pickerHeight = picker.offsetHeight || 180;
-            let left = cardRect.right - rootRect.left + 8;
-            if (left + pickerWidth > rootRect.width - 8) left = cardRect.left - rootRect.left - pickerWidth - 8;
-            left = Math.max(8, Math.min(left, rootRect.width - pickerWidth - 8));
-            let top = cardRect.top - rootRect.top;
-            top = Math.max(56, Math.min(top, rootRect.height - pickerHeight - 8));
-            picker.style.left = left + "px";
-            picker.style.top = top + "px";
-        }
     }
 
     const level = state.root.querySelector('[data-role="footer-level"]');
@@ -5818,10 +5778,19 @@ function createInventoryCard(item) {
         }
 
         if (String(item.category || "").toUpperCase() === "CHARM") {
-            body.appendChild(makeCommand(
-                "CALL YŌMA",
-                "inventory.callCharm." + item.inventoryIndex
-            ));
+            const pendingCall = state.pendingCharmCall;
+            if (pendingCall?.inventoryIndex === item.inventoryIndex) {
+                const prompt = element("section", "xan-call-confirmation");
+                prompt.appendChild(element("strong", "xan-call-confirmation-title", "CONFIRM CALL"));
+                prompt.appendChild(element("div", "", "Summon this Yōma into an empty Companion slot for exactly 3 MP?"));
+                const actions = element("div", "xan-command-grid");
+                actions.appendChild(makeCommand("YES", "inventory.callCharm.confirm." + item.inventoryIndex));
+                actions.appendChild(makeCommand("NO", "inventory.callCharm.cancel"));
+                prompt.appendChild(actions);
+                body.appendChild(prompt);
+            } else {
+                body.appendChild(makeCommand("CALL", "inventory.callCharm." + item.inventoryIndex));
+            }
             const charmLookupId = item.charmId || item.charm || item.id || item.name;
             const namedCharm = Object.values(CHARM_PROFILES).find(profile =>
                 profile.name.toLowerCase() === String(item.name || "").toLowerCase()
@@ -9077,18 +9046,24 @@ function handleClick(event) {
             return;
         }
         if (command === "inventory.fuseTarots.clear") { state.fuseTarotSlots = [null, null]; renderPanel(); return; }
-        if (command === "companion.call") {
-            state.callSelectionSlot = commandButton.dataset.companionSlot || null;
-            renderVitals();
+        const beginCharmCall = /^inventory\.callCharm\.(\d+)$/.exec(command);
+        if (beginCharmCall) {
+            state.pendingCharmCall = { inventoryIndex: Number(beginCharmCall[1]) };
+            renderPanel();
             return;
         }
-        if (command === "companion.cancelCall") {
-            state.callSelectionSlot = null;
-            renderVitals();
+        const confirmCharmCall = /^inventory\.callCharm\.confirm\.(\d+)$/.exec(command);
+        if (confirmCharmCall) {
+            if (state.pendingCharmCall?.inventoryIndex !== Number(confirmCharmCall[1])) return;
+            state.pendingCharmCall = null;
+            closeProductContext();
+            emitCommand("inventory.callCharm." + confirmCharmCall[1] + ".confirmed");
             return;
         }
-        if (command.startsWith("inventory.callCharm.")) {
-            state.callSelectionSlot = null;
+        if (command === "inventory.callCharm.cancel") {
+            state.pendingCharmCall = null;
+            renderPanel();
+            return;
         }
         if (command.startsWith("inventory.openSpellbook.")) {
             closeProductContext();
