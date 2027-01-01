@@ -8202,6 +8202,8 @@ function renderCharacterSelect() {
               " // " + profileSummary.movementCardId + " // " + (profileSummary.sourceMode === "xanadu.legacy-tile-movement-bridge" ? "LEGACY TEST BRIDGE" : "CARD PAIR")
             : "REQUIRED // LOAD A .XPROFILE OR CREATE A LEGACY TEST PAIR BEFORE CONTINUING.";
     const profileStatusClass = state.characterProfileError ? "is-error" : (profileSummary ? "is-ready" : "");
+    const profileLedger = window.XANADU_RUNTIME?.getAsset?.("characterProfileLedger");
+    const publishedProfiles = Array.isArray(profileLedger?.entries) ? profileLedger.entries : [];
     const currentClassId = String(state.data?.player?.class || "")
         .trim().toLowerCase().replace(/[ōö]/g, "o").replace(/[\s-]+/g, "_");
     const selectedClass = classes.find(playerClass => playerClass.id === currentClassId) || {
@@ -8255,10 +8257,18 @@ function renderCharacterSelect() {
         </section>
         <section class="xan-character-profile-tools" aria-label="Paired character profile">
             <div class="xan-character-profile-actions">
-                <label class="xan-character-profile-load">LOAD .XPROFILE
+                <label class="xan-character-profile-load">LOAD LOCAL .XPROFILE
                     <input type="file" accept=".xprofile,application/json" data-character-profile-file>
                 </label>
                 <button class="xan-character-profile-legacy" type="button" data-legacy-profile-current>USE LEGACY TEST PAIR</button>
+            </div>
+            <div class="xan-character-profile-published">
+                <label for="xan-published-character-profile">PUBLISHED HERO PROFILES · ${publishedProfiles.length}</label>
+                <select id="xan-published-character-profile" data-published-character-profile>
+                    <option value="">SELECT A PUBLISHED PROFILE</option>
+                    ${publishedProfiles.map(entry => '<option value="' + escapeProfileText(entry.id) + '">' + escapeProfileText(entry.name) + ' · ' + escapeProfileText(entry.id) + '</option>').join("")}
+                </select>
+                <small>Source: ${escapeProfileText(profileLedger?.sourceBranch || "not configured")} · ${escapeProfileText(profileLedger?.sourceCommit?.slice(0,7) || "—")}</small>
             </div>
             <p class="xan-character-profile-status ${profileStatusClass}" data-role="character-profile-status">${escapeProfileText(profileStatus)}</p>
         </section>
@@ -9242,6 +9252,33 @@ async function handleChange(event) {
             renderMenuScreen("CHARACTER");
         } finally {
             target.value = "";
+        }
+        return;
+    }
+    if (target instanceof HTMLSelectElement && target.matches("[data-published-character-profile]")) {
+        const profileId = target.value;
+        if (!profileId) return;
+        try {
+            const ledger = window.XANADU_RUNTIME?.getAsset?.("characterProfileLedger");
+            const packageData = ledger?.packages?.[profileId];
+            if (!packageData) throw new Error("The selected published Character Profile is not present in the pinned Hero inventory.");
+            if (typeof state.world?.setCharacterProfilePackage !== "function") {
+                throw new Error("World Authority does not expose paired Character Profile loading.");
+            }
+            const profile = state.world.setCharacterProfilePackage(packageData);
+            if (!profile) throw new Error("World Authority did not return a validated paired Character Profile.");
+            state.characterProfile = profile;
+            state.characterProfileError = null;
+            state.gameplay.updateState({
+                player:{class:profile.classId,name:profile.identityName},
+                dog:{present:profile.classId === "dosa"}
+            });
+            state.data = state.gameplay.getState();
+            renderMenuScreen("CHARACTER");
+        } catch (error) {
+            state.characterProfileError = error?.message || "Published Character Profile failed validation.";
+            console.error("[XANADU] Published Character Profile rejected.", error);
+            renderMenuScreen("CHARACTER");
         }
         return;
     }
