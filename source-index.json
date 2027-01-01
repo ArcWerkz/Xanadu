@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2027-01-01T23:02:53.148Z",
+  "generatedAt": "2027-01-01T23:10:35.458Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -58,7 +58,7 @@
       "characterProfilePackages": []
     },
     "Data/Hero": {
-      "commit": "ed1407e97465d6dfe253b0b77f64f2dd6e4b7caf",
+      "commit": "31cc1678dca6bc16f52f4251643dc4c28d2210ee",
       "mapSourceRef": "Data/Hero",
       "mapSourceCommit": "ed1407e97465d6dfe253b0b77f64f2dd6e4b7caf",
       "mapSourceAvailable": true,
@@ -90,7 +90,7 @@
       "audioModuleFiles": [],
       "audioAssetFiles": [],
       "heroSourceRef": "Data/Hero",
-      "heroSourceCommit": "ed1407e97465d6dfe253b0b77f64f2dd6e4b7caf",
+      "heroSourceCommit": "31cc1678dca6bc16f52f4251643dc4c28d2210ee",
       "heroSourceAvailable": true,
       "characterProfilePackages": []
     },
@@ -201,7 +201,7 @@
         "Map/Ambience/the lurking beast.wav"
       ],
       "heroSourceRef": "Data/Hero",
-      "heroSourceCommit": "ed1407e97465d6dfe253b0b77f64f2dd6e4b7caf",
+      "heroSourceCommit": "31cc1678dca6bc16f52f4251643dc4c28d2210ee",
       "heroSourceAvailable": true,
       "characterProfilePackages": []
     },
