@@ -9,6 +9,7 @@ Map-Map is a distinct authoring surface and document set, not a replacement for 
 - [Map-Map implementation dossier](MAP_MAP_DOSSIER.md) — recovered implementation history, persistence contract, source locations, and verification limits.
 - [Floor themes and asset folders](FLOOR_THEMES_AND_ASSETS.md) — five visual floor types, category slots, model folders, and per-type texture sets.
 - [Room ownership integration](ROOM_OWNERSHIP_INTEGRATION.md) — automatic Room ID association for all placed objects and props.
+- [Camera, mount points, and lighting](LIGHTING_AND_CAMERA.md) — viewport navigation, mount-point persistence, two-stage light authoring, runtime shadows, and rendering limitations.
 
 ## Current source locations
 
@@ -20,9 +21,9 @@ Map-Map is a distinct authoring surface and document set, not a replacement for 
 
 ## Current state
 
-The `Designer/map-suite` branch contains the most complete Map-Map source and documentation found in the branch audit. It includes the versioned XMAP payload, Viewfinder, object lighting/AO authoring, Zone footprints, separate Three.js prop and structure editors, material overrides/layers, UV painting, snap-point attachment, and 3D transforms.
+The `Designer/map-suite` branch contains the most complete Map-Map source and documentation found in the branch audit. It includes the versioned XMAP payload, Viewfinder, separate Three.js prop and structure editors with visible camera presets and orbit/pan/zoom navigation, editable mount points, material overrides/layers, UV painting, and two-stage object lighting with an advanced Light Editor. Runtime PointLights support authored range, decay, and opt-in soft shadow maps.
 
-The five-type theme system and dedicated model/texture asset library described in the theme document are not yet implemented. Room IDs are also not yet part of the placement data contract. Browser/WebGL interaction and full XMAP round-trip tests remain outstanding as recorded in the implementation dossier.
+The five-type theme system and dedicated model/texture asset library described in the theme document are not yet implemented. Room IDs are also not yet part of the placement data contract. HDRI/IBL and baked LightProbe workflows remain future work pending an authoritative environment-asset and runtime-cache contract. JavaScript syntax checks pass, but browser/WebGL interaction, visual shadow output, and full XMAP round-trip tests remain outstanding as recorded in the implementation dossier.
 
 ## Ownership rules
 
