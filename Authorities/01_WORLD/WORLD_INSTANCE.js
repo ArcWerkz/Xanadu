@@ -2024,9 +2024,9 @@ export function createWorldInstance(options = {}) {
         const progress = Math.min(1, elapsed / duration);
         const eased = progress * progress * (3 - 2 * progress);
         const stridePhase = progress * Math.PI * 2;
-        const strideScale = Math.max(0.25, Math.min(2, (movementFeel.stride || 0.72) / 0.72));
-        const hipScale = Math.max(0.25, Math.min(2, (movementFeel.hipSway || 0.34) / 0.34));
-        const shoulderScale = Math.max(0.25, Math.min(2, (movementFeel.shoulderSway || 0.24) / 0.24));
+        const strideScale = Math.max(0.25, Math.min(2, (movementFeel.stride ?? 0.72) / 0.72));
+        const hipScale = Math.max(0.25, Math.min(2, (movementFeel.hipSway ?? 0.34) / 0.34));
+        const shoulderScale = Math.max(0.25, Math.min(2, (movementFeel.shoulderSway ?? 0.24) / 0.24));
         const bob = Math.sin(stridePhase) * movementFeel.cameraBobAmplitude * strideScale;
         const sway = Math.sin(stridePhase) * movementFeel.cameraSwayAmplitude * hipScale;
 
@@ -2051,7 +2051,7 @@ export function createWorldInstance(options = {}) {
             ? 4 * progress * progress * progress
             : 1 - Math.pow(-2 * progress + 2, 3) / 2;
         const yawDelta = turnAnimation.toYaw - turnAnimation.fromYaw;
-        const headLag = -yawDelta * Math.sin(Math.PI * progress) * Math.max(0, Math.min(1, movementFeel.headTrail || 0.48)) * 0.08;
+        const headLag = -yawDelta * Math.sin(Math.PI * progress) * Math.max(0, Math.min(1, movementFeel.headTrail ?? 0.48)) * 0.08;
         renderedDirectionYaw = turnAnimation.fromYaw + yawDelta * eased + headLag;
         applyCameraLook();
         if (progress >= 1) {
@@ -3170,9 +3170,15 @@ export function createWorldInstance(options = {}) {
             "cameraRestHeight", "cameraBobAmplitude", "cameraSwayAmplitude",
             "cameraRollAmplitude", "stride", "hipSway", "shoulderSway", "headTrail"
         ];
+        const limits = {
+            stepDurationMs:[120,3000], quarterTurnDurationMs:[120,1200], halfTurnDurationMs:[120,1600],
+            cameraRestHeight:[0.8,2.4], cameraBobAmplitude:[0,0.2], cameraSwayAmplitude:[0,0.15],
+            cameraRollAmplitude:[0,0.1], stride:[0,2], hipSway:[0,1], shoulderSway:[0,1], headTrail:[0,1]
+        };
         for (const key of numericKeys) {
-            if (!Number.isFinite(feel[key]) || feel[key] < 0) {
-                throw new TypeError("[XANADU] Character movement feel contains an invalid " + key + ".");
+            const [min,max] = limits[key];
+            if (!Number.isFinite(feel[key]) || feel[key] < min || feel[key] > max) {
+                throw new TypeError("[XANADU] Character movement feel contains an out-of-range " + key + ".");
             }
         }
         activeCharacterProfile = profile;
