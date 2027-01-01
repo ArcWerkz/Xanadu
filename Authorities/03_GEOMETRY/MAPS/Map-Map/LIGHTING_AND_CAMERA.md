@@ -46,9 +46,9 @@ The Light Editor edits the same XMAP `objects[placementKey].light` record direct
 - Shadow bias (-0.01 to 0.01)
 - Shadow softness (0–8)
 
-Legacy warmth and position fields remain readable. Missing new fields use compatible defaults. Runtime point lights receive the authored range, decay, emitter position, and shadow parameters. Shadow casting is opt-in because point-light shadows require six shadow views per light. A 512 map is the normal starting point; use 1024 only for a small number of important lights.
+Legacy warmth and position fields remain readable. Missing new fields use compatible defaults. The World Instance now also uses one map-bounded directional key light for coherent global shadowing. Runtime point lights receive the authored range, decay, emitter position, and shadow parameters. Per-object point-light shadow casting is opt-in because each point light requires six shadow views. A 512 map is the normal starting point; use 1024 only for a small number of important lights.
 
-The World Instance already enables PCF soft shadow mapping. The Map-Map preview editors now enable soft shadows too, with a shadow-receiving ground plane and shadow-casting key light.
+The World Instance enables PCF soft shadow mapping and sizes its directional shadow camera to the authored floor bounds. The Map-Map preview editors now enable soft shadows too, with a shadow-receiving ground plane and shadow-casting key light.
 
 ## Rendering scope and limitations
 
