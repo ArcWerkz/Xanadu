@@ -5790,7 +5790,7 @@ function createInventoryCard(item) {
                 prompt.appendChild(actions);
                 body.appendChild(prompt);
             } else {
-                body.appendChild(makeCommand("CALL", "inventory.callCharm." + item.inventoryIndex));
+                body.appendChild(makeCommand("CALL", "inventory.callCharm." + item.inventoryIndex, Number(state.data.player?.mp) < 3));
             }
             const charmLookupId = item.charmId || item.charm || item.id || item.name;
             const namedCharm = Object.values(CHARM_PROFILES).find(profile =>
