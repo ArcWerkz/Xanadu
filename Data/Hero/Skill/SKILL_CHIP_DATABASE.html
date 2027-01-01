@@ -36,6 +36,8 @@ footer{padding:0 18px 24px;color:var(--muted);max-width:1500px;margin:auto;font-
     <button id="importXml">Import XML</button><input id="fileInput" type="file" accept=".xml,text/xml,application/xml" hidden>
     <button id="exportXml">Export selected XML</button>
     <button id="exportAll">Export database JSON</button>
+    <button id="restoreRepo">Restore repository backup</button>
+    <button class="primary" id="publishRepo">Save database to Hero repository</button>
   </div>
 </header>
 <main>
@@ -169,6 +171,37 @@ $("deleteChip").addEventListener("click",async()=>{if(!selectedId)return setStat
 $("search").addEventListener("input",renderList);$("refresh").addEventListener("click",()=>load().then(()=>setStatus("Database refreshed.")));
 $("exportXml").addEventListener("click",()=>{const c=records.find(x=>x.id===selectedId);if(!c)return setStatus("Select a chip to export.",true);download(c.id+".xml",toXml(c),"application/xml");});
 $("exportAll").addEventListener("click",()=>download("xanadu-skill-chip-database.json",JSON.stringify({schema:"xanadu.skill-chip-database",version:"1.0.0",chips:records},null,2),"application/json"));
+async function restoreRepositoryBackup(){
+ const url=new URL("../Authoring/skill-chip-database.json",import.meta.url);
+ const response=await fetch(url,{cache:"no-store"});
+ if(response.status===404){setStatus("No repository Skill Chip backup exists yet.",true);return;}
+ if(!response.ok)throw new Error("Could not load repository Skill Chip backup: HTTP "+response.status);
+ const backup=await response.json();
+ if(backup.schema!=="xanadu.skill-chip-database"||backup.version!=="1.0.0"||!Array.isArray(backup.chips))throw new Error("Repository Skill Chip backup has an unsupported schema.");
+ for(const chip of backup.chips)validate(chip);
+ const tx=db.transaction(STORE,"readwrite"),store=tx.objectStore(STORE);
+ for(const chip of backup.chips)store.put(chip);
+ await txDone(tx);await load();setStatus("Restored "+backup.chips.length+" Skill Chip record(s) from the Hero repository.");
+}
+async function publishRepositoryBackup(){
+ const token=window.prompt("GitHub fine-grained token with Contents: Read and write for ArcWerkz/Xanadu. It is used only for this request and is not saved.");
+ if(!token)return;
+ const headers={"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"Content-Type":"application/json","X-GitHub-Api-Version":"2022-11-28"};
+ const path="Data/Hero/Authoring/skill-chip-database.json";
+ const apiUrl="https://api.github.com/repos/ArcWerkz/Xanadu/contents/"+path.split("/").map(encodeURIComponent).join("/");
+ const existing=await fetch(apiUrl+"?ref=Data%2FHero",{headers});
+ let sha=null;if(existing.ok){const record=await existing.json();sha=record.sha||null;}else if(existing.status!==404)throw new Error("Could not check repository Skill Chip backup: HTTP "+existing.status);
+ const backup={schema:"xanadu.skill-chip-database",version:"1.0.0",updatedAt:new Date().toISOString(),chips:records};
+ const bytes=new TextEncoder().encode(JSON.stringify(backup,null,2));let binary="";
+ for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
+ const payload={message:(sha?"Update":"Publish")+" Skill Chip database backup",content:btoa(binary),branch:"Data/Hero"};if(sha)payload.sha=sha;
+ const response=await fetch(apiUrl,{method:"PUT",headers,body:JSON.stringify(payload)});
+ if(!response.ok){let detail="GitHub returned HTTP "+response.status;try{const body=await response.json();if(body.message)detail+=": "+body.message;}catch{}throw new Error(detail);}
+ const result=await response.json();setStatus("Saved "+records.length+" Skill Chip record(s) to Data/Hero/Authoring.");
+ if(result.content?.html_url)window.open(result.content.html_url,"_blank","noopener");
+}
+$("restoreRepo").addEventListener("click",()=>restoreRepositoryBackup().catch(error=>setStatus(error.message,true)));
+$("publishRepo").addEventListener("click",()=>{const button=$("publishRepo");button.disabled=true;publishRepositoryBackup().catch(error=>setStatus(error.message,true)).finally(()=>button.disabled=false);});
 $("importXml").addEventListener("click",()=>$("fileInput").click());
 $("fileInput").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const c=fromXml(await file.text());await save(c);}catch(err){setStatus("Import failed: "+err.message,true);}finally{e.target.value="";}});
 load().then(()=>setStatus("Database ready.")).catch(err=>setStatus("Database unavailable: "+err.message,true));
