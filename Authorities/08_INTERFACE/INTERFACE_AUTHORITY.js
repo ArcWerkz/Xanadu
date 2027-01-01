@@ -2956,12 +2956,15 @@ function createStyles() {
         .xan-character-select-heading { flex:0 0 auto; display:flex; align-items:end; justify-content:space-between; gap:8px; margin:0 0 6px; }
         .xan-character-profile-tools { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 7px; padding:6px 8px; background:rgba(8,8,7,.78); border:1px solid rgba(112,99,76,.48); }
         .xan-character-profile-actions { display:flex; flex:0 0 auto; align-items:center; gap:6px; }
+        .xan-character-profile-published { display:flex; flex:1 1 220px; min-width:170px; flex-direction:column; gap:3px; color:#b9ac96; font:8px monospace; letter-spacing:.7px; }
+        .xan-character-profile-published select { width:100%; min-width:0; height:27px; padding:4px 7px; color:#e3dac8; background:#10110f; border:1px solid rgba(112,99,76,.62); font:9px monospace; }
+        .xan-character-profile-published small { color:#827b6d; font:7px monospace; }
         .xan-character-profile-load,.xan-character-profile-legacy { display:inline-flex; align-items:center; justify-content:center; min-height:27px; padding:5px 8px; color:#d8cfbd; background:rgba(12,12,10,.88); border:1px solid rgba(112,99,76,.62); cursor:pointer; font:9px monospace; letter-spacing:.8px; }
         .xan-character-profile-load input { display:none; }
         .xan-character-profile-status { min-width:0; margin:0; color:#9e927d; font:9px/1.4 monospace; overflow-wrap:anywhere; }
         .xan-character-profile-status.is-ready { color:#b8c79a; }
         .xan-character-profile-status.is-error { color:#d28b7b; }
-        @media(max-width:600px){.xan-character-profile-tools{align-items:flex-start;flex-direction:column}.xan-character-profile-actions{width:100%;flex-wrap:wrap}.xan-character-profile-load,.xan-character-profile-legacy{flex:1 1 auto;min-height:25px;font-size:8px}}
+        @media(max-width:600px){.xan-character-profile-tools{align-items:flex-start;flex-direction:column}.xan-character-profile-actions{width:100%;flex-wrap:wrap}.xan-character-profile-published{width:100%;flex-basis:auto}.xan-character-profile-load,.xan-character-profile-legacy{flex:1 1 auto;min-height:25px;font-size:8px}}
 
         .xan-character-select-heading h2 { margin:0 0 3px; color:#c29a54; font:normal clamp(14px,1.8vh,19px) Georgia,serif; letter-spacing:2px; }
         .xan-character-select-heading p { margin:0; color:#bdb19c; font:clamp(7px,.95vh,10px)/1.3 monospace; }
