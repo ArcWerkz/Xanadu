@@ -24,8 +24,8 @@ The dummy is a poseable artist-mannequin reference built on a versioned hierarch
 - Proportion reference: an approximately eight-head figure (2.35 m reference height / 0.294 m head unit), with pelvis, chest, shoulder width, limb lengths, and distal landmarks defined as rig proportions.
 - Trunk: pelvis root, lumbar segment, thoracic torso, cervical neck, and head.
 - Shoulder girdle: independent left/right scapulae and clavicle geometry leading to ball-jointed shoulders, hinged elbows, wrists, and palm masses.
-- Lower limbs: ball-jointed hips, hinge-dominant knees, ankle pivots, subtalar pivots, and toe hinges.
-- Each pose joint has per-axis rotational limits in degrees. Drag posing, sliders, stored tween keys, and playback all pass through those limits.
+- Lower limbs: ball-jointed hips, roller/barrel-and-axle knee hinges, ankle hinge hardware, subtalar pivots, and toe hinges. Elbow and knee visuals use a transverse barrel, paired cheek plates, and an axle pin; their motion is constrained around the flexion axis instead of allowing a free ball rotation.
+- Each pose joint has per-axis rotational limits in degrees. Drag posing, sliders, stored tween keys, and procedural playback all pass through those limits. Elbow flexion uses the rig's negative-X convention; knee flexion uses positive X.
 - The existing joint names (head, neck, torso, pelvis, shoulders, elbows, hips, knees, feet) remain present. New joints extend the map rather than renaming the legacy controls.
 - `.plyrmv` remains a version 1 ZIP container, while its skeleton payload identifies `xanadu.humanoid-rig` version 2 and joint map 2.0.0. The payload carries explicit parent links, local pivots, limits, proportion metadata, and a legacy joint-name list.
 - **Camera View** renders the active camera transform. The selected dummy mount only affects it while the explicit connection is enabled.
