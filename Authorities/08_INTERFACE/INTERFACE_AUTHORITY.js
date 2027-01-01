@@ -8057,6 +8057,27 @@ function emitCommand(command) {
     }
 }
 
+async function applyLegacyCharacterProfile(classId) {
+    if (!Object.prototype.hasOwnProperty.call(PLAYER_CLASS_ABILITIES, classId)) {
+        throw new TypeError("[XANADU] Unknown Player class for the legacy movement bridge.");
+    }
+    const url = new URL("../07_GAMEPLAY/CHARACTERS/" + classId + ".character.json", import.meta.url);
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("Could not load the legacy Character Identity Card for " + classId + ".");
+    const identityCard = await response.json();
+    const profile = state.world?.setLegacyCharacterForTesting(identityCard);
+    if (!profile) throw new Error("World Authority did not return a validated legacy character profile.");
+    state.characterProfile = profile;
+    state.characterProfileError = null;
+    state.gameplay.updateState({
+        player:{class:profile.classId,name:profile.identityName},
+        dog:{present:profile.classId === "dosa"}
+    });
+    state.data = state.gameplay.getState();
+    renderMenuScreen("CHARACTER");
+    return profile;
+}
+
 function renderCharacterSelect() {
     const classes = [
         {
@@ -8197,6 +8218,15 @@ function renderCharacterSelect() {
         }
     ];
 
+    const escapeProfileText = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    })[character]);
+    const profileSummary = state.characterProfile;
+    const profileStatus = profileSummary
+        ? "PAIRED // " + profileSummary.identityName + " / " + profileSummary.classId.toUpperCase() +
+          " // " + profileSummary.movementCardId + " // " + (profileSummary.sourceMode === "xanadu.legacy-tile-movement-bridge" ? "LEGACY TEST BRIDGE" : "CARD PAIR")
+        : (state.characterProfileError || "REQUIRED // LOAD A .XPROFILE OR CREATE A LEGACY TEST PAIR BEFORE CONTINUING.");
+    const profileStatusClass = profileSummary ? "is-ready" : (state.characterProfileError ? "is-error" : "");
     const currentClassId = String(state.data?.player?.class || "")
         .trim().toLowerCase().replace(/[ōö]/g, "o").replace(/[\s-]+/g, "_");
     const selectedClass = classes.find(playerClass => playerClass.id === currentClassId) || {
@@ -8248,6 +8278,15 @@ function renderCharacterSelect() {
             <div><h2>CHARACTER SELECT</h2><p>Choose a Player class. All of its disciplines and class Companions are included automatically.</p></div>
             <p class="xan-class-intro">CLASS SELECTION // DISCIPLINES ARE NOT SEPARATE CHOICES</p>
         </section>
+        <section class="xan-character-profile-tools" aria-label="Paired character profile">
+            <div class="xan-character-profile-actions">
+                <label class="xan-character-profile-load">LOAD .XPROFILE
+                    <input type="file" accept=".xprofile,application/json" data-character-profile-file>
+                </label>
+                <button class="xan-character-profile-legacy" type="button" data-legacy-profile-current>USE LEGACY TEST PAIR</button>
+            </div>
+            <p class="xan-character-profile-status ${profileStatusClass}" data-role="character-profile-status">${escapeProfileText(profileStatus)}</p>
+        </section>
         <nav class="xan-class-selector" aria-label="Player classes">
             ${classes.map(playerClass => {
                 const selected = playerClass.id === selectedClass.id;
@@ -8286,7 +8325,7 @@ function renderCharacterSelect() {
             </div>
         </article>
         <nav class="xan-character-select-actions" aria-label="Character selection navigation">
-            <button class="xan-menu-button" type="button" data-menu-action="MAP" ${selectedClass.id ? "" : "disabled"}><span>CONTINUE TO MAP SELECT // ${selectedClass.name.toUpperCase()}</span><span>→</span></button>
+            <button class="xan-menu-button" type="button" data-menu-action="MAP" ${selectedClass.id && state.characterProfile ? "" : "disabled"}><span>${state.characterProfile ? "CONTINUE TO MAP SELECT // " + selectedClass.name.toUpperCase() : "PAIR BOTH CARDS TO CONTINUE"}</span><span>→</span></button>
             <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>
         </nav>`;
 
