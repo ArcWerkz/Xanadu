@@ -24,6 +24,8 @@ on:
       - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.test.mjs"
       - "Authorities/07_GAMEPLAY/CHARACTER_PROFILE_RUNTIME.mjs"
       - "Authorities/07_GAMEPLAY/CHARACTER_PROFILE_RUNTIME.test.mjs"
+      - "Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA_V02.mjs"
+      - "Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.mjs"
       - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.browser.test.mjs"
       - "Authorities/01_WORLD/WORLD_AUTHORITY.js"
       - "Authorities/01_WORLD/WORLD_INSTANCE.js"
@@ -69,6 +71,8 @@ jobs:
         run: |
           node --experimental-default-type=module --check Authorities/01_WORLD/WORLD_AUTHORITY.js
           node --experimental-default-type=module --check Authorities/01_WORLD/WORLD_INSTANCE.js
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA_V02.mjs
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.mjs
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/CHARACTER_PROFILE_RUNTIME.mjs
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/CHARACTER_PROFILE_RUNTIME.test.mjs
           node --experimental-default-type=module --check Authorities/01_WORLD/WORLD_ACTUATION.js
