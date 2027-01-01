@@ -1186,7 +1186,7 @@ function mapMapCreate3DEditor(host,kind){
           if(nearest){
             const config=mapMapSnapStore().props[selectedPlacementKey],offset=config.transform?.offset||{x:0,y:0,z:0},pin=config.pin||{x:0,y:0,z:0};
             editor.prop.position.set(nearest.position.x-pin.x+Number(offset.x||0),nearest.position.y-pin.y+Number(offset.y||0),nearest.position.z-pin.z+Number(offset.z||0));
-            config.snapPointId=nearest.id;config.position={x:nearest.position.x,y:nearest.position.y,z:nearest.position.z};
+            config.snapPointId=nearest.id;config.mountPointId=nearest.id;config.position={x:nearest.position.x,y:nearest.position.y,z:nearest.position.z};
             editor.updateTransformGizmo?.();editor.render();
           }
         }else{
