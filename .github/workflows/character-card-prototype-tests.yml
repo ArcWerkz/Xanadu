@@ -31,7 +31,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: hero-authoring-tests-${{ github.ref }}
+  group: hero-authoring-tests-v2-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
