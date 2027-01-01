@@ -66,7 +66,7 @@ test("profile assembly builds a runtime package and prepares associated skill pu
   const profilePackage=JSON.parse(await readFile(secondPath,"utf8"));
   assert.equal(skillPackage.schema,"xanadu.character-authoring");
   assert.equal(skillPackage.pendingSkills[0].id,"test_bolt");
-  assert.equal(skillPackage.profileAssociation.profileId,"test_hero.test_movement");
+  assert.equal(skillPackage.profileAssociation.profileId,"test_hero.test_movement.default");
   assert.equal(profilePackage.schema,"xanadu.character-profile-package");
   assert.equal(profilePackage.compiler.runtimeReady,false);
   assert.equal(profilePackage.skillBindings[0].skillId,"lantern");
