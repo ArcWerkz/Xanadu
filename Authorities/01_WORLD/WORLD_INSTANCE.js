@@ -2841,26 +2841,53 @@ export function createWorldInstance(options = {}) {
                 if (light) { world.remove(light); mapMapLights.delete(key); }
                 continue;
             }
-            const intensity = Number(settings.intensity), warmth = Number(settings.warmth);
-            const offsetX = Number(settings.offsetX), offsetZ = Number(settings.offsetZ);
+            const intensity = Number(settings.intensity ?? 1), warmth = Number(settings.warmth ?? 0);
+            const range = Number(settings.range ?? 8), decay = Number(settings.decay ?? 2);
+            const offsetX = Number(settings.offsetX ?? 0), offsetY = Number(settings.offsetY ?? 0), offsetZ = Number(settings.offsetZ ?? 0);
+            const shadowMapSize = Number(settings.shadowMapSize ?? 512);
+            const shadowBias = Number(settings.shadowBias ?? -0.0001), shadowRadius = Number(settings.shadowRadius ?? 2);
             if (!Number.isFinite(intensity) || intensity < 0 || intensity > 10 ||
                 !Number.isFinite(warmth) || warmth < -1 || warmth > 1 ||
+                !Number.isFinite(range) || range < 0.1 || range > 30 ||
+                !Number.isFinite(decay) || decay < 0 || decay > 4 ||
                 !Number.isFinite(offsetX) || offsetX < -10 || offsetX > 10 ||
+                !Number.isFinite(offsetY) || offsetY < -5 || offsetY > 5 ||
                 !Number.isFinite(offsetZ) || offsetZ < -10 || offsetZ > 10 ||
+                ![256, 512, 1024].includes(shadowMapSize) ||
+                !Number.isFinite(shadowBias) || shadowBias < -0.01 || shadowBias > 0.01 ||
+                !Number.isFinite(shadowRadius) || shadowRadius < 0 || shadowRadius > 8 ||
+                (settings.castShadow !== undefined && typeof settings.castShadow !== "boolean") ||
                 typeof settings.color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(settings.color)) {
                 throw new TypeError("[XANADU] Map-Map Light settings are outside their supported ranges.");
             }
             const color = new THREE.Color(settings.color);
             color.lerp(new THREE.Color(warmth < 0 ? 0x9bbcff : 0xffa45c), Math.abs(warmth) * 0.65);
             if (!light) {
-                light = new THREE.PointLight(color, intensity, 8, 2);
+                light = new THREE.PointLight(color, intensity, range, decay);
                 light.name = "MAP_MAP_LIGHT_" + key;
                 mapMapLights.set(key, light);
                 world.add(light);
             }
             light.color.copy(color);
             light.intensity = intensity;
-            light.position.set(placement.x + 0.5 + offsetX, 1.4, placement.z + 0.5 + offsetZ);
+            light.distance = range;
+            light.decay = decay;
+            light.position.set(placement.x + 0.5 + offsetX, 1.4 + offsetY, placement.z + 0.5 + offsetZ);
+            light.castShadow = settings.castShadow === true;
+            if (light.castShadow) {
+                if (light.userData.mapMapShadowMapSize !== shadowMapSize) {
+                    light.shadow.map?.dispose();
+                    light.shadow.map = null;
+                    light.shadow.mapSize.set(shadowMapSize, shadowMapSize);
+                    light.userData.mapMapShadowMapSize = shadowMapSize;
+                }
+                light.shadow.bias = shadowBias;
+                light.shadow.radius = shadowRadius;
+                light.shadow.camera.near = 0.1;
+                light.shadow.camera.far = Math.max(0.2, range);
+                light.shadow.camera.updateProjectionMatrix();
+                light.shadow.needsUpdate = true;
+            }
         }
         for (const placement of mapData?.placements || []) {
             const key = [placement.x, placement.z, placement.slot || "center", placement.direction || "", placement.type].join(",");
