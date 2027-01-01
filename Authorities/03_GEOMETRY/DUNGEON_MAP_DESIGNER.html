@@ -2204,7 +2204,7 @@ async function renderMapMapViewfinder(placementKey){
   const token=++mapMapPreviewToken;
   const image=document.getElementById("mapMapViewfinderImage"),status=document.getElementById("mapMapViewfinderStatus");
   if(!image||!status)return;
-  image.style.display="none";status.textContent="Rendering runtime room view…";
+  status.textContent="Rendering room snapshot…";
   try{
     syncActiveFloor();
     const floor=floorLayers[activeFloorIndex];
@@ -2212,20 +2212,24 @@ async function renderMapMapViewfinder(placementKey){
     if(!mapMapWorldModulePromise)mapMapWorldModulePromise=import("./../01_WORLD/WORLD_INSTANCE.js");
     const [{createWorldInstance}]=await Promise.all([mapMapWorldModulePromise]);
     if(token!==mapMapPreviewToken)return;
-    const tiles=[];
-    for(let z=0;z<floor.height;z++)for(let x=0;x<floor.width;x++){const terrain=floor.cells[z*floor.width+x];if(terrain!=="black")tiles.push({x,z,terrain});}
-    const edgeDirection={N:"north",E:"east",S:"south",W:"west"};
-    const edges=[...floor.edges].map(([key,type])=>{const [x,z,side]=key.split(",");return {x:Number(x),z:Number(z),direction:edgeDirection[side],type};});
-    const placements=[...floor.placements].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");const chest=floor.chestSettings.get(key);return {x:Number(x),z:Number(z),slot,direction:direction||null,type,...(chest?{accessoryType:chest.accessoryType||"random",accessoryRarity:chest.accessoryRarity||"random"}:{})};});
-    const walls=[...floor.walls].map(([key,value])=>value?.kind==="segment"?{...value}:{x:Number(key.split(",")[0]),z:Number(key.split(",")[1]),profile:value});
-    const voids=[];for(let z=0;z<floor.height;z++)for(let x=0;x<floor.width;x++)if(floor.cells[z*floor.width+x]==="black")voids.push({x,z});
-    const mapData={format:"XANADU_DUNGEON_MAP_V1",id:floor.mapBaseName,width:floor.width,height:floor.height,tiles,edges,voids,placements,walls,backdrops:[...(floor.backdrops?.values()||[])],transitions:[...floor.transitions.values()],voidSettings:floor.voidSettings,wallHeight:floor.wallHeight};
     const [selectedX,selectedZ]=placementKey.split(",").map(Number);
+    const roomId=mapMapRoomIdAt(selectedX,selectedZ);
+    const inSelectedRoom=(x,z)=>roomId.startsWith("unassigned-")?(Math.round(x)===selectedX&&Math.round(z)===selectedZ):mapMapRoomIdAt(Math.round(x),Math.round(z))===roomId;
+    const tiles=[];
+    for(let z=0;z<floor.height;z++)for(let x=0;x<floor.width;x++){const terrain=floor.cells[z*floor.width+x];if(terrain!=="black"&&inSelectedRoom(x,z))tiles.push({x,z,terrain});}
+    const edgeDirection={N:"north",E:"east",S:"south",W:"west"};
+    const edges=[...floor.edges].map(([key,type])=>{const [x,z,side]=key.split(",");return {x:Number(x),z:Number(z),direction:edgeDirection[side],type};}).filter(edge=>inSelectedRoom(edge.x,edge.z));
+    const placements=[...floor.placements].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");const chest=floor.chestSettings.get(key);return {x:Number(x),z:Number(z),slot,direction:direction||null,type,...(chest?{accessoryType:chest.accessoryType||"random",accessoryRarity:chest.accessoryRarity||"random"}:{})};}).filter(item=>inSelectedRoom(item.x,item.z));
+    const walls=[...floor.walls].map(([key,value])=>value?.kind==="segment"?{...value}:{x:Number(key.split(",")[0]),z:Number(key.split(",")[1]),profile:value}).filter(wall=>inSelectedRoom(wall.x??((wall.x1+wall.x2)/2),wall.z??((wall.z1+wall.z2)/2)));
+    const voids=[];
+    const backdrops=[...(floor.backdrops?.values()||[])].filter(item=>inSelectedRoom(item.x,item.z));
+    const transitions=[...floor.transitions.values()].filter(item=>inSelectedRoom(item.x,item.z));
+    const mapData={format:"XANADU_DUNGEON_MAP_V1",id:floor.mapBaseName,width:floor.width,height:floor.height,tiles,edges,voids,placements,walls,backdrops,transitions,voidSettings:floor.voidSettings,wallHeight:floor.wallHeight};
     const occupied=new Set(placements.filter(item=>item.slot==="center"&&["pillar","chest"].includes(item.type)).map(item=>item.x+","+item.z));
     const previewTile=tiles.filter(tile=>!occupied.has(tile.x+","+tile.z)).sort((a,b)=>(Math.abs(a.x-selectedX)+Math.abs(a.z-selectedZ))-(Math.abs(b.x-selectedX)+Math.abs(b.z-selectedZ)))[0];
     if(!previewTile)throw new Error("The active floor has no unoccupied walkable tile for the Viewfinder camera.");
     const previewPosition={x:previewTile.x,z:previewTile.z,direction:0};
-    const backdropSignature=JSON.stringify(mapData.backdrops||[]);const samePreview=mapMapPreviewWorldInstance&&mapMapPreviewPlacementKey===placementKey&&mapMapPreviewFloorIndex===activeFloorIndex&&mapMapPreviewBackdropSignature===backdropSignature;
+    const backdropSignature=JSON.stringify(mapData.backdrops||[]);const samePreview=mapMapPreviewWorldInstance&&mapMapPreviewPlacementKey===roomId&&mapMapPreviewFloorIndex===activeFloorIndex&&mapMapPreviewBackdropSignature===backdropSignature;
     if(samePreview){
       mapMapPreviewWorldInstance.updateMapMapData(mapMapData||floor.mapMap||null);
       await mapMapPreviewWorldInstance.applyMapMapMaterialOverrides(mapMapData?.data?.materialOverridesXml||floor.mapMap?.data?.materialOverridesXml||null);
@@ -2237,7 +2241,7 @@ async function renderMapMapViewfinder(placementKey){
       const canvas=document.createElement("canvas");canvas.width=960;canvas.height=540;
       mapMapPreviewWorldInstance=createWorldInstance({canvas,mapData,previewMapMap:mapMapData||floor.mapMap||null,previewOnly:true,previewWidth:960,previewHeight:540});
       mapMapPreviewWorldInstance.setPlayerPosition(previewPosition);
-      mapMapPreviewPlacementKey=placementKey;mapMapPreviewFloorIndex=activeFloorIndex;mapMapPreviewBackdropSignature=backdropSignature;
+      mapMapPreviewPlacementKey=roomId;mapMapPreviewFloorIndex=activeFloorIndex;mapMapPreviewBackdropSignature=backdropSignature;
       await mapMapPreviewWorldInstance.waitForMapMapMaterials();
     }
     populateMapMapMaterialTargets();
@@ -2246,7 +2250,7 @@ async function renderMapMapViewfinder(placementKey){
     if(token!==mapMapPreviewToken)return;
     const nextUrl=URL.createObjectURL(blob);
     if(mapMapPreviewObjectUrl)URL.revokeObjectURL(mapMapPreviewObjectUrl);
-    mapMapPreviewObjectUrl=nextUrl;image.src=nextUrl;image.style.display="block";status.textContent="Runtime scene snapshot · current active floor · unsaved edits included.";
+    mapMapPreviewObjectUrl=nextUrl;image.src=nextUrl;image.style.display="block";status.textContent="Cached room snapshot · "+roomId+" · unsaved room edits included.";
     scheduleMapMapPropPreview(placementKey);
   }catch(error){
     if(token!==mapMapPreviewToken)return;
