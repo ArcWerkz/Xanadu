@@ -962,7 +962,7 @@ function ensureMapMapObject(key){
   if(!mapMapData)mapMapData={version:1,data:{objects:{}}};
   if(!mapMapData.data||typeof mapMapData.data!=="object")mapMapData.data={};
   if(!mapMapData.data.objects||typeof mapMapData.data.objects!=="object")mapMapData.data.objects={};
-  if(!mapMapData.data.objects[key])mapMapData.data.objects[key]={light:{enabled:false,color:"#ffd39a",intensity:1,warmth:0,offsetX:0,offsetZ:0},ambient:{power:0.5},candleholder:{offsetX:0,offsetY:0,offsetZ:0}};
+  if(!mapMapData.data.objects[key])mapMapData.data.objects[key]={light:{enabled:false,color:"#ffd39a",intensity:1,range:8,decay:2,offsetX:0,offsetY:0,offsetZ:0,castShadow:false,shadowMapSize:512,shadowBias:-0.0001,shadowRadius:2},ambient:{power:0.5},candleholder:{offsetX:0,offsetY:0,offsetZ:0}};
   return mapMapData.data.objects[key];
 }
 function getMapMapObjectRecord(key){return mapMapData?.data?.objects?.[key]||null;}
@@ -990,30 +990,55 @@ function setSelectedItemState(enabled){
   document.getElementById("status").textContent=(enabled?(type==="candle"?"False Candle":"Booby-trapped Chest"):"Normal "+type)+" state applied to selected object.";
 }
 document.getElementById("objectStateToggle").addEventListener("change",event=>setSelectedItemState(event.target.checked));
+let mapMapLightEditorOpen=false;
 function renderMapMapControls(key){
-  ensureMapMapObject(key);const record=mapMapData.data.objects[key],light=record.light||{},ambient=record.ambient||{};
+  ensureMapMapObject(key);
+  const record=mapMapData.data.objects[key],light=record.light||{},ambient=record.ambient||{};
   const root=document.getElementById("mapMapConfigForm");root.replaceChildren();
   const field=(legend,content)=>{const fs=document.createElement("fieldset"),lg=document.createElement("legend");lg.textContent=legend;fs.append(lg,content);return fs;};
-  const makeInput=(label,type,value,min,max,step,change)=>{const wrap=document.createElement("label"),caption=document.createElement("span"),input=document.createElement("input");caption.textContent=label;input.type=type;input.value=value;if(min!=null)input.min=min;if(max!=null)input.max=max;if(step!=null)input.step=step;input.addEventListener("change",()=>change(input));wrap.append(caption,input);return wrap;};
-  const lightBox=document.createElement("div");lightBox.style.display="grid";lightBox.style.gap="6px";
-  const enabledWrap=document.createElement("label"),enabled=document.createElement("input"),enabledText=document.createElement("span");enabled.type="checkbox";enabled.checked=light.enabled===true;enabledText.textContent="Enable non-object light";enabled.addEventListener("change",()=>updateMapMapRecord(key,"light",{...light,enabled:enabled.checked}));enabledWrap.append(enabled,enabledText);lightBox.append(enabledWrap);
-  lightBox.append(makeInput("Color","color",/^#[0-9a-f]{6}$/i.test(light.color||"")?light.color:"#ffd39a",null,null,null,input=>updateMapMapRecord(key,"light",{...light,color:input.value})));
-  lightBox.append(makeInput("Intensity","number",Number.isFinite(light.intensity)?light.intensity:1,0,10,0.05,input=>updateMapMapRecord(key,"light",{...light,intensity:Number(input.value)})));
-  lightBox.append(makeInput("Warmth / coolness","range",Number.isFinite(light.warmth)?light.warmth:0,-1,1,0.01,input=>updateMapMapRecord(key,"light",{...light,warmth:Number(input.value)})));
-  lightBox.append(makeInput("Placement X offset","number",Number.isFinite(light.offsetX)?light.offsetX:0,-10,10,0.1,input=>updateMapMapRecord(key,"light",{...light,offsetX:Number(input.value)})));
-  lightBox.append(makeInput("Placement Z offset","number",Number.isFinite(light.offsetZ)?light.offsetZ:0,-10,10,0.1,input=>updateMapMapRecord(key,"light",{...light,offsetZ:Number(input.value)})));
+  const makeInput=(label,type,value,min,max,step,change)=>{
+    const wrap=document.createElement("label"),caption=document.createElement("span"),input=document.createElement("input");
+    caption.textContent=label;input.type=type;input.value=value;
+    if(min!=null)input.min=min;if(max!=null)input.max=max;if(step!=null)input.step=step;
+    input.addEventListener("change",()=>change(input));wrap.append(caption,input);return wrap;
+  };
+  const makeCheck=(label,checked,change)=>{
+    const wrap=document.createElement("label"),input=document.createElement("input"),caption=document.createElement("span");
+    wrap.style.gridTemplateColumns="auto 1fr";wrap.style.alignItems="center";input.type="checkbox";input.checked=checked;
+    caption.textContent=label;input.addEventListener("change",()=>change(input.checked));wrap.append(input,caption);return wrap;
+  };
+  const simple=document.createElement("div");simple.style.display="grid";simple.style.gap="6px";
+  simple.append(makeCheck("Enable object light",light.enabled===true,enabled=>updateMapMapRecord(key,"light",{...light,enabled})));
+  simple.append(makeInput("Color","color",/^#[0-9a-f]{6}$/i.test(light.color||"")?light.color:"#ffd39a",null,null,null,input=>updateMapMapRecord(key,"light",{...light,color:input.value})));
+  simple.append(makeInput("Intensity","range",Number.isFinite(light.intensity)?light.intensity:1,0,10,.05,input=>updateMapMapRecord(key,"light",{...light,intensity:Number(input.value)})));
+  simple.append(makeInput("Range (world units)","number",Number.isFinite(light.range)?light.range:8,.1,30,.1,input=>updateMapMapRecord(key,"light",{...light,range:Number(input.value)})));
+  const advanced=document.createElement("div");advanced.style.display=mapMapLightEditorOpen?"grid":"none";advanced.style.gap="6px";
+  advanced.append(makeInput("Position X","number",Number.isFinite(light.offsetX)?light.offsetX:0,-10,10,.05,input=>updateMapMapRecord(key,"light",{...light,offsetX:Number(input.value)})));
+  advanced.append(makeInput("Position Y","number",Number.isFinite(light.offsetY)?light.offsetY:0,-5,5,.05,input=>updateMapMapRecord(key,"light",{...light,offsetY:Number(input.value)})));
+  advanced.append(makeInput("Position Z","number",Number.isFinite(light.offsetZ)?light.offsetZ:0,-10,10,.05,input=>updateMapMapRecord(key,"light",{...light,offsetZ:Number(input.value)})));
+  advanced.append(makeInput("Decay","number",Number.isFinite(light.decay)?light.decay:2,0,4,.1,input=>updateMapMapRecord(key,"light",{...light,decay:Number(input.value)})));
+  advanced.append(makeCheck("Cast shadows (higher GPU cost)",light.castShadow===true,enabled=>updateMapMapRecord(key,"light",{...light,castShadow:enabled})));
+  advanced.append(makeInput("Shadow map resolution","number",Number.isFinite(light.shadowMapSize)?light.shadowMapSize:512,256,1024,256,input=>updateMapMapRecord(key,"light",{...light,shadowMapSize:Number(input.value)})));
+  advanced.append(makeInput("Shadow bias","number",Number.isFinite(light.shadowBias)?light.shadowBias:-.0001,-.01,.01,.0001,input=>updateMapMapRecord(key,"light",{...light,shadowBias:Number(input.value)})));
+  advanced.append(makeInput("Shadow softness","number",Number.isFinite(light.shadowRadius)?light.shadowRadius:2,0,8,.25,input=>updateMapMapRecord(key,"light",{...light,shadowRadius:Number(input.value)})));
+  const lightUtility=document.createElement("div");lightUtility.className="wide";lightUtility.style.display="grid";lightUtility.style.gap="6px";
+  const open=document.createElement("button");open.type="button";open.className="action";open.textContent=mapMapLightEditorOpen?"CLOSE LIGHT EDITOR":"OPEN LIGHT EDITOR";
+  open.setAttribute("aria-expanded",String(mapMapLightEditorOpen));open.addEventListener("click",()=>{mapMapLightEditorOpen=!mapMapLightEditorOpen;renderMapMapControls(key);});
+  lightUtility.append(open,advanced);
   const ambientBox=document.createElement("div");ambientBox.style.display="grid";ambientBox.style.gap="6px";
-  ambientBox.append(makeInput("Ambient occlusion power","range",Number.isFinite(ambient.power)?ambient.power:0.5,0,1,0.01,input=>updateMapMapRecord(key,"ambient",{...ambient,power:Number(input.value)})));
-  root.append(field("LIGHT",lightBox),field("AMBIENT",ambientBox));
+  ambientBox.append(makeInput("Ambient occlusion strength","range",Number.isFinite(ambient.power)?ambient.power:.5,0,1,.01,input=>updateMapMapRecord(key,"ambient",{...ambient,power:Number(input.value)})));
+  root.append(field("OBJECT LIGHT · QUICK CONTROLS",simple),lightUtility,field("AMBIENT OCCLUSION",ambientBox));
   const placement=placements.get(key);
-  if(placement?.type==="candle"&&placement.slot==="center"){
+  if(placement==="candle"){
     const holder=record.candleholder||{},holderBox=document.createElement("div");holderBox.style.display="grid";holderBox.style.gap="6px";
-    holderBox.append(makeInput("Light X offset","number",Number.isFinite(holder.offsetX)?holder.offsetX:0,-10,10,0.1,input=>updateMapMapRecord(key,"candleholder",{...holder,offsetX:Number(input.value)})));
-    holderBox.append(makeInput("Light Y offset","number",Number.isFinite(holder.offsetY)?holder.offsetY:0,-5,5,0.1,input=>updateMapMapRecord(key,"candleholder",{...holder,offsetY:Number(input.value)})));
-    holderBox.append(makeInput("Light Z offset","number",Number.isFinite(holder.offsetZ)?holder.offsetZ:0,-10,10,0.1,input=>updateMapMapRecord(key,"candleholder",{...holder,offsetZ:Number(input.value)})));
+    holderBox.append(makeInput("Emitter X offset","number",Number.isFinite(holder.offsetX)?holder.offsetX:0,-10,10,.1,input=>updateMapMapRecord(key,"candleholder",{...holder,offsetX:Number(input.value)})));
+    holderBox.append(makeInput("Emitter Y offset","number",Number.isFinite(holder.offsetY)?holder.offsetY:0,-5,5,.1,input=>updateMapMapRecord(key,"candleholder",{...holder,offsetY:Number(input.value)})));
+    holderBox.append(makeInput("Emitter Z offset","number",Number.isFinite(holder.offsetZ)?holder.offsetZ:0,-10,10,.1,input=>updateMapMapRecord(key,"candleholder",{...holder,offsetZ:Number(input.value)})));
     root.append(field("CANDLEHOLDER · EMITTER POSITION",holderBox));
   }
-  const hint=document.createElement("div");hint.id="mapMapConfigHint";hint.className="wide";hint.textContent="Values are saved to this placed object in the active floor's Map-Map XMAP data. Light and Candleholder emitter settings are consumed by the World runtime.";root.append(hint);
+  const hint=document.createElement("div");hint.id="mapMapConfigHint";hint.className="wide";
+  hint.textContent="Quick controls set intensity, color and range. Light Editor writes the actual emitter position, decay and shadow parameters to this object's XMAP light record.";
+  root.append(hint);
 }
 function renderMapMapZoneEditor(key){
   const root=document.getElementById("mapMapZoneEditor");if(!root)return;
