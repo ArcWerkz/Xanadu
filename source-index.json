@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2027-01-01T23:29:33.269Z",
+  "generatedAt": "2027-01-01T23:29:44.496Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -62,9 +62,9 @@
       "characterProfilePackages": []
     },
     "Data/Hero": {
-      "commit": "95293fa05bb61f6da5326e4f25db0e7de98f9773",
+      "commit": "64502290dc291ee619f616a2b13ce6ea3c5616c3",
       "mapSourceRef": "Data/Hero",
-      "mapSourceCommit": "95293fa05bb61f6da5326e4f25db0e7de98f9773",
+      "mapSourceCommit": "64502290dc291ee619f616a2b13ce6ea3c5616c3",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "prison-tester1-map.xmap"
@@ -89,12 +89,12 @@
         "test-002.bmp"
       ],
       "audioSourceRef": "Data/Hero",
-      "audioSourceCommit": "95293fa05bb61f6da5326e4f25db0e7de98f9773",
+      "audioSourceCommit": "64502290dc291ee619f616a2b13ce6ea3c5616c3",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
       "audioAssetFiles": [],
       "heroSourceRef": "Data/Hero",
-      "heroSourceCommit": "95293fa05bb61f6da5326e4f25db0e7de98f9773",
+      "heroSourceCommit": "64502290dc291ee619f616a2b13ce6ea3c5616c3",
       "heroSourceAvailable": true,
       "heroAuthoringPackageAvailable": true,
       "skillChipDatabaseAvailable": true,
@@ -179,7 +179,7 @@
       "characterProfilePackages": []
     },
     "Performance/garbage-collection": {
-      "commit": "068ec56fb93d76f7c2d541da8cdc4c870f08550a",
+      "commit": "0dace756db41305e662aa11e55134a5779755999",
       "mapSourceRef": "Designer/map-suite",
       "mapSourceCommit": "b601212a5d2e55e8e3b8700a475ea4b48c27175e",
       "mapSourceAvailable": true,
@@ -211,7 +211,7 @@
         "Map/Ambience/the lurking beast.wav"
       ],
       "heroSourceRef": "Data/Hero",
-      "heroSourceCommit": "95293fa05bb61f6da5326e4f25db0e7de98f9773",
+      "heroSourceCommit": "64502290dc291ee619f616a2b13ce6ea3c5616c3",
       "heroSourceAvailable": true,
       "heroAuthoringPackageAvailable": true,
       "skillChipDatabaseAvailable": true,
