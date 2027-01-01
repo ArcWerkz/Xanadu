@@ -657,7 +657,7 @@
                         }
 
                         const sourceIndexResponse = await fetch(
-                            "https://raw.githubusercontent.com/ArcWerkz/Xanadu/Performance/garbage-collection/source-index.json",
+                            "https://raw.githubusercontent.com/ArcWerkz/Xanadu/Performance/garbage-collection/source-index.json?v=" + Date.now(),
                             { cache: "no-store" }
                         );
                         if (!sourceIndexResponse.ok) {
