@@ -5762,7 +5762,10 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         if (dogEmbody.dominance === "light") outgoingDamage += getPlayerDamageStatBonus("humanity");
         else if (dogEmbody.dominance === "dark") outgoingDamage += 1;
     }
-    const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant => participant.metadata?.profileId === "sad_flute");
+    const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
+        participant.metadata?.profileId === "sad_flute" &&
+        Number(participant.vitals?.hp) > 0
+    );
     if (source?.side === "party" && source.id !== "player" && sadFluteActive) outgoingDamage *= 2;
     if (source && source.side === "party" && source.id !== "player" && target.side === "enemy" && targetConditions.some(condition => condition.type === "mark")) outgoingDamage += 1;
     if (source?.id === "player" && sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied")) outgoingDamage *= Number(getSkillRules("frenzied")?.effect?.outgoingDamageMultiplier) || 1;
@@ -5822,7 +5825,8 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     }
 
     const spectreActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
-        participant.metadata?.profileId === "spectre"
+        participant.metadata?.profileId === "spectre" &&
+        Number(participant.vitals?.hp) > 0
     );
     const shield = targetConditions.find(condition => condition.type === "shield" && condition.remainingTurns > 0);
     const ironhide = targetConditions.find(condition => condition.type === "ironhide" && Number(condition.remainingTurns) > 0);
