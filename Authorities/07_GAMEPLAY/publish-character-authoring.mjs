@@ -184,7 +184,14 @@ function appendLedgerEntries(source, entries) {
 }
 
 export function publish(pkg, poolSource, ledgerSource) {
-  const additions = [...pkg.pendingSkills, ...pkg.pendingConditions];
+  // A condition chain slot is a complete condition definition, not an expression.
+  // Publish each slot as its own canonical condition so it can be initialized
+  // or activated independently and referenced by other rules.
+  const chainedConditions = [
+    ...pkg.pendingSkills.flatMap(skill => skill.conditions ?? []),
+    ...pkg.pendingConditions.flatMap(condition => condition.conditions ?? [])
+  ];
+  const additions = [...pkg.pendingSkills, ...pkg.pendingConditions, ...chainedConditions];
   const seen = new Set();
   for (const item of additions) {
     assert(item && validId(item.id), "Invalid or non-snake-case ID: " + String(item?.id));
@@ -237,11 +244,13 @@ export function publish(pkg, poolSource, ledgerSource) {
 
   const poolEntries = [
     ...pkg.pendingSkills.map(skillPoolEntry),
-    ...pkg.pendingConditions.map(conditionPoolEntry)
+    ...pkg.pendingConditions.map(conditionPoolEntry),
+    ...chainedConditions.map(conditionPoolEntry)
   ];
   const ledgerEntries = [
     ...pkg.pendingSkills.map(skill => [skill.id, skillRuleEntry(skill)]),
-    ...pkg.pendingConditions.map(condition => [condition.id, conditionRuleEntry(condition)])
+    ...pkg.pendingConditions.map(condition => [condition.id, conditionRuleEntry(condition)]),
+    ...chainedConditions.map(condition => [condition.id, conditionRuleEntry(condition)])
   ];
 
   return {
@@ -281,7 +290,7 @@ function main() {
   console.log(JSON.stringify({
     status: "canonical_definitions_published",
     skills: result.publishedSkillIds,
-    conditions: result.publishedConditionIds,
+    conditions: [...result.publishedConditionIds, ...chainedConditions.map(x => x.id)],
     execution: "not_enabled_without_runtime_handlers"
   }, null, 2));
 }
