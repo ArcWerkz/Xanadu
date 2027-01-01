@@ -10,6 +10,7 @@ Map-Map is a distinct authoring surface and document set, not a replacement for 
 - [Floor themes and asset folders](FLOOR_THEMES_AND_ASSETS.md) — five visual floor types, category slots, model folders, and per-type texture sets.
 - [Room ownership integration](ROOM_OWNERSHIP_INTEGRATION.md) — automatic Room ID association for all placed objects and props.
 - [Camera, mount points, and lighting](LIGHTING_AND_CAMERA.md) — viewport navigation, mount-point persistence, two-stage light authoring, runtime shadows, and rendering limitations.
+- [Presentation workflow assessment](PRESENTATION_WORKFLOW_ASSESSMENT.md) — Substance-style materials, Blender-style snapping and transforms, Cycles-informed lighting, dependency decisions, and verification plan.
 
 ## Current source locations
 
