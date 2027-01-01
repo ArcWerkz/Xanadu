@@ -6,3 +6,6 @@ The package preserves custom classes, Heroes, Companions, creatures, pending ski
 
 
 The Skill Chip Database uses its own IndexedDB editor and can restore or publish a complete backup at skill-chip-database.json. The XML chip format remains portable; the repository JSON backup preserves the full chip library.
+
+
+At runtime, the pinned Hero authoring package and Skill Chip backup are registered as read-only catalogue assets. Registration preserves the authored data; it does not compile pending skills or conditions into executable behavior.
