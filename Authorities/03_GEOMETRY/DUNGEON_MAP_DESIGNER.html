@@ -1094,12 +1094,14 @@ function mapMapCreate3DEditor(host,kind){
   camera.position.set(0,1.5,5);
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   host.replaceChildren();
   renderer.setSize(Math.max(1,host.clientWidth),Math.max(1,host.clientHeight),false);
   host.append(renderer.domElement);
   const ambient=new THREE.HemisphereLight(0xdde8f2,0x30343a,1.7);scene.add(ambient);
-  const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(4,7,5);key.castShadow=true;scene.add(key);
+  const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(4,7,5);key.castShadow=true;key.shadow.mapSize.set(512,512);key.shadow.camera.near=.1;key.shadow.camera.far=50;key.shadow.camera.left=-12;key.shadow.camera.right=12;key.shadow.camera.top=12;key.shadow.camera.bottom=-12;key.shadow.bias=-.0002;scene.add(key);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.ShadowMaterial({opacity:.2}));ground.rotation.x=-Math.PI/2;ground.position.y=-.015;ground.receiveShadow=true;scene.add(ground);
   const fill=new THREE.DirectionalLight(0x7b9fbe,.8);fill.position.set(-5,2,-3);scene.add(fill);
   const grid=new THREE.GridHelper(8,16,0x47525d,0x29323a);grid.position.y=-.01;scene.add(grid);
   const content=new THREE.Group();scene.add(content);
@@ -1144,6 +1146,7 @@ function mapMapCreate3DEditor(host,kind){
     host.parentElement?.querySelectorAll("[data-mapmap-camera]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.mapmapCamera===view)));
     editor.render();
   };
+  host.title="Left-drag: orbit · Shift/Alt/Right/Middle-drag: pan · Wheel: zoom · Camera buttons: orthographic-style views";
   host.parentElement?.querySelectorAll("[data-mapmap-camera]").forEach(button=>button.addEventListener("click",()=>editor.setCameraView(button.dataset.mapmapCamera)));
   let down=null;
   renderer.domElement.addEventListener("contextmenu",event=>event.preventDefault());
