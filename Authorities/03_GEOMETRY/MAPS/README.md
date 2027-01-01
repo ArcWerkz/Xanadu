@@ -336,6 +336,10 @@ Locked and unlocked door edges establish doorway openings on exact grid edges. R
 
 Map-Map authored configuration is stored per floor in the existing `dungeon.json` payload as an optional version-1 `mapMap` envelope. Older XMAP files without this field remain valid. The Designer carries Map-Map state through floor cloning, active-floor synchronization, undo, import, and export. XMAP and BMP imports are decoded to a candidate and require explicit YES confirmation before replacing the current working document; cancellation leaves the active document untouched. Unknown top-level JSON properties, unknown per-floor properties, and supported uncompressed non-`dungeon.json` ZIP entries are retained by the existing extension-preservation path; compressed unknown ZIP entries and ZIP64 are not claimed supported.
 
+### Authored room identity
+
+The optional `roomBounds=x1|z1|x2|z2` mapdata record defines an inclusive rectangular room identity. Bounds must be in-bounds, at least 2×2 cells, non-overlapping, and cover only `room`, `startRoom`, or `safeRoom` terrain. The Designer's Room Bounds tool draws, erases, and clears these records. Bounds are floor-scoped and survive undo, floor switching, resize pruning, BMP + mapdata sidecar import/export, XMAP encode/decode, and Temporary Preview. Dungeon Builder validates the records; CORE assigns explicit room IDs from them before automatic connected-room detection. Maps without this record retain the existing automatic grouping behavior.
+
 ### Authored data and runtime boundary
 
 The current Map-Map payload includes:
@@ -347,7 +351,7 @@ The current Map-Map payload includes:
 
 Light and Candleholder emitter X/Z offsets can be adjusted by dragging the selected emitter's crosshair handle on the main Designer canvas in Select mode. The handle moves the emitter only, not the placed object.
 
-World Instance reconstructs runtime point lights and candle emitter positions from authored values. The Viewfinder uses an isolated temporary runtime instance; transient preview overrides are not written into gameplay World state or XMAP. Generated Three.js/GL resources are runtime-owned and are never part of the persisted payload.
+World Instance reconstructs Point, Spot, Directional, and Area emitters from authored values, plus candle emitter positions. Point/Spot use distance range and decay; Spot adds cone angle and penumbra; Area uses width/height and has no range falloff or shadow support; Directional has no range falloff. The Viewfinder uses an isolated temporary runtime instance; transient preview overrides are not written into gameplay World state or XMAP. Generated Three.js/GL resources are runtime-owned and are never part of the persisted payload.
 
 ### 3D model tools and material editing
 
@@ -370,7 +374,7 @@ The Room View / Viewfinder, Prop Browser, Structure Editor, and Object Lighting 
 
 ### Current scope and verification limits
 
-Ambient AO authoring values are consumed by the Map-Map preview/runtime path. When a surface material supplies an AO texture, that texture is used; otherwise the runtime samples the floor surface from the associated light/emitter position and applies distance-attenuated contact occlusion. Zone footprints are authored per event instance, validated, and rendered as translucent presentation volumes; they do not define gameplay activation semantics.
+Ambient AO authoring values are consumed by the Map-Map preview/runtime path. When a surface material supplies an AO texture, that texture is used; otherwise the runtime samples the floor surface from the associated light/emitter position and applies distance-attenuated contact occlusion. The procedural studio environment control supplies image-based illumination/reflections but is not an imported HDRI or path-traced renderer. Zone footprints are authored per event instance, validated, and rendered as translucent presentation volumes; they do not define gameplay activation semantics.
 
 The existing material override and layer tools are the intended material-authoring scope; a broader multi-channel suite is not required. Direct UV painting is an optional enhancement for supported meshes with usable UVs; procedural Three.js models do not need UV authoring when their generated surfaces do not use UV textures. AO/shadow quality, UV seam behavior and texture orientation, browser pointer interaction, pop-out rendering, and full XMAP export/import round-trip still require live browser/WebGL verification. Map-Map Trap / Trigger Zone footprints are authored and rendered as tile volumes but do not yet execute gameplay event effects. They are separate from the runtime transition footprints documented above. See `Map-Map/MAP_MAP_DOSSIER.md` for the pass-by-pass implementation history and exact verification limits.
 
