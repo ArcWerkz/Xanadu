@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2027-01-01T20:09:31.287Z",
+  "generatedAt": "2027-01-01T20:14:04.203Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -83,17 +83,18 @@
       "audioAssetFiles": []
     },
     "Designer/map-suite": {
-      "commit": "c9e1a0c916371bdd0d255a861f1a7787396320bd",
+      "commit": "731b8997a4a2ee20ecf1788f5ae2e461aa074452",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "c9e1a0c916371bdd0d255a861f1a7787396320bd",
+      "mapSourceCommit": "731b8997a4a2ee20ecf1788f5ae2e461aa074452",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "mapsize-backup.xmap",
-        "mapsize-text.xmap"
+        "mapsize-text.xmap",
+        "xanadu-infinite-pleasure-dome.xmap"
       ],
       "legacyBmpMaps": [],
       "audioSourceRef": "Designer/map-suite",
-      "audioSourceCommit": "c9e1a0c916371bdd0d255a861f1a7787396320bd",
+      "audioSourceCommit": "731b8997a4a2ee20ecf1788f5ae2e461aa074452",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
       "audioAssetFiles": []
@@ -148,13 +149,14 @@
       ]
     },
     "Performance/garbage-collection": {
-      "commit": "b47ad4ab20a269b2b0892b8f38b8197be53e5c3a",
+      "commit": "0b972704c16b325e1b8b5b99e5ff44cb9e308c36",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "c9e1a0c916371bdd0d255a861f1a7787396320bd",
+      "mapSourceCommit": "731b8997a4a2ee20ecf1788f5ae2e461aa074452",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "mapsize-backup.xmap",
-        "mapsize-text.xmap"
+        "mapsize-text.xmap",
+        "xanadu-infinite-pleasure-dome.xmap"
       ],
       "legacyBmpMaps": [],
       "audioSourceRef": "Feature/audio-system",
