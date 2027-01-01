@@ -31,6 +31,27 @@ const MAP_SOURCE_COMMIT = XANADU_SOURCE_PARAMETERS.get("mapSourceCommit") || "";
 if (!/^[a-f0-9]{40}$/i.test(MAP_SOURCE_COMMIT)) {
     throw new Error("[XANADU] A valid immutable map-source commit is required.");
 }
+const HERO_SOURCE_AVAILABLE = XANADU_SOURCE_PARAMETERS.get("heroSourceAvailable") === "true";
+const HERO_SOURCE_REF = XANADU_SOURCE_PARAMETERS.get("heroSourceRef") || "";
+const HERO_SOURCE_COMMIT = XANADU_SOURCE_PARAMETERS.get("heroSourceCommit") || "";
+const HERO_PROFILE_FILES = (() => {
+    const raw = XANADU_SOURCE_PARAMETERS.get("characterProfilePackages") || "[]";
+    let files;
+    try { files = JSON.parse(raw); } catch { throw new Error("[XANADU] The Hero Profile inventory is not valid JSON."); }
+    if (!Array.isArray(files) || files.some(name =>
+        typeof name !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]*\.xprofile$/.test(name) || name.includes("..")
+    ) || new Set(files).size !== files.length) {
+        throw new Error("[XANADU] The Hero Profile inventory contains invalid or duplicate filenames.");
+    }
+    if (HERO_SOURCE_AVAILABLE && (!/^[A-Za-z0-9._/-]+$/.test(HERO_SOURCE_REF) || !/^[a-f0-9]{40}$/i.test(HERO_SOURCE_COMMIT))) {
+        throw new Error("[XANADU] A valid immutable Hero authoring source is required.");
+    }
+    if (!HERO_SOURCE_AVAILABLE && files.length) throw new Error("[XANADU] Hero packages were listed while the Hero source is unavailable.");
+    return Object.freeze([...files].sort());
+})();
+const HERO_PROFILES_RAW_BASE = HERO_SOURCE_AVAILABLE
+    ? "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" + HERO_SOURCE_COMMIT + "/Data/Hero/Packages/"
+    : null;
 const XMAP_ARCHIVE_FILES = (() => {
     const raw = XANADU_SOURCE_PARAMETERS.get("xmapArchives");
     if (raw === null) throw new Error("[XANADU] The source index did not provide an XMAP archive inventory.");
@@ -1476,6 +1497,64 @@ function buildNurikabeRuns(edges) {
 }
 
 
+async function registerHeroProfileInventory(runtime) {
+    const packages = Object.create(null);
+    const entries = [];
+    if (HERO_SOURCE_AVAILABLE) {
+        for (const filename of HERO_PROFILE_FILES) {
+            const url = new URL(encodeURIComponent(filename), HERO_PROFILES_RAW_BASE);
+            let response = await fetch(url, { cache: "no-store" });
+            if (!response.ok) {
+                const cdnUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
+                    HERO_SOURCE_COMMIT + "/Data/Hero/Packages/" + encodeURIComponent(filename);
+                response = await fetch(cdnUrl, { cache: "no-store" });
+            }
+            if (!response.ok) {
+                throw new Error('[XANADU] Published Hero profile "' + filename +
+                    '" could not be retrieved from pinned source ' + HERO_SOURCE_REF +
+                    "@" + HERO_SOURCE_COMMIT + " (HTTP " + response.status + ").");
+            }
+            let packageData;
+            try { packageData = await response.json(); }
+            catch { throw new Error('[XANADU] Published Hero profile "' + filename + '" is not valid JSON.'); }
+            if (!packageData || packageData.schema !== "xanadu.character-profile-package" ||
+                packageData.schemaVersion !== "1.0.0" || typeof packageData.id !== "string" ||
+                !packageData.id.trim() || !packageData.identityCard || !packageData.movementPackage) {
+                throw new Error('[XANADU] Published Hero profile "' + filename + '" has an unsupported or incomplete package contract.');
+            }
+            if (Object.prototype.hasOwnProperty.call(packages, packageData.id)) {
+                throw new Error('[XANADU] Duplicate published Character Profile ID "' + packageData.id + '".');
+            }
+            packages[packageData.id] = packageData;
+            entries.push(Object.freeze({
+                id: packageData.id,
+                name: String(packageData.name || packageData.identityCard.lore?.name || packageData.id),
+                filename,
+                identityCardId: packageData.bindings?.identityCardId || packageData.identityCard.id || null,
+                movementCardId: packageData.bindings?.movementCardId || packageData.movementPackage.card?.id || null,
+                movementProfileId: packageData.profileId || "default"
+            }));
+        }
+    }
+    entries.sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+    const ledger = Object.freeze({
+        sourceBranch: HERO_SOURCE_REF || null,
+        sourceCommit: HERO_SOURCE_COMMIT || null,
+        sourceDirectory: "Data/Hero/Packages/",
+        discoveredAt: new Date().toISOString(),
+        entries: Object.freeze(entries),
+        packages: Object.freeze(packages)
+    });
+    runtime.registerAsset("characterProfileLedger", ledger);
+    console.info("[XANADU] Pinned Hero Profile inventory registered.", {
+        heroSourceBranch: HERO_SOURCE_REF || null,
+        heroSourceCommit: HERO_SOURCE_COMMIT || null,
+        packageCount: entries.length,
+        packages: entries.map(entry => entry.filename)
+    });
+    return ledger;
+}
+
 async function registerStartingWorldMap(runtime, requestedMapId = null) {
     if (typeof runtime.registerAsset !== "function") {
         throw new Error("[XANADU] Runtime asset registration is unavailable.");
@@ -1640,6 +1719,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     runtime.registerAsset("mapLedger", mapLedger);
     runtime.registerAsset("mapCatalogue", mapLedger);
     runtime.registerAsset("xmapArchives", discoveredArchives);
+    await registerHeroProfileInventory(runtime);
 
     let mapId;
     if (requestedMapId !== null && requestedMapId !== "") {
