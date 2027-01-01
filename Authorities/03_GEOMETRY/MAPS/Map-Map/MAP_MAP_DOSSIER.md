@@ -1,5 +1,13 @@
 # Map-Map Dossier
 
+## 2027-01-01 — Emitter-specific Light Editor and runtime contract
+
+- The object Lighting pane is reached by selecting a placed object in the Designer and opening its Map-Map applet. Quick controls are Enable, Emitter type, Color, Intensity, and Range where the emitter supports distance falloff.
+- The **OPEN LIGHT EDITOR** utility exposes position X/Y/Z and warmth/coolness for all types; Point/Spot decay; Spot cone angle/penumbra; Area width/height; and shadow settings for supported non-Area emitters. Directional lights expose a separate shadow-camera distance.
+- World Instance **1.7.53** validates and applies range/decay only to Point/Spot, directional shadow distance only to Directional, and Area width/height without range falloff or shadows. Area-light shadow access is guarded because RectAreaLight has no shadow object.
+- Ambient occlusion power is consumed as contact occlusion using a surface AO texture when available or a floor raycast/distance attenuation fallback. The environment control provides a procedural studio environment, not imported HDRI.
+- Browser/WebGL rendering, shadow quality, and XMAP save/open round-trip remain unverified.
+
 **Repository:** ArcWerkz/Xanadu  
 **Working branch:** `Designer/map-suite` (branched from `Performance/garbage-collection`)  
 **Authority area:** `Authorities/03_GEOMETRY/`  
