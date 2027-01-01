@@ -82,16 +82,19 @@ function skillRuleEntry(skill) {
       domain: skill.domain,
       damage: Number(skill.effect?.damage ?? 0),
       appliesCondition: skill.effect?.appliesCondition ?? null,
-      summary: String(skill.effect?.summary ?? "")
+      summary: String(skill.effect?.summary ?? ""),
+      enabled: skill.effect?.enabled !== false
     },
     conditions: (skill.conditions ?? []).map((entry, index) => ({
       expression: String(entry.expression ?? ""),
+      enabled: entry.enabled !== false,
       priority: Number(entry.priority ?? index + 1)
     })),
     additionalEffects: (skill.additionalEffects ?? []).map((entry, index) => ({
       damage: Number(entry.damage ?? 0),
       appliesCondition: entry.appliesCondition ?? null,
       summary: String(entry.summary ?? ""),
+      enabled: entry.enabled !== false,
       priority: Number(entry.priority ?? index + 2)
     })),
     rulesStatus: "effect_undefined"
@@ -121,10 +124,12 @@ function conditionRuleEntry(condition) {
       damageSource: condition.damageSource ?? "none",
       removal: condition.removal ?? "duration_end",
       appliesTo: condition.appliesTo ?? "player",
-      summary: String(condition.effect ?? "")
+      summary: String(condition.effect ?? ""),
+      enabled: condition.effectEnabled !== false
     },
     conditions: (condition.conditions ?? []).map((entry, index) => ({
       expression: String(entry.expression ?? ""),
+      enabled: entry.enabled !== false,
       priority: Number(entry.priority ?? index + 1)
     })),
     additionalEffects: (condition.additionalEffects ?? []).map((entry, index) => ({
@@ -132,6 +137,7 @@ function conditionRuleEntry(condition) {
       damagePerTurn: Number(entry.damagePerTurn ?? 0),
       damageSource: entry.damageSource ?? "none",
       summary: String(entry.summary ?? ""),
+      enabled: entry.enabled !== false,
       priority: Number(entry.priority ?? index + 2)
     })),
     rulesStatus: "effect_undefined"
