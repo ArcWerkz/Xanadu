@@ -50,11 +50,45 @@ Legacy warmth and position fields remain readable. Missing new fields use compat
 
 The World Instance enables PCF soft shadow mapping and sizes its directional shadow camera to the authored floor bounds. The Map-Map preview editors now enable soft shadows too, with a shadow-receiving ground plane and shadow-casting key light.
 
+## Current extended presentation controls
+
+### Object transforms and snapping
+
+The Structure Editor now exposes:
+
+- World and Local gizmo orientation.
+- Numeric position, Euler rotation (degrees), and scale entry.
+- An independently editable local pivot, picked directly from the selected prop surface or entered numerically.
+- Pivot-preserving rotation and scale manipulation.
+- Ctrl precision increments: 0.25 world units for translation, 15 degrees for rotation, and 0.1 for scale factors.
+- Attachment targets for authored mount points and mesh-surface vertex, edge, and face hits.
+- Face attachment aligns the prop's local +Y axis to the hit surface normal.
+
+Surface snap results are persisted as stable generated point records in the selected structure's local space. Their IDs are referenced by the same mountPointId/snapPointId contract, so runtime validation and XMAP serialization continue to use one attachment model. The source mesh topology is queried at the raycast hit; no mesh topology is copied into XMAP.
+
+### Material layer masks and PBR channels
+
+Material layers now support:
+- Existing color and UV-paint contributions.
+- Procedural local-height masks with editable minimum/maximum range and inversion.
+- Optional roughness and metalness overrides, each blended by layer opacity and the active mask.
+- Existing layer order, blend mode, enable/disable, and opacity behavior.
+
+Height masks use the selected mesh's local vertex Y coordinate. They are not curvature maps, baked texture masks, or a replacement for Substance's full generator stack. Curvature, world-position, normal-direction generators, normal-map painting, texture-set baking, and mask painting remain future extensions.
+
+### Environment illumination and emitter types
+
+The World Instance now supports an authored procedural studio equirectangular environment texture, assigned as the Three.js scene environment. The editor exposes enable, intensity, and rotation controls. Standard/physical materials can use it for environment reflections and image-based illumination. The texture is owned by the World Instance and disposed on shutdown or when disabled.
+
+Object emitters now support Point, Spot, and Directional types. Spot lights expose cone angle and penumbra; all types use the existing authored color, intensity, placement offsets, and optional shadow settings. Point and spot emitters use distance/decay falloff; directional emitters are not physically range-limited.
+
+The studio environment is a generated LDR presentation environment, not an imported HDRI, not a baked irradiance volume, and not path-traced global illumination. It is a practical image-based lighting foundation without adding a new external asset dependency.
+
 ## Rendering scope and limitations
 
-The current renderer uses ambient and hemisphere fill plus authored point lights, material AO where available, and the existing Map-Map ambient-occlusion floor treatment. These are real-time approximations, not path-traced global illumination.
+The current renderer uses ambient and hemisphere fill, authored point/spot/directional lights, a procedural equirectangular studio environment for image-based illumination, material AO where available, and the existing Map-Map ambient-occlusion floor treatment. These are real-time approximations, not path-traced global illumination.
 
-HDRI/IBL and baked LightProbe workflows are not yet implemented. There is no authoritative HDRI asset manifest, PMREM cache/lifecycle, or probe-baking pipeline in the current Map-Map asset contract. The correct next step is to establish those asset and runtime contracts first, then add PMREM-based environment lighting and cached probes. The current UI does not pretend those capabilities are active.
+Imported HDRI asset management, baked irradiance/reflection probes, lightmap baking, Cycles-style multiple importance sampling, Light Tree selection, multi-bounce path transport, adaptive path sampling, and denoising are not implemented. The optional path-traced presentation renderer remains a separate future experiment; gameplay and ordinary authoring continue to use the real-time renderer.
 
 ## Verification status
 
