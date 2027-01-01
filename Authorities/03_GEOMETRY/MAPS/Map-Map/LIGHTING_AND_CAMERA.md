@@ -63,6 +63,7 @@ The Structure Editor now exposes:
 - Ctrl precision increments: 0.25 world units for translation, 15 degrees for rotation, and 0.1 for scale factors.
 - Attachment targets for authored mount points and mesh-surface vertex, edge, and face hits.
 - Face attachment aligns the prop's local +Y axis to the hit surface normal.
+- An already attached prop can be repositioned against the selected topology target; the final surface hit is committed as a new stable attachment record on pointer release.
 
 Surface snap results are persisted as stable generated point records in the selected structure's local space. Their IDs are referenced by the same mountPointId/snapPointId contract, so runtime validation and XMAP serialization continue to use one attachment model. The source mesh topology is queried at the raycast hit; no mesh topology is copied into XMAP.
 
