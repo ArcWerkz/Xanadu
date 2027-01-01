@@ -22,5 +22,5 @@ test("integrated authoring creates heroes, companions, creatures, skills and con
   assert.equal(data.classes[0].id,"wayfarer");assert.equal(data.classes[0].disciplines.trailcraft.name,"Trailcraft");assert.equal(data.heroes[0].id,"mira");assert.equal(data.heroes[0].classId,"wayfarer");assert.deepEqual(data.heroes[0].selectedDisciplineIds,["trailcraft"]);assert.equal("abilities" in data.heroes[0],false);assert.equal("combatActions" in data.heroes[0],false);assert.equal("disciplines" in data.heroes[0],false);assert.equal(data.companions[0].skills[0],"gnash");assert.equal(data.creatures[0].id,"snow_fox");assert.equal(data.pendingSkills[0].id,"shadow_step");assert.equal(data.pendingConditions[0].id,"chilled");
   await page.locator("#file").setInputFiles({name:"authoring.json",mimeType:"application/json",buffer:await readFile(filePath)});await page.locator("#section-roster").waitFor({state:"attached"});
   assert.deepEqual(errors,[]);
- }finally{await browser.close();await new Promise(ok=>server.close(ok));}
+ }finally{await browser.close();server.closeAllConnections?.();await new Promise(ok=>server.close(ok));}
 });
