@@ -1272,6 +1272,7 @@ function mapMapBuildTransformGizmo(editor){
     if(!editor.prop){root.visible=false;return;}
     root.visible=true;editor.prop.updateMatrixWorld(true);
     root.position.copy(editor.prop.localToWorld((editor.pivot||new THREE.Vector3()).clone()));
+    root.quaternion.copy(document.getElementById("mapMapTransformSpace")?.value==="local"?editor.prop.quaternion:new THREE.Quaternion());
     const distance=editor.camera.position.distanceTo(root.position);
     const unit=Math.max(.18,Math.min(2.5,distance*.13));
     root.scale.setScalar(unit);
