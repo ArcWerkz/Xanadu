@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.16.3";
+const AUTHORITY_VERSION = "1.16.4";
 
 const state = {
     status: "uninitialized",
@@ -439,7 +439,7 @@ function initialize(context = {}) {
         const requiredMethods = [
             "getWorldRoot",
             "getPlayerState",
-            "setCharacterProfile", "setCharacterCards", "setCharacterProfilePackage", "setLegacyCharacterForTesting", "getCharacterProfile",
+            "setCharacterProfile", "setCharacterCards", "setCharacterProfilePackage", "setLegacyCharacterForTesting", "getCharacterProfile", "getRuntimeCharacterProfile",
             "createStalkerFootprintDecal",
             "updateStalkerFootprintDecal",
             "removeStalkerFootprintDecal",
@@ -585,6 +585,7 @@ function replaceWorld(mapData, playerPosition = null, persistentState = null) {
 
     const previousMap = state.mapData;
     const previousPosition = state.instance.getPlayerState();
+    const previousProfile = state.instance.getRuntimeCharacterProfile();
     const previousLock = state.movementLocked;
     const destinationPosition = playerPosition ||
         (mapData.id === previousMap?.id ? previousPosition : null);
@@ -601,6 +602,7 @@ function replaceWorld(mapData, playerPosition = null, persistentState = null) {
             playerPosition: destinationPosition
         });
         state.instance = next;
+        if (previousProfile) next.setCharacterProfile(previousProfile);
         if (persistentState) next.restorePersistentState(persistentState);
         state.mapData = mapData;
         state.instance.setMovementLocked(previousLock);
@@ -628,6 +630,7 @@ function replaceWorld(mapData, playerPosition = null, persistentState = null) {
                 mapData: previousMap,
                 playerPosition: previousPosition
             });
+            if (previousProfile) state.instance.setCharacterProfile(previousProfile);
             state.mapData = previousMap;
             state.instance.setMovementLocked(previousLock);
             state.movementLocked = previousLock;
@@ -657,6 +660,7 @@ function setCharacterCards(inputs) { return requireWorld().setCharacterCards(inp
 function setCharacterProfilePackage(packageData) { return requireWorld().setCharacterProfilePackage(packageData); }
 function setLegacyCharacterForTesting(identityCard) { return requireWorld().setLegacyCharacterForTesting(identityCard); }
 function getCharacterProfile() { return requireWorld().getCharacterProfile(); }
+function getRuntimeCharacterProfile() { return requireWorld().getRuntimeCharacterProfile(); }
 
 
 function createStalkerFootprintDecal(id, x, z, direction = 0) {
@@ -1136,6 +1140,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     setCharacterProfilePackage,
     setLegacyCharacterForTesting,
     getCharacterProfile,
+    getRuntimeCharacterProfile,
     createStalkerFootprintDecal,
     updateStalkerFootprintDecal,
     removeStalkerFootprintDecal,
@@ -1209,6 +1214,12 @@ export {
     replaceWorld,
     getWorldRoot,
     getPlayerState,
+    setCharacterProfile,
+    setCharacterCards,
+    setCharacterProfilePackage,
+    setLegacyCharacterForTesting,
+    getCharacterProfile,
+    getRuntimeCharacterProfile,
     createStalkerFootprintDecal,
     updateStalkerFootprintDecal,
     removeStalkerFootprintDecal,
