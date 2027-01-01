@@ -19,7 +19,7 @@ The goal is to extend the existing Three.js/XMAP architecture rather than import
 | Precision transforms | Axis-constrained drag operations. | No user-configurable snap increments. | Implemented fixed Ctrl increments: 0.25 world units, 15 degrees, and 0.1 scale factor. |
 | Surface snapping | Raycaster selects mount points. | No grid/origin target, no persistent topology identity beyond selected snap record. | Improved: mount, vertex, edge, and face attachment; face normals align local +Y. Surface hits become persisted local-space snap records. |
 | Mount points | Local-space points are persisted; attached props retain structure and point IDs. | Generated points are virtual envelope points. No user-authored pivot/base selection or per-point semantic type/normal is currently established. | Partial |
-| Material editing | Object/material target selection, material overrides/layers, UV paint strokes, persistence, procedural local-height masks, and optional roughness/metalness layer channels. | Still lacks full texture-set lifecycle, painted mask textures, curvature/normal/world-position generators, normal-map painting, and channel baking. | Improved: non-destructive height mask and PBR scalar channels now flow through the runtime layer shader. |
+| Material editing | Object/material target selection, material overrides/layers, UV paint strokes, persistence, procedural local-height and local-normal-up masks, and optional roughness/metalness layer channels. | Still lacks full texture-set lifecycle, painted mask textures, curvature/normal/world-position generators, normal-map painting, and channel baking. | Improved: non-destructive height mask and PBR scalar channels now flow through the runtime layer shader. |
 | Material isolation | Preview clones material instances and edits selected targets. | Shared material versus object-instance override semantics need explicit UI and tests to prevent accidental cross-object edits. | Needs verification |
 | Lighting | Point, spot, and directional emitters; authored intensity/range, cone/penumbra, shadows, and procedural studio IBL. | No imported HDRI asset library, reflection/irradiance probes, lightmaps, or baked GI. | Improved: procedural environment texture is assigned to scene.environment with intensity/rotation and explicit disposal. |
 | Render quality | Three.js raster renderer with PCF soft shadows, hemisphere/key/fill preview rig, and AO approximations. | This is not path tracing. No multi-bounce indirect transport, MIS, Light Tree, Cycles-style path controls, or denoising in the normal editor renderer. | Explicit limitation |
@@ -31,7 +31,7 @@ The goal is to extend the existing Three.js/XMAP architecture rather than import
 - World/Local transform gizmo orientation, numeric position/rotation/scale fields, editable local pivot, and pivot-preserving rotation/scaling.
 - Ctrl precision increments for translate/rotate/scale.
 - Vertex, edge, face, and authored mount-point attachment targets. Surface hits are serialized as local-space snap records and validated through the existing attachment reference contract.
-- Material-layer procedural local-height masks, inversion, and roughness/metalness channel overrides in the runtime shader.
+- Material-layer procedural local-height and local-normal-up masks, inversion, and roughness/metalness channel overrides in the runtime shader.
 - Procedural studio equirectangular image-based lighting with enable/intensity/rotation controls and lifecycle cleanup.
 - Point, spot, and directional object emitters; spot cone angle and penumbra.
 
