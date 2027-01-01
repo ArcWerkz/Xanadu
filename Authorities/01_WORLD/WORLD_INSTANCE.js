@@ -46,7 +46,8 @@ import { createWorldActuation } from "./WORLD_ACTUATION.js";
 import {
     CHARACTER_PROFILE_SCHEMA,
     createLegacyMovementPair,
-    createRuntimeCharacterProfile
+    createRuntimeCharacterProfile,
+    createRuntimeCharacterProfileFromPackage
 } from "../07_GAMEPLAY/CHARACTER_PROFILE_RUNTIME.mjs";
 
 /* =========================================================
@@ -3188,6 +3189,15 @@ export function createWorldInstance(options = {}) {
         return setCharacterProfile(result.profile);
     }
 
+    function setCharacterProfilePackage(packageData) {
+        const result = createRuntimeCharacterProfileFromPackage(packageData);
+        if (!result.valid) {
+            const details = result.errors.map(error => error.path + ": " + error.message).join("\\n");
+            throw new TypeError("[XANADU] Character Profile package failed validation:\\n" + details);
+        }
+        return setCharacterProfile(result.profile);
+    }
+
     function setLegacyCharacterForTesting(identityCard) {
         if (!identityCard?.id) throw new TypeError("[XANADU] A valid Character Identity Card is required for the legacy test bridge.");
         const legacyPair = createLegacyMovementPair(identityCard.id);
@@ -3238,6 +3248,7 @@ export function createWorldInstance(options = {}) {
 
         setCharacterProfile,
         setCharacterCards,
+        setCharacterProfilePackage,
         setLegacyCharacterForTesting,
         getCharacterProfile,
 
