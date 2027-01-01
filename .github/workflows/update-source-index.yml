@@ -10,6 +10,8 @@ on:
       - "Authorities/00_CORE/CORE_ENTRY.js"
       - "Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js"
   workflow_dispatch:
+  schedule:
+    - cron: "*/20 * * * *"
 
 permissions:
   contents: write
@@ -125,6 +127,25 @@ jobs:
                 audioAssetFiles
               };
             }
+            async function heroProfileInventory(refName, commit) {
+              if (!treeCache.has(commit)) {
+                const tree = await getJson(api + "/git/trees/" + commit + "?recursive=1");
+                if (tree.truncated) throw new Error("Recursive tree was truncated for " + refName + "; refusing incomplete Hero Profile inventory.");
+                treeCache.set(commit, tree.tree || []);
+              }
+              const entries = treeCache.get(commit);
+              const prefix = "Data/Hero/Packages/";
+              const packageFiles = entries
+                .filter(item => item.type === "blob" && item.path.startsWith(prefix))
+                .map(item => item.path.slice(prefix.length))
+                .filter(name => name.endsWith(".xprofile") && /^[A-Za-z0-9][A-Za-z0-9._-]*\\.xprofile$/.test(name) && !name.includes(".."))
+                .sort();
+              return {
+                heroSourceAvailable: entries.some(item => item.type === "tree" && item.path === "Data/Hero/Packages") ||
+                  entries.some(item => item.type === "blob" && item.path.startsWith(prefix)),
+                characterProfilePackages: packageFiles
+              };
+            }
             const branches = {};
             for (const item of refs) {
               const mapSourceRef = item.name === "Performance/garbage-collection"
@@ -141,6 +162,12 @@ jobs:
               if (!audioSourceCommit) throw new Error("Required Audio-source branch is missing: " + audioSourceRef);
               const audio = await audioInventory(audioSourceRef, audioSourceCommit);
 
+              const heroSourceRef = item.name === "Performance/garbage-collection" ? "Data/Hero" : item.name;
+              const heroSourceCommit = byName.get(heroSourceRef);
+              const hero = heroSourceCommit
+                ? await heroProfileInventory(heroSourceRef, heroSourceCommit)
+                : { heroSourceAvailable: false, characterProfilePackages: [] };
+
               branches[item.name] = {
                 commit: item.commit.sha,
                 mapSourceRef,
@@ -148,7 +175,10 @@ jobs:
                 ...inventory,
                 audioSourceRef,
                 audioSourceCommit,
-                ...audio
+                ...audio,
+                heroSourceRef,
+                heroSourceCommit: heroSourceCommit || null,
+                ...hero
               };
             }
             const output = {
