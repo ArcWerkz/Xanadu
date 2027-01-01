@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.46
+   Version: 1.7.47
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -43,6 +43,7 @@
 import * as THREE from
     "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
 import { createWorldActuation } from "./WORLD_ACTUATION.js";
+import { CHARACTER_PROFILE_SCHEMA } from "../07_GAMEPLAY/CHARACTER_PROFILE_RUNTIME.mjs";
 
 /* =========================================================
    CANONICAL WORLD DATA
@@ -1933,6 +1934,20 @@ export function createWorldInstance(options = {}) {
     const TURN_ANIMATION_DURATION_MS = 230;
     const HALF_TURN_ANIMATION_DURATION_MS = 360;
     const EYE_RETURN_DURATION_MS = 260;
+    let activeCharacterProfile = null;
+    let movementFeel = {
+        stepDurationMs: MOVEMENT_ANIMATION_DURATION_MS,
+        quarterTurnDurationMs: TURN_ANIMATION_DURATION_MS,
+        halfTurnDurationMs: HALF_TURN_ANIMATION_DURATION_MS,
+        cameraRestHeight: 1.65,
+        cameraBobAmplitude: 0.035,
+        cameraSwayAmplitude: 0.018,
+        cameraRollAmplitude: 0.009,
+        stride: 0.72,
+        hipSway: 0.34,
+        shoulderSway: 0.24,
+        headTrail: 0.48
+    };
     const EYE_MAX_YAW_DEGREES = 30, EYE_MAX_PITCH_DEGREES = 45;
     const CAMERA_REST_HEIGHT = 1.65;
     let movementAnimation = null, turnAnimation = null;
@@ -2000,16 +2015,20 @@ export function createWorldInstance(options = {}) {
 
         if (movementAnimation.startedAt === null) movementAnimation.startedAt = timestamp;
         const elapsed = Math.max(0, timestamp - movementAnimation.startedAt);
-        const progress = Math.min(1, elapsed / MOVEMENT_ANIMATION_DURATION_MS);
+        const duration = movementAnimation.duration || movementFeel.stepDurationMs || MOVEMENT_ANIMATION_DURATION_MS;
+        const progress = Math.min(1, elapsed / duration);
         const eased = progress * progress * (3 - 2 * progress);
         const stridePhase = progress * Math.PI * 2;
-        const bob = Math.sin(stridePhase) * 0.035;
-        const sway = Math.sin(stridePhase) * 0.018;
+        const strideScale = Math.max(0.25, Math.min(2, (movementFeel.stride || 0.72) / 0.72));
+        const hipScale = Math.max(0.25, Math.min(2, (movementFeel.hipSway || 0.34) / 0.34));
+        const shoulderScale = Math.max(0.25, Math.min(2, (movementFeel.shoulderSway || 0.24) / 0.24));
+        const bob = Math.sin(stridePhase) * movementFeel.cameraBobAmplitude * strideScale;
+        const sway = Math.sin(stridePhase) * movementFeel.cameraSwayAmplitude * hipScale;
 
         world.position.x = movementAnimation.fromX + (movementAnimation.toX - movementAnimation.fromX) * eased;
         world.position.z = movementAnimation.fromZ + (movementAnimation.toZ - movementAnimation.fromZ) * eased;
-        camera.position.set(sway, CAMERA_REST_HEIGHT + bob, 0);
-        camera.rotation.z = -Math.sin(stridePhase) * 0.009;
+        camera.position.set(sway, movementFeel.cameraRestHeight + bob, 0);
+        camera.rotation.z = -Math.sin(stridePhase) * movementFeel.cameraRollAmplitude * shoulderScale;
 
         if (progress >= 1) {
             world.position.set(movementAnimation.toX, 0, movementAnimation.toZ);
@@ -2026,7 +2045,9 @@ export function createWorldInstance(options = {}) {
         const eased = progress < 0.5
             ? 4 * progress * progress * progress
             : 1 - Math.pow(-2 * progress + 2, 3) / 2;
-        renderedDirectionYaw = turnAnimation.fromYaw + (turnAnimation.toYaw - turnAnimation.fromYaw) * eased;
+        const yawDelta = turnAnimation.toYaw - turnAnimation.fromYaw;
+        const headLag = -yawDelta * Math.sin(Math.PI * progress) * Math.max(0, Math.min(1, movementFeel.headTrail || 0.48)) * 0.08;
+        renderedDirectionYaw = turnAnimation.fromYaw + yawDelta * eased + headLag;
         applyCameraLook();
         if (progress >= 1) {
             renderedDirectionYaw = turnAnimation.toYaw;
@@ -2375,7 +2396,8 @@ export function createWorldInstance(options = {}) {
             fromZ,
             toX: -(player.x + 0.5),
             toZ: -(player.z + 0.5),
-            startedAt: null
+            startedAt: null,
+            duration: movementFeel.stepDurationMs || MOVEMENT_ANIMATION_DURATION_MS
         };
 
         recordSuccessfulStep();
@@ -2402,7 +2424,9 @@ export function createWorldInstance(options = {}) {
         turnAnimation = {
             fromYaw,
             toYaw: fromYaw + yawDelta,
-            duration: normalizedAmount === 2 ? HALF_TURN_ANIMATION_DURATION_MS : TURN_ANIMATION_DURATION_MS,
+            duration: normalizedAmount === 2
+                ? (movementFeel.halfTurnDurationMs || HALF_TURN_ANIMATION_DURATION_MS)
+                : (movementFeel.quarterTurnDurationMs || TURN_ANIMATION_DURATION_MS),
             startedAt: null
         };
         return true;
@@ -3129,6 +3153,39 @@ export function createWorldInstance(options = {}) {
        INSTANCE API
        ----------------------------------------------------- */
 
+    function setCharacterProfile(profile) {
+        if (!profile || profile.schema !== CHARACTER_PROFILE_SCHEMA ||
+            profile.version !== 1 || profile.runtimeReady !== true ||
+            !profile.identity?.cardId || !profile.movement?.cardId || !profile.movement?.feel) {
+            throw new TypeError("[XANADU] Performance requires a validated Character Identity + Movement Card runtime profile.");
+        }
+        const feel = profile.movement.feel;
+        const numericKeys = [
+            "stepDurationMs", "quarterTurnDurationMs", "halfTurnDurationMs",
+            "cameraRestHeight", "cameraBobAmplitude", "cameraSwayAmplitude",
+            "cameraRollAmplitude", "stride", "hipSway", "shoulderSway", "headTrail"
+        ];
+        for (const key of numericKeys) {
+            if (!Number.isFinite(feel[key]) || feel[key] < 0) {
+                throw new TypeError("[XANADU] Character movement feel contains an invalid " + key + ".");
+            }
+        }
+        activeCharacterProfile = profile;
+        movementFeel = {...movementFeel, ...feel};
+        return getCharacterProfile();
+    }
+
+    function getCharacterProfile() {
+        return activeCharacterProfile ? Object.freeze({
+            identityCardId: activeCharacterProfile.identity.cardId,
+            identityName: activeCharacterProfile.identity.name,
+            classId: activeCharacterProfile.identity.classId,
+            movementCardId: activeCharacterProfile.movement.cardId,
+            movementProfileId: activeCharacterProfile.movement.profileId,
+            sourceMode: activeCharacterProfile.sourceMode
+        }) : null;
+    }
+
     return Object.freeze({
 
         scene,
@@ -3154,6 +3211,9 @@ export function createWorldInstance(options = {}) {
         getPlayerState() {
             return Object.freeze({ ...player });
         },
+
+        setCharacterProfile,
+        getCharacterProfile,
 
         createStalkerFootprintDecal,
         updateStalkerFootprintDecal,
