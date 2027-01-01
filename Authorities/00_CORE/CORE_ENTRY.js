@@ -288,6 +288,11 @@ import { ensureSessionSeed, plantSessionSeed, getSessionSeed }
 // Reuse the active run identity across browser reloads.
 ensureSessionSeed();
 
+// Skill-chip definitions are shared immutable resources; each loaded chip instance
+// remains distinct. The pairing manager persists snapshots and caches definitions.
+const SKILL_CHIP_PAIRING = createSkillChipPairing();
+window.XANADU_SKILL_CHIP_PAIRING = SKILL_CHIP_PAIRING;
+
 import CORE_AUTHORITY
     from "./CORE_AUTHORITY.js";
 
@@ -308,6 +313,9 @@ import { createBattleBlobRuntime }
 
 import { createRuntimeBlobRuntime }
     from "./RUNTIME_BLOB_COMMIT_ADAPTER.js";
+
+import { createSkillChipPairing }
+    from "../07_GAMEPLAY/COMBAT/SKILL_CHIP_PAIRING.js";
 
 import { createInteractUiuxBlobRuntime }
     from "../08_INTERFACE/INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js";
