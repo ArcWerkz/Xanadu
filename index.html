@@ -712,6 +712,8 @@
                         entryUrl.searchParams.set("heroSourceAvailable", source.heroSourceAvailable === true ? "true" : "false");
                         entryUrl.searchParams.set("heroSourceRef", source.heroSourceRef || "");
                         entryUrl.searchParams.set("heroSourceCommit", source.heroSourceCommit || "");
+                        entryUrl.searchParams.set("heroAuthoringPackageAvailable", source.heroAuthoringPackageAvailable === true ? "true" : "false");
+                        entryUrl.searchParams.set("skillChipDatabaseAvailable", source.skillChipDatabaseAvailable === true ? "true" : "false");
                         entryUrl.searchParams.set("characterProfilePackages", JSON.stringify(source.characterProfilePackages || []));
                         entryUrl.searchParams.set("xmapArchives", JSON.stringify(source.xmapArchives));
                         entryUrl.searchParams.set("legacyBmpMaps", JSON.stringify(source.legacyBmpMaps));
