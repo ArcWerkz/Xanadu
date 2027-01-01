@@ -181,6 +181,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
     if (data.walls != null && !Array.isArray(data.walls)) throw new TypeError("[XANADU] Dungeon object sidecar walls must be an array.");
     if (data.backdrops != null && !Array.isArray(data.backdrops)) throw new TypeError("[XANADU] Dungeon object sidecar backdrops must be an array.");
     const wallProfiles = new Set(["slash", "backslash", "leftBracket", "rightBracket"]);
+    if (data.roomBounds != null && !Array.isArray(data.roomBounds)) throw new TypeError("[XANADU] Authored room bounds must be an array.");
     const roomBounds = (Array.isArray(data.roomBounds) ? data.roomBounds : []).map((room, index) => {
         if (!room || ![room.x1, room.z1, room.x2, room.z2].every(Number.isInteger) || room.x1 < 0 || room.z1 < 0 || room.x2 < 0 || room.z2 < 0 || room.x1 >= mapWidth || room.x2 >= mapWidth || room.z1 >= mapHeight || room.z2 >= mapHeight || room.x1 === room.x2 || room.z1 === room.z2) throw new Error(`[XANADU] Invalid room bounding box at entry ${index}.`);
         return Object.freeze({ x1: Math.min(room.x1, room.x2), z1: Math.min(room.z1, room.z2), x2: Math.max(room.x1, room.x2), z2: Math.max(room.z1, room.z2) });
