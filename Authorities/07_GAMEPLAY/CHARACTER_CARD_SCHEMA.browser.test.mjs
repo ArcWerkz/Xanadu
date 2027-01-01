@@ -24,8 +24,11 @@ test("Hero Studio exports a validated Character Identity JSON card for the runti
  const address=server.address(),browser=await chromium.launch({headless:true});
  try{
   const page=await browser.newPage({acceptDownloads:true});
-  const errors=[];page.on("pageerror",error=>errors.push(error.message));
+  const errors=[];page.on("pageerror",error=>errors.push(error.message));page.on("console",message=>{if(message.type()==="error")errors.push(message.text());});
   await page.goto("http://127.0.0.1:"+address.port+"/Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.html");
+  await page.waitForTimeout(500);
+  const classOptions=await page.locator("#hero-class option").allTextContents();
+  assert.ok(classOptions.length>0,"Hero class catalogue did not initialize. Browser errors: "+errors.join(" | "));
   await page.locator("#hero-class").selectOption("dosa");
   await page.locator("#hero-name").fill("Prototype Dosa");
   await page.locator("#hero-id").fill("prototype_dosa");
