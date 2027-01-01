@@ -236,18 +236,26 @@ The existing `stalkerSpawnMarker` is the sole room-ambush placement. CORE attach
 The runtime Room View and Temporary Preview load their World modules (`WORLD_INSTANCE.js` and `MAP_SNAPSHOT_CACHE.js`) from jsDelivr at pinned Xanadu repository commit `328aa69b81386e99ec3d1123acf722e7982a66ef`. It must not import JavaScript modules from `raw.githubusercontent.com`: that host serves source as `text/plain`, which browsers reject for ES-module imports under strict MIME checking. The pinned CDN URL serves JavaScript with a module-compatible MIME type, and the module's relative `WORLD_ACTUATION.js` import resolves from the same repository commit. Advance the pinned commit when either runtime module or its relative dependencies change. This is module delivery only; room construction and World Instance behavior are unchanged.
 
 
+## Authored room bounds
+
+The Map Designer's Room Bounds tool authors explicit rectangular room identities independently of terrain painting. A bound is stored as `roomBounds=x1|z1|x2|z2` in the existing `XANADU_MAPDATA_V1` mapdata stream. Bounds are inclusive, at least 2×2 cells, in map bounds, non-overlapping, and may cover only `room`, `startRoom`, or `safeRoom` terrain. They persist through undo, floor cloning/switching, resize pruning, sidecar import/export, XMAP encoding/decoding, and preview map-data construction.
+
+Dungeon Builder validates the collection and terrain coverage. CORE's `buildMapRoomLookup()` gives explicit bounds precedence, assigns room IDs to covered room-terrain cells, then uses connected-room detection for remaining cells. Door edges and authored wall segments continue to block automatic connectivity. Existing maps without room bounds retain their automatic room grouping.
+
 ## Map-Map authoring and XMAP contract
 
 The Dungeon Map Designer stores Map-Map authored settings in the existing per-floor, version-1 `mapMap` envelope inside the XMAP `dungeon.json` payload. Map-Map does not create a parallel map format or persist generated renderer resources. Existing XMAP unknown-property and uncompressed ZIP-entry preservation behavior remains in the Designer/Builder paths.
 
 Implemented Map-Map behavior:
-- Per-placement Light and Ambient authoring values are stored in the floor's Map-Map data. Enabled Light settings are consumed by World Instance as runtime point lights.
+- Per-placement Light and Ambient authoring values are stored in the floor's Map-Map data. Enabled Light settings support Point, Spot, Directional, and Area emitters in World Instance. Point/Spot use range and decay; Spot additionally uses cone angle and penumbra; Area uses width and height and does not support range falloff or shadows; Directional has no range falloff. The editor hides controls that do not apply to the selected emitter type.
+- Ambient AO power is consumed by the runtime contact-occlusion path: it uses a surface AO texture when available, otherwise it samples the floor beneath the emitter and applies distance-attenuated contact occlusion. This is not a general-purpose ray-traced AO pass.
+- The Map-Map environment control applies a procedural equirectangular studio environment for image-based illumination/reflections; it is not an imported HDRI asset or path-traced renderer.
 - Candleholder emitter offsets are authored per centered candle placement and move the existing candle light, not the candle mesh.
 - The Viewfinder builds an isolated temporary World Instance from current editor state, including unsaved Map-Map values. Its refresh is debounced (220 ms), and setting-only edits reuse the preview runtime through World Instance's in-place Map-Map update API.
 - Stable material target IDs are registered for floor tiles, authored wall meshes, and pillars. Version-1 XML assignments in `mapMap.data.materialOverridesXml` apply profiles through the existing Material Authority/Resources pipeline and fall back to target metadata when cleared.
 - A draggable crosshair on the main map canvas adjusts the selected enabled Light or Candleholder emitter's X/Z offsets without moving or rotating the source placement. Drag start records one undo snapshot.
 
-These capabilities are distinct from unimplemented Map-Map work. Ambient AO is stored but not rendered as surface attenuation; there is no shadow pipeline. Zone footprint behavior, full prop/model editing, snap-point editing, and the remaining disconnected panes are not claimed implemented. The Viewfinder remains a captured image rather than a continuously interactive GL viewport.
+These capabilities are distinct from unimplemented Map-Map work. Area emitters do not cast shadows; point, spot, and directional emitters use the existing shadow-map controls. The Viewfinder remains a captured image rather than a continuously interactive GL viewport. Zone footprint gameplay effects remain outside the runtime scope; full prop/model editing and snap-point editing are described separately in the Map-Map dossier.
 
 Verification to date is source-level. Browser interaction, WebGL appearance, texture loading, and XMAP save/load round-trip testing remain outstanding. See the root `MAP_MAP_DOSSIER.md` for the pass-by-pass implementation record and persistence/runtime boundary.
 
