@@ -40,6 +40,7 @@ permissions:
 jobs:
   character-card:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -72,6 +73,9 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run browser and package round-trip tests
         run: |
-          node --experimental-default-type=module Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.browser.test.mjs
-          node --experimental-default-type=module Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.browser.test.mjs
-          node --experimental-default-type=module Data/Hero/CHARACTER_PROFILE_BUILDER.browser.test.mjs
+          echo "Hero identity export browser test"
+          timeout 90s node --experimental-default-type=module Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.browser.test.mjs
+          echo "Creature and class authoring browser test"
+          timeout 90s node --experimental-default-type=module Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.browser.test.mjs
+          echo "Character Profile Builder browser test"
+          timeout 90s node --experimental-default-type=module Data/Hero/CHARACTER_PROFILE_BUILDER.browser.test.mjs
