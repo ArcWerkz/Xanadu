@@ -23,7 +23,7 @@
 <article class="card"><strong>05 · SKILL CHIP LIBRARY</strong><p>Author and manage skill-chip records in IndexedDB. Restore or publish a repository backup, or export portable XML chips.</p><button data-open="skills">OPEN SKILL CHIP DATABASE</button></article>
 </div>
 <div class="flow"><b>Runtime connection:</b> Hero Studio → Character Identity JSON → Locomotion Tuner → Movement Card → Character Profile → publish to Data/Hero/Packages/ → Performance discovers the pinned package inventory → Character Select validates and activates the paired profile.</div>
-<p class="foot">Important boundary: custom classes, creature drafts, Companion drafts, pending skills, and conditions remain authoring data until their respective canonical runtime authorities and execution handlers are implemented. Publishing a Character Profile does not silently compile those drafts into executable game behavior.</p>
+<p class="foot">Runtime boundary: the saved Hero workspace and Skill Chip backup are registered as pinned runtime catalogue assets. Custom classes, creature drafts, Companion drafts, pending skills, and conditions are not executable behaviors until their canonical authorities and handlers are implemented. Only validated .xprofile packages are currently activatable from Character Select.</p>
 </div>
 <iframe data-frame="studio" title="Hero, class, Companion and creature authoring" src="../../Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.html"></iframe>
 <iframe data-frame="locomotion" title="Hero locomotion tuner" src="./LOCOMOTION_TUNER.html" allow="fullscreen; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe>
