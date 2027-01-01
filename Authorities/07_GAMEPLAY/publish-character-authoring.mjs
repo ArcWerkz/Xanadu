@@ -84,6 +84,16 @@ function skillRuleEntry(skill) {
       appliesCondition: skill.effect?.appliesCondition ?? null,
       summary: String(skill.effect?.summary ?? "")
     },
+    conditions: (skill.conditions ?? []).map((entry, index) => ({
+      expression: String(entry.expression ?? ""),
+      priority: Number(entry.priority ?? index + 1)
+    })),
+    additionalEffects: (skill.additionalEffects ?? []).map((entry, index) => ({
+      damage: Number(entry.damage ?? 0),
+      appliesCondition: entry.appliesCondition ?? null,
+      summary: String(entry.summary ?? ""),
+      priority: Number(entry.priority ?? index + 2)
+    })),
     rulesStatus: "effect_undefined"
   };
 }
@@ -113,6 +123,17 @@ function conditionRuleEntry(condition) {
       appliesTo: condition.appliesTo ?? "player",
       summary: String(condition.effect ?? "")
     },
+    conditions: (condition.conditions ?? []).map((entry, index) => ({
+      expression: String(entry.expression ?? ""),
+      priority: Number(entry.priority ?? index + 1)
+    })),
+    additionalEffects: (condition.additionalEffects ?? []).map((entry, index) => ({
+      durationTurns: Number(entry.durationTurns ?? 0),
+      damagePerTurn: Number(entry.damagePerTurn ?? 0),
+      damageSource: entry.damageSource ?? "none",
+      summary: String(entry.summary ?? ""),
+      priority: Number(entry.priority ?? index + 2)
+    })),
     rulesStatus: "effect_undefined"
   };
 }
@@ -162,6 +183,24 @@ export function publish(pkg, poolSource, ledgerSource) {
     assert(skill.effect && typeof skill.effect === "object", "Missing effect data for " + skill.id);
     assert(skill.effect.appliesCondition == null || validId(skill.effect.appliesCondition),
       "Invalid applied condition ID for " + skill.id);
+    assert(Array.isArray(skill.conditions ?? []), "Conditions must be an array for " + skill.id);
+    for (const [index, entry] of (skill.conditions ?? []).entries()) {
+      assert(entry && typeof entry.expression === "string" && entry.expression.trim(),
+        "Condition slot " + (index + 1) + " needs an expression for " + skill.id);
+    }
+    assert(Array.isArray(skill.additionalEffects ?? []), "Additional effects must be an array for " + skill.id);
+    for (const [index, entry] of (skill.additionalEffects ?? []).entries()) {
+      assert(entry && (entry.appliesCondition == null || validId(entry.appliesCondition)),
+        "Invalid applied condition ID in effect slot " + (index + 2) + " for " + skill.id);
+    }
+  }
+  for (const condition of pkg.pendingConditions) {
+    assert(Array.isArray(condition.conditions ?? []), "Condition criteria must be an array for " + condition.id);
+    for (const [index, entry] of (condition.conditions ?? []).entries()) {
+      assert(entry && typeof entry.expression === "string" && entry.expression.trim(),
+        "Condition criterion slot " + (index + 1) + " needs an expression for " + condition.id);
+    }
+    assert(Array.isArray(condition.additionalEffects ?? []), "Additional effects must be an array for " + condition.id);
   }
 
   const poolEntries = [
