@@ -1,7 +1,7 @@
 
 /**
  * CHARM_YOMA_PROFILE.js
- * Version: 3.1.3
+ * Version: 3.1.4
  *
  * Canonical Charm and Charm Yoma profiles.
  *
@@ -17,7 +17,7 @@
  */
 
 const MODULE_ID = "charm-yoma-profile";
-const MODULE_VERSION = "3.1.3";
+const MODULE_VERSION = "3.1.4";
 
 export const CHARM_SLOT_COST = 1;
 export const CHARM_YOMA_CATEGORY = "unit";
@@ -111,14 +111,8 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
             "needle_rain",
             "snipe"
         ]),
-        effects: Object.freeze([
-            Object.freeze({
-                id: "random_enemy_damage",
-                trigger: "turn",
-                target: "random_enemy",
-                damage: 1
-            })
-        ]),
+        // Raven's Companion action is Needle Rain / Snipe. No passive
+        // random-damage tick is defined for this profile.
         stats: deriveCombatStats("small")
     }),
 
@@ -131,9 +125,9 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
         skills: Object.freeze([]),
         effects: Object.freeze([
             Object.freeze({
-                id: "party_mp_regeneration",
-                trigger: "turn",
-                target: "party",
+                id: "player_mp_regeneration",
+                trigger: "combat_round_end",
+                target: "player",
                 resource: "mp",
                 amount: 1
             })
@@ -191,7 +185,7 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
         effects: Object.freeze([
             Object.freeze({
                 id: "gold_cost",
-                trigger: "combat_turn",
+                trigger: "combat_round_end",
                 resource: "gold",
                 amount: 1000
             }),
@@ -205,8 +199,8 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
             }),
             Object.freeze({
                 id: "combat_departure",
-                trigger: "round_end_count",
-                duration: 2,
+                trigger: "combat_round_end_count",
+                count: 2,
                 action: "leave_combat"
             })
         ]),
