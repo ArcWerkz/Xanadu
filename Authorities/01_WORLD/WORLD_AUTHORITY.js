@@ -1212,7 +1212,6 @@ export {
     replaceWorld,
     getWorldRoot,
     getPlayerState,
-    setCharacterProfile,
     setCharacterCards,
     setCharacterProfilePackage,
     setLegacyCharacterForTesting,
