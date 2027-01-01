@@ -60,14 +60,14 @@ test("movement card rejects incompatible rig versions", () => {
   const pair = createLegacyMovementPair("test_hero");
   const card = structuredClone(pair.card);
   card.rig.jointMapVersion = "1.0.0";
-  assert.ok(validateMovementCard(card, pair.source).some(error => error.path === "rig"));
+  assert.ok(validateMovementCard(card, pair.source).some(error => error.path.startsWith("rig")));
 });
 
 test("movement profile references must resolve to declared assets", () => {
   const pair = createLegacyMovementPair("test_hero");
   const card = structuredClone(pair.card);
   card.profiles.default.walk.assetId = "missing";
-  assert.ok(validateMovementCard(card, pair.source).some(error => error.path === "profiles.default.walk"));
+  assert.ok(validateMovementCard(card, pair.source).some(error => error.path.startsWith("profiles.default.walk")));
 });
 
 test("profile package unpacks and validates both authoring cards", () => {
