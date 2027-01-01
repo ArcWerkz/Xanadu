@@ -35,7 +35,7 @@ async function readIdentity(file){
 }
 $("identity-file").addEventListener("change",async e=>{
  const file=e.target.files?.[0];if(!file)return;
- try{identityCard=await readIdentity(file);$("identity-summary").textContent=identityCard.lore.name+" · "+identityCard.identityClassBuild.classId+" · schema "+identityCard.schemaVersion;status("identity-status","Identity Card loaded and validated.");$("export").disabled=true;profilePackage=null;}
+ try{identityCard=await readIdentity(file);$("identity-summary").textContent=identityCard.lore.name+" · "+identityCard.identityClassBuild.classId+" · schema "+identityCard.schemaVersion;status("identity-status","Identity Card loaded and validated.");profilePackage=null;}
  catch(error){identityCard=null;$("identity-summary").textContent="Invalid identity card";status("identity-status",error.message,true)}
 });
 $("authoring-file").addEventListener("change",async e=>{
@@ -56,7 +56,7 @@ $("movement-file").addEventListener("change",async e=>{
   if(!entry?.source)throw Error("The Movement Card source asset is missing.");
   const errors=[...validateMovementSource(entry.source),...validateMovementCard(pkg.card)];
   if(errors.length)throw Error(errors.map(x=>x.path+": "+x.message).join("\n"));
-  movementPackage=pkg;$("movement-summary").textContent=pkg.card.name+" · "+pkg.card.rig.skeletonId+" · joint map "+pkg.card.rig.jointMapVersion;status("movement-status","Movement Card and embedded source loaded and validated.");$("export").disabled=true;profilePackage=null;
+  movementPackage=pkg;$("movement-summary").textContent=pkg.card.name+" · "+pkg.card.rig.skeletonId+" · joint map "+pkg.card.rig.jointMapVersion;status("movement-status","Movement Card and embedded source loaded and validated.");profilePackage=null;
  }catch(error){movementPackage=null;$("movement-summary").textContent="Invalid Movement Card";status("movement-status",error.message,true)}
 });
 function downloadPackage(data,filename){
