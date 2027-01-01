@@ -600,7 +600,8 @@
                 sourceBranch: null,
                 sourceCommit: null,
                 audioContext: null,
-                audioSourceCommit: null
+                audioSourceCommit: null,
+                heroSourceCommit: null
             };
 
             const branchScreen = document.getElementById("branch-screen");
@@ -634,6 +635,20 @@
                     }
                     if (!/^[a-f0-9]{40}$/i.test(String(source.mapSourceCommit || ""))) {
                         branchStatus.textContent = "The source index has no valid map-source commit for " + ref + ".";
+                        return;
+                    }
+                    if (source.heroSourceAvailable === true) {
+                        if (typeof source.heroSourceRef !== "string" || !source.heroSourceRef ||
+                            !/^[a-f0-9]{40}$/i.test(String(source.heroSourceCommit || "")) ||
+                            !Array.isArray(source.characterProfilePackages) ||
+                            source.characterProfilePackages.some(name => typeof name !== "string" ||
+                                !/^[A-Za-z0-9][A-Za-z0-9._-]*\.xprofile$/.test(name) || name.includes("..")) ||
+                            new Set(source.characterProfilePackages).size !== source.characterProfilePackages.length) {
+                            branchStatus.textContent = "The source index has an invalid or incomplete Hero Profile inventory for " + ref + ".";
+                            return;
+                        }
+                    } else if (source.heroSourceAvailable !== false) {
+                        branchStatus.textContent = "The source index has no valid Hero Profile availability declaration for " + ref + ".";
                         return;
                     }
                     if (!Array.isArray(source.xmapArchives) ||
@@ -683,6 +698,7 @@
                     runtimeState.sourceBranch = ref;
                     runtimeState.sourceCommit = source.commit;
                     runtimeState.mapSourceCommit = source.mapSourceCommit;
+                    runtimeState.heroSourceCommit = source.heroSourceAvailable === true ? source.heroSourceCommit : null;
                     runtimeState.audioSourceCommit = source.audioSourceAvailable === true ? source.audioSourceCommit : null;
 
                     try {
@@ -693,6 +709,10 @@
                         entryUrl.searchParams.set("xanaduRef", ref);
                         entryUrl.searchParams.set("mapSource", source.mapSourceRef);
                         entryUrl.searchParams.set("mapSourceCommit", source.mapSourceCommit);
+                        entryUrl.searchParams.set("heroSourceAvailable", source.heroSourceAvailable === true ? "true" : "false");
+                        entryUrl.searchParams.set("heroSourceRef", source.heroSourceRef || "");
+                        entryUrl.searchParams.set("heroSourceCommit", source.heroSourceCommit || "");
+                        entryUrl.searchParams.set("characterProfilePackages", JSON.stringify(source.characterProfilePackages || []));
                         entryUrl.searchParams.set("xmapArchives", JSON.stringify(source.xmapArchives));
                         entryUrl.searchParams.set("legacyBmpMaps", JSON.stringify(source.legacyBmpMaps));
                         entryUrl.searchParams.set("audioSourceRef", source.audioSourceRef || "");
