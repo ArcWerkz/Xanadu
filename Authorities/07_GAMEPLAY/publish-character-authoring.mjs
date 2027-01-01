@@ -130,6 +130,7 @@ function conditionRuleEntry(condition) {
     },
     conditions: (condition.conditions ?? []).map((entry, index) => ({
       expression: String(entry.expression ?? ""),
+      join: entry.join === "or" ? "or" : "and",
       enabled: entry.enabled !== false,
       priority: Number(entry.priority ?? index + 1)
     })),
