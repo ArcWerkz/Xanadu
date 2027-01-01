@@ -332,6 +332,21 @@
             cursor: pointer;
         }
 
+        #hero-workshop-link {
+            display: inline-block;
+            padding: 9px 14px;
+            border: 1px solid rgba(195, 163, 109, .7);
+            color: #d7c29a;
+            text-decoration: none;
+            font-size: 10px;
+            letter-spacing: .12em;
+            text-align: center;
+        }
+
+        #hero-workshop-link:hover {
+            background: rgba(195, 163, 109, .12);
+        }
+
         #branch-start:disabled {
             opacity: 0.45;
             cursor: wait;
@@ -509,6 +524,7 @@
                     <option value="Performance/garbage-collection">Performance/garbage-collection</option>
                 </select>
                 <button id="branch-start" type="button">LOAD</button>
+                <a id="hero-workshop-link" href="Data/Hero/HERO_AUTHORING_SUITE.html">OPEN HERO WORKSHOP</a>
                 <p id="branch-status" role="status">Choose the branch to load.</p>
             </div>
         </section>
