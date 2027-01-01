@@ -1095,7 +1095,7 @@ function mapMapUpdateEnvironmentSettings(){
  if(!mapMapData)mapMapData={version:1,data:{}};mapMapData.data??={};
  const settings={enabled:document.getElementById("mapMapEnvironmentEnabled").checked,intensity:Number(document.getElementById("mapMapEnvironmentIntensity").value),rotation:Number(document.getElementById("mapMapEnvironmentRotation").value)};
  if(!Number.isFinite(settings.intensity)||settings.intensity<0||settings.intensity>5||!Number.isFinite(settings.rotation)){mapMapSetFooter("Environment settings are invalid.");return;}
- mapMapData.data.environment=settings;snapshot();
+ snapshot();mapMapData.data.environment=settings;
  if(mapMapPreviewWorldInstance?.updateMapMapData)mapMapPreviewWorldInstance.updateMapMapData(mapMapData);
  for(const editor of [mapMapPropEditor,mapMapStructureEditor])if(editor?.scene){editor.scene.environment=settings.enabled?mapMapBuildEditorEnvironment(editor.THREE):null;editor.scene.environmentIntensity=settings.intensity;if(editor.scene.environmentRotation)editor.scene.environmentRotation.set(0,settings.rotation*Math.PI/180,0);editor.render();}
  mapMapPersistSnap("Studio environment lighting updated.");
