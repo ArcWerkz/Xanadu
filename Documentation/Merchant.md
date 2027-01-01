@@ -105,9 +105,9 @@ At Gameplay State startup, each of the eight canonical Yōma Charm offers is ind
 
 Each acquired physical Charm stores its assigned rarity and its own remaining summoned-battle durability. The Merchant displays the session rarity, durability, and exact Tarot type/cost; its **PURCHASE** control is enabled only when the Player has enough of that Tarot category. The transaction consumes the required Tarot stacks and adds the Charm to Player inventory in one Gameplay State commit. It does not consume Gold.
 
-Durability is spent once after a battle in which that physical Charm was summoned. Dosa Call and Soul Etcher Substitute both count as summons; repeated use within the same encounter does not spend additional durability. A Charm with no remaining battles breaks and is removed from inventory after that battle. Master Charms are permanent.
+Durability is spent once after a battle in which that physical Charm was summoned. Inventory CALL and Soul Etcher SUBSTITUTE both count as summons; repeated use within the same encounter does not spend additional durability. A Charm with no remaining battles breaks and is removed from inventory after that battle. Master Charms are permanent.
 
-The crafting cost is separate from Dosa Call's in-battle cost of 3 MP. Call requires at least 3 MP, consumes exactly 3 MP, and requires no Talismans. Acquiring a Charm does not summon it or consume MP.
+The crafting cost is separate from Inventory CALL's in-battle cost of exactly 3 MP. CALL is available to every Player class, requires an empty Companion slot, opens a confirmation prompt, and consumes no Talismans. Acquiring a Charm does not summon it or consume MP.
 
 ### Purchase state
 
