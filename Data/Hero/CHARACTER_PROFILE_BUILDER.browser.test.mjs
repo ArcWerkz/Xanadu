@@ -11,7 +11,7 @@ import {createEmptyMovementCard,createMovementAssetReference} from "../../Author
 const root=resolve(fileURLToPath(new URL("../../",import.meta.url)));
 const mime={".html":"text/html; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8"};
 
-test("profile assembly creates and publishes profile, then prompts for associated skill publication",async()=>{
+test("profile assembly builds a runtime package and prepares associated skill publication",async()=>{
  const server=createServer(async(req,res)=>{
   try{
    const pathname=decodeURIComponent(new URL(req.url,"http://localhost").pathname);
@@ -57,7 +57,7 @@ test("profile assembly creates and publishes profile, then prompts for associate
   };
   await page.locator("#authoring-file").setInputFiles({name:"authoring.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(authoring))});
   await page.getByLabel("Profile display name").fill("Published Test Hero");
-  await page.getByRole("button",{name:"CREATE AND PUBLISH CHARACTER"}).click();
+  await page.getByRole("button",{name:"BUILD PROFILE PACKAGE"}).click();
 
   for(let i=0;i<80&&downloads.length<2;i++)await page.waitForTimeout(50);
   assert.equal(downloads.length,2,"expected skill publication package and profile package downloads");
@@ -73,7 +73,7 @@ test("profile assembly creates and publishes profile, then prompts for associate
   assert.equal(profilePackage.associatedSkills[0].identity.id,"lantern");
   assert.equal(profilePackage.associatedSkills[0].rules.id,"lantern");
   assert.equal(profilePackage.skillPublication.status,"publication-package-created");
-  assert.match(await page.locator("#status").textContent(),/Associated skill publication package also created/);
+  assert.match(await page.locator("#status").textContent(),/separate skill-publication package was also downloaded/);
   assert.deepEqual(errors,[]);
  }finally{
   await browser.close();
