@@ -24,7 +24,7 @@ test("profile assembly builds a runtime package and prepares associated skill pu
  await new Promise(done=>server.listen(0,"127.0.0.1",done));
  const address=server.address(),browser=await chromium.launch({headless:true});
  try{
-  const page=await browser.newPage({acceptDownloads:true});
+  const page=await browser.newPage({acceptDownloads:true});page.setDefaultTimeout(5000);page.setDefaultNavigationTimeout(10000);
   const errors=[],downloads=[];
   page.on("pageerror",error=>errors.push(error.message));
   page.on("download",download=>downloads.push(download));
