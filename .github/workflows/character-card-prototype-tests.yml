@@ -31,7 +31,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: hero-authoring-tests-v2-${{ github.ref }}
+  group: hero-authoring-tests-v3-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -74,8 +74,8 @@ jobs:
       - name: Run browser and package round-trip tests
         run: |
           echo "Hero identity export browser test"
-          timeout 90s node --experimental-default-type=module Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.browser.test.mjs
+          timeout --kill-after=5s 60s node --experimental-default-type=module Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.browser.test.mjs
           echo "Creature and class authoring browser test"
-          timeout 90s node --experimental-default-type=module Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.browser.test.mjs
+          timeout --kill-after=5s 60s node --experimental-default-type=module Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.browser.test.mjs
           echo "Character Profile Builder browser test"
-          timeout 90s node --experimental-default-type=module Data/Hero/CHARACTER_PROFILE_BUILDER.browser.test.mjs
+          timeout --kill-after=5s 60s node --experimental-default-type=module Data/Hero/CHARACTER_PROFILE_BUILDER.browser.test.mjs
