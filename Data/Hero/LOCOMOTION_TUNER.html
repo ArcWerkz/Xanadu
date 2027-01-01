@@ -802,7 +802,7 @@ function animate(now){
  evaluateStoredPose();applyManualPose();enforceJointLimits();
  $('cadence-read').textContent=active?(p.cadence*(1+p.walkJog*.65)).toFixed(2)+' steps/s':'0.0 steps/s';
  $('phase-read').textContent=(timelineStep.toFixed(2)+' / '+length+' steps');
- $('heading-read').textContent=(normalizeHeading(heading)*180/Math.PI+headYaw*180/Math.PI).toFixed(0)+'°';
+ $('heading-read').textContent=(((root.rotation.y+headYaw)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)*180/Math.PI).toFixed(0)+'°';
  $('pitch-read').textContent=(headPitch*180/Math.PI).toFixed(1)+'°';$('roll-read').textContent=(headRoll*180/Math.PI).toFixed(1)+'°';
  const w=canvas.clientWidth,h=canvas.clientHeight;if(w&&h&&$('dummy-enabled').checked)renderer.render(scene,camera);
  const mounted=mountCamera();
