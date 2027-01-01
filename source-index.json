@@ -83,9 +83,9 @@
       "audioAssetFiles": []
     },
     "Designer/map-suite": {
-      "commit": "79f3a7e847a68368c7097e372c214944c13cfb8c",
+      "commit": "6f9dfffd4ff8a8341db283c1a66974c154db161d",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "79f3a7e847a68368c7097e372c214944c13cfb8c",
+      "mapSourceCommit": "6f9dfffd4ff8a8341db283c1a66974c154db161d",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "mapsize-backup.xmap",
@@ -151,7 +151,7 @@
     "Performance/garbage-collection": {
       "commit": "f5096b4aa5c95029010416a777c44ae44a8071e9",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "79f3a7e847a68368c7097e372c214944c13cfb8c",
+      "mapSourceCommit": "6f9dfffd4ff8a8341db283c1a66974c154db161d",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "mapsize-backup.xmap",
