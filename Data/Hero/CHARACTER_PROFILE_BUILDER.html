@@ -20,6 +20,8 @@ ol{padding-left:20px;color:var(--muted)}li{margin:7px 0}@media(max-width:650px){
 <script type="module">
 import {normalizeImportedCard,validateCard} from "../../Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.mjs";
 import {validateMovementCard,validateMovementSource} from "../../Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.mjs";
+import {getSkill} from "../../Authorities/07_GAMEPLAY/COMBAT/SKILL_POOL.js";
+import {getSkillRules} from "../../Authorities/07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 const $=id=>document.getElementById(id);
 let identityCard=null,movementPackage=null,associatedAuthoringPackage=null,profilePackage=null;
 function status(id,message,bad=false){$(id).textContent=message;$(id).className="status "+(bad?"bad":"good")}
@@ -75,6 +77,11 @@ $("create-publish").addEventListener("click",()=>{
   ...(Array.isArray(build.skills)?build.skills.map(x=>({skillId:x.skillId,source:x.source||null})):[]),
   ...(companion.enabled&&Array.isArray(companion.skillRefs)?companion.skillRefs.map(skillId=>({skillId,source:{type:"companion",id:companion.profileId||companion.name||"custom"}})):[])
  ];
+ const associatedSkills=associatedSkillRefs.map(reference=>{
+  const identity=getSkill(reference.skillId);
+  if(!identity)throw Error("Associated skill is not registered in SKILL_POOL: "+reference.skillId);
+  return {...reference,identity,rules:getSkillRules(reference.skillId)};
+ });
  const pendingSkills=associatedAuthoringPackage?.pendingSkills||[],pendingConditions=associatedAuthoringPackage?.pendingConditions||[];
  profilePackage={
   schema:"xanadu.character-profile-package",
@@ -86,6 +93,7 @@ $("create-publish").addEventListener("click",()=>{
   profileId,
   bindings:{identityCardId:identityCard.id,movementCardId:movementPackage.card.id,movementProfileId:profileId},
   skillBindings:associatedSkillRefs,
+  associatedSkills,
   skillPublication:{status:"awaiting-user-confirmation",pendingSkillCount:pendingSkills.length,pendingConditionCount:pendingConditions.length},
   compiler:{runtimeReady:false,publicationStatus:"profile-created"}
  };
@@ -106,13 +114,13 @@ $("create-publish").addEventListener("click",()=>{
   downloadPackage(publicationPackage,profilePackage.id+".skill-publication.json");
   status("status","Character profile created and published. Associated skill publication package also created. Apply that package to the canonical Hero authorities with the repository publisher; new effects remain non-executable until runtime handlers are implemented.");
  }else if(publishSkills){
-  profilePackage.skillPublication.status="confirmed-no-new-definitions";
-  status("status","Character profile created and published. The assigned skill references are attached; there are no new skill or condition definitions to append.");
+  profilePackage.skillPublication.status="canonical-skills-included";
+  status("status","Character profile created and published with "+associatedSkills.length+" associated canonical skill definition(s). No new skill or condition definitions were pending.");
  }else{
   profilePackage.skillPublication.status="deferred";
   status("status","Character profile created and published. Associated skill publication was deferred.");
  }
- $("preview").textContent=JSON.stringify({schema:profilePackage.schema,id:profilePackage.id,name:profilePackage.name,bindings:profilePackage.bindings,skillBindings:profilePackage.skillBindings,skillPublication:profilePackage.skillPublication,identitySchema:identityCard.schemaVersion,movementSchema:movementPackage.card.schemaVersion,rig:movementPackage.card.rig,compiler:profilePackage.compiler},null,2);
+ $("preview").textContent=JSON.stringify({schema:profilePackage.schema,id:profilePackage.id,name:profilePackage.name,bindings:profilePackage.bindings,skillBindings:profilePackage.skillBindings,associatedSkills:profilePackage.associatedSkills,skillPublication:profilePackage.skillPublication,identitySchema:identityCard.schemaVersion,movementSchema:movementPackage.card.schemaVersion,rig:movementPackage.card.rig,compiler:profilePackage.compiler},null,2);
  downloadPackage(profilePackage,profilePackage.id+".xprofile");
 });
 </script></body></html>
