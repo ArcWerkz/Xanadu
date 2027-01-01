@@ -2910,6 +2910,10 @@ export function createWorldInstance(options = {}) {
                 light.shadow.camera.far = Math.max(0.2, range);
                 light.shadow.camera.updateProjectionMatrix();
                 light.shadow.needsUpdate = true;
+            } else if (light.shadow.map) {
+                light.shadow.map.dispose();
+                light.shadow.map = null;
+                light.userData.mapMapShadowMapSize = null;
             }
         }
         const propConfigs = payload?.data?.props || {};
