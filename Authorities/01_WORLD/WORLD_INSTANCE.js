@@ -2024,9 +2024,9 @@ export function createWorldInstance(options = {}) {
         const progress = Math.min(1, elapsed / duration);
         const eased = progress * progress * (3 - 2 * progress);
         const stridePhase = progress * Math.PI * 2;
-        const strideScale = Math.max(0.25, Math.min(2, (movementFeel.stride ?? 0.72) / 0.72));
-        const hipScale = Math.max(0.25, Math.min(2, (movementFeel.hipSway ?? 0.34) / 0.34));
-        const shoulderScale = Math.max(0.25, Math.min(2, (movementFeel.shoulderSway ?? 0.24) / 0.24));
+        const strideScale = Math.max(0, Math.min(2, (movementFeel.stride ?? 0.72) / 0.72));
+        const hipScale = Math.max(0, Math.min(2, (movementFeel.hipSway ?? 0.34) / 0.34));
+        const shoulderScale = Math.max(0, Math.min(2, (movementFeel.shoulderSway ?? 0.24) / 0.24));
         const bob = Math.sin(stridePhase) * movementFeel.cameraBobAmplitude * strideScale;
         const sway = Math.sin(stridePhase) * movementFeel.cameraSwayAmplitude * hipScale;
 
@@ -3215,6 +3215,10 @@ export function createWorldInstance(options = {}) {
         });
     }
 
+    function getRuntimeCharacterProfile() {
+        return activeCharacterProfile;
+    }
+
     function getCharacterProfile() {
         return activeCharacterProfile ? Object.freeze({
             identityCardId: activeCharacterProfile.identity.cardId,
@@ -3257,6 +3261,7 @@ export function createWorldInstance(options = {}) {
         setCharacterProfilePackage,
         setLegacyCharacterForTesting,
         getCharacterProfile,
+        getRuntimeCharacterProfile,
 
         createStalkerFootprintDecal,
         updateStalkerFootprintDecal,
