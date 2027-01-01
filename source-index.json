@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2027-01-01T22:46:48.253Z",
+  "generatedAt": "2027-01-01T22:47:20.156Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -14,7 +14,11 @@
       "audioSourceCommit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
-      "audioAssetFiles": []
+      "audioAssetFiles": [],
+      "heroSourceRef": "ACTOR/combat-creature-generator",
+      "heroSourceCommit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
+      "heroSourceAvailable": false,
+      "characterProfilePackages": []
     },
     "ACTOR/combat-creature-generator-v2": {
       "commit": "df7f4da450a7478b2b5241ef657fc2d908e23cb1",
@@ -47,7 +51,11 @@
       "audioSourceCommit": "df7f4da450a7478b2b5241ef657fc2d908e23cb1",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
-      "audioAssetFiles": []
+      "audioAssetFiles": [],
+      "heroSourceRef": "ACTOR/combat-creature-generator-v2",
+      "heroSourceCommit": "df7f4da450a7478b2b5241ef657fc2d908e23cb1",
+      "heroSourceAvailable": false,
+      "characterProfilePackages": []
     },
     "Data/Hero": {
       "commit": "3d465a00d563b2741897ffcfe2c7257439e7c01b",
@@ -80,7 +88,11 @@
       "audioSourceCommit": "3d465a00d563b2741897ffcfe2c7257439e7c01b",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
-      "audioAssetFiles": []
+      "audioAssetFiles": [],
+      "heroSourceRef": "Data/Hero",
+      "heroSourceCommit": "3d465a00d563b2741897ffcfe2c7257439e7c01b",
+      "heroSourceAvailable": true,
+      "characterProfilePackages": []
     },
     "Designer/map-suite": {
       "commit": "14542e231d791c2a781382bd1ec6b5bfd2de6327",
@@ -97,7 +109,11 @@
       "audioSourceCommit": "14542e231d791c2a781382bd1ec6b5bfd2de6327",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
-      "audioAssetFiles": []
+      "audioAssetFiles": [],
+      "heroSourceRef": "Designer/map-suite",
+      "heroSourceCommit": "14542e231d791c2a781382bd1ec6b5bfd2de6327",
+      "heroSourceAvailable": false,
+      "characterProfilePackages": []
     },
     "Feature/audio-system": {
       "commit": "0fe32c9c8ba4109cbc8bc66da26951ee6eff4ec8",
@@ -146,10 +162,14 @@
         "Death/Ambience/path to obscurity.wav",
         "FrontEnd/Ambience/plight of the nomad.wav",
         "Map/Ambience/the lurking beast.wav"
-      ]
+      ],
+      "heroSourceRef": "Feature/audio-system",
+      "heroSourceCommit": "0fe32c9c8ba4109cbc8bc66da26951ee6eff4ec8",
+      "heroSourceAvailable": false,
+      "characterProfilePackages": []
     },
     "Performance/garbage-collection": {
-      "commit": "14ca077b18148156d92bb275f385a72749ae8b96",
+      "commit": "0023e6d00032cf99cea5823140b49d048cfeb415",
       "mapSourceRef": "Designer/map-suite",
       "mapSourceCommit": "14542e231d791c2a781382bd1ec6b5bfd2de6327",
       "mapSourceAvailable": true,
@@ -179,7 +199,11 @@
         "Death/Ambience/path to obscurity.wav",
         "FrontEnd/Ambience/plight of the nomad.wav",
         "Map/Ambience/the lurking beast.wav"
-      ]
+      ],
+      "heroSourceRef": "Data/Hero",
+      "heroSourceCommit": "3d465a00d563b2741897ffcfe2c7257439e7c01b",
+      "heroSourceAvailable": true,
+      "characterProfilePackages": []
     },
     "archive/pre-map-reset-2026-12-30": {
       "commit": "111e87e8025773e16423cec745bbcfdb12e72be0",
@@ -214,7 +238,11 @@
       "audioSourceCommit": "111e87e8025773e16423cec745bbcfdb12e72be0",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
-      "audioAssetFiles": []
+      "audioAssetFiles": [],
+      "heroSourceRef": "archive/pre-map-reset-2026-12-30",
+      "heroSourceCommit": "111e87e8025773e16423cec745bbcfdb12e72be0",
+      "heroSourceAvailable": false,
+      "characterProfilePackages": []
     },
     "backup/pre-destructible-false-object-check-2026-12-29": {
       "commit": "f8dcbdf26986932fce321efb5f73412a80564905",
@@ -247,7 +275,11 @@
       "audioSourceCommit": "f8dcbdf26986932fce321efb5f73412a80564905",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
-      "audioAssetFiles": []
+      "audioAssetFiles": [],
+      "heroSourceRef": "backup/pre-destructible-false-object-check-2026-12-29",
+      "heroSourceCommit": "f8dcbdf26986932fce321efb5f73412a80564905",
+      "heroSourceAvailable": false,
+      "characterProfilePackages": []
     },
     "feature/dungeon-direction-handles": {
       "commit": "1afdea9d262e47a9bb83633b02b76b1e0d80305c",
@@ -271,7 +303,11 @@
       "audioSourceCommit": "1afdea9d262e47a9bb83633b02b76b1e0d80305c",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
-      "audioAssetFiles": []
+      "audioAssetFiles": [],
+      "heroSourceRef": "feature/dungeon-direction-handles",
+      "heroSourceCommit": "1afdea9d262e47a9bb83633b02b76b1e0d80305c",
+      "heroSourceAvailable": false,
+      "characterProfilePackages": []
     },
     "main": {
       "commit": "364e05f0fd30c37c23ab31509e5729f9a6e4c682",
@@ -304,7 +340,11 @@
       "audioSourceCommit": "364e05f0fd30c37c23ab31509e5729f9a6e4c682",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
-      "audioAssetFiles": []
+      "audioAssetFiles": [],
+      "heroSourceRef": "main",
+      "heroSourceCommit": "364e05f0fd30c37c23ab31509e5729f9a6e4c682",
+      "heroSourceAvailable": false,
+      "characterProfilePackages": []
     }
   }
 }
