@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<skillChip schema="xanadu.skill-chip" version="1.0.0" id="skill_id" revision="1">
+  <identity>
+    <name>New Skill</name>
+    <classRef />
+    <category>skill</category>
+  </identity>
+  <action type="attack" />
+  <target type="single_enemy" />
+  <costs>
+    <cost resource="mp" amount="0" />
+    <cost resource="hp" amount="0" />
+  </costs>
+  <duration value="0" unit="turns" />
+  <effects>
+    <effect id="primary_effect" operation="damage" value="1" target="selected" />
+  </effects>
+  <penalties />
+  <references>
+    <ref role="legacySkill" refId="" />
+    <ref role="legacyCondition" refId="" />
+    <ref role="parentChip" refId="" />
+  </references>
+  <instancePolicy mode="shared-definition" allowRecursiveInstances="true" maxDepth="8" />
+  <metadata>
+    <description />
+    <tags />
+  </metadata>
+</skillChip>
