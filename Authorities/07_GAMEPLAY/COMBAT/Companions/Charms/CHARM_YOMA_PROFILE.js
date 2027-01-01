@@ -258,6 +258,12 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
                 location: "combat",
                 target: "all_combatants",
                 damageModifier: -1
+            }),
+            Object.freeze({
+                id: "stationary_stalker_cloak",
+                trigger: "stationary_outside_combat",
+                target: "stalker_detection",
+                status: "unresolved"
             })
         ]),
         outsideCombat: Object.freeze({
