@@ -114,3 +114,23 @@ The desktop workspace uses a compact composition-viewer / timeline arrangement. 
 The timeline sidebar is split into **Impulse** and **Anatomy** groups. Each impulse has its own Save and Tune actions; anatomical tracks expose their relevant tuning controls. Impulse and anatomy tracks are distinct timeline targets.
 
 Procedural modifier definitions remain reusable gameplay concepts. In the tuner they can be dragged from the modifier library onto an impulse or anatomy track at the playhead. The resulting attachment has a preview-only time span and influence; it is evaluated only for its attached impulse/time context. Detaching or editing an attachment changes only the tuner preview. Attachments, definitions, activation state, and evaluated modifier output are excluded from movement-cache, `.xmove`, `.plyrmv`, and character exports. Runtime gameplay remains responsible for activating procedural modifiers from live game conditions.
+
+
+## Dual-card character creation workflow
+
+The authoring sequence is now exposed as three connected tools:
+
+1. **Character Identity:** open `Authorities/07_GAMEPLAY/CHARACTER_BUILDER.html`, author lore/class/build/skills/equipment/presentation, validate, then export `.xchar` (or JSON for inspection).
+2. **Movement:** open `Data/Hero/LOCOMOTION_TUNER.html`, author the gait, discrete turns, anatomy response and step timeline, then use **Save character** to export the clean version-4 `xanadu.movedata.character` JSON.
+3. **Movement Card:** open `Data/Hero/MOVEMENT_CARD_BUILDER.html`, load that JSON, assign a stable card ID/name, validate, and export `.xmove`. The package contains the Movement Card manifest plus its referenced source payload; tuner camera-session recording is excluded.
+4. **Character Profile:** open `Data/Hero/CHARACTER_PROFILE_BUILDER.html`, load the `.xchar` and `.xmove`, select the movement profile, validate both, and export `.xprofile`.
+
+The `.xprofile` package binds the two source cards by ID and selected movement profile. It deliberately remains `runtimeReady:false` on the authoring side. Performance performs its own runtime validation and creates an immutable runtime-facing profile; it does not write to these authoring files.
+
+### Current testing bridge
+
+Performance now exposes `setCharacterProfilePackage(packageData)` on the World Instance API. It accepts the parsed `.xprofile` package, requires both cards, validates the Movement Card source and rig declaration, and maps the tuner movement parameters into the current first-person camera response. `setLegacyCharacterForTesting(identityCard)` explicitly pairs a legacy identity with a generated temporary movement card for migration tests; it is not a one-card runtime fallback.
+
+The legacy bridge preserves the current World Instance's 380 ms step animation and 230 / 360 ms turn timings. A newly authored Movement Card uses the tuner cadence to derive step timing and its stride / hip / shoulder / head-trail parameters to shape camera response. Full pelvis, torso and limb articulation still requires the runtime character-body rig; those authoring values are retained in the profile rather than falsely represented as camera-only effects.
+
+Gameplay procedural modifiers remain outside all cards and packages.
