@@ -24,7 +24,7 @@
 </div><aside class="side"><div class="panel"><h2>Catalogue Inspector</h2><p class="hint">Shared definitions are exported together. Imported catalogues replace the current in-page authoring session after validation.</p><div class="row"><span class="pill" id="animal-count">0 animals</span><span class="pill" id="other-count">0 other creatures</span><span class="pill" id="eligible-count">0 Companion candidates</span></div><div class="status" id="global-status">Seed catalogue loaded.</div></div><div class="panel"><h2>Authority Boundary</h2><p class="hint">This tool creates authoring definitions only. It does not change Player Class Combat, Skill Pool, Gameplay State, creature AI, encounter registration, or Companion execution.</p><p class="foot">Custom class exports are definition drafts. Creature records are catalogue entries, not runtime actors.</p></div></aside></div></main>
 <script type="module">
 import {CATALOGUE_SCHEMA_ID,CATALOGUE_SCHEMA_VERSION,createEmptyCatalogue,createEmptyCreature,createEmptyCustomClass,validateCreature,validateCustomClass,validateCatalogue} from "./AUTHORING_CATALOGUE_SCHEMA.mjs";
-const $=id=>document.getElementById(id);let catalogue=createEmptyCatalogue(),editingCreature=null,editingClass=null;
+const $=id=>document.getElementById(id);let catalogue=createEmptyCatalogue(),editingCreature=null,editingClass=null;let abilityIds=[],actionIds=[],disciplineDraftSkills=[],disciplineDrafts=[];
 const slug=s=>String(s||"").trim().toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
 const split=s=>s.split(",").map(x=>x.trim()).filter(Boolean);
 const skillLabel=id=>{const item=SKILL_CATALOGUE[id];return item?item[0]+" ("+id+")":id};
