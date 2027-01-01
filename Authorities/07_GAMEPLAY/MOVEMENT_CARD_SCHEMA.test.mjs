@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createEmptyMovementCard,createMovementAssetReference,validateMovementCard,validateMovementSource,normalizeImportedMovementCard,SCHEMA_ID,SCHEMA_VERSION} from "./MOVEMENT_CARD_SCHEMA.mjs";
+import {createEmptyMovementCard,createMovementAssetReference,validateMovementCard,validateMovementSource,normalizeImportedMovementCard,SCHEMA_ID,SCHEMA_VERSION,JOINT_MAP_VERSION,HUMANOID_SKELETON_ID} from "./MOVEMENT_CARD_SCHEMA.mjs";
 function validCard(){
  const card=createEmptyMovementCard();card.id="hero.base";card.name="Hero Base";
  card.assets=[createMovementAssetReference({id:"hero-locomotion",uri:"Data/Hero/movement/hero.json"})];
@@ -47,6 +47,15 @@ test("import validates and returns an isolated copy",()=>{
  const card=validCard();const copy=normalizeImportedMovementCard(card);copy.name="Changed";
  assert.equal(card.name,"Hero Base");assert.equal(copy.name,"Changed");
  assert.throws(()=>normalizeImportedMovementCard({...card,schemaVersion:"0.9.0"}),/Only Movement Card version/);
+});
+
+
+test("Movement Cards pin the current anatomical rig and joint-map version",()=>{
+ const card=validCard();
+ assert.equal(card.rig.skeletonId,HUMANOID_SKELETON_ID);
+ assert.equal(card.rig.jointMapVersion,JOINT_MAP_VERSION);
+ card.rig.jointMapVersion="1.0.0";
+ assert.ok(validateMovementCard(card).some(x=>x.path==="rig.jointMapVersion"));
 });
 
 test("optional source content hashes are validated",()=>{
