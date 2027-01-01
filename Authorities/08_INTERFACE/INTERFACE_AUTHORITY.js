@@ -3855,7 +3855,7 @@ function restoreWorldCanvas() {
 
 function connectWorld(context) {
     const world=context.getAuthority?.("world")||context.runtime?.getAuthority?.("world")||window.XANADU_RUNTIME?.getAuthority?.("world")||null;
-    if(!world||typeof world.getObjectReference!=="function"||typeof world.highlightObject!=="function"||typeof world.beginEyeLook!=="function"||typeof world.registerObservationTarget!=="function"||typeof world.removeObservationTarget!=="function"||typeof world.setEyeLookOffset!=="function"||typeof world.releaseEyeLook!=="function"||typeof world.getEyeLookState!=="function"||typeof world.getEyeObservation!=="function"||typeof world.setCharacterProfilePackage!=="function"||typeof world.setLegacyCharacterForTesting!=="function"||typeof world.getCharacterProfile!=="function")throw new Error("[XANADU] World Authority does not expose the Compass/Eye interface.");
+    if(!world||typeof world.getObjectReference!=="function"||typeof world.highlightObject!=="function"||typeof world.beginEyeLook!=="function"||typeof world.registerObservationTarget!=="function"||typeof world.removeObservationTarget!=="function"||typeof world.setEyeLookOffset!=="function"||typeof world.releaseEyeLook!=="function"||typeof world.getEyeLookState!=="function"||typeof world.getEyeObservation!=="function")throw new Error("[XANADU] World Authority does not expose the Compass/Eye interface.");
     state.world=world;return true;
 }
 
@@ -8058,6 +8058,9 @@ function emitCommand(command) {
 }
 
 async function applyLegacyCharacterProfile(classId) {
+    if (typeof state.world?.setLegacyCharacterForTesting !== "function") {
+        throw new Error("World Authority does not expose the legacy Movement Card test bridge.");
+    }
     if (!Object.prototype.hasOwnProperty.call(PLAYER_CLASS_ABILITIES, classId)) {
         throw new TypeError("[XANADU] Unknown Player class for the legacy movement bridge.");
     }
@@ -9244,7 +9247,10 @@ async function handleChange(event) {
         if (!file) return;
         try {
             const packageData = JSON.parse(await file.text());
-            const profile = state.world?.setCharacterProfilePackage(packageData);
+            if (typeof state.world?.setCharacterProfilePackage !== "function") {
+                throw new Error("World Authority does not expose paired Character Profile loading.");
+            }
+            const profile = state.world.setCharacterProfilePackage(packageData);
             if (!profile) throw new Error("World Authority did not return a validated paired Character Profile.");
             state.characterProfile = profile;
             state.characterProfileError = null;
