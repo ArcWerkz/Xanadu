@@ -23,11 +23,12 @@ Displays the current room/section in runtime-like state within the Viewfinder ca
 
 ### 3.1 Light
 
-Configure non-object lighting:
-- Color
-- Intensity
-- Warmth/coolness
-- Placement
+Configure the selected object's light:
+- Enable/disable and select Point, Spot, Directional, or Area emitter type.
+- Color and intensity are available as quick controls.
+- Range is available only for Point and Spot emitters; Directional and Area emitters do not use range falloff.
+- The Light Editor exposes emitter position, Point/Spot decay, Spot cone angle and penumbra, Area width and height, and shadow controls where supported.
+- Area emitters do not cast shadows. Directional emitters do not use distance falloff.
 
 ### 3.2 Candleholder
 
@@ -358,7 +359,9 @@ Runtime rebuilds these resources from the XMAP settings and the available assets
 
 ### Lighting and ambient occlusion boundary
 
-The current implementation has point-light construction for authored Light settings and Candleholder emitter offsets. **Xanadu does not yet have a shadow pipeline.** Ambient AO power is currently only an authored value; it is not evidence of working AO, shadowing, or surface attenuation. Do not simulate AO by changing general ambient-light intensity, and do not claim shadow support until a real pipeline is implemented.
+The current runtime supports authored Point, Spot, Directional, and Area emitters. Point and Spot use authored distance range and decay; Spot also uses cone angle and penumbra. Directional has no range falloff. Area uses width and height and deliberately has no range falloff or shadow support. Point, Spot, and Directional can use the existing shadow-map controls; the renderer does not provide area-light shadows.
+
+Ambient AO power is consumed by the runtime contact-occlusion path. If the target surface material has an AO texture, that texture is used; otherwise the runtime raycasts from the associated emitter position toward the floor and applies distance-attenuated contact occlusion. This is a practical contact shadow approximation, not a general-purpose ray-traced AO pass. The studio environment control creates a procedural equirectangular environment for image-based illumination/reflections; it is not an imported HDRI or path-traced renderer.
 
 ### Implementation consequences
 
@@ -368,7 +371,7 @@ The current implementation has point-light construction for authored Light setti
 4. GPU/GL resources remain runtime-owned and disposable; they are never Map-Map persistence payload.
 5. Material and prop/snap work must integrate with existing asset and geometry authorities rather than introduce parallel asset or renderer pipelines.
 
-**Status after this clarification:** this section defines the persistence/runtime boundary. It does not claim that wall material overrides, prop model previews, snap editing, Zone footprints, or AO/shadows are implemented.
+**Status after this clarification:** this section defines the persistence/runtime boundary. Material overrides, prop model previews, snap editing, Zone footprints, object lighting, AO contact attenuation, and emitter-specific shadow limitations are described by the current implementation sections above; browser/WebGL appearance and XMAP round-trip verification remain outstanding.
 
 ## 19. Implementation pass 9 — Viewfinder rebuild coalescing
 
