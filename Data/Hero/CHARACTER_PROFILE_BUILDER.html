@@ -101,7 +101,7 @@ async function publishProfileToRuntime(){
  if(!token)return;
  const headers={"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"Content-Type":"application/json","X-GitHub-Api-Version":"2022-11-28"};
  const safeName=String(profilePackage.id).replace(/[^A-Za-z0-9._-]+/g,"-");
- if(!safeName||safeName==="."||safeName==="..")throw new Error("Profile ID cannot be used as a package filename.");
+ if(!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(safeName)||safeName.includes(".."))throw new Error("Profile ID must produce a safe Hero package filename using letters, numbers, dots, underscores, or hyphens.");
  const path="Data/Hero/Packages/"+safeName+".xprofile";
  const apiUrl="https://api.github.com/repos/ArcWerkz/Xanadu/contents/"+path.split("/").map(encodeURIComponent).join("/");
  status("status","Checking the Data/Hero package destination…");
