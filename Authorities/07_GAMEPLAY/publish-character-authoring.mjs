@@ -257,7 +257,7 @@ export function publish(pkg, poolSource, ledgerSource) {
     pool: appendPoolEntries(poolSource, poolEntries),
     ledger: appendLedgerEntries(ledgerSource, ledgerEntries),
     publishedSkillIds: pkg.pendingSkills.map(x => x.id),
-    publishedConditionIds: pkg.pendingConditions.map(x => x.id)
+    publishedConditionIds: [...pkg.pendingConditions, ...chainedConditions].map(x => x.id)
   };
 }
 
@@ -290,7 +290,7 @@ function main() {
   console.log(JSON.stringify({
     status: "canonical_definitions_published",
     skills: result.publishedSkillIds,
-    conditions: [...result.publishedConditionIds, ...chainedConditions.map(x => x.id)],
+    conditions: result.publishedConditionIds,
     execution: "not_enabled_without_runtime_handlers"
   }, null, 2));
 }
