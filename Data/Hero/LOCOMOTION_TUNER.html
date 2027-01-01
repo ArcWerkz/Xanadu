@@ -580,7 +580,7 @@ const $=id=>document.getElementById(id);
 const defaults={gait:{cadence:1.65,stride:.72,alternation:1,armSwing:.68},impact:{force:.65,compression:.58,recoil:.72,damping:.48},sway:{hip:.34,shoulder:.24,twist:.28,headPitch:.22},stabilize:{pitch:.78,roll:.82,damping:.24,lag:.3},turn:{pelvisLead:.28,torsoFollow:.48,headTrail:.48,settle:.28},idle:{breath:.16,balance:.12}};
 const anatomicalTone={hips:1,shoulders:1,head:1};
 const toneFactors=value=>({loose:Math.max(0,1-value),tight:Math.max(0,value-1)});
-let params=structuredClone(defaults),mode='idle',cyclePhase=0,heading=0,elapsed=0,last=performance.now(),analogX=0,analogY=0;
+let params=structuredClone(defaults),mode='idle',cyclePhase=0,heading=0,elapsed=0,last=performance.now(),analogY=0;
 const turnQueue=[];let turnState={active:false,from:0,delta:0,elapsed:0,duration:0};let analogTurnArmed=true;
 const modifierDefinitions=structuredClone(LOCOMOTION_MODIFIER_DEFINITIONS);const previewStacks={walk:[],jog:[]};let activePreviewCycle='walk';const modifierAttachments=[];let attachmentSerial=0;
 const cycleMods={natural:{cadence:1,stride:1,impact:1},brisk:{cadence:1.25,stride:.92,impact:.86},cautious:{cadence:.78,stride:.65,impact:.52},heavy:{cadence:.92,stride:1.12,impact:1.35},urgent:{cadence:1.4,stride:1.18,impact:1.18}};
@@ -689,7 +689,7 @@ $('walk-btn').onclick=()=>setMode('walk');$('jog-btn').onclick=()=>setMode('jog'
 function normalizeHeading(value){const quarter=Math.PI/2;return ((Math.round(value/quarter)%4)+4)%4*quarter}
 function beginTurn(delta){turnState={active:true,from:heading,delta,elapsed:0,duration:Math.abs(delta)>Math.PI*.9?.36:.23};return true}
 function turn(direction){const delta=Math.abs(direction)>=Math.PI*.9?Math.PI:direction<0?-Math.PI/2:Math.PI/2;const impulse=Math.abs(delta)>Math.PI*.9?'turn-back':delta<0?'turn-left':'turn-right';currentImpulse=impulse;$('profile-from').value=impulse;$('profile-to').value=impulse;$('profile-auto').checked=false;$('profile-mix').value=0;if(turnState.active){if(turnQueue.length<4)turnQueue.push(delta);else{setStatus('Turn queue full. Let the current turn settle before adding another.');return false}}else beginTurn(delta);setStatus(delta<0?'Quarter-turn left queued.':Math.abs(delta)>Math.PI*.9?'Half-turn queued.':'Quarter-turn right queued.');return true}
-function updateAnalogTurn(value){analogX=value;if(Math.abs(value)<.2){analogTurnArmed=true;return}if(analogTurnArmed&&Math.abs(value)>=.55){analogTurnArmed=false;turn(Math.sign(value)*Math.PI/2)}}
+function updateAnalogTurn(value){if(Math.abs(value)<.2){analogTurnArmed=true;return}if(analogTurnArmed&&Math.abs(value)>=.55){analogTurnArmed=false;turn(Math.sign(value)*Math.PI/2)}}
 $('turn-left').onclick=()=>turn(-Math.PI/2);$('turn-right').onclick=()=>turn(Math.PI/2);$('turn-back').onclick=()=>turn(Math.PI);
 function gameInput(k){if(k==='forward'){if(mode==='idle')setMode('walk')}else if(k==='back'){turn(Math.PI)}else if(k==='left')turn(-Math.PI/2);else if(k==='right')turn(Math.PI/2)}
 document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>gameInput(b.dataset.game));
@@ -699,7 +699,7 @@ document.querySelectorAll('[data-param]').forEach(input=>{const path=input.datas
 function damp(current,target,rate,dt){return current+(target-current)*(1-Math.exp(-rate*dt))}
 const clamp01=value=>Math.max(0,Math.min(1,value));
 const smooth01=value=>{const t=clamp01(value);return t*t*(3-2*t)};
-let pelvisYaw=0,lumbarYaw=0,torsoYaw=0,neckYaw=0,headYaw=0,headPitch=0,headRoll=0;
+let pelvisYaw=0,lumbarYaw=0,torsoYaw=0,neckYaw=0,headYaw=0,shoulderYaw=0,headPitch=0,headRoll=0;
 
 // Direct pose editing: the skeleton remains authoritative; overrides are layered after procedural motion.
 let posePaused=false,poseOverrideEnabled=false,manualPose={},poseKeys=[],cameraSamples=[],recording=false,recordStart=0;
@@ -774,6 +774,11 @@ function animate(now){
  }
  if(playbackAdvancing)evaluateRuntimeCache();
  const p=effective(),active=mode!=='idle',phase=(timelineStep/length)*Math.PI*2;cyclePhase=phase;
+  let turnProgress=0,turnDelta=0;
+  if(turnState.active){turnState.elapsed=Math.min(turnState.duration,turnState.elapsed+dt);turnProgress=turnState.duration>0?turnState.elapsed/turnState.duration:1;const eased=smooth01(turnProgress);turnDelta=turnState.delta;root.rotation.y=turnState.from+turnDelta*eased;if(turnProgress>=1){heading=normalizeHeading(turnState.from+turnDelta);root.rotation.y=heading;turnState={active:false,from:heading,delta:0,elapsed:0,duration:0};if(turnQueue.length){beginTurn(turnQueue.shift());turnProgress=0;turnDelta=0;}}}
+  else root.rotation.y=heading;
+  if(turnState.active||turnProgress>0){const pTurn=turnState.active?turnProgress:1,delta=turnDelta,lead=smooth01(pTurn/.78),follow=smooth01((pTurn-.12)/.88),headFollow=smooth01((pTurn-.28)/.72),envelope=Math.sin(Math.PI*pTurn);const hipTone=toneFactors(anatomicalTone.hips),shoulderTone=toneFactors(anatomicalTone.shoulders),headTone=toneFactors(anatomicalTone.head);pelvisYaw=delta*((lead-pTurn)*(.28+hipTone.loose*.12-hipTone.tight*.08)+envelope*.035);lumbarYaw=delta*(follow-lead)*.22;torsoYaw=delta*(follow-pTurn)*(.24+shoulderTone.loose*.08-shoulderTone.tight*.06);neckYaw=delta*(headFollow-follow)*.18;headYaw=-delta*(1-headFollow)*runtimeParams.turn.headTrail*.18*(1-headTone.tight*.35);shoulderYaw=delta*(follow-headFollow)*.12*(1-shoulderTone.tight*.25);
+  }else{pelvisYaw=0;lumbarYaw=0;torsoYaw=0;neckYaw=0;headYaw=0;shoulderYaw=0;}
  
  if(active&&analogY<-.05){const throttle=Math.min(1,Math.abs(analogY));p.cadence*=.65+throttle*.65;p.stride*=.7+throttle*.45}
  const side=Math.sin(phase),lift=Math.max(0,Math.cos(phase)),walk=1+(p.walkJog*.48),impactPulse=Math.pow(Math.max(0,Math.cos(phase*2)),8)*p.impact;
@@ -788,14 +793,9 @@ function animate(now){
  lumbar.rotation.x=active?Math.sin(phase*2)*.025*p.sway:0;
  neck.rotation.y=neckYaw;
   /* Reciprocal gait: each arm swings opposite its same-side leg (left arm with right leg, right arm with left leg). */
-  arms.forEach(a=>{const armPhase=phase+Math.PI*(a.sign<0?1:0);a.scapula.rotation.x=active?Math.sin(armPhase)*.035:0;a.scapula.rotation.z=a.sign*(active?-.035:0);a.shoulder.rotation.x=active?Math.sin(armPhase)*runtimeParams.gait.armSwing*.72*gait*p.armFollow:0;a.shoulder.rotation.z=a.sign*-.12;a.elbow.rotation.x=active?-.18-Math.max(0,Math.sin(armPhase))*.32*walk:-.12;a.forearmTwist.rotation.y=0;a.wrist.rotation.set(0,0,0)});
+  arms.forEach(a=>{const armPhase=phase+Math.PI*(a.sign<0?1:0);a.scapula.rotation.x=active?Math.sin(armPhase)*.035:0;a.scapula.rotation.y=shoulderYaw;a.scapula.rotation.z=a.sign*(active?-.035:0);a.shoulder.rotation.x=active?Math.sin(armPhase)*runtimeParams.gait.armSwing*.72*gait*p.armFollow:0;a.shoulder.rotation.y=-shoulderYaw*.2;a.shoulder.rotation.z=a.sign*-.12;a.elbow.rotation.x=active?-.18-Math.max(0,Math.sin(armPhase))*.32*walk:-.12;a.forearmTwist.rotation.y=0;a.wrist.rotation.set(0,0,0)});
  legs.forEach(l=>{const ph=phase+(l.sign>0?Math.PI:0),swing=Math.max(0,Math.cos(ph));l.hip.rotation.x=active?Math.sin(ph)*.48*gait*p.hipSwing:0;l.knee.rotation.x=active?swing*(.42+.48*p.walkJog)*gait:0;l.foot.rotation.x=active?-swing*.18+(Math.sin(ph)<-.5?.10:0):0;l.subtalar.rotation.z=active?Math.sin(ph)*.035:0;l.toe.rotation.x=active?Math.max(0,-Math.sin(ph))*.22:0});
- let turnProgress=0,turnDelta=0;
-  if(turnState.active){turnState.elapsed=Math.min(turnState.duration,turnState.elapsed+dt);turnProgress=turnState.duration>0?turnState.elapsed/turnState.duration:1;const eased=smooth01(turnProgress);turnDelta=turnState.delta;root.rotation.y=turnState.from+turnDelta*eased;if(turnProgress>=1){heading=normalizeHeading(turnState.from+turnDelta);root.rotation.y=heading;turnState={active:false,from:heading,delta:0,elapsed:0,duration:0};if(turnQueue.length)beginTurn(turnQueue.shift());}}
-  else root.rotation.y=heading;
-  if(turnState.active||turnProgress>0){const pTurn=turnState.active?turnProgress:1,delta=turnDelta,lead=smooth01(pTurn/.78),follow=smooth01((pTurn-.12)/.88),headFollow=smooth01((pTurn-.28)/.72),envelope=Math.sin(Math.PI*pTurn);const hipTone=toneFactors(anatomicalTone.hips),shoulderTone=toneFactors(anatomicalTone.shoulders),headTone=toneFactors(anatomicalTone.head);pelvisYaw=delta*((lead-pTurn)*(.28+hipTone.loose*.12-hipTone.tight*.08)+envelope*.035);lumbarYaw=delta*(follow-lead)*.22;torsoYaw=delta*(follow-pTurn)*(.24+shoulderTone.loose*.08-shoulderTone.tight*.06);neckYaw=delta*(headFollow-follow)*.18;headYaw=-delta*(1-headFollow)*runtimeParams.turn.headTrail*.18*(1-headTone.tight*.35);
-  }else{pelvisYaw=0;lumbarYaw=0;torsoYaw=0;neckYaw=0;headYaw=0;}
-const rawPitch=active?impactPitch+Math.sin(phase*2)*runtimeParams.sway.headPitch*.06*p.sway:impactPitch;
+ const rawPitch=active?impactPitch+Math.sin(phase*2)*runtimeParams.sway.headPitch*.06*p.sway:impactPitch;
  headPitch=damp(headPitch,rawPitch,1/Math.max(.02,runtimeParams.stabilize.damping*p.headLag),dt);
  headRoll=damp(headRoll,active?-side*runtimeParams.sway.shoulder*.035*(1-runtimeParams.stabilize.roll*p.stabilize*p.headStabilize):0,1/Math.max(.02,runtimeParams.stabilize.damping),dt);
  head.rotation.set(headPitch,headYaw,headRoll);
