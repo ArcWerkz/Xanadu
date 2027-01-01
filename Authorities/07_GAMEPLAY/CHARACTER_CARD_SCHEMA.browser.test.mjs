@@ -18,8 +18,7 @@ test("Hero Studio exports a validated Character Identity JSON card for the runti
   ["Data/Hero/CHARACTER_PROFILE_BUILDER.html","Character Profile Builder"],
   ["Data/Hero/MOVEMENT_CARD_BUILDER.html","Movement Card Builder"],
   ["Data/Hero/LOCOMOTION_TUNER.html","Locomotion Tuner"],
-  ["Data/Hero/Skill/SKILL_CHIP_DATABASE.html","Skill Chip Database"],
-  ["index.html","published runtime branch selector"]
+  ["Data/Hero/Skill/SKILL_CHIP_DATABASE.html","Skill Chip Database"]
  ]){
   const html=await readFile(resolve(root,relative),"utf8");
   const moduleScript=html.match(/<script type="module">([\s\S]*?)<\/script>/);
@@ -30,6 +29,19 @@ test("Hero Studio exports a validated Character Identity JSON card for the runti
   await unlink(syntaxFile);
   assert.equal(syntax.status,0,label+" module syntax failed: "+syntax.stderr);
  }
+ const runtimeHtml=await readFile(resolve(root,"index.html"),"utf8");
+ let runtimeScriptIndex=0;
+ for(const match of runtimeHtml.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)){
+  const attributes=match[1]||"",source=match[2]||"";
+  if(!source.trim()||/type=["']application\\/json["']/i.test(attributes))continue;
+  const extension=/type=["']module["']/i.test(attributes)?".mjs":".js";
+  const syntaxFile=join(tmpdir(),"xanadu-runtime-launcher-"+runtimeScriptIndex+++"-check"+extension);
+  await writeFile(syntaxFile,source);
+  const syntax=spawnSync(process.execPath,["--check",syntaxFile],{encoding:"utf8"});
+  await unlink(syntaxFile);
+  assert.equal(syntax.status,0,"Published runtime launcher script syntax failed: "+syntax.stderr);
+ }
+ assert.ok(runtimeScriptIndex>0,"Published runtime launcher contains no inline script to validate.");
  for(const relative of [
   "Authorities/07_GAMEPLAY/COMBAT/SKILL_POOL.js",
   "Authorities/07_GAMEPLAY/COMBAT/SKILL_LEDGER.js",
