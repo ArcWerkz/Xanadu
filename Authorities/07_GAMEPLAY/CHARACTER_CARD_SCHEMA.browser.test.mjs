@@ -25,14 +25,19 @@ test("Hero Studio exports a validated Character Identity JSON card for the runti
  });
  await new Promise(done=>server.listen(0,"127.0.0.1",done));
  const address=server.address();
- const html=await readFile(resolve(root,"Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.html"),"utf8");
- const moduleScript=html.match(/<script type="module">([\s\S]*?)<\/script>/);
- assert.ok(moduleScript,"Hero Studio module script was not found.");
- const syntaxFile=join(tmpdir(),"xanadu-hero-authoring-check.mjs");
- await writeFile(syntaxFile,moduleScript[1]);
- const syntax=spawnSync(process.execPath,["--check",syntaxFile],{encoding:"utf8"});
- await unlink(syntaxFile);
- assert.equal(syntax.status,0,"Hero Studio module syntax failed: "+syntax.stderr);
+ for(const [relative,label] of [
+  ["Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.html","Hero Studio"],
+  ["index.html","published runtime branch selector"]
+ ]){
+  const html=await readFile(resolve(root,relative),"utf8");
+  const moduleScript=html.match(/<script type="module">([\s\S]*?)<\/script>/);
+  assert.ok(moduleScript,label+" module script was not found.");
+  const syntaxFile=join(tmpdir(),"xanadu-"+label.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-check.mjs");
+  await writeFile(syntaxFile,moduleScript[1]);
+  const syntax=spawnSync(process.execPath,["--check",syntaxFile],{encoding:"utf8"});
+  await unlink(syntaxFile);
+  assert.equal(syntax.status,0,label+" module syntax failed: "+syntax.stderr);
+ }
  for(const relative of [
   "Authorities/07_GAMEPLAY/COMBAT/SKILL_POOL.js",
   "Authorities/07_GAMEPLAY/COMBAT/SKILL_LEDGER.js",
