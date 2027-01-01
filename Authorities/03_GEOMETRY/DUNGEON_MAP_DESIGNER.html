@@ -1114,7 +1114,7 @@ function mapMapCreate3DEditor(host,kind){
     }};
   editor.resizeObserver=new ResizeObserver(()=>{
     const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
-    camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);
+    camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);editor.render?.();
   });
   editor.resizeObserver.observe(host);
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
@@ -1224,7 +1224,6 @@ function mapMapCreate3DEditor(host,kind){
   renderer.domElement.addEventListener("drop",event=>{if(kind!=="structure"||!mapMapSnapMode)return;event.preventDefault();const key=event.dataTransfer.getData("text/x-xanadu-placement");if(key&&placements.has(key))mapMapAttachProp(key,event);});
   renderer.domElement.addEventListener("dragstart",event=>{if(kind==="prop"&&mapMapSelectedPropKey){event.dataTransfer.setData("text/x-xanadu-placement",mapMapSelectedPropKey);event.dataTransfer.effectAllowed="copy";}});
   renderer.domElement.draggable=kind==="prop";
-  renderer.setAnimationLoop(()=>renderer.render(scene,camera));
   editor.setCameraView("front");
   return editor;
 }
