@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>XANADU · Character Profile Builder</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0c;--panel:#121417;--line:#37342d;--gold:#b99b69;--ink:#e9e5dc;--muted:#969187;--red:#c87868;--green:#8eae8b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Arial,sans-serif}.shell{max-width:1040px;margin:auto;padding:28px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:end;gap:20px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:20px}.eyebrow,label,.kicker{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold)}h1{font-size:27px;font-weight:400;letter-spacing:.12em;margin:5px 0}p,.hint{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);padding:18px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}
+input,button,a{font:inherit;border-radius:0}input{background:#0b0c0e;border:1px solid #3b3933;color:var(--ink);padding:10px;width:100%}
+button,.link{background:transparent;color:var(--ink);border:1px solid var(--line);padding:9px 13px;text-decoration:none;font-size:10px;letter-spacing:.1em;cursor:pointer}.primary{border-color:var(--gold);color:var(--gold)}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.status{min-height:24px;white-space:pre-wrap;color:var(--muted);font-size:12px;margin-top:12px}.status.good{color:var(--green)}.status.bad{color:var(--red)}.result{display:grid;grid-template-columns:1fr 1fr;gap:12px}.result>div{border:1px solid var(--line);padding:12px;background:#0b0c0e}.result strong{color:var(--gold);font-weight:400}.result small{display:block;color:var(--muted);margin-top:5px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0c0e;border:1px solid var(--line);padding:12px;color:#c9c3b7;font:11px/1.5 Consolas,monospace;max-height:260px;overflow:auto}
+ol{padding-left:20px;color:var(--muted)}li{margin:7px 0}@media(max-width:650px){header{align-items:flex-start;flex-direction:column}.grid,.result{grid-template-columns:1fr}}
+</style></head><body><main class="shell">
+<header><div><div class="eyebrow">XANADU / DATA / HERO</div><h1>CHARACTER PROFILE BUILDER</h1><p>Bind a validated Character Identity Card and Movement Card into one runtime profile package.</p></div><a class="link" href="./CHARACTER_BUILDER.html">CHARACTER BUILDER</a></header>
+<section class="panel"><div class="kicker">01 · Character Identity Card</div><p class="hint">Load the <code>.xchar</code> exported by Character Builder. Gzip-compressed .xchar and JSON exports are both accepted.</p><div class="field"><label for="identity-file">Character Identity · .xchar / .json</label><input id="identity-file" type="file" accept=".xchar,.json,.gz,application/json,application/gzip"></div><div id="identity-status" class="status">No identity card loaded.</div></section>
+<section class="panel"><div class="kicker">02 · Movement Card</div><p class="hint">Load the <code>.xmove</code> package created by Movement Card Builder. The embedded source asset is validated against the card's rig and profile references.</p><div class="field"><label for="movement-file">Movement Card package · .xmove</label><input id="movement-file" type="file" accept=".xmove,.json,application/json"></div><div id="movement-status" class="status">No Movement Card loaded.</div></section>
+<section class="panel"><div class="kicker">03 · Validate compatibility and bind</div><div class="grid"><div class="field"><label for="profile-id">Profile ID</label><input id="profile-id" value="default"></div><div class="field"><label for="profile-name">Profile display name</label><input id="profile-name" value="Playable Character"></div></div><div class="actions"><button id="validate" class="primary">VALIDATE BOTH CARDS + BIND</button><button id="export" disabled>EXPORT .XPROFILE</button></div><div id="status" class="status">Load both cards to begin.</div></section>
+<section class="panel"><div class="kicker">Validation result</div><div class="result"><div><strong>IDENTITY</strong><small id="identity-summary">Awaiting .xchar</small></div><div><strong>MOVEMENT</strong><small id="movement-summary">Awaiting .xmove</small></div></div><pre id="preview">No Character Profile package built.</pre></section>
+<section class="panel"><div class="kicker">Your repeatable creation process</div><ol><li>Character Builder → create identity, class/build, skills, equipment and presentation → export .xchar.</li><li>Locomotion Tuner → author movement and pose/timeline → Save character JSON.</li><li>Movement Card Builder → import tuner JSON → name and export .xmove.</li><li>Character Profile Builder → load both cards → validate → export .xprofile.</li><li>Performance → load the .xprofile package. The runtime requires both cards and rejects an incompatible movement rig or invalid source.</li></ol><p class="hint">A Character Profile binds references; it does not merge the two cards or bake gameplay modifiers into movement data.</p><div class="actions"><a class="link" href="./MOVEMENT_CARD_BUILDER.html">MOVEMENT CARD BUILDER</a><a class="link" href="./LOCOMOTION_TUNER.html">LOCOMOTION TUNER</a></div></section>
+</main>
+<script type="module">
+import {normalizeImportedCard,validateCard} from "../../Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.mjs";
+import {validateMovementCard,validateMovementSource} from "../../Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.mjs";
+const $=id=>document.getElementById(id);
+let identityCard=null,movementPackage=null,profilePackage=null;
+function status(id,message,bad=false){$(id).textContent=message;$(id).className="status "+(bad?"bad":"good")}
+async function readIdentity(file){
+ let text;
+ if(/\.xchar$|\.gz$/i.test(file.name)){
+  if(!("DecompressionStream" in window))throw Error("This browser cannot decompress .xchar. Export Character JSON instead.");
+  text=await new Response(new Blob([await file.arrayBuffer()]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+ }else text=await file.text();
+ const parsed=JSON.parse(text),card=normalizeImportedCard(parsed),errors=validateCard(card);
+ if(errors.length)throw Error(errors.map(x=>x.path+": "+x.message).join("\n"));
+ return card;
+}
+$("identity-file").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{identityCard=await readIdentity(file);$("identity-summary").textContent=identityCard.lore.name+" · "+identityCard.identityClassBuild.classId+" · schema "+identityCard.schemaVersion;status("identity-status","Identity Card loaded and validated.");$("export").disabled=true;profilePackage=null;}
+ catch(error){identityCard=null;$("identity-summary").textContent="Invalid identity card";status("identity-status",error.message,true)}
+});
+$("movement-file").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const pkg=JSON.parse(await file.text());
+  if(pkg.schema!=="xanadu.character-movement-package"||pkg.schemaVersion!=="1.0.0"||!pkg.card||!Array.isArray(pkg.sources))throw Error("Unsupported .xmove package. Use Movement Card Builder to create it.");
+  const assetId=pkg.card.assets?.[0]?.id,entry=pkg.sources.find(x=>x.assetId===assetId);
+  if(!entry?.source)throw Error("The Movement Card source asset is missing.");
+  const errors=[...validateMovementSource(entry.source),...validateMovementCard(pkg.card)];
+  if(errors.length)throw Error(errors.map(x=>x.path+": "+x.message).join("\n"));
+  movementPackage=pkg;$("movement-summary").textContent=pkg.card.name+" · "+pkg.card.rig.skeletonId+" · joint map "+pkg.card.rig.jointMapVersion;status("movement-status","Movement Card and embedded source loaded and validated.");$("export").disabled=true;profilePackage=null;
+ }catch(error){movementPackage=null;$("movement-summary").textContent="Invalid Movement Card";status("movement-status",error.message,true)}
+});
+$("validate").addEventListener("click",()=>{
+ if(!identityCard||!movementPackage){status("status","Both a Character Identity Card and a Movement Card are required.",true);return}
+ const profileId=$("profile-id").value.trim(),profileName=$("profile-name").value.trim();
+ if(!profileId||!movementPackage.card.profiles?.[profileId]){status("status","The selected movement profile does not exist in this Movement Card.",true);return}
+ if(!profileName){status("status","A Character Profile display name is required.",true);return}
+ const assetId=movementPackage.card.assets[0].id,source=movementPackage.sources.find(x=>x.assetId===assetId)?.source;
+ const errors=[...validateCard(identityCard),...validateMovementCard(movementPackage.card,source)];
+ if(errors.length){status("status",errors.map(x=>x.path+": "+x.message).join("\n"),true);return}
+ profilePackage={
+  schema:"xanadu.character-profile-package",
+  schemaVersion:"1.0.0",
+  id:identityCard.id+"."+movementPackage.card.id,
+  name:profileName,
+  identityCard,
+  movementPackage,
+  profileId,
+  bindings:{identityCardId:identityCard.id,movementCardId:movementPackage.card.id,movementProfileId:profileId},
+  compiler:{runtimeReady:false,publicationStatus:"authoring-validated"}
+ };
+ $("preview").textContent=JSON.stringify({schema:profilePackage.schema,id:profilePackage.id,name:profilePackage.name,bindings:profilePackage.bindings,identitySchema:identityCard.schemaVersion,movementSchema:movementPackage.card.schemaVersion,rig:movementPackage.card.rig,compiler:profilePackage.compiler},null,2);
+ $("export").disabled=false;status("Both cards validate and are bound. This is an authoring package; runtime publication is a separate step.");
+});
+$("export").addEventListener("click",()=>{
+ if(!profilePackage){status("status","Validate both cards before exporting.",true);return}
+ const blob=new Blob([JSON.stringify(profilePackage,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=profilePackage.id+".xprofile";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+ status("Exported .xprofile authoring package. It remains runtimeReady:false until Performance publication/validation.");
+});
+</script></body></html>
