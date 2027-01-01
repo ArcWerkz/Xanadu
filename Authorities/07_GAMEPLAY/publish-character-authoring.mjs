@@ -86,7 +86,15 @@ function skillRuleEntry(skill) {
       enabled: skill.effect?.enabled !== false
     },
     conditions: (skill.conditions ?? []).map((entry, index) => ({
-      expression: String(entry.expression ?? ""),
+      id: String(entry.id ?? ""),
+      name: String(entry.name ?? ""),
+      type: entry.type ?? "ailment",
+      appliesTo: entry.appliesTo ?? "player",
+      removal: entry.removal ?? "duration_end",
+      durationTurns: Number(entry.durationTurns ?? 0),
+      damagePerTurn: Number(entry.damagePerTurn ?? 0),
+      damageSource: entry.damageSource ?? "none",
+      effect: String(entry.effect ?? ""),
       join: entry.join === "or" ? "or" : "and",
       enabled: entry.enabled !== false,
       priority: Number(entry.priority ?? index + 1)
@@ -129,7 +137,15 @@ function conditionRuleEntry(condition) {
       enabled: condition.effectEnabled !== false
     },
     conditions: (condition.conditions ?? []).map((entry, index) => ({
-      expression: String(entry.expression ?? ""),
+      id: String(entry.id ?? ""),
+      name: String(entry.name ?? ""),
+      type: entry.type ?? "ailment",
+      appliesTo: entry.appliesTo ?? "player",
+      removal: entry.removal ?? "duration_end",
+      durationTurns: Number(entry.durationTurns ?? 0),
+      damagePerTurn: Number(entry.damagePerTurn ?? 0),
+      damageSource: entry.damageSource ?? "none",
+      effect: String(entry.effect ?? ""),
       join: entry.join === "or" ? "or" : "and",
       enabled: entry.enabled !== false,
       priority: Number(entry.priority ?? index + 1)
