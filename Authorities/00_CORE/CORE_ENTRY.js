@@ -1503,13 +1503,14 @@ async function registerHeroProfileInventory(runtime) {
     if (HERO_SOURCE_AVAILABLE) {
         for (const filename of HERO_PROFILE_FILES) {
             const url = new URL(encodeURIComponent(filename), HERO_PROFILES_RAW_BASE);
-            let response = await fetch(url, { cache: "no-store" });
-            if (!response.ok) {
+            let response = null;
+            try { response = await fetch(url, { cache: "no-store" }); } catch {}
+            if (!response?.ok) {
                 const cdnUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
                     HERO_SOURCE_COMMIT + "/Data/Hero/Packages/" + encodeURIComponent(filename);
-                response = await fetch(cdnUrl, { cache: "no-store" });
+                try { response = await fetch(cdnUrl, { cache: "no-store" }); } catch {}
             }
-            if (!response.ok) {
+            if (!response?.ok) {
                 throw new Error('[XANADU] Published Hero profile "' + filename +
                     '" could not be retrieved from pinned source ' + HERO_SOURCE_REF +
                     "@" + HERO_SOURCE_COMMIT + " (HTTP " + response.status + ").");
