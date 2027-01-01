@@ -143,6 +143,8 @@ jobs:
               return {
                 heroSourceAvailable: entries.some(item => item.type === "tree" && item.path === "Data/Hero/Packages") ||
                   entries.some(item => item.type === "blob" && item.path.startsWith(prefix)),
+                heroAuthoringPackageAvailable: entries.some(item => item.type === "blob" && item.path === "Data/Hero/Authoring/character-authoring-package.json"),
+                skillChipDatabaseAvailable: entries.some(item => item.type === "blob" && item.path === "Data/Hero/Authoring/skill-chip-database.json"),
                 characterProfilePackages: packageFiles
               };
             }
