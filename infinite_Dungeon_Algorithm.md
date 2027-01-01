@@ -167,6 +167,8 @@ Keep rewards proportional to the difficulty and risk of reaching them. Put the m
 
 The Designer records placements. Actual enemy behavior and reward outcomes still depend on the gameplay authorities that consume those placements. A marker should not be treated as proof that an enemy or special event is fully implemented; check the relevant runtime behavior before relying on it.
 
+**Battle Map requirement:** a floor with role `battleMap` must contain a `battlePlayer=x|z|direction` record on a Battle Room, Boss Room, or Stalker Room tile. CORE currently chooses the *first* floor with role `battleMap` for its battle handoff. It does not yet select among multiple battle-map floors by encounter category. The selected arrival tile must match the encounter: Boss encounters require `bossRoom`, Stalker encounters require `stalkerRoom`, and ordinary encounters can use `battleRoom` (or a compatible non-Stalker arena). Until the runtime selector is extended, do not assume that multiple `battleMap` floors will be chosen independently for different encounter types.
+
 ## 5. Connect the floors
 
 A multi-floor dungeon is only as useful as its connections.
@@ -291,6 +293,7 @@ For the first pass, prioritize a complete, navigable dungeon over decoration. On
 - **The generator metadata in the Pleasure Dome example is a design contract, not a running procedural generator.** It does not create new floors during gameplay.
 - **The snapshot cache stores Preview Floor images.** It is not a general dungeon save system and does not prove that every floor has been visited or persisted as gameplay state.
 - **A placed marker is not a guarantee of a finished gameplay feature.** Enemy spawning, loot, traps, and interactions must be supported by the runtime authorities.
+- **Battle Map selection is currently limited.** CORE selects the first `battleMap` floor and requires its Battle Player marker to match the encounter's terrain category. Multiple battle-map floors are not yet selected by encounter type; Boss and Stalker encounters may fail if the first arena has the wrong room terrain.
 - **Export validation is not the same as a complete play test.** Re-open the archive, inspect each floor, and test actual gameplay traversal in the running game.
 
 ## 12. Reference implementation
