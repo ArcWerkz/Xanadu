@@ -26,7 +26,7 @@ export function createEmptyCustomClass(){
  return {id:"",name:"",description:"",classAbilities:[],disciplines:[],combatActions:[],companionSpeciesIds:[],runtimeReady:false};
 }
 export function createEmptyCatalogue(){
- return {schema:CATALOGUE_SCHEMA_ID,schemaVersion:CATALOGUE_SCHEMA_VERSION,creatures:SEED_CREATURES.map(x=>({...x,worldRoles:[...x.worldRoles]})),skillDefinitions:[],customClasses:[]};
+ return {schema:CATALOGUE_SCHEMA_ID,schemaVersion:CATALOGUE_SCHEMA_VERSION,creatures:SEED_CREATURES.map(x=>({...x,worldRoles:[...x.worldRoles]})),skillDefinitions:[],verbs:[],adjectives:[],customClasses:[]};
 }
 const idPattern=/^[a-z][a-z0-9_]*$/;
 const unique=(values)=>new Set(values).size===values.length;
@@ -84,6 +84,15 @@ export function validateSkillDefinition(entry){
  if(SKILL_CATALOGUE[entry.id])errors.push({path:"id",message:"This ID belongs to the canonical Skill Pool and cannot be overridden."});
  return errors;
 }
+export function validateVocabularyEntry(entry,kind){
+ const errors=[];
+ if(!entry||typeof entry!=="object"||Array.isArray(entry))return [{path:"$",message:"Vocabulary entry must be an object."}];
+ if(typeof entry.id!=="string"||!idPattern.test(entry.id))errors.push({path:"id",message:"ID must be lowercase snake_case and start with a letter."});
+ if(typeof entry.name!=="string"||!entry.name.trim())errors.push({path:"name",message:"Name is required."});
+ if(typeof entry.group!=="string"||!entry.group.trim())errors.push({path:"group",message:"Group is required."});
+ if(typeof entry.description!=="string")errors.push({path:"description",message:"Description must be text."});
+ return errors;
+}
 export function validateCatalogue(value){
  if(!value||typeof value!=="object"||Array.isArray(value))return [{path:"$",message:"Catalogue must be an object."}];
  const errors=[];
@@ -93,6 +102,10 @@ export function validateCatalogue(value){
  else{
   const seen=new Set();
   value.creatures.forEach((x,i)=>{validateCreature(x).forEach(e=>errors.push({path:"creatures["+i+"]."+e.path,message:e.message}));if(x?.id&&seen.has(x.id))errors.push({path:"creatures["+i+"].id",message:"Duplicate creature ID."});if(x?.id)seen.add(x.id);});
+ }
+ for(const kind of ["verbs","adjectives"]){
+  if(value[kind]!==undefined&&!Array.isArray(value[kind]))errors.push({path:kind,message:kind+" must be an array."});
+  else if(Array.isArray(value[kind])){const seen=new Set();value[kind].forEach((x,i)=>{validateVocabularyEntry(x,kind).forEach(e=>errors.push({path:kind+"["+i+"]."+e.path,message:e.message}));if(x?.id&&seen.has(x.id))errors.push({path:kind+"["+i+"].id",message:"Duplicate "+kind+" ID."});if(x?.id)seen.add(x.id)});}
  }
  if(value.skillDefinitions!==undefined&&!Array.isArray(value.skillDefinitions))errors.push({path:"skillDefinitions",message:"Custom skill definitions must be an array."});
  else if(Array.isArray(value.skillDefinitions)){
