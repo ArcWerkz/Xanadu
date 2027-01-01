@@ -8886,6 +8886,18 @@ function handleClick(event) {
         return;
     }
 
+    const legacyProfileButton = target.closest("[data-legacy-profile-current]");
+    if (legacyProfileButton && state.root.contains(legacyProfileButton)) {
+        const classId = String(state.data?.player?.class || "").trim().toLowerCase().replace(/[\\s-]+/g, "_");
+        legacyProfileButton.disabled = true;
+        applyLegacyCharacterProfile(classId).catch(error => {
+            state.characterProfileError = error?.message || "Legacy movement pairing failed.";
+            console.error("[XANADU] Legacy character pairing failed.", error);
+            renderMenuScreen("CHARACTER");
+        });
+        return;
+    }
+
     const classSelectionButton = target.closest("[data-select-class]");
     if (classSelectionButton && state.root.contains(classSelectionButton)) {
         const classId = classSelectionButton.dataset.selectClass || "";
@@ -8894,17 +8906,12 @@ function handleClick(event) {
             return;
         }
 
-        state.gameplay.updateState({
-            player: {
-                class: classId,
-                name: className
-            },
-            dog: {
-                present: classId === "dosa"
-            }
+        classSelectionButton.disabled = true;
+        applyLegacyCharacterProfile(classId).catch(error => {
+            state.characterProfileError = error?.message || "Legacy movement pairing failed.";
+            console.error("[XANADU] Legacy character pairing failed.", error);
+            renderMenuScreen("CHARACTER");
         });
-        state.data = state.gameplay.getState();
-        renderMenuScreen("CHARACTER");
         return;
     }
 
@@ -9229,8 +9236,32 @@ function handleInput(event) {
     }
 }
 
-function handleChange(event) {
+async function handleChange(event) {
     const target = event.target;
+    if (target instanceof HTMLInputElement && target.matches("[data-character-profile-file]")) {
+        const file = target.files?.[0];
+        if (!file) return;
+        try {
+            const packageData = JSON.parse(await file.text());
+            const profile = state.world?.setCharacterProfilePackage(packageData);
+            if (!profile) throw new Error("World Authority did not return a validated paired Character Profile.");
+            state.characterProfile = profile;
+            state.characterProfileError = null;
+            state.gameplay.updateState({
+                player:{class:profile.classId,name:profile.identityName},
+                dog:{present:profile.classId === "dosa"}
+            });
+            state.data = state.gameplay.getState();
+            renderMenuScreen("CHARACTER");
+        } catch (error) {
+            state.characterProfileError = error?.message || "Character Profile package failed validation.";
+            console.error("[XANADU] Character Profile package rejected.", error);
+            renderMenuScreen("CHARACTER");
+        } finally {
+            target.value = "";
+        }
+        return;
+    }
     if (target instanceof HTMLInputElement && target.matches("[data-confirm-map]")) {
         state.menuConfirmedMapId = target.checked ? state.menuSelectedMapId : null;
         renderMenuScreen("MAP");
