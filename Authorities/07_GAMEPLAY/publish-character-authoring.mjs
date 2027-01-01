@@ -12,6 +12,7 @@
  * COMBAT/SKILL_EXECUTION_AUTHORITY.js.
  */
 import fs from "node:fs";
+import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -196,7 +197,6 @@ function main() {
     fs.writeFileSync(tempLedger, result.ledger);
     for (const file of [tempPool, tempLedger]) {
       // Node's parser check does not execute imported game modules.
-      const { spawnSync } = awaitImportChildProcess();
       const check = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
       assert(check.status === 0, "Generated source failed syntax validation: " + check.stderr);
     }
@@ -215,10 +215,6 @@ function main() {
   }, null, 2));
 }
 
-function awaitImportChildProcess() {
-  // Static require-free helper keeps this file an ES module.
-  return process.getBuiltinModule("node:child_process");
-}
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   try {
