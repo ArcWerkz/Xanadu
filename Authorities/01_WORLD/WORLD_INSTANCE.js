@@ -3259,16 +3259,16 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             material.onBeforeCompile = shader => {
                 originalCompile.call(material, shader);
                 const uniforms = {};
-                let declarations = "varying vec2 xanaduPaintUv;\\nvarying float xanaduLayerHeight;\\n";
+                let declarations = "varying vec2 xanaduPaintUv;\\nvarying float xanaduLayerHeight;\\nvarying float xanaduLayerFacing;\\n";
                 let code = "";
                 layers.forEach((layer, index) => {
                     const colorName = "xanaduLayerColor" + index;
                     const opacityName = "xanaduLayerOpacity" + index,roughnessName="xanaduLayerRoughness"+index,metalnessName="xanaduLayerMetalness"+index,hasRoughnessName="xanaduHasRoughness"+index,hasMetalnessName="xanaduHasMetalness"+index,maskMinName="xanaduMaskMin"+index,maskMaxName="xanaduMaskMax"+index,maskModeName="xanaduMaskMode"+index,maskInvertName="xanaduMaskInvert"+index;
                     uniforms[colorName] = { value: new THREE.Color(layer.color) };
                     uniforms[opacityName] = { value: layer.opacity };uniforms[roughnessName]={value:layer.roughness??0};uniforms[metalnessName]={value:layer.metalness??0};uniforms[hasRoughnessName]={value:layer.roughness==null?0:1};uniforms[hasMetalnessName]={value:layer.metalness==null?0:1};
-                    uniforms[maskMinName]={value:layer.maskMin??0};uniforms[maskMaxName]={value:layer.maskMax??1};uniforms[maskModeName]={value:layer.maskMode==="height"?1:0};uniforms[maskInvertName]={value:layer.maskInvert?1:0};
+                    uniforms[maskMinName]={value:layer.maskMin??0};uniforms[maskMaxName]={value:layer.maskMax??1};uniforms[maskModeName]={value:layer.maskMode==="height"?1:layer.maskMode==="normal-up"?2:0};uniforms[maskInvertName]={value:layer.maskInvert?1:0};
                     declarations += "uniform vec3 " + colorName + ";\\nuniform float " + opacityName + ";\\nuniform float "+roughnessName+";\\nuniform float "+metalnessName+";\\nuniform int "+hasRoughnessName+";\\nuniform int "+hasMetalnessName+";\\nuniform float "+maskMinName+";\\nuniform float "+maskMaxName+";\\nuniform int "+maskModeName+";\\nuniform int "+maskInvertName+";\\n";
-                    code += "float xanaduMask"+index+" = ("+maskModeName+" == 1) ? smoothstep("+maskMinName+","+maskMaxName+",xanaduLayerHeight) : 1.0;\\nxanaduMask"+index+" = ("+maskInvertName+" == 1) ? (1.0-xanaduMask"+index+") : xanaduMask"+index+";\\nif("+hasRoughnessName+"==1) roughnessFactor=mix(roughnessFactor,"+roughnessName+","+opacityName+"*xanaduMask"+index+");\\nif("+hasMetalnessName+"==1) metalnessFactor=mix(metalnessFactor,"+metalnessName+","+opacityName+"*xanaduMask"+index+");\\n";
+                    code += "float xanaduMask"+index+" = ("+maskModeName+" == 1) ? smoothstep("+maskMinName+","+maskMaxName+",xanaduLayerHeight) : (("+maskModeName+" == 2) ? smoothstep("+maskMinName+","+maskMaxName+",xanaduLayerFacing) : 1.0);\\nxanaduMask"+index+" = ("+maskInvertName+" == 1) ? (1.0-xanaduMask"+index+") : xanaduMask"+index+";\\nif("+hasRoughnessName+"==1) roughnessFactor=mix(roughnessFactor,"+roughnessName+","+opacityName+"*xanaduMask"+index+");\\nif("+hasMetalnessName+"==1) metalnessFactor=mix(metalnessFactor,"+metalnessName+","+opacityName+"*xanaduMask"+index+");\\n";
                     if (layer.paintStrokes?.length) {
                         const paintName = "xanaduPaintMap" + index;
                         const paintTexture = createMapMapPaintTexture(layer.paintStrokes);
@@ -3287,8 +3287,8 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
                         code += "diffuseColor.rgb = mix(diffuseColor.rgb, " + colorName + ", " + opacityName + "*xanaduMask"+index+");\\n";
                     }
                 });
-                shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\\nvarying vec2 xanaduPaintUv;\\nvarying float xanaduLayerHeight;\\n");
-                shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\\nxanaduPaintUv = uv;\\nxanaduLayerHeight = transformed.y;\\n");
+                shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\\nvarying vec2 xanaduPaintUv;\\nvarying float xanaduLayerHeight;\\nvarying float xanaduLayerFacing;\\n");
+                shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\\nxanaduPaintUv = uv;\\nxanaduLayerHeight = transformed.y;\\nxanaduLayerFacing = normalize(objectNormal).y;\\n");
                 shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\\n" + declarations);
                 shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\\n" + code);
                 Object.assign(shader.uniforms, uniforms);
@@ -3323,7 +3323,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
                     !Number.isFinite(layer.opacity) || layer.opacity < 0 || layer.opacity > 1 ||
                     typeof layer.enabled !== "boolean" ||
                     !["normal", "multiply", "screen", "overlay"].includes(layer.blendMode) ||
-                    (layer.maskMode !== undefined && !["all","height"].includes(layer.maskMode)) ||
+                    (layer.maskMode !== undefined && !["all","height","normal-up"].includes(layer.maskMode)) ||
                     (layer.maskMin !== undefined && !Number.isFinite(layer.maskMin)) || (layer.maskMax !== undefined && !Number.isFinite(layer.maskMax)) ||
                     ((layer.maskMode==="height" || layer.maskMin!==undefined || layer.maskMax!==undefined) && Number(layer.maskMax??1)<=Number(layer.maskMin??0)) ||
                     (layer.maskInvert !== undefined && typeof layer.maskInvert !== "boolean") ||
