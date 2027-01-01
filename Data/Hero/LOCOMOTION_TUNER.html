@@ -341,10 +341,7 @@ input[type=checkbox]{accent-color:#2867a4}
 
 /* Two-row authoring frame: preview/playback above editing; general controls remain docked right. */
 @media(min-width:901px){
- main{grid-template-columns:minmax(0,1fr) 278px!important;grid-template-rows:minmax(180px,42%) minmax(220px,1fr)!important}
- .preview-panel{grid-column:1!important;grid-row:1!important}
- .timeline-editor{grid-column:1!important;grid-row:2!important}
- .controls{grid-column:2!important;grid-row:1 / span 2!important}
+ /* Desktop panel placement and row sizing are owned by XANADU_DRAG_LAYOUT below. */
 }
 @media(max-width:900px){
  main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(420px,58vh) minmax(300px,auto) auto!important;height:auto!important;overflow:visible!important}
@@ -377,7 +374,7 @@ main{
  --controls-width:278px;
  --tracks-height:300px;
  grid-template-columns:minmax(0,1fr) 6px var(--controls-width)!important;
- grid-template-rows:minmax(180px,1fr) 6px var(--tracks-height)!important;
+ grid-template-rows:minmax(0,1fr) 6px var(--tracks-height)!important;
  align-items:stretch;
 }
 .preview-panel{grid-column:1!important;grid-row:1!important;min-width:0!important;min-height:0!important}
@@ -424,7 +421,7 @@ main.controls-top-mode{
 .camera-control-summary>.camera-readout{display:flex!important;flex:1 1 auto!important;min-width:0!important;align-items:center!important;gap:3px 12px!important;padding:0!important;border:0!important;background:transparent!important;font:9px Consolas,monospace!important;white-space:nowrap}
 .camera-readout>span{display:inline-flex;gap:3px;align-items:center}
 .camera-readout b{color:#173f69!important}
-.preview-panel{min-height:0!important;min-width:0!important;margin-bottom:12px!important;padding-bottom:4px!important}
+.preview-panel{min-height:0!important;min-width:0!important;margin-bottom:0!important;padding-bottom:0!important}
 .preview-panes{flex:1 1 0!important;min-height:0!important}
 .preview-pane canvas{min-height:0!important;height:100%!important;flex:1 1 0!important}
 
