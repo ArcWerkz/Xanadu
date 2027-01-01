@@ -209,8 +209,12 @@ export function publish(pkg, poolSource, ledgerSource) {
       "Invalid applied condition ID for " + skill.id);
     assert(Array.isArray(skill.conditions ?? []), "Conditions must be an array for " + skill.id);
     for (const [index, entry] of (skill.conditions ?? []).entries()) {
-      assert(entry && typeof entry.expression === "string" && entry.expression.trim(),
-        "Condition slot " + (index + 1) + " needs an expression for " + skill.id);
+      assert(entry && validId(entry.id) && typeof entry.name === "string" && entry.name.trim(),
+        "Condition slot " + (index + 1) + " needs a valid condition ID and name for " + skill.id);
+      assert(["ailment", "buff", "debuff", "control"].includes(entry.type),
+        "Unsupported condition type in slot " + (index + 1) + " for " + skill.id);
+      assert(["player", "yoma", "companion", "all"].includes(entry.appliesTo),
+        "Unsupported condition target in slot " + (index + 1) + " for " + skill.id);
     }
     assert(Array.isArray(skill.additionalEffects ?? []), "Additional effects must be an array for " + skill.id);
     for (const [index, entry] of (skill.additionalEffects ?? []).entries()) {
@@ -221,8 +225,12 @@ export function publish(pkg, poolSource, ledgerSource) {
   for (const condition of pkg.pendingConditions) {
     assert(Array.isArray(condition.conditions ?? []), "Condition criteria must be an array for " + condition.id);
     for (const [index, entry] of (condition.conditions ?? []).entries()) {
-      assert(entry && typeof entry.expression === "string" && entry.expression.trim(),
-        "Condition criterion slot " + (index + 1) + " needs an expression for " + condition.id);
+      assert(entry && validId(entry.id) && typeof entry.name === "string" && entry.name.trim(),
+        "Condition chain slot " + (index + 1) + " needs a valid condition ID and name for " + condition.id);
+      assert(["ailment", "buff", "debuff", "control"].includes(entry.type),
+        "Unsupported condition type in chain slot " + (index + 1) + " for " + condition.id);
+      assert(["player", "yoma", "companion", "all"].includes(entry.appliesTo),
+        "Unsupported condition target in chain slot " + (index + 1) + " for " + condition.id);
     }
     assert(Array.isArray(condition.additionalEffects ?? []), "Additional effects must be an array for " + condition.id);
   }
