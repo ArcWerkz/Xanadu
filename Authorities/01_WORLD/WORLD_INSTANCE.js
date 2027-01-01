@@ -526,7 +526,51 @@ export function createWorldInstance(options = {}) {
     )) {
         throw new TypeError("[XANADU] World Instance received invalid Map-Map data.");
     }
-    let mapMapObjects = mapMapPayload?.data?.objects;
+    let mapMapEnvironmentTexture = null;
+function applyMapMapEnvironment(settings = null) {
+    const enabled = settings?.enabled === true;
+    const intensity = Number(settings?.intensity ?? 0.7);
+    const rotation = Number(settings?.rotation ?? 0);
+    if (!Number.isFinite(intensity) || intensity < 0 || intensity > 5 || !Number.isFinite(rotation)) {
+        throw new TypeError("[XANADU] Map-Map environment settings are invalid.");
+    }
+    if (!enabled) {
+        if (scene.environment === mapMapEnvironmentTexture) scene.environment = null;
+        mapMapEnvironmentTexture?.dispose();
+        mapMapEnvironmentTexture = null;
+        scene.environmentIntensity = 1;
+        return;
+    }
+    if (!mapMapEnvironmentTexture) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1024; canvas.height = 512;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("[XANADU] Could not create the Map-Map studio environment.");
+        const sky = context.createLinearGradient(0, 0, 0, canvas.height);
+        sky.addColorStop(0, "#8294a7"); sky.addColorStop(0.42, "#c5cbd0"); sky.addColorStop(0.58, "#777f89"); sky.addColorStop(1, "#222831");
+        context.fillStyle = sky; context.fillRect(0, 0, canvas.width, canvas.height);
+        for (const panel of [
+            [95, 92, 150, 42, "#fff4dc"], [395, 55, 190, 58, "#e7f0ff"],
+            [735, 105, 125, 36, "#fff0d8"], [925, 70, 70, 90, "#d9e7ff"],
+            [250, 300, 190, 18, "#9fb4cb"], [650, 330, 230, 14, "#b5a58f"]
+        ]) {
+            const [x, y, w, h, color] = panel;
+            const glow = context.createRadialGradient(x+w/2, y+h/2, 2, x+w/2, y+h/2, Math.max(w,h)*1.7);
+            glow.addColorStop(0, color); glow.addColorStop(1, "rgba(255,255,255,0)");
+            context.fillStyle = glow; context.fillRect(x-w, y-h, w*3, h*3);
+            context.fillStyle = color; context.fillRect(x, y, w, h);
+        }
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.mapping = THREE.EquirectangularReflectionMapping;
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.needsUpdate = true;
+        mapMapEnvironmentTexture = texture;
+    }
+    scene.environment = mapMapEnvironmentTexture;
+    scene.environmentIntensity = intensity;
+    if (scene.environmentRotation) scene.environmentRotation.set(0, rotation * Math.PI / 180, 0);
+}
+let mapMapObjects = mapMapPayload?.data?.objects;
     const mapMapLights = new Map();
     const mapMapAoMeshes = new Map();
     let mapMapAoTexture = null;
@@ -2881,6 +2925,7 @@ export function createWorldInstance(options = {}) {
         )) {
             throw new TypeError("[XANADU] World Instance received invalid Map-Map data.");
         }
+        applyMapMapEnvironment(payload?.data?.environment || null);
         const objects = payload?.data?.objects || {};
         if (!objects || typeof objects !== "object" || Array.isArray(objects)) {
             throw new TypeError("[XANADU] Map-Map object settings must be an object.");
@@ -3753,6 +3798,8 @@ export function createWorldInstance(options = {}) {
             }
             for (const light of mapMapLights.values()) world.remove(light);
             mapMapLights.clear();
+            if (scene.environment === mapMapEnvironmentTexture) scene.environment = null;
+            mapMapEnvironmentTexture?.dispose(); mapMapEnvironmentTexture = null;
             for (const shadow of mapMapAoMeshes.values()) { world.remove(shadow); shadow.geometry?.dispose(); shadow.material?.dispose(); }
             mapMapAoMeshes.clear();
             clearMapMapMaterialLayers();
