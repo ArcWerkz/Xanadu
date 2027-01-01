@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2027-01-01T23:15:21.564Z",
+  "generatedAt": "2027-01-01T23:17:19.899Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -18,6 +18,8 @@
       "heroSourceRef": "ACTOR/combat-creature-generator",
       "heroSourceCommit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
       "heroSourceAvailable": false,
+      "heroAuthoringPackageAvailable": false,
+      "skillChipDatabaseAvailable": false,
       "characterProfilePackages": []
     },
     "ACTOR/combat-creature-generator-v2": {
@@ -55,12 +57,14 @@
       "heroSourceRef": "ACTOR/combat-creature-generator-v2",
       "heroSourceCommit": "df7f4da450a7478b2b5241ef657fc2d908e23cb1",
       "heroSourceAvailable": false,
+      "heroAuthoringPackageAvailable": false,
+      "skillChipDatabaseAvailable": false,
       "characterProfilePackages": []
     },
     "Data/Hero": {
-      "commit": "89c35691abbc1146c9ef6077ea72c73276d9ffc3",
+      "commit": "b8de158d4df96fd8840efa119f4c0dadbeb369da",
       "mapSourceRef": "Data/Hero",
-      "mapSourceCommit": "89c35691abbc1146c9ef6077ea72c73276d9ffc3",
+      "mapSourceCommit": "b8de158d4df96fd8840efa119f4c0dadbeb369da",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "prison-tester1-map.xmap"
@@ -85,13 +89,15 @@
         "test-002.bmp"
       ],
       "audioSourceRef": "Data/Hero",
-      "audioSourceCommit": "89c35691abbc1146c9ef6077ea72c73276d9ffc3",
+      "audioSourceCommit": "b8de158d4df96fd8840efa119f4c0dadbeb369da",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
       "audioAssetFiles": [],
       "heroSourceRef": "Data/Hero",
-      "heroSourceCommit": "89c35691abbc1146c9ef6077ea72c73276d9ffc3",
+      "heroSourceCommit": "b8de158d4df96fd8840efa119f4c0dadbeb369da",
       "heroSourceAvailable": true,
+      "heroAuthoringPackageAvailable": false,
+      "skillChipDatabaseAvailable": false,
       "characterProfilePackages": []
     },
     "Designer/map-suite": {
@@ -113,6 +119,8 @@
       "heroSourceRef": "Designer/map-suite",
       "heroSourceCommit": "14542e231d791c2a781382bd1ec6b5bfd2de6327",
       "heroSourceAvailable": false,
+      "heroAuthoringPackageAvailable": false,
+      "skillChipDatabaseAvailable": false,
       "characterProfilePackages": []
     },
     "Feature/audio-system": {
@@ -166,10 +174,12 @@
       "heroSourceRef": "Feature/audio-system",
       "heroSourceCommit": "0fe32c9c8ba4109cbc8bc66da26951ee6eff4ec8",
       "heroSourceAvailable": false,
+      "heroAuthoringPackageAvailable": false,
+      "skillChipDatabaseAvailable": false,
       "characterProfilePackages": []
     },
     "Performance/garbage-collection": {
-      "commit": "aa4084b94f2e618082b6ebe8a0e5a0e605e222d1",
+      "commit": "5724b06a0088eef80761e0c645cfd2872d0d2319",
       "mapSourceRef": "Designer/map-suite",
       "mapSourceCommit": "14542e231d791c2a781382bd1ec6b5bfd2de6327",
       "mapSourceAvailable": true,
@@ -201,8 +211,10 @@
         "Map/Ambience/the lurking beast.wav"
       ],
       "heroSourceRef": "Data/Hero",
-      "heroSourceCommit": "89c35691abbc1146c9ef6077ea72c73276d9ffc3",
+      "heroSourceCommit": "b8de158d4df96fd8840efa119f4c0dadbeb369da",
       "heroSourceAvailable": true,
+      "heroAuthoringPackageAvailable": false,
+      "skillChipDatabaseAvailable": false,
       "characterProfilePackages": []
     },
     "archive/pre-map-reset-2026-12-30": {
@@ -242,6 +254,8 @@
       "heroSourceRef": "archive/pre-map-reset-2026-12-30",
       "heroSourceCommit": "111e87e8025773e16423cec745bbcfdb12e72be0",
       "heroSourceAvailable": false,
+      "heroAuthoringPackageAvailable": false,
+      "skillChipDatabaseAvailable": false,
       "characterProfilePackages": []
     },
     "backup/pre-destructible-false-object-check-2026-12-29": {
@@ -279,6 +293,8 @@
       "heroSourceRef": "backup/pre-destructible-false-object-check-2026-12-29",
       "heroSourceCommit": "f8dcbdf26986932fce321efb5f73412a80564905",
       "heroSourceAvailable": false,
+      "heroAuthoringPackageAvailable": false,
+      "skillChipDatabaseAvailable": false,
       "characterProfilePackages": []
     },
     "feature/dungeon-direction-handles": {
@@ -307,6 +323,8 @@
       "heroSourceRef": "feature/dungeon-direction-handles",
       "heroSourceCommit": "1afdea9d262e47a9bb83633b02b76b1e0d80305c",
       "heroSourceAvailable": false,
+      "heroAuthoringPackageAvailable": false,
+      "skillChipDatabaseAvailable": false,
       "characterProfilePackages": []
     },
     "main": {
@@ -344,6 +362,8 @@
       "heroSourceRef": "main",
       "heroSourceCommit": "364e05f0fd30c37c23ab31509e5729f9a6e4c682",
       "heroSourceAvailable": false,
+      "heroAuthoringPackageAvailable": false,
+      "skillChipDatabaseAvailable": false,
       "characterProfilePackages": []
     }
   }
