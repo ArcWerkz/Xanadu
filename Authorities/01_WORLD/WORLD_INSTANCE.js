@@ -3240,7 +3240,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             material.defines = { ...(material.defines || {}), USE_UV: "" };
             const originalCompile = material.onBeforeCompile;
             const originalKey = material.customProgramCacheKey;
-            const signature = String(targetId) + "|" + layers.map(layer => layer.id + ":" + layer.blendMode + ":" + layer.color + ":" + layer.opacity + ":" + (layer.maskMode||"all") + ":" + (layer.maskMin??0) + ":" + (layer.maskMax??1) + ":" + Boolean(layer.maskInvert) + ":" + (layer.paintStrokes?.length || 0)).join("|");
+            const signature = String(targetId) + "|" + layers.map(layer => layer.id + ":" + layer.blendMode + ":" + layer.color + ":" + layer.opacity + ":" + (layer.maskMode||"all") + ":" + (layer.maskMin??0) + ":" + (layer.maskMax??1) + ":" + Boolean(layer.maskInvert) + ":" + (layer.roughness??"base") + ":" + (layer.metalness??"base") + ":" + (layer.paintStrokes?.length || 0)).join("|");
             const paintTextures = [];
             material.userData.xanaduPaintTextures = paintTextures;
             material.onBeforeCompile = shader => {
@@ -3250,12 +3250,12 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
                 let code = "";
                 layers.forEach((layer, index) => {
                     const colorName = "xanaduLayerColor" + index;
-                    const opacityName = "xanaduLayerOpacity" + index,maskMinName="xanaduMaskMin"+index,maskMaxName="xanaduMaskMax"+index,maskModeName="xanaduMaskMode"+index,maskInvertName="xanaduMaskInvert"+index;
+                    const opacityName = "xanaduLayerOpacity" + index,roughnessName="xanaduLayerRoughness"+index,metalnessName="xanaduLayerMetalness"+index,hasRoughnessName="xanaduHasRoughness"+index,hasMetalnessName="xanaduHasMetalness"+index,maskMinName="xanaduMaskMin"+index,maskMaxName="xanaduMaskMax"+index,maskModeName="xanaduMaskMode"+index,maskInvertName="xanaduMaskInvert"+index;
                     uniforms[colorName] = { value: new THREE.Color(layer.color) };
-                    uniforms[opacityName] = { value: layer.opacity };
+                    uniforms[opacityName] = { value: layer.opacity };uniforms[roughnessName]={value:layer.roughness??0};uniforms[metalnessName]={value:layer.metalness??0};uniforms[hasRoughnessName]={value:layer.roughness==null?0:1};uniforms[hasMetalnessName]={value:layer.metalness==null?0:1};
                     uniforms[maskMinName]={value:layer.maskMin??0};uniforms[maskMaxName]={value:layer.maskMax??1};uniforms[maskModeName]={value:layer.maskMode==="height"?1:0};uniforms[maskInvertName]={value:layer.maskInvert?1:0};
-                    declarations += "uniform vec3 " + colorName + ";\\nuniform float " + opacityName + ";\\nuniform float "+maskMinName+";\\nuniform float "+maskMaxName+";\\nuniform int "+maskModeName+";\\nuniform int "+maskInvertName+";\\n";
-                    code += "float xanaduMask"+index+" = ("+maskModeName+" == 1) ? smoothstep("+maskMinName+","+maskMaxName+",xanaduLayerHeight) : 1.0;\\nxanaduMask"+index+" = ("+maskInvertName+" == 1) ? (1.0-xanaduMask"+index+") : xanaduMask"+index+";\\n";
+                    declarations += "uniform vec3 " + colorName + ";\\nuniform float " + opacityName + ";\\nuniform float "+roughnessName+";\\nuniform float "+metalnessName+";\\nuniform int "+hasRoughnessName+";\\nuniform int "+hasMetalnessName+";\\nuniform float "+maskMinName+";\\nuniform float "+maskMaxName+";\\nuniform int "+maskModeName+";\\nuniform int "+maskInvertName+";\\n";
+                    code += "float xanaduMask"+index+" = ("+maskModeName+" == 1) ? smoothstep("+maskMinName+","+maskMaxName+",xanaduLayerHeight) : 1.0;\\nxanaduMask"+index+" = ("+maskInvertName+" == 1) ? (1.0-xanaduMask"+index+") : xanaduMask"+index+";\\nif("+hasRoughnessName+"==1) roughnessFactor=mix(roughnessFactor,"+roughnessName+","+opacityName+"*xanaduMask"+index+");\\nif("+hasMetalnessName+"==1) metalnessFactor=mix(metalnessFactor,"+metalnessName+","+opacityName+"*xanaduMask"+index+");\\n";
                     if (layer.paintStrokes?.length) {
                         const paintName = "xanaduPaintMap" + index;
                         const paintTexture = createMapMapPaintTexture(layer.paintStrokes);
@@ -3314,6 +3314,8 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
                     (layer.maskMin !== undefined && !Number.isFinite(layer.maskMin)) || (layer.maskMax !== undefined && !Number.isFinite(layer.maskMax)) ||
                     ((layer.maskMode==="height" || layer.maskMin!==undefined || layer.maskMax!==undefined) && Number(layer.maskMax??1)<=Number(layer.maskMin??0)) ||
                     (layer.maskInvert !== undefined && typeof layer.maskInvert !== "boolean") ||
+                    (layer.roughness !== undefined && layer.roughness !== null && (!Number.isFinite(layer.roughness) || layer.roughness < 0 || layer.roughness > 1)) ||
+                    (layer.metalness !== undefined && layer.metalness !== null && (!Number.isFinite(layer.metalness) || layer.metalness < 0 || layer.metalness > 1)) ||
                     (layer.paintStrokes !== undefined && (!Array.isArray(layer.paintStrokes) || layer.paintStrokes.length > 4096)) ||
                     (layer.paintStrokes || []).some(stroke => !stroke || !Number.isFinite(stroke.u) || stroke.u < 0 || stroke.u > 1 ||
                         !Number.isFinite(stroke.v) || stroke.v < 0 || stroke.v > 1 ||
@@ -3325,7 +3327,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
                 totalPaintStrokes += layer.paintStrokes?.length || 0;
                 if (totalPaintStrokes > 16384) throw new RangeError("[XANADU] Map-Map material payload exceeds 16,384 UV paint dabs.");
                 ids.add(layer.id);
-                return Object.freeze({ id: layer.id, color: layer.color, opacity: layer.opacity, enabled: layer.enabled, blendMode: layer.blendMode, maskMode:layer.maskMode||"all",maskMin:layer.maskMin??0,maskMax:layer.maskMax??1,maskInvert:layer.maskInvert===true,
+                return Object.freeze({ id: layer.id, color: layer.color, opacity: layer.opacity, enabled: layer.enabled, blendMode: layer.blendMode, maskMode:layer.maskMode||"all",maskMin:layer.maskMin??0,maskMax:layer.maskMax??1,maskInvert:layer.maskInvert===true,roughness:layer.roughness??null,metalness:layer.metalness??null,
                     ...(layer.paintStrokes?.length ? { paintStrokes: layer.paintStrokes.map(stroke => Object.freeze({u:stroke.u,v:stroke.v,radius:stroke.radius,color:stroke.color,opacity:stroke.opacity})) } : {}) });
             }).filter(layer => layer.enabled && (layer.opacity > 0 || layer.paintStrokes?.length));
             totalLayers += layers.length;
