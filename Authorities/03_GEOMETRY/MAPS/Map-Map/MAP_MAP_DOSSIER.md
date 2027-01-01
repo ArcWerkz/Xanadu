@@ -13,6 +13,16 @@
 **Authority area:** `Authorities/03_GEOMETRY/`  
 **Status:** The specified Map-Map editor and runtime functions are implemented: XMAP persistence and extension preservation, Light/Candleholder authoring, room Viewfinder, per-target material overrides, Zone footprints, separate interactive 3D prop and structure model editors, a virtual vertex envelope fitted to the selected structure, direct 3D prop drag-and-drop attachment to envelope vertices, Material/Texture controls, prop pin/rotation configuration, and ambient-occlusion texture/surface attenuation. Browser/WebGL interaction verification remains outstanding. The integrated Map Authoring Suite adds detachable Map-Map panes, staged import confirmation, read-only snapshot-cache inspection, and an append-only working-XMAP cache with confirmed restore.
 
+## 2027-01-01 — Room-isolated authoring and snapshot preview
+
+- The top-right Viewfinder is a **rendered snapshot**, not a live manipulation viewport. Selecting a placed object resolves its authored room and renders a room-scoped scene snapshot. Switching between objects in the same room reuses the preview world instance; edits request a refreshed snapshot while the prior image remains visible during rendering.
+- The snapshot scene is assembled from the selected room's tiles, edges, placements, walls, backdrops, and transitions. It does not intentionally show other rooms on the same floor.
+- The lower prop browser remains the model/prop editing area. The larger structure workspace is for structure selection, material/texture authoring, transforms, mount points, and prop attachment.
+- Object light/ambient/candleholder settings remain keyed by placement. Their records now carry a derived room owner. Prop configuration records also carry the selected room owner.
+- Structure inventory and material target selection are filtered to the selected room. Structure snap-point IDs include room and structure-instance identity rather than grouping all same-type structures together. Runtime prop configuration rejects cross-room structure attachment.
+- **Identity limitation:** current room ownership is derived from the authored room-bound array position (room-1, room-2, …), not a durable serialized Room ID. Reordering or deleting room bounds can therefore change derived IDs. Stable room identity remains a required follow-up before treating these IDs as long-term references.
+- Source-level syntax checks passed for both inline scripts after this change. Browser/WebGL rendering and multi-room interaction remain unverified.
+
 ## 1. Purpose and boundary
 
 Map-Map is an in-app utility for the Dungeon Map Designer. It adds room-specific visual, lighting, ambient-occlusion, event-footprint, and prop/structure configuration to an existing map without replacing, rewriting, or destructively transforming the underlying layout.
