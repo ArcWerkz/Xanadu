@@ -351,7 +351,7 @@ The current Map-Map payload includes:
 
 Light and Candleholder emitter X/Z offsets can be adjusted by dragging the selected emitter's crosshair handle on the main Designer canvas in Select mode. The handle moves the emitter only, not the placed object.
 
-World Instance reconstructs Point, Spot, Directional, and Area emitters from authored values, plus candle emitter positions. Point/Spot use distance range and decay; Spot adds cone angle and penumbra; Area uses width/height and has no range falloff or shadow support; Directional has no range falloff. The Viewfinder uses an isolated temporary runtime instance; transient preview overrides are not written into gameplay World state or XMAP. Generated Three.js/GL resources are runtime-owned and are never part of the persisted payload.
+World Instance reconstructs Point, Spot, Directional, and Area emitters from authored values, plus candle emitter positions. Point/Spot use distance range and decay; Spot adds cone angle and penumbra; Area uses width/height and has no range falloff or shadow support; Directional has no range falloff and uses a separate shadow-camera distance. Warmth/coolness is an advanced Light Editor control. The Viewfinder uses an isolated temporary runtime instance; transient preview overrides are not written into gameplay World state or XMAP. Generated Three.js/GL resources are runtime-owned and are never part of the persisted payload.
 
 ### 3D model tools and material editing
 
