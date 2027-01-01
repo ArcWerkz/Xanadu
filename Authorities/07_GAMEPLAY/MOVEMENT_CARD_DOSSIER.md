@@ -166,3 +166,17 @@ Implemented on `Data/Hero`:
 - The Hero dummy now uses the versioned `xanadu.humanoid-rig` v2 hierarchy: lumbar/thoracic trunk, scapula/clavicle shoulder girdle, elbow/wrist chain, hip/knee/ankle chain, subtalar and toe pivots, and per-joint rotational limits. Elbow and knee pivots are represented as one-axis barrel/cheek/axle hinges rather than unconstrained ball joints; shoulders and hips retain multi-axis articulation. The elbow chain adds a separate forearm long-axis swivel for pronation/supination. The `.plyrmv` v1 ZIP container is retained; its `skeleton/humanoid.json` payload identifies rig version 2.0.0 and includes legacy joint names for migration.
 
 Not yet implemented: `.xmove` package serialization / asset bundling, the Movement Card authoring UI, source-asset existence and content-hash resolution, composite Character Profile, and the read-only Performance consumer. The schema's source URI is a reference contract; it does not yet prove that a referenced file exists. Browser and CI results must be checked independently before claiming full verification.
+
+
+## Authoring tools now connected
+
+The authoring path is available in the Hero workspace:
+
+- `Data/Hero/LOCOMOTION_TUNER.html` exports the clean version-4 `xanadu.movedata.character` source using **Save character**.
+- `Data/Hero/MOVEMENT_CARD_BUILDER.html` validates that source and packages it with a Movement Card manifest as a JSON `.xmove` package. The package embeds the referenced source payload; it excludes camera-session recording.
+- `Data/Hero/CHARACTER_PROFILE_BUILDER.html` loads the `.xchar` Identity Card and `.xmove` Movement Card, validates each contract and the selected profile binding, and exports a JSON `.xprofile` authoring package.
+- `Authorities/07_GAMEPLAY/CHARACTER_BUILDER.html` remains the Identity Card authoring surface and links into the paired-card workflow.
+
+The `.xprofile` remains authoring data with `runtimeReady:false`. Performance has a pinned runtime validation snapshot for Character Card 0.2.0, Character Card 0.4.0, and Movement Card 1.0.0. It resolves the two inputs into an immutable runtime profile only after validating both cards and the movement source.
+
+The Performance World Authority exposes `setCharacterProfilePackage(packageData)` for loading the parsed package. `setLegacyCharacterForTesting(identityCard)` creates an explicit temporary Movement Card from the existing world movement constants so the current six legacy identities can be tested while authored Movement Cards are being created. The legacy bridge is a test migration path, not a single-card fallback.
