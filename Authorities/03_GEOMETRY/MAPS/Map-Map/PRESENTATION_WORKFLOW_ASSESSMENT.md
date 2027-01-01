@@ -157,4 +157,4 @@ The following tests are required before describing the workflow as production-re
 
 ## Current verification statement
 
-The Ctrl precision modifier is committed as a source change. No browser/WebGL interaction test has been run for this change in this environment. The snapping behavior, rendered appearance, and XMAP round-trip therefore remain pending actual browser verification.
+Source-level verification was run after the current implementation: both inline scripts in DUNGEON_MAP_DESIGNER.html parse; WORLD_INSTANCE.js parses after its static imports/exports are accounted for; static checks confirm World/Local gizmo orientation, numeric transforms, custom-pivot compensation, topology snap modes, surface-point persistence, height-mask shader wiring, roughness/metalness channel wiring, studio IBL lifecycle, and Point/Spot/Directional emitters. No browser/WebGL interaction test or GPU shader compilation has been run in this environment. Vertex/edge selection quality, face-normal orientation, pivot behavior, material appearance, light output/shadows, and XMAP save/reload/runtime behavior therefore remain pending actual browser verification.
