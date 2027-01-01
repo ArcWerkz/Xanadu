@@ -1000,8 +1000,9 @@ function renderMapMapControls(key){
     const wrap=document.createElement("label"),caption=document.createElement("span"),input=document.createElement("input");
     caption.textContent=label;input.type=type;input.value=value;
     if(min!=null)input.min=min;if(max!=null)input.max=max;if(step!=null)input.step=step;
-    input.addEventListener("change",()=>change(input));wrap.append(caption,input);return wrap;
+    input.addEventListener("change",()=>{if(type==="number"||type==="range"){let parsed=Number(input.value);if(!Number.isFinite(parsed)){input.value=String(value);return;}if(min!=null)parsed=Math.max(Number(min),parsed);if(max!=null)parsed=Math.min(Number(max),parsed);input.value=String(parsed);}change(input);});wrap.append(caption,input);return wrap;
   };
+  const makeSelect=(label,value,options,change)=>{const wrap=document.createElement("label"),caption=document.createElement("span"),select=document.createElement("select");caption.textContent=label;for(const optionValue of options){const option=document.createElement("option");option.value=String(optionValue);option.textContent=String(optionValue);select.append(option);}select.value=String(value);select.addEventListener("change",()=>change(select));wrap.append(caption,select);return wrap;};
   const makeCheck=(label,checked,change)=>{
     const wrap=document.createElement("label"),input=document.createElement("input"),caption=document.createElement("span");
     wrap.style.gridTemplateColumns="auto 1fr";wrap.style.alignItems="center";input.type="checkbox";input.checked=checked;
@@ -1018,7 +1019,7 @@ function renderMapMapControls(key){
   advanced.append(makeInput("Position Z","number",Number.isFinite(light.offsetZ)?light.offsetZ:0,-10,10,.05,input=>updateMapMapRecord(key,"light",{...light,offsetZ:Number(input.value)})));
   advanced.append(makeInput("Decay","number",Number.isFinite(light.decay)?light.decay:2,0,4,.1,input=>updateMapMapRecord(key,"light",{...light,decay:Number(input.value)})));
   advanced.append(makeCheck("Cast shadows (higher GPU cost)",light.castShadow===true,enabled=>updateMapMapRecord(key,"light",{...light,castShadow:enabled})));
-  advanced.append(makeInput("Shadow map resolution","number",Number.isFinite(light.shadowMapSize)?light.shadowMapSize:512,256,1024,256,input=>updateMapMapRecord(key,"light",{...light,shadowMapSize:Number(input.value)})));
+  advanced.append(makeSelect("Shadow map resolution",Number.isFinite(light.shadowMapSize)?light.shadowMapSize:512,[256,512,1024],input=>updateMapMapRecord(key,"light",{...light,shadowMapSize:Number(input.value)})));
   advanced.append(makeInput("Shadow bias","number",Number.isFinite(light.shadowBias)?light.shadowBias:-.0001,-.01,.01,.0001,input=>updateMapMapRecord(key,"light",{...light,shadowBias:Number(input.value)})));
   advanced.append(makeInput("Shadow softness","number",Number.isFinite(light.shadowRadius)?light.shadowRadius:2,0,8,.25,input=>updateMapMapRecord(key,"light",{...light,shadowRadius:Number(input.value)})));
   const lightUtility=document.createElement("div");lightUtility.className="wide";lightUtility.style.display="grid";lightUtility.style.gap="6px";
