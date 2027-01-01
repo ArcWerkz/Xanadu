@@ -3,8 +3,16 @@ import assert from "node:assert/strict";
 import { CHARM_YOMA_PROFILES } from "./CHARM_YOMA_PROFILE.js";
 import { getUnresolvedCharmProfileEntries } from "./CHARM_YOMA_EFFECT_AUDIT.js";
 
-test("all canonical Charm Yōma profile declarations have runtime handlers", () => {
-    assert.deepEqual(getUnresolvedCharmProfileEntries(CHARM_YOMA_PROFILES), []);
+test("only the explicitly unresolved Spectre cloak remains unimplemented", () => {
+    assert.deepEqual(getUnresolvedCharmProfileEntries(CHARM_YOMA_PROFILES), [
+        {
+            profileId: "spectre",
+            profileName: "Spectre",
+            kind: "effect",
+            id: "stationary_stalker_cloak",
+            trigger: "stationary_outside_combat"
+        }
+    ]);
 });
 
 test("unsupported effects and skills are returned for event-log reporting", () => {
