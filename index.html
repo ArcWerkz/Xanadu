@@ -640,12 +640,57 @@
                             throw new Error("GitHub did not return a valid commit for branch " + ref + ".");
                         }
 
+                        const sourceIndexResponse = await fetch(
+                            "https://raw.githubusercontent.com/ArcWerkz/Xanadu/Performance/garbage-collection/source-index.json",
+                            { cache: "no-store" }
+                        );
+                        if (!sourceIndexResponse.ok) {
+                            throw new Error("Could not load the pinned runtime source index (HTTP " + sourceIndexResponse.status + ").");
+                        }
+                        const sourceIndex = await sourceIndexResponse.json();
+                        const source = sourceIndex.branches?.[ref];
+                        if (!source) throw new Error("The runtime source index does not contain branch " + ref + ".");
+                        if (!/^[a-f0-9]{40}$/i.test(String(source.mapSourceCommit || "")) ||
+                            !Array.isArray(source.xmapArchives) || !Array.isArray(source.legacyBmpMaps)) {
+                            throw new Error("The runtime source index has an invalid map source declaration for " + ref + ".");
+                        }
+                        if (source.heroSourceAvailable === true &&
+                            (typeof source.heroSourceRef !== "string" ||
+                             !/^[a-f0-9]{40}$/i.test(String(source.heroSourceCommit || "")) ||
+                             !Array.isArray(source.characterProfilePackages))) {
+                            throw new Error("The runtime source index has an invalid Hero package declaration for " + ref + ".");
+                        }
+                        if (source.audioSourceAvailable === true &&
+                            (!/^[a-f0-9]{40}$/i.test(String(source.audioSourceCommit || "")) ||
+                             !Array.isArray(source.audioModuleFiles) || !Array.isArray(source.audioAssetFiles))) {
+                            throw new Error("The runtime source index has an invalid Audio source declaration for " + ref + ".");
+                        }
+
                         runtimeState.sourceCommit = commitSha;
+                        runtimeState.mapSourceCommit = source.mapSourceCommit;
+                        runtimeState.heroSourceCommit = source.heroSourceAvailable === true ? source.heroSourceCommit : null;
+                        runtimeState.audioSourceCommit = source.audioSourceAvailable === true ? source.audioSourceCommit : null;
+                        const entryUrl = new URL(
+                            "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
+                            commitSha + "/Authorities/00_CORE/CORE_ENTRY.js"
+                        );
+                        entryUrl.searchParams.set("xanaduRef", ref);
+                        entryUrl.searchParams.set("mapSource", source.mapSourceRef || ref);
+                        entryUrl.searchParams.set("mapSourceCommit", source.mapSourceCommit);
+                        entryUrl.searchParams.set("xmapArchives", JSON.stringify(source.xmapArchives));
+                        entryUrl.searchParams.set("legacyBmpMaps", JSON.stringify(source.legacyBmpMaps));
+                        entryUrl.searchParams.set("audioSourceRef", source.audioSourceRef || "");
+                        entryUrl.searchParams.set("audioSourceCommit", source.audioSourceCommit || "");
+                        entryUrl.searchParams.set("audioSourceAvailable", source.audioSourceAvailable === true ? "true" : "false");
+                        entryUrl.searchParams.set("audioModuleFiles", JSON.stringify(source.audioModuleFiles || []));
+                        entryUrl.searchParams.set("audioAssetFiles", JSON.stringify(source.audioAssetFiles || []));
+                        entryUrl.searchParams.set("heroSourceAvailable", source.heroSourceAvailable === true ? "true" : "false");
+                        entryUrl.searchParams.set("heroSourceRef", source.heroSourceRef || "");
+                        entryUrl.searchParams.set("heroSourceCommit", source.heroSourceCommit || "");
+                        entryUrl.searchParams.set("characterProfilePackages", JSON.stringify(source.characterProfilePackages || []));
+                        window.XANADU_SOURCE_CONFIG = Object.freeze(Object.fromEntries(entryUrl.searchParams.entries()));
                         branchStatus.textContent = "LOADING " + ref + " (" + commitSha.slice(0, 7) + ")";
-                        const entryUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
-                            commitSha + "/Authorities/00_CORE/CORE_ENTRY.js?xanaduRef=" +
-                            encodeURIComponent(ref);
-                        await import(entryUrl);
+                        await import(entryUrl.href);
                         runtimeState.branchSelected = true;
                         branchScreen.classList.add("hidden");
                     } catch (error) {
