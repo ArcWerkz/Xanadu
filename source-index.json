@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2027-01-01T22:52:10.412Z",
+  "generatedAt": "2027-01-01T23:02:53.148Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -58,9 +58,9 @@
       "characterProfilePackages": []
     },
     "Data/Hero": {
-      "commit": "e69cc6e42b496b1a9e91407a4504d03d6724e11d",
+      "commit": "ed1407e97465d6dfe253b0b77f64f2dd6e4b7caf",
       "mapSourceRef": "Data/Hero",
-      "mapSourceCommit": "3d465a00d563b2741897ffcfe2c7257439e7c01b",
+      "mapSourceCommit": "ed1407e97465d6dfe253b0b77f64f2dd6e4b7caf",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "prison-tester1-map.xmap"
@@ -85,12 +85,12 @@
         "test-002.bmp"
       ],
       "audioSourceRef": "Data/Hero",
-      "audioSourceCommit": "3d465a00d563b2741897ffcfe2c7257439e7c01b",
+      "audioSourceCommit": "ed1407e97465d6dfe253b0b77f64f2dd6e4b7caf",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
       "audioAssetFiles": [],
       "heroSourceRef": "Data/Hero",
-      "heroSourceCommit": "e69cc6e42b496b1a9e91407a4504d03d6724e11d",
+      "heroSourceCommit": "ed1407e97465d6dfe253b0b77f64f2dd6e4b7caf",
       "heroSourceAvailable": true,
       "characterProfilePackages": []
     },
@@ -169,7 +169,7 @@
       "characterProfilePackages": []
     },
     "Performance/garbage-collection": {
-      "commit": "2baab13f253a9a92eea20cb26d567570e22f9b61",
+      "commit": "840427e586a7747a62583e947a79be29dd226a56",
       "mapSourceRef": "Designer/map-suite",
       "mapSourceCommit": "14542e231d791c2a781382bd1ec6b5bfd2de6327",
       "mapSourceAvailable": true,
@@ -201,7 +201,7 @@
         "Map/Ambience/the lurking beast.wav"
       ],
       "heroSourceRef": "Data/Hero",
-      "heroSourceCommit": "e69cc6e42b496b1a9e91407a4504d03d6724e11d",
+      "heroSourceCommit": "ed1407e97465d6dfe253b0b77f64f2dd6e4b7caf",
       "heroSourceAvailable": true,
       "characterProfilePackages": []
     },
