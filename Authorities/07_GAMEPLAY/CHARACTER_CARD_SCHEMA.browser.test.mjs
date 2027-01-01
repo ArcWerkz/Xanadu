@@ -57,9 +57,11 @@ test("Hero Studio exports a validated Character Identity JSON card for the runti
   await page.locator("#hero-add-skill").click();
   await page.locator("#save-hero").click();
   await page.locator('[data-tab="roster"]').click();
-  const download=page.waitForEvent("download");
+  const download=page.waitForEvent("download",{timeout:5000}).catch(()=>null);
   await page.getByRole("button",{name:"EXPORT IDENTITY JSON"}).click();
-  const file=await download,path=await file.path();
+  const file=await download;
+  assert.ok(file,"Identity export did not download a card: "+await page.locator("#hero-status").textContent());
+  const path=await file.path();
   const card=JSON.parse(await readFile(path,"utf8"));
   assert.equal(card.identityClassBuild.classId,"dosa");
   assert.equal(card.identityClassBuild.skills[0].skillId,"lantern");
