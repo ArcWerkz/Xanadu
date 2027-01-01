@@ -70,7 +70,7 @@ async function refreshPerformanceHeroIndex(filename,heroCommit,headers){
  for(let attempt=0;attempt<2;attempt++){
   const current=await fetch(apiUrl+"?ref=Performance%2Fgarbage-collection",{headers});
   if(!current.ok)throw new Error("Could not read Performance source-index.json: HTTP "+current.status);
-  const record=await current.json(),binary=atob(String(record.content||"").replace(/\\s/g,""));
+  const record=await current.json(),binary=atob(String(record.content||"").replace(/\s/g,""));
   const bytes=Uint8Array.from(binary,char=>char.charCodeAt(0));
   const index=JSON.parse(new TextDecoder().decode(bytes));
   const performance=index.branches?.["Performance/garbage-collection"],hero=index.branches?.["Data/Hero"];
@@ -83,7 +83,7 @@ async function refreshPerformanceHeroIndex(filename,heroCommit,headers){
   }
   hero.commit=heroCommit;
   index.generatedAt=new Date().toISOString();
-  const contentBytes=new TextEncoder().encode(JSON.stringify(index,null,2)+"\\n");
+  const contentBytes=new TextEncoder().encode(JSON.stringify(index,null,2)+"\n");
   let contentBinary="";for(let i=0;i<contentBytes.length;i+=0x8000)contentBinary+=String.fromCharCode(...contentBytes.subarray(i,Math.min(i+0x8000,contentBytes.length)));
   const payload={message:"Index published Hero profile "+filename,content:btoa(contentBinary),branch:"Performance/garbage-collection",sha:record.sha};
   const response=await fetch(apiUrl,{method:"PUT",headers,body:JSON.stringify(payload)});
