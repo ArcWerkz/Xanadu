@@ -3228,7 +3228,7 @@ export function createWorldInstance(options = {}) {
                         code += "diffuseColor.rgb = mix(diffuseColor.rgb, " + colorName + ", " + opacityName + "*xanaduMask"+index+");\\n";
                     }
                 });
-                shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\\nvarying vec2 xanaduPaintUv;\\n");
+                shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\\nvarying vec2 xanaduPaintUv;\\nvarying float xanaduLayerHeight;\\n");
                 shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\\nxanaduPaintUv = uv;\\nxanaduLayerHeight = transformed.y;\\n");
                 shader.fragmentShader = shader.fragmentShader.replace("#include <common>", "#include <common>\\n" + declarations);
                 shader.fragmentShader = shader.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\\n" + code);
