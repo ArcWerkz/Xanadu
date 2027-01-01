@@ -77,6 +77,7 @@ test("profile assembly builds a runtime package and prepares associated skill pu
   assert.deepEqual(errors,[]);
  }finally{
   await browser.close();
+  server.closeAllConnections?.();
   await new Promise(done=>server.close(done));
  }
 });
