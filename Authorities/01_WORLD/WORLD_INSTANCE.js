@@ -2904,7 +2904,12 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             new THREE.Vector3(-0.2, 0.39, 0.04)
         ]);
         add(new THREE.TubeGeometry(tailCurve, 12, 0.025, 6, false), coat, 0, 0, 0);
-        cat.position.set(encounter.x + 0.5, 0.025, encounter.z + 0.5);
+        const facingOffset = [
+            { x: 0, z: -0.24 }, { x: 0.24, z: 0 },
+            { x: 0, z: 0.24 }, { x: -0.24, z: 0 }
+        ][player.direction] || { x: 0, z: -0.24 };
+        cat.position.set(encounter.x + 0.5 + facingOffset.x, 0.025, encounter.z + 0.5 + facingOffset.z);
+        cat.rotation.y = -player.direction * Math.PI / 2;
         world.add(cat);
         const record = { object: cat, materials: [coat, lightCoat, eye], groomingPaw };
         bakenekoRecords.set(encounter.id, record);
@@ -2947,6 +2952,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
     }
 
     function initializeStalkerEncounters() {
+        if (previewOnly) return;
         const roomMarkers = new Map();
         for (const placement of mapData?.placements || []) {
             if (placement.type !== "stalkerSpawnMarker" || placement.slot !== "center") continue;
