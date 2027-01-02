@@ -587,9 +587,12 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
         const mode = settings.mode === "exterior" ? "exterior" : "interior";
         const allowedSettings = ["hospital", "parkingGarage", "commercial", "residential", "street"];
         const setting = allowedSettings.includes(settings.setting) ? settings.setting : (mode === "interior" ? "hospital" : "street");
-        const dimensions = [settings.width ?? 12, settings.depth ?? 10, settings.height ?? 3.2].map(Number);
+        const defaultDimensions = mode === "exterior" ? [18, 14, setting === "street" ? 7.2 : 6.3] : setting === "parkingGarage" ? [8.4, 7.2, 3.2] : [8.4, 7.2, 2.7];
+        const dimensions = [settings.width ?? defaultDimensions[0], settings.depth ?? defaultDimensions[1], settings.height ?? defaultDimensions[2]].map(Number);
         const origin = [settings.originX ?? 0, settings.originY ?? 0, settings.originZ ?? 0, settings.rotationY ?? 0].map(Number);
-        if (!dimensions.every(Number.isFinite) || dimensions[0] < 6 || dimensions[0] > 80 || dimensions[1] < 6 || dimensions[1] > 80 || dimensions[2] < 2.6 || dimensions[2] > 18 ||
+        const minimumPlanDimension = mode === "exterior" ? 8 : 3.6;
+        const minimumHeight = mode === "exterior" ? 4.2 : 2.4;
+        if (!dimensions.every(Number.isFinite) || dimensions[0] < minimumPlanDimension || dimensions[0] > 80 || dimensions[1] < minimumPlanDimension || dimensions[1] > 80 || dimensions[2] < minimumHeight || dimensions[2] > 18 ||
             !origin.every(Number.isFinite) || origin.some(value => Math.abs(value) > 500) ||
             (settings.includeCeiling !== undefined && typeof settings.includeCeiling !== "boolean")) {
             throw new TypeError("[XANADU] Urban environment builder settings are outside their supported ranges.");
