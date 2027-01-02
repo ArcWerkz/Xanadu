@@ -46,6 +46,8 @@ test("Class & Skill Foundry loads live vocabulary and completes guided skill and
   await page.locator("#add-gambit").click();
   await page.locator('[data-rule-field="effect"]').last().selectOption({index:1});
   await page.locator('[data-rule-field="quantity"]').last().fill("2");
+  await page.locator('[data-rule-field="damageAmount"]').last().fill("18");
+  await page.locator('[data-rule-field="damageType"]').last().fill("fire");
   await page.locator("#add-gambit").click();
   await page.locator('[data-rule-field="effect"]').last().selectOption({index:1});
   await page.locator('[data-rule-up]').last().click();
@@ -56,6 +58,7 @@ test("Class & Skill Foundry loads live vocabulary and completes guided skill and
   await page.locator("#skill-next").click();
   assert.match(await page.locator("#skill-review").textContent(),/Gold 125/);
   assert.match(await page.locator("#skill-review").textContent(),/Delay: 2 turns/);
+  assert.match(await page.locator("#skill-review").textContent(),/damage 18 fire/);
   await page.locator("#skill-save").click();
   assert.match(await page.locator("#skill-status").textContent(),/Skill draft saved locally/);
 
