@@ -69,7 +69,7 @@ main{min-width:0}.top{height:65px;display:flex;align-items:center;justify-conten
 </div></main>
 </div>
 <script type="module">
-import {getAuthoringVocabulary,CLASS_CATALOGUE,SKILL_CATALOGUE,CONDITION_CATALOGUE,OBSERVED_VOCABULARY,INSTRUCTION_HANDLER_CATALOGUE,validateAuthoringVocabulary} from "../../Authorities/07_GAMEPLAY/AUTHORING_VOCABULARY.mjs";
+import {getAuthoringVocabulary,CLASS_CATALOGUE,SKILL_CATALOGUE,CONDITION_CATALOGUE,LEDGER_ONLY_RULES,OBSERVED_VOCABULARY,INSTRUCTION_HANDLER_CATALOGUE,validateAuthoringVocabulary} from "../../Authorities/07_GAMEPLAY/AUTHORING_VOCABULARY.mjs";
 const $=id=>document.getElementById(id),vocab=getAuthoringVocabulary();
 const state={skills:[],classes:[],disciplines:[]};let skillStep=0,classStep=0;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -82,7 +82,7 @@ function ruleStatus(s){return s.ruleRecordPresent?(s.rulesStatus==="defined"?"Ru
 function renderOverview(){
  $("source-version").textContent="VOCABULARY "+vocab.version+" · "+validateAuthoringVocabulary().length+" authority errors";
  const roles=unique(SKILL_CATALOGUE.map(s=>s.classification||s.poolCategory));
- $("metrics").innerHTML=[["6","PLAYER CLASSES"],[String(SKILL_CATALOGUE.length),"CANONICAL SKILLS"],[String(CONDITION_CATALOGUE.length),"CONDITIONS"],[String(roles.length),"CLASSIFICATIONS"]].map(([n,l])=>'<div class="metric"><strong>'+n+'</strong><span>'+l+'</span></div>').join("");
+ $("metrics").innerHTML=[["6","PLAYER CLASSES"],[String(SKILL_CATALOGUE.length),"CANONICAL SKILLS"],[String(CONDITION_CATALOGUE.length),"CONDITIONS"],[String(roles.length),"CLASSIFICATIONS"],[String(LEDGER_ONLY_RULES.length),"LEDGER-ONLY RULES"]].map(([n,l])=>'<div class="metric"><strong>'+n+'</strong><span>'+l+'</span></div>').join("");
  $("class-audit").innerHTML=CLASS_CATALOGUE.map(c=>'<article class="class-card"><div class="class-head"><h3>'+esc(c.name)+' <span class="tiny">/'+esc(c.id)+'</span></h3><span class="badge">CANONICAL</span></div><div class="class-columns"><section><h4>Class abilities</h4><p>'+esc(c.classAbilityIds.map(id=>SKILL_CATALOGUE.find(s=>s.id===id)?.name||id).join(" · ")||"None")+'</p></section><section><h4>Combat actions</h4><p>'+esc(c.combatActionIds.map(id=>SKILL_CATALOGUE.find(s=>s.id===id)?.name||id).join(" · ")||"None")+'</p></section><section><h4>Passive effects</h4><p>'+esc(c.passiveEffectIds.join(" · ")||"None")+'</p></section></div><div class="class-columns">'+c.disciplines.map(d=>'<section><h4>'+esc(d.name)+'</h4><p>'+esc(d.skillIds.map(id=>SKILL_CATALOGUE.find(s=>s.id===id)?.name||id).join(" · ")||"No skills listed")+'</p></section>').join("")+'</div></article>').join("");
  renderSkillAudit();
 }
