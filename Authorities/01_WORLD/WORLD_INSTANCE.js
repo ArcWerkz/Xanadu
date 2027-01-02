@@ -2832,7 +2832,26 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
     const bakenekoRecords = new Map();
 
     function getStalkerRoomId(x, z) {
-        return hintRoomByTile.get(tileKey(Math.floor(x), Math.floor(z))) || null;
+        const tileX = Math.floor(x), tileZ = Math.floor(z);
+        const authoredRooms = Array.isArray(mapData?.roomBounds) ? mapData.roomBounds : [];
+        for (let index = 0; index < authoredRooms.length; index++) {
+            const room = authoredRooms[index];
+            const points = Array.isArray(room.points) ? room.points : [
+                { x: room.x1, z: room.z1 }, { x: room.x2, z: room.z1 },
+                { x: room.x2, z: room.z2 }, { x: room.x1, z: room.z2 }
+            ];
+            let inside = false;
+            for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+                const a = points[j], b = points[i];
+                if (((a.z > tileZ) !== (b.z > tileZ)) &&
+                    tileX < (b.x - a.x) * (tileZ - a.z) / (b.z - a.z) + a.x) inside = !inside;
+                if ((tileX - a.x) * (b.z - a.z) === (tileZ - a.z) * (b.x - a.x) &&
+                    tileX >= Math.min(a.x, b.x) && tileX <= Math.max(a.x, b.x) &&
+                    tileZ >= Math.min(a.z, b.z) && tileZ <= Math.max(a.z, b.z)) inside = true;
+            }
+            if (inside) return room.id || "room-" + (index + 1);
+        }
+        return hintRoomByTile.get(tileKey(tileX, tileZ)) || null;
     }
 
     function stalkerStepAllowed(fromX, fromZ, toX, toZ) {
