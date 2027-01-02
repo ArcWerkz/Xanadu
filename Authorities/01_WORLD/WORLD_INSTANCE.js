@@ -597,7 +597,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
         if (!mapMapUrbanArchitecture) mapMapUrbanArchitecture = ARCHITECTURE.create(scene);
         const result = mapMapUrbanArchitecture.buildUrbanEnvironment({
             mode, setting, width: dimensions[0], depth: dimensions[1], height: dimensions[2],
-            includeCeiling: settings.includeCeiling !== false, seed: Number(settings.seed) || 1
+            includeCeiling: settings.includeCeiling !== false, floorMaterial: settings.floorMaterial || null, wallMaterial: settings.wallMaterial || null, lightingPreset: settings.lightingPreset || "auto", seed: Number(settings.seed) || 1
         });
         mapMapUrbanEnvironmentGroup = result.group;
         mapMapUrbanEnvironmentGroup.position.set(origin[0], origin[1], origin[2]);
