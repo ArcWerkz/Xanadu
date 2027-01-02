@@ -131,6 +131,7 @@ document.title=workspaceMode==="entity"?"Xanadu — Entity Workshop":workspaceMo
 document.querySelector("h1").textContent=workspaceMode==="entity"?"ENTITY WORKSHOP":workspaceMode==="hero"?"HERO WORKSHOP":"CHARACTER AUTHORING STUDIO";
 $("workspace-description").textContent=workspaceMode==="entity"?"Non-player registration: Companions, enemy creatures, NPCs and Yōma Charm summon entries.":workspaceMode==="hero"?"Playable character identity, classes, Hero roster and character build data.":"Author Heroes, Companions, NPCs, creatures, Yōma Charm entries, skills and conditions.";
 document.querySelectorAll(".tab").forEach(b=>{b.hidden=!workspaceTabs.includes(b.dataset.tab);b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",String(x===b)));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id==="section-"+b.dataset.tab))})});
+document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===workspaceTabs[0])));
 document.querySelectorAll(".section").forEach(section=>{const key=section.id.replace("section-","");if(!workspaceTabs.includes(key))section.classList.remove("active");});
 document.querySelectorAll(".section").forEach(section=>{if(!workspaceTabs.includes(section.id.replace("section-","")))section.hidden=true;});
 const firstWorkspaceTab=workspaceTabs[0];document.querySelectorAll(".section").forEach(section=>{if(section.id==="section-"+firstWorkspaceTab)section.classList.add("active");});
