@@ -292,7 +292,7 @@ function createArchitecture(scene, options = {}) {
     }
 
 
-    // Xanadu world scale: one world unit is one metre; authored character height is 1.8u.
+    // Xanadu relative scale: authored character height is 1.8 world units; all dimensions below use the same unit.
     const CHARACTER_HEIGHT_UNITS = 1.8;
     const HUMAN_SCALE = Object.freeze({
         characterHeight: CHARACTER_HEIGHT_UNITS,
@@ -328,7 +328,7 @@ function createArchitecture(scene, options = {}) {
         const lightingPreset = ["auto", "clinical", "fluorescent", "sodium", "mixed"].includes(spec.lightingPreset) ? spec.lightingPreset : "auto";
         const group = new THREE.Group();
         group.name = "XANADU_URBAN_" + mode.toUpperCase() + "_" + setting.toUpperCase();
-        group.userData = { xanaduType: "urban-environment", mode, setting, seed, width, depth, height, units: "metres", characterHeightUnits: CHARACTER_HEIGHT_UNITS, scaleReference: "1.8u character" };
+        group.userData = { xanaduType: "urban-environment", mode, setting, seed, width, depth, height, units: "world-units", characterHeightUnits: CHARACTER_HEIGHT_UNITS, scaleReference: "1.8u character" };
         let lightCount = 0;
         const addBox = (name, w, h, d, x, y, z, material, castShadow = true) => {
             const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
