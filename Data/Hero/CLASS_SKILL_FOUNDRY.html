@@ -113,11 +113,13 @@ function renderSkillGraph(){
  host.querySelectorAll('[data-up],[data-down]').forEach(b=>b.onclick=()=>{const i=skillNodes.findIndex(n=>n.id===(b.dataset.up||b.dataset.down)),j=i+(b.dataset.up?-1:1);if(j<0||j>=skillNodes.length)return;[skillNodes[i],skillNodes[j]]=[skillNodes[j],skillNodes[i]];renderSkillGraph();});
 }
 function compileSkillGraph(){
- const out=[];let c=null;
- for(const n of skillNodes){const v=n.v;if(n.type==='effect'){c={trigger:null,effectFamily:v.effect||null,conditionRef:null,target:null,quantity:'',durationAmount:0,durationUnit:null,polarity:'neutral',details:'',followup:null};out.push(c);continue;}
- if(!c){c={trigger:null,effectFamily:null,conditionRef:null,target:null,quantity:'',durationAmount:0,durationUnit:null,polarity:'neutral',details:'',followup:null};out.push(c);}
- if(n.type==='event')c.trigger=v.trigger||null;if(n.type==='target')c.target=v.target||null;if(n.type==='condition')c.conditionRef=v.condition||null;if(n.type==='quantity')c.quantity=v.quantity||'';if(n.type==='duration'){c.durationAmount=Number(v.durationAmount||0);c.durationUnit=v.durationUnit||null;}if(n.type==='polarity')c.polarity=v.polarity||'neutral';if(n.type==='followup')c.followup=v.followup||'';
+ const out=[];let current=null,pending={trigger:null,effectFamily:null,conditionRef:null,target:null,quantity:'',durationAmount:0,durationUnit:null,polarity:'neutral',details:'',followup:null};
+ for(const n of skillNodes){const v=n.v;
+  if(n.type==='effect'){current={...pending,effectFamily:v.effect||null};out.push(current);pending={trigger:null,effectFamily:null,conditionRef:null,target:null,quantity:'',durationAmount:0,durationUnit:null,polarity:'neutral',details:'',followup:null};continue;}
+  const c=current||pending;
+  if(n.type==='event')c.trigger=v.trigger||null;if(n.type==='target')c.target=v.target||null;if(n.type==='condition')c.conditionRef=v.condition||null;if(n.type==='quantity')c.quantity=v.quantity||'';if(n.type==='duration'){c.durationAmount=Number(v.durationAmount||0);c.durationUnit=v.durationUnit||null;}if(n.type==='polarity')c.polarity=v.polarity||'neutral';if(n.type==='followup')c.followup=v.followup||'';
  }
+ if(!out.length&&(pending.trigger||pending.target||pending.conditionRef||pending.quantity||pending.followup))out.push(pending);
  return out;
 }
 function populate(){
