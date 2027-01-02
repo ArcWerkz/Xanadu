@@ -37,10 +37,12 @@ test("Class & Skill Foundry loads live vocabulary and completes guided skill and
   assert.equal(await page.locator("#s-discipline option").count(),3);
   await page.locator("#s-discipline").selectOption("occultism");
   await page.locator("#s-category").selectOption("discipline");
+  await page.locator("#skill-next").click();
   await page.locator("#s-target").selectOption({index:1});
+  await page.locator("#skill-next").click();
   await page.locator("#s-effect").selectOption({index:1});
   await page.locator("#s-mechanics").fill("After a successful evade, gain a brief counter window.");
-  for(let i=0;i<3;i++)await page.locator("#skill-next").click();
+  await page.locator("#skill-next").click();
   await page.locator("#skill-save").click();
   assert.match(await page.locator("#skill-status").textContent(),/Skill draft saved locally/);
 
