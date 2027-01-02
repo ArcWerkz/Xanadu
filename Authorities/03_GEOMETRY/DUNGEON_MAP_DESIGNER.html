@@ -416,8 +416,9 @@ function stampMapTemplateAt(centerX,centerZ){
   const transformed=template.cells.map(([x,z])=>{const cx=x-(Math.max(...template.cells.map(v=>v[0]))/2),cz=z-(Math.max(...template.cells.map(v=>v[1]))/2);if(rotation===90)return [-cz,cx];if(rotation===180)return [-cx,-cz];if(rotation===270)return [cz,-cx];return [cx,cz];});
   const points=transformed.map(([x,z])=>[centerX+Math.round(x),centerZ+Math.round(z)]);
   if(points.some(([x,z])=>x<0||z<0||x>=width||z>=height)){document.getElementById("status").textContent="Template extends beyond the map. Move the stamp point inward.";return;}
+  if(points.some(([x,z])=>roomBounds.some(r=>x>=r.x1&&x<=r.x2&&z>=r.z1&&z<=r.z2))){document.getElementById("status").textContent="Template overlaps an authored room boundary. Remove or reposition that boundary first.";return;}
   snapshot();
-  for(const [x,z] of points){const i=keyCell(x,z);if(roomBounds.some(r=>x>=r.x1&&x<=r.x2&&z>=r.z1&&z<=r.z2)){document.getElementById("status").textContent="Template overlaps an authored room boundary. Remove or reposition that boundary first.";return;}cells[i]=terrain;}
+  for(const [x,z] of points){const i=keyCell(x,z);cells[i]=terrain;}
   if(terrain==="room"){
     const select=document.getElementById("makeRoomsTerrain");
     if(select)for(const option of select.options)option.selected=option.value==="room";
