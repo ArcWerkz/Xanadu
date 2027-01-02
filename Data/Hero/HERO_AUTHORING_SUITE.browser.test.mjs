@@ -63,6 +63,10 @@ test("authoring suite navigation and Hero, Entity, and Yōma actions remain inte
   assert.equal(await page.locator('iframe[title="Hero locomotion tuner"]').isVisible(),true);
   await page.getByRole("button",{name:"IDENTITY & CLASS"}).click();
   assert.equal(await page.locator('iframe[title="Hero identity and class authoring"]').isVisible(),true);
+  await page.getByRole("button",{name:"CLASS & SKILL FOUNDRY"}).click();
+  const foundry=page.frameLocator('iframe[title="Class and skill foundry"]');
+  await foundry.locator("#class-audit .class-card").first().waitFor();
+  assert.equal(await foundry.locator("#class-audit .class-card").count(),6);
 
   assert.deepEqual(errors,[]);
  }finally{
