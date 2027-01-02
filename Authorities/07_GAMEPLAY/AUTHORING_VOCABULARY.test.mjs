@@ -5,6 +5,7 @@ import {
   CLASS_CATALOGUE,
   CONDITION_CATALOGUE,
   INSTRUCTION_HANDLER_CATALOGUE,
+  LEDGER_ONLY_RULES,
   OBSERVED_VOCABULARY,
   SKILL_CATALOGUE,
   getClassAuthoringRecord,
@@ -18,6 +19,8 @@ test("shared vocabulary is built from the canonical gameplay authorities", () =>
   assert.equal(CLASS_CATALOGUE.length, 6);
   assert.ok(SKILL_CATALOGUE.length > 50);
   assert.ok(CONDITION_CATALOGUE.length > 0);
+  assert.ok(CONDITION_CATALOGUE.some(condition => condition.id === "silenced"));
+  assert.ok(LEDGER_ONLY_RULES.every(rule => rule.canonicalSkillPresent === false));
 });
 
 test("all six registered Player classes resolve their own skills and disciplines", () => {
