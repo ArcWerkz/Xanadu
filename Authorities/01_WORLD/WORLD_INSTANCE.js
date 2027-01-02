@@ -1082,6 +1082,18 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
     }
 
     for (const [index, wall] of (mapData?.walls || []).entries()) {
+        if (wall.kind === "solid" && Array.isArray(wall.paths)) {
+            for (let pathIndex = 0; pathIndex < wall.paths.length; pathIndex++) {
+                const path = wall.paths[pathIndex];
+                if (!Array.isArray(path)) continue;
+                for (let pointIndex = 1; pointIndex < path.length; pointIndex++) {
+                    const a = path[pointIndex - 1], b = path[pointIndex];
+                    if (![a?.x, a?.z, b?.x, b?.z].every(Number.isFinite)) continue;
+                    addAuthoredWallSegment(a.x, a.z, b.x, b.z, `AUTHORED_SOLID_WALL_${index}_${pathIndex}_${pointIndex - 1}`);
+                }
+            }
+            continue;
+        }
         if (wall.kind === "segment") {
             // Smart Trace stores grid-boundary points in the Designer's
             // tile-center coordinate space (grid intersections are -0.5).
