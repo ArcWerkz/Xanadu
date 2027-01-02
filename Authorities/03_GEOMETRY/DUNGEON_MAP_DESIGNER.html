@@ -1915,7 +1915,8 @@ function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
   }
   const stalkerRoomMarkers=new Set();
   for(const item of placementItems.filter(entry=>entry.type==="stalkerSpawnMarker")){
-    const componentId=roomComponentByTile.get(item.z*mapWidth+item.x);
+    const authoredRoom=roomBounds.find(room=>inPoly(room,item.x,item.z));
+    const componentId=authoredRoom?.id||roomComponentByTile.get(item.z*mapWidth+item.x);
     if(!componentId)throw new Error("Stalker marker must belong to an authored room.");
     if(stalkerRoomMarkers.has(componentId))throw new Error("Only one Stalker marker may be placed in each room.");
     stalkerRoomMarkers.add(componentId);
