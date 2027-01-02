@@ -2925,18 +2925,22 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
                 { x: room.x1, z: room.z1 }, { x: room.x2, z: room.z1 },
                 { x: room.x2, z: room.z2 }, { x: room.x1, z: room.z2 }
             ];
+            // Floor-fill polygons are expressed on tile boundaries; sample their tile centers.
+            // Legacy/manual polygons remain expressed in tile-index coordinates.
+            const sampleX = room.tileAligned ? tileX + 0.5 : tileX;
+            const sampleZ = room.tileAligned ? tileZ + 0.5 : tileZ;
             let inside = false;
             for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
                 const a = points[j], b = points[i];
-                const cross = (tileX - a.x) * (b.z - a.z) - (tileZ - a.z) * (b.x - a.x);
+                const cross = (sampleX - a.x) * (b.z - a.z) - (sampleZ - a.z) * (b.x - a.x);
                 if (Math.abs(cross) < 1e-7 &&
-                    tileX >= Math.min(a.x, b.x) && tileX <= Math.max(a.x, b.x) &&
-                    tileZ >= Math.min(a.z, b.z) && tileZ <= Math.max(a.z, b.z)) {
+                    sampleX >= Math.min(a.x, b.x) && sampleX <= Math.max(a.x, b.x) &&
+                    sampleZ >= Math.min(a.z, b.z) && sampleZ <= Math.max(a.z, b.z)) {
                     inside = true;
                     break;
                 }
-                if (((a.z > tileZ) !== (b.z > tileZ)) &&
-                    tileX < (b.x - a.x) * (tileZ - a.z) / (b.z - a.z) + a.x) inside = !inside;
+                if (((a.z > sampleZ) !== (b.z > sampleZ)) &&
+                    sampleX < (b.x - a.x) * (sampleZ - a.z) / (b.z - a.z) + a.x) inside = !inside;
             }
             if (inside) return room.id || "room-" + (index + 1);
         }
