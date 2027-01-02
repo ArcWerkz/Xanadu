@@ -36,6 +36,32 @@
  .comp-foundry-app .comp-foundry-nav small{display:none}
 }
 @media(max-width:600px){#cf-species-library,#cf-species-audit{grid-template-columns:1fr}}
+
+/* Match the Class & Skill Foundry shell geometry and typography exactly. */
+.comp-foundry-app.app{min-height:100vh;display:grid;grid-template-columns:230px minmax(0,1fr);align-items:stretch}
+.comp-foundry-app.app>.comp-foundry-aside{background:#101519;border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;align-items:stretch;gap:6px;min-height:100vh;height:auto;width:auto;min-width:0;box-sizing:border-box}
+.comp-foundry-app .comp-foundry-brand.brand{padding:0 8px 18px;border-bottom:1px solid var(--line);margin:0 0 10px}
+.comp-foundry-app .comp-foundry-brand.brand b{color:var(--gold);font-size:11px;letter-spacing:.2em}
+.comp-foundry-app .comp-foundry-brand.brand strong{display:block;font-size:17px;font-weight:500;letter-spacing:.08em;margin-top:5px}
+.comp-foundry-app .comp-foundry-nav.nav{display:block;width:100%;border:1px solid transparent;background:none;color:var(--muted);text-align:left;padding:11px 12px;letter-spacing:.08em;font-size:10px;line-height:normal;white-space:normal;cursor:pointer}
+.comp-foundry-app .comp-foundry-nav.nav[aria-current=true]{background:#1c282e;border-color:#53646d;color:var(--gold)}
+.comp-foundry-app .comp-foundry-nav.nav small{display:block;font-size:10px;letter-spacing:0;margin-top:3px;color:var(--muted)}
+.comp-foundry-app .comp-foundry-foot.aside-foot{margin-top:auto;border-top:1px solid var(--line);padding:13px 7px;color:var(--muted);font-size:10px}
+.comp-foundry-app>.comp-foundry-main{min-width:0;width:100%}
+.comp-foundry-app .comp-foundry-top.top{height:65px;min-height:65px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border:0;border-bottom:1px solid var(--line);background:#11171b;box-sizing:border-box;gap:12px}
+.comp-foundry-app .comp-foundry-top.top h1{font-size:15px;font-weight:500;letter-spacing:.13em;margin:0}
+.comp-foundry-app .comp-foundry-top.top p{margin:2px 0 0;color:var(--muted);font-size:11px}
+.comp-foundry-app .comp-foundry-actions.top-actions{display:flex;gap:7px}
+.comp-foundry-app .comp-foundry-content.content{max-width:1440px;margin:0 auto;padding:22px 24px 55px;width:100%;box-sizing:border-box}
+@media(max-width:900px){
+ .comp-foundry-app.app{grid-template-columns:1fr}
+ .comp-foundry-app.app>.comp-foundry-aside{min-height:0;height:auto;border-right:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:9px;gap:4px}
+ .comp-foundry-app .comp-foundry-brand.brand,.comp-foundry-app .comp-foundry-foot.aside-foot{display:none}
+ .comp-foundry-app .comp-foundry-nav.nav{text-align:center;padding:9px 5px}
+ .comp-foundry-app .comp-foundry-nav.nav small{display:none}
+ .comp-foundry-app .comp-foundry-top.top{height:auto;min-height:65px;padding:10px 16px;flex-wrap:wrap}
+ .comp-foundry-app .comp-foundry-content.content{padding:22px 16px 45px}
+}
 </style></head><body><main class="shell">
 <header class="top"><div><div class="eyebrow">Xanadu / Data / Hero</div><h1>CHARACTER AUTHORING STUDIO</h1><div class="hint" id="workspace-description">Playable character identity, classes and Hero roster.</div></div><div class="actions"><button class="btn primary" id="publish-authoring">SAVE TO HERO REPOSITORY</button><button class="btn" id="export">EXPORT AUTHORING PACKAGE</button><button class="btn" id="import">IMPORT</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
 <nav class="tabs" id="workspace-tabs" aria-label="Authoring sections"><button class="tab" data-tab="hero" aria-selected="true">HERO</button><button class="tab" data-tab="class">CLASS</button><button class="tab" data-tab="companion">COMPANION</button><button class="tab" data-tab="creature">ENEMY / CREATURE</button><button class="tab" data-tab="npc">NPC</button><button class="tab" data-tab="charm">YŌMA CHARMS</button><button class="tab" data-tab="ledger">SKILLS & CONDITIONS</button><button class="tab" data-tab="roster">ROSTER</button></nav>
@@ -78,19 +104,19 @@
 <div class="comp-wizard-page" data-comp-page="2"><div class="panel"><h2>Companion review</h2><p class="hint">Review the assembled identity, classification, skill pools and Gambit rules before saving.</p><div id="comp-build-review" class="list"></div><button class="btn primary" id="save-comp" style="margin-top:14px">ADD COMPANION TO ROSTER</button><div id="comp-status" class="status"></div></div></div><div class="wizard-controls"><button class="btn" id="comp-wizard-back" type="button">BACK</button><span id="comp-wizard-position" class="hint">STEP 1 OF 3</span><button class="btn primary" id="comp-wizard-next" type="button">NEXT STEP</button></div></div>
 <div class="companion-workspace" data-comp-workspace-view="species"><div class="companion-intro"><div><h2>Identity & Species</h2><p class="hint">Define reusable species identities, then select them when constructing an individual Companion. Species identity is the companion equivalent of a Player Class.</p></div><button class="btn" id="species-return-companion" type="button" hidden>RETURN TO COMPANION IDENTITY</button></div><div class="species-authoring-layout"><div class="panel"><h2>Species catalogue</h2><p class="hint">Browse and reuse registered species / creature identities.</p><div id="species-catalogue" class="list"></div></div><div class="panel"><h2>Species identity</h2><p class="hint">Define the species identity and its inherent traits. Species skills are assigned in Companion Skill Foundry.</p><div class="grid"><div class="field"><label>Species / creature name</label><input id="species-name" placeholder="Species or creature name"></div><div class="field"><label>Species / creature ID</label><input id="species-id" placeholder="species_id"></div><div class="field full"><label>Identity description</label><textarea id="species-description" placeholder="Species traits, anatomy and identity."></textarea></div></div><button class="btn primary" id="species-save" type="button" style="margin-top:10px">ADD SPECIES / CREATURE IDENTITY</button><div id="species-status" class="status"></div></div></div></div>
 <div class="companion-workspace" data-comp-workspace-view="roster"><div class="companion-intro"><div><h2>Companion Roster</h2><p class="hint">Registered companion authoring records.</p></div></div><div id="companion-roster-list" class="list"></div></div><div class="companion-workspace" data-comp-workspace-view="foundry">
-<div class="comp-foundry-app">
+<div class="comp-foundry-app app">
 <aside class="comp-foundry-aside">
- <div class="comp-foundry-brand"><b>XANADU / COMPANION DATA</b><strong>COMPANION SKILL<br>FOUNDRY</strong></div>
- <button class="comp-foundry-nav" data-comp-foundry-view="overview" aria-current="true">01 · LIVE COMPANION AUDIT<small>Species identities, companions and skill pools</small></button>
- <button class="comp-foundry-nav" data-comp-foundry-view="skills">02 · COMPANION SKILL BUILDER<small>Species, Yōma and synergy assignments</small></button>
- <button class="comp-foundry-nav" data-comp-foundry-view="species">03 · SPECIES BUILDER<small>Reusable identity and inherent skills</small></button>
- <button class="comp-foundry-nav" data-comp-foundry-view="mechanics">04 · MECHANICS LIBRARY<small>Conditions, Gambit rules and canonical sources</small></button>
- <button class="comp-foundry-nav" data-comp-foundry-view="drafts">05 · DRAFT WORKSPACE<small>Companion roster and authoring records</small></button>
- <div class="comp-foundry-foot">Species define reusable companion identity. Individual companions inherit species traits and may add Yōma or compatible Discipline skills. Drafts remain authoring data until separately registered.</div>
+ <div class="comp-foundry-brand brand"><b>XANADU / COMPANION DATA</b><strong>COMPANION SKILL<br>FOUNDRY</strong></div>
+ <button class="comp-foundry-nav nav" data-comp-foundry-view="overview" aria-current="true">01 · LIVE COMPANION AUDIT<small>Species identities, companions and skill pools</small></button>
+ <button class="comp-foundry-nav nav" data-comp-foundry-view="skills">02 · COMPANION SKILL BUILDER<small>Species, Yōma and synergy assignments</small></button>
+ <button class="comp-foundry-nav nav" data-comp-foundry-view="species">03 · SPECIES BUILDER<small>Reusable identity and inherent skills</small></button>
+ <button class="comp-foundry-nav nav" data-comp-foundry-view="mechanics">04 · MECHANICS LIBRARY<small>Conditions, Gambit rules and canonical sources</small></button>
+ <button class="comp-foundry-nav nav" data-comp-foundry-view="drafts">05 · DRAFT WORKSPACE<small>Companion roster and authoring records</small></button>
+ <div class="comp-foundry-foot aside-foot">Species define reusable companion identity. Individual companions inherit species traits and may add Yōma or compatible Discipline skills. Drafts remain authoring data until separately registered.</div>
 </aside>
 <main class="comp-foundry-main">
-<header class="comp-foundry-top"><div><h1>COMPANION SKILL FOUNDRY</h1><p>One connected workflow for species, companion skills, conditions and ordered Gambit rules.</p></div><div class="comp-foundry-actions"><button class="btn" id="comp-foundry-export" type="button">EXPORT WORKSPACE</button><button class="btn" id="comp-foundry-import" type="button">IMPORT</button></div></header>
-<div class="comp-foundry-content">
+<header class="comp-foundry-top top"><div><h1>COMPANION SKILL FOUNDRY</h1><p>One connected workflow for species, companion skills, conditions and ordered Gambit rules.</p></div><div class="comp-foundry-actions top-actions"><button class="btn" id="comp-foundry-export" type="button">EXPORT WORKSPACE</button><button class="btn" id="comp-foundry-import" type="button">IMPORT</button></div></header>
+<div class="comp-foundry-content content">
 <section class="comp-foundry-view active" data-comp-foundry-panel="overview">
  <div class="comp-foundry-intro"><div><h2>Live companion and species vocabulary</h2><p>Read-only inventory of registered companion identities, species records, and the skill sources available to companion builds.</p></div><span class="badge">LIVE AUTHORING DATA</span></div>
  <div class="comp-foundry-metrics"><div class="comp-foundry-metric"><strong id="cf-species-count">0</strong><span>Species identities</span></div><div class="comp-foundry-metric"><strong id="cf-companion-count">0</strong><span>Companions</span></div><div class="comp-foundry-metric"><strong id="cf-skill-count">0</strong><span>Assigned skills</span></div><div class="comp-foundry-metric"><strong id="cf-condition-count">0</strong><span>Conditions</span></div></div>
