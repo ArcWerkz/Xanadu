@@ -1293,6 +1293,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
     if (mapData && previewOnly) {
         const markerColors = {
             bossMarker: 0xb72f39,
+            mobMarker: 0x7cbd8a,
             oldHag: 0x8750b7,
             stalkerSpawnMarker: 0xa84fce,
             stalkerMimicChestMarker: 0xc17bd1,
@@ -1344,6 +1345,9 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
                 addMarkerPart(marker, new THREE.SphereGeometry(0.19, 10, 8), material, 0, 0.84, 0);
             } else if (type === "stalkerSpawnMarker") {
                 addMarkerPart(marker, new THREE.OctahedronGeometry(0.38, 0), material, 0, 0.55, 0);
+            } else if (type === "mobMarker") {
+                addMarkerPart(marker, new THREE.SphereGeometry(0.25, 10, 8), material, 0, 0.42, 0);
+                addMarkerPart(marker, new THREE.ConeGeometry(0.12, 0.24, 6), material, 0, 0.68, 0);
             } else if (type === "stalkerMimicChestMarker") {
                 addMarkerPart(marker, new THREE.BoxGeometry(0.48, 0.34, 0.42), material, 0, 0.28, 0);
                 addMarkerPart(marker, new THREE.BoxGeometry(0.5, 0.12, 0.44), material, 0, 0.51, 0);
@@ -2482,6 +2486,8 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
     function recordSuccessfulStep() {
         const playerState = Object.freeze({ ...player });
 
+        advanceStalkerFootprints(playerState);
+
         if (typeof options.onStep === "function") {
             options.onStep(playerState);
             return;
@@ -2814,6 +2820,149 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             }
         }
     }
+
+    /* -----------------------------------------------------
+       ROOM-BOUND STALKER ENCOUNTERS
+       ----------------------------------------------------- */
+
+    const stalkerEncounters = new Map();
+    const bakenekoRecords = new Map();
+
+    function stalkerStepAllowed(fromX, fromZ, toX, toZ) {
+        const dx = toX - fromX, dz = toZ - fromZ;
+        if (Math.abs(dx) + Math.abs(dz) !== 1) return false;
+        const destinationKey = tileKey(toX, toZ);
+        if (!worldFloorSet.has(destinationKey) || occupiedTiles.has(destinationKey) || isBlockedByYomaEdge(toX, toZ)) return false;
+        const direction = dx > 0 ? "east" : dx < 0 ? "west" : dz > 0 ? "south" : "north";
+        const door = doorRecords.get(tileKey(fromX, fromZ) + "," + direction);
+        return !door || door.opened === true;
+    }
+
+    function findStalkerStep(encounter, targetX, targetZ) {
+        const startKey = tileKey(encounter.x, encounter.z);
+        const targetKey = tileKey(targetX, targetZ);
+        if (startKey === targetKey) return null;
+        const queue = [{ x: encounter.x, z: encounter.z }];
+        const parent = new Map([[startKey, null]]);
+        let cursor = 0;
+        while (cursor < queue.length) {
+            const current = queue[cursor++];
+            for (const [dx, dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
+                const x = current.x + dx, z = current.z + dz, key = tileKey(x, z);
+                if (parent.has(key) || getHintRoomId(x, z) !== encounter.roomId) continue;
+                const isPlayerTile = x === targetX && z === targetZ;
+                if (!isPlayerTile && !stalkerStepAllowed(current.x, current.z, x, z)) continue;
+                if (isPlayerTile && !worldFloorSet.has(key)) continue;
+                parent.set(key, tileKey(current.x, current.z));
+                if (key === targetKey) {
+                    let stepKey = key;
+                    while (parent.get(stepKey) !== startKey && parent.get(stepKey) !== null) stepKey = parent.get(stepKey);
+                    const [stepX, stepZ] = stepKey.split(",").map(Number);
+                    return { x: stepX, z: stepZ };
+                }
+                queue.push({ x, z });
+            }
+        }
+        return null;
+    }
+
+    function createBakeneko(encounter) {
+        if (bakenekoRecords.has(encounter.id)) return bakenekoRecords.get(encounter.id);
+        const cat = new THREE.Group();
+        cat.name = "BAKANEKO_" + encounter.id;
+        const coat = new THREE.MeshStandardMaterial({ color: 0x302b35, roughness: 0.82 });
+        const lightCoat = new THREE.MeshStandardMaterial({ color: 0xc8b9a5, roughness: 0.9 });
+        const eye = new THREE.MeshStandardMaterial({ color: 0xd7b65d, emissive: 0x6b4d18, emissiveIntensity: 0.25 });
+        const add = (geometry, material, x, y, z, sx = 1, sy = 1, sz = 1) => {
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.position.set(x, y, z);
+            mesh.scale.set(sx, sy, sz);
+            cat.add(mesh);
+            return mesh;
+        };
+        add(new THREE.SphereGeometry(0.16, 12, 9), coat, -0.04, 0.17, 0, 1.25, 0.72, 0.82);
+        add(new THREE.SphereGeometry(0.115, 12, 10), coat, 0.105, 0.29, 0.015, 1, 0.95, 0.9);
+        add(new THREE.ConeGeometry(0.055, 0.13, 5), coat, 0.035, 0.405, -0.065, 1, 1, 1).rotation.z = -0.18;
+        add(new THREE.ConeGeometry(0.055, 0.13, 5), coat, 0.17, 0.405, -0.065, 1, 1, 1).rotation.z = 0.18;
+        add(new THREE.SphereGeometry(0.025, 8, 6), eye, 0.19, 0.31, 0.09, 1, 0.7, 0.7);
+        add(new THREE.SphereGeometry(0.065, 10, 8), lightCoat, 0.01, 0.17, 0.09, 1, 0.7, 0.45);
+        const groomingPaw = add(new THREE.SphereGeometry(0.052, 9, 7), coat, 0.17, 0.35, 0.12, 0.8, 1.2, 0.8);
+        groomingPaw.rotation.z = -0.55;
+        add(new THREE.SphereGeometry(0.055, 9, 7), coat, -0.13, 0.095, 0.075, 1.1, 0.55, 0.8);
+        const tailCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(-0.16, 0.18, -0.02),
+            new THREE.Vector3(-0.27, 0.25, -0.02),
+            new THREE.Vector3(-0.28, 0.36, 0.015),
+            new THREE.Vector3(-0.2, 0.39, 0.04)
+        ]);
+        add(new THREE.TubeGeometry(tailCurve, 12, 0.025, 6, false), coat, 0, 0, 0);
+        cat.position.set(encounter.x + 0.5, 0.025, encounter.z + 0.5);
+        world.add(cat);
+        const record = { object: cat, materials: [coat, lightCoat, eye] };
+        bakenekoRecords.set(encounter.id, record);
+        registerObservationTarget({
+            id: "bakeneko_" + encounter.id,
+            type: "bakeneko",
+            object: cat,
+            x: encounter.x,
+            z: encounter.z,
+            label: "A small Bakeneko",
+            describe: () => "A small Bakeneko sits where the bloody footprints have resolved, quietly grooming its raised paw. The trail was never a pursuer at all."
+        });
+        return record;
+    }
+
+    function advanceStalkerFootprints(playerState) {
+        const playerRoomId = getHintRoomId(playerState.x, playerState.z);
+        for (const encounter of stalkerEncounters.values()) {
+            if (encounter.resolved || encounter.moving || !playerRoomId || playerRoomId !== encounter.roomId) continue;
+            if (encounter.x === playerState.x && encounter.z === playerState.z) {
+                encounter.resolved = true;
+                createBakeneko(encounter);
+                continue;
+            }
+            const next = findStalkerStep(encounter, playerState.x, playerState.z);
+            if (!next) continue;
+            const dx = next.x - encounter.x, dz = next.z - encounter.z;
+            const direction = dx > 0 ? 1 : dx < 0 ? 3 : dz > 0 ? 2 : 0;
+            encounter.moving = true;
+            updateStalkerFootprintDecal(encounter.id, next.x, next.z, direction, () => {
+                encounter.x = next.x;
+                encounter.z = next.z;
+                encounter.moving = false;
+                if (encounter.x === player.x && encounter.z === player.z) {
+                    encounter.resolved = true;
+                    createBakeneko(encounter);
+                }
+            });
+        }
+    }
+
+    function initializeStalkerEncounters() {
+        const roomMarkers = new Map();
+        for (const placement of mapData?.placements || []) {
+            if (placement.type !== "stalkerSpawnMarker" || placement.slot !== "center") continue;
+            const roomId = getHintRoomId(placement.x, placement.z);
+            if (!roomId || !worldFloorSet.has(tileKey(placement.x, placement.z))) continue;
+            if (roomMarkers.has(roomId)) {
+                console.error("[XANADU] More than one Stalker marker was supplied for a room; later marker ignored.", { roomId, placement });
+                continue;
+            }
+            const id = "stalker_" + String(mapData.id || "floor") + "_" + placement.x + "_" + placement.z;
+            const encounter = { id, roomId, x: placement.x, z: placement.z, moving: false, resolved: false };
+            if (!createStalkerFootprintDecal(id, encounter.x, encounter.z, 0)) continue;
+            roomMarkers.set(roomId, encounter);
+            stalkerEncounters.set(id, encounter);
+        }
+        for (const encounter of stalkerEncounters.values()) {
+            if (encounter.x === player.x && encounter.z === player.z) {
+                encounter.resolved = true;
+                createBakeneko(encounter);
+            }
+        }
+    }
+
+    initializeStalkerEncounters();
 
     /* -----------------------------------------------------
        RENDER LOOP
