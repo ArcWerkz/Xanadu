@@ -188,7 +188,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
         if (typeof id !== "string" || !/^[A-Za-z0-9_-]{1,48}$/.test(id) || roomIds.has(id)) throw new Error("[XANADU] Authored Room IDs must be unique and use 1–48 letters, numbers, underscores, or hyphens.");
         roomIds.add(id);
         if (Array.isArray(room?.points)) {
-            if (room.points.length < 3 || room.points.some(p => !p || !Number.isInteger(p.x) || !Number.isInteger(p.z) || p.x < 0 || p.z < 0 || p.x >= mapWidth || p.z >= mapHeight)) throw new Error(`[XANADU] Invalid room polygon at entry ${index}.`);
+            if (room.points.length < 3 || room.points.some(p => !p || !Number.isInteger(p.x) || !Number.isInteger(p.z) || p.x < 0 || p.z < 0 || p.x > (room.tileAligned ? mapWidth : mapWidth - 1) || p.z > (room.tileAligned ? mapHeight : mapHeight - 1))) throw new Error(`[XANADU] Invalid room polygon at entry ${index}.`);
             return Object.freeze({ id, points: Object.freeze(room.points.map(p => Object.freeze({x:p.x,z:p.z}))), ...(room.tileAligned===true?{tileAligned:true}:{}) });
         }
         if (!room || ![room.x1,room.z1,room.x2,room.z2].every(Number.isInteger) || room.x1<0 || room.z1<0 || room.x2<0 || room.z2<0 || room.x1>=mapWidth || room.x2>=mapWidth || room.z1>=mapHeight || room.z2>=mapHeight || room.x1===room.x2 || room.z1===room.z2) throw new Error(`[XANADU] Invalid room bounding box at entry ${index}.`);
