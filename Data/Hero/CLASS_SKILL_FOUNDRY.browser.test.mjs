@@ -66,6 +66,10 @@ test("Class & Skill Foundry loads live vocabulary and completes guided skill and
 
   await page.locator('[data-view="mechanics"]').click();
   assert.ok(await page.locator("#handler-list tr").count()>0);
+  assert.ok(await page.locator("#language-verbs .record").count()>0);
+  assert.ok(await page.locator("#language-nouns .record").count()>0);
+  assert.ok(await page.locator("#language-quantities .record").count()>0);
+  assert.ok((await page.locator("#language-durations").textContent()).includes("Yōma rounds"));
   assert.deepEqual(errors,[]);
  }finally{
   await browser.close();server.closeAllConnections?.();await new Promise(done=>server.close(done));
