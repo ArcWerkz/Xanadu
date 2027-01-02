@@ -175,20 +175,35 @@ export const INSTRUCTION_HANDLER_CATALOGUE = deepFreeze([
   { id: "queue_action", label: "Queue action", domain: "turn", runtimeStatus: "requires_handler_audit" }
 ]);
 
+function buildLedgerOnlyRules() {
+  return ledgerRules.filter(rule => !poolById.has(rule.id)).map(rule => ({
+    id: rule.id,
+    name: rule.name || rule.id,
+    classification: rule.classification || null,
+    owner: rule.owner || null,
+    target: rule.target || null,
+    effectType: rule.effect?.type || null,
+    rulesStatus: rule.rulesStatus || "defined",
+    ruleRecordPresent: true,
+    canonicalSkillPresent: false,
+    isCondition: rule.classification === "condition"
+  }));
+}
+
 export const CLASS_CATALOGUE = deepFreeze(buildClassRecords());
 export const SKILL_CATALOGUE = deepFreeze(buildSkillRecords());
+export const LEDGER_ONLY_RULES = deepFreeze(buildLedgerOnlyRules());
 export const OBSERVED_VOCABULARY = deepFreeze(buildObservedVocabulary());
 
 export const CONDITION_CATALOGUE = deepFreeze(
-  SKILL_CATALOGUE.filter(skill => skill.isCondition).map(skill => ({
-    id: skill.id,
-    name: skill.name,
-    classification: skill.classification,
-    rulesStatus: skill.rulesStatus,
-    target: skill.target,
-    effectType: skill.effectType,
-    ruleRecordPresent: skill.ruleRecordPresent
-  }))
+  [
+    ...SKILL_CATALOGUE.filter(skill => skill.isCondition).map(skill => ({
+      id: skill.id, name: skill.name, classification: skill.classification,
+      rulesStatus: skill.rulesStatus, target: skill.target, effectType: skill.effectType,
+      ruleRecordPresent: skill.ruleRecordPresent, canonicalSkillPresent: true
+    })),
+    ...LEDGER_ONLY_RULES.filter(rule => rule.isCondition)
+  ].sort((a, b) => a.id.localeCompare(b.id))
 );
 
 export function getSkillAuthoringRecord(skillId) {
@@ -214,6 +229,7 @@ export function getAuthoringVocabulary() {
     sources: SOURCE_AUTHORITIES,
     classes: CLASS_CATALOGUE,
     skills: SKILL_CATALOGUE,
+    ledgerOnlyRules: LEDGER_ONLY_RULES,
     conditions: CONDITION_CATALOGUE,
     observed: OBSERVED_VOCABULARY,
     instructionHandlers: INSTRUCTION_HANDLER_CATALOGUE
