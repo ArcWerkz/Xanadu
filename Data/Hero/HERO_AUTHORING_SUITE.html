@@ -14,14 +14,19 @@
 <iframe data-hero-frame="movement" title="Hero movement card builder" src="./MOVEMENT_CARD_BUILDER.html"></iframe>
 <iframe data-hero-frame="profile" title="Hero character profile builder" src="./CHARACTER_PROFILE_BUILDER.html"></iframe>
 </div></div>
-<div class="primary-view" data-view="entity"><iframe class="standalone-frame" title="Non-player entity authoring" src="../../Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.html?workspace=entity"></iframe></div>
+<div class="primary-view" data-view="entity">
+<nav class="subtabs" aria-label="Entity tools"><button class="tab" data-entity="registry" aria-selected="true">ENTITY REGISTRY</button><button class="tab" data-entity="creature3d">3D CREATURE WORKSHOP</button></nav>
+<div class="frame-area">
+<iframe class="active" data-entity-frame="registry" title="Non-player entity registration" src="../../Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.html?workspace=entity"></iframe>
+<iframe data-entity-frame="creature3d" title="Three-dimensional creature modeling and sculpting workshop" src="../../Authorities/10_GENERATION/SERVICE/web/suite.html" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen></iframe>
+</div></div>
 <div class="primary-view" data-view="yoma"><iframe class="standalone-frame" title="Yōma and Charm authoring" src="./YOMA_WORKSHOP.html"></iframe></div>
 </section></main>
 <script>
 "use strict";
-const primaryTabs=[...document.querySelectorAll("[data-primary]")],views=[...document.querySelectorAll("[data-view]")],heroTabs=[...document.querySelectorAll("[data-hero]")],heroFrames=[...document.querySelectorAll("[data-hero-frame]")];
+const primaryTabs=[...document.querySelectorAll("[data-primary]")],views=[...document.querySelectorAll("[data-view]")],heroTabs=[...document.querySelectorAll("[data-hero]")],heroFrames=[...document.querySelectorAll("[data-hero-frame]")],entityTabs=[...document.querySelectorAll("[data-entity]")],entityFrames=[...document.querySelectorAll("[data-entity-frame]")];
 function openPrimary(id){if(!["hero","entity","yoma"].includes(id))id="hero";primaryTabs.forEach(tab=>tab.setAttribute("aria-selected",String(tab.dataset.primary===id)));views.forEach(view=>view.classList.toggle("active",view.dataset.view===id));history.replaceState(null,"",location.pathname+location.search+"#"+id);}
 function openHeroTool(id){if(!["identity","locomotion","movement","profile"].includes(id))id="identity";heroTabs.forEach(tab=>tab.setAttribute("aria-selected",String(tab.dataset.hero===id)));heroFrames.forEach(frame=>frame.classList.toggle("active",frame.dataset.heroFrame===id));}
-primaryTabs.forEach(tab=>tab.addEventListener("click",()=>openPrimary(tab.dataset.primary)));heroTabs.forEach(tab=>tab.addEventListener("click",()=>openHeroTool(tab.dataset.hero)));
+primaryTabs.forEach(tab=>tab.addEventListener("click",()=>openPrimary(tab.dataset.primary)));heroTabs.forEach(tab=>tab.addEventListener("click",()=>openHeroTool(tab.dataset.hero)));\nfunction openEntityTool(id){if(!["registry","creature3d"].includes(id))id="registry";entityTabs.forEach(tab=>tab.setAttribute("aria-selected",String(tab.dataset.entity===id)));entityFrames.forEach(frame=>frame.classList.toggle("active",frame.dataset.entityFrame===id));}\nentityTabs.forEach(tab=>tab.addEventListener("click",()=>openEntityTool(tab.dataset.entity)));
 const initial=location.hash.slice(1);if(["hero","entity","yoma"].includes(initial))openPrimary(initial);
 </script></body></html>
