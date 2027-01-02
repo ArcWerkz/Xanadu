@@ -2819,6 +2819,9 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
                 }
             }
         }
+        for (const record of bakenekoRecords.values()) {
+            if (record.groomingPaw) record.groomingPaw.rotation.z = -0.55 + Math.sin(timestamp * 0.008) * 0.12;
+        }
     }
 
     /* -----------------------------------------------------
@@ -2881,6 +2884,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             const mesh = new THREE.Mesh(geometry, material);
             mesh.position.set(x, y, z);
             mesh.scale.set(sx, sy, sz);
+            mesh.userData.xanaduPreviewOwnedMaterial = true;
             cat.add(mesh);
             return mesh;
         };
@@ -2902,7 +2906,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
         add(new THREE.TubeGeometry(tailCurve, 12, 0.025, 6, false), coat, 0, 0, 0);
         cat.position.set(encounter.x + 0.5, 0.025, encounter.z + 0.5);
         world.add(cat);
-        const record = { object: cat, materials: [coat, lightCoat, eye] };
+        const record = { object: cat, materials: [coat, lightCoat, eye], groomingPaw };
         bakenekoRecords.set(encounter.id, record);
         registerObservationTarget({
             id: "bakeneko_" + encounter.id,
