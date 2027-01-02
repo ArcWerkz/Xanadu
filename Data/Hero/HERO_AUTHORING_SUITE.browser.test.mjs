@@ -62,6 +62,14 @@ test("authoring suite navigation and Hero, Entity, and Yōma actions remain inte
   const hero=page.frameLocator('iframe[title="Hero character, lore, and flavor builder"]');
   await hero.locator("#hero").fill("dosa");
   await hero.locator("#name").fill("Test Dosa");
+  await hero.locator("#class").selectOption("dosa");
+  await hero.getByText("Occultism",{exact:true}).waitFor();
+  await hero.getByText("Purification",{exact:true}).waitFor();
+  assert.equal(await hero.locator("#preview-name").textContent(),"Test Dosa");
+  assert.equal(await hero.locator("#preview-class").textContent(),"DOSA");
+  await hero.locator('[data-work-tab="story"]').click();
+  assert.equal(await hero.locator('[data-work-panel="story"]').isVisible(),true);
+  await hero.locator('[data-work-tab="identity"]').click();
   await hero.locator("#appearance").fill("A distinctive silhouette.");
   await hero.locator("#premise").fill("A narrative premise.");
   await hero.locator("#save").click();
