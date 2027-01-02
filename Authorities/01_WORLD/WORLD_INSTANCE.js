@@ -2828,6 +2828,10 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
     const stalkerEncounters = new Map();
     const bakenekoRecords = new Map();
 
+    function getStalkerRoomId(x, z) {
+        return hintRoomByTile.get(tileKey(Math.floor(x), Math.floor(z))) || null;
+    }
+
     function stalkerStepAllowed(fromX, fromZ, toX, toZ) {
         const dx = toX - fromX, dz = toZ - fromZ;
         if (Math.abs(dx) + Math.abs(dz) !== 1) return false;
@@ -2849,7 +2853,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             const current = queue[cursor++];
             for (const [dx, dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
                 const x = current.x + dx, z = current.z + dz, key = tileKey(x, z);
-                if (parent.has(key) || getHintRoomId(x, z) !== encounter.roomId) continue;
+                if (parent.has(key) || getStalkerRoomId(x, z) !== encounter.roomId) continue;
                 const isPlayerTile = x === targetX && z === targetZ;
                 if (!isPlayerTile && !stalkerStepAllowed(current.x, current.z, x, z)) continue;
                 if (isPlayerTile && !worldFloorSet.has(key)) continue;
@@ -2913,7 +2917,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
     }
 
     function advanceStalkerFootprints(playerState) {
-        const playerRoomId = getHintRoomId(playerState.x, playerState.z);
+        const playerRoomId = getStalkerRoomId(playerState.x, playerState.z);
         for (const encounter of stalkerEncounters.values()) {
             if (encounter.resolved || encounter.moving || !playerRoomId || playerRoomId !== encounter.roomId) continue;
             if (encounter.x === playerState.x && encounter.z === playerState.z) {
@@ -2942,7 +2946,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
         const roomMarkers = new Map();
         for (const placement of mapData?.placements || []) {
             if (placement.type !== "stalkerSpawnMarker" || placement.slot !== "center") continue;
-            const roomId = getHintRoomId(placement.x, placement.z);
+            const roomId = getStalkerRoomId(placement.x, placement.z);
             if (!roomId || !worldFloorSet.has(tileKey(placement.x, placement.z))) continue;
             if (roomMarkers.has(roomId)) {
                 console.error("[XANADU] More than one Stalker marker was supplied for a room; later marker ignored.", { roomId, placement });
