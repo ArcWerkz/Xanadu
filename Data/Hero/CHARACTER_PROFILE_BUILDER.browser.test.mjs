@@ -61,9 +61,11 @@ test("profile assembly builds a runtime package and prepares associated skill pu
 
   for(let i=0;i<80&&downloads.length<2;i++)await page.waitForTimeout(50);
   assert.equal(downloads.length,2,"expected skill publication package and profile package downloads");
-  const firstPath=await downloads[0].path(),secondPath=await downloads[1].path();
-  const skillPackage=JSON.parse(await readFile(firstPath,"utf8"));
-  const profilePackage=JSON.parse(await readFile(secondPath,"utf8"));
+  const downloaded=await Promise.all(downloads.map(async download=>JSON.parse(await readFile(await download.path(),"utf8"))));
+  const skillPackage=downloaded.find(item=>item.schema==="xanadu.character-authoring");
+  const profilePackage=downloaded.find(item=>item.schema==="xanadu.character-profile-package");
+  assert.ok(skillPackage,"expected the skill publication package download");
+  assert.ok(profilePackage,"expected the character profile package download");
   assert.equal(skillPackage.schema,"xanadu.character-authoring");
   assert.equal(skillPackage.pendingSkills[0].id,"test_bolt");
   assert.equal(skillPackage.profileAssociation.profileId,"test_hero.test_movement.default");
