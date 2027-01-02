@@ -1718,6 +1718,52 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
         }
     );
 
+    // Narrative McGuffins are deliberately visual/debug-only until the journal and quest authorities exist.
+    for (const placement of mapData?.placements || []) {
+        if (placement.type !== "narrativeMcGuffin" || placement.slot !== "center") continue;
+        const placementKey = [placement.x, placement.z, "center", "", placement.type].join(",");
+        const event = mapMapObjects?.[placementKey]?.narrativeEvent;
+        if (!event || !["used","given","broken","sold"].includes(event.eventType) ||
+            !["chest","drop"].includes(event.form) || typeof event.infinite !== "boolean" ||
+            typeof event.roomId !== "string" || !event.roomId) {
+            console.warn("[XANADU] Narrative McGuffin is missing valid authoring metadata.", { placementKey });
+            continue;
+        }
+        const group = new THREE.Group();
+        group.name = "NARRATIVE_MCGUFFIN_" + placement.x + "_" + placement.z;
+        const gold = new THREE.MeshStandardMaterial({
+            color: 0xe8c75a, roughness: 0.28, metalness: 0.72,
+            emissive: 0x9b741c, emissiveIntensity: 0.8
+        });
+        authoredMarkerMaterials.push(gold);
+        if (event.form === "chest") {
+            const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.25, 0.32), gold);
+            body.position.y = 0.22; group.add(body);
+            const lid = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.12, 0.34), gold);
+            lid.position.y = 0.405; group.add(lid);
+            const clasp = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.13, 0.035), new THREE.MeshBasicMaterial({color:0xfff1a3}));
+            clasp.position.set(0,0.31,0.18); group.add(clasp);
+        } else {
+            const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.19, 0), gold);
+            core.position.y = 0.42; group.add(core);
+            const halo = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.025, 6, 20), new THREE.MeshBasicMaterial({color:0xffe58a}));
+            halo.position.y = 0.42; halo.rotation.x = Math.PI/2; group.add(halo);
+        }
+        const glow = new THREE.PointLight(0xffd86a, 0.65, 3.2, 2);
+        glow.position.y = 0.48; group.add(glow);
+        group.position.set(placement.x + 0.5, 0, placement.z + 0.5);
+        world.add(group);
+        const eventLabel = event.eventType.charAt(0).toUpperCase() + event.eventType.slice(1);
+        registerObservationTarget({
+            id: "narrative_mcguffin_" + (mapData.id || "map") + "_" + placement.x + "_" + placement.z,
+            type: "narrative_mcguffin", object: group, x: placement.x, z: placement.z,
+            label: "Narrative McGuffin",
+            describe: () => "Story object · " + eventLabel + " · " + (event.form === "chest" ? "Golden chest form" : "Dropped item form") +
+                " · " + (event.infinite ? "Infinite / farmable" : "Finite / one-time") + " · Room " + event.roomId + ". Quest and journal behavior is not connected yet.",
+            metadata: {eventType:event.eventType, form:event.form, infinite:event.infinite, roomId:event.roomId}
+        });
+    }
+
     function addCandle(x,z,id,deceptionState=null) {
         const group=new THREE.Group();group.name="CANDLE_"+id;
         const wax=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.065,0.28,8),new THREE.MeshStandardMaterial({color:0xe8d7a8,roughness:0.9}));wax.position.y=0.18;wax.castShadow=true;group.add(wax);
