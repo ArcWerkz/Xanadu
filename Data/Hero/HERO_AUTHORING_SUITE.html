@@ -28,6 +28,7 @@ const primaryTabs=[...document.querySelectorAll("[data-primary]")],views=[...doc
 function openPrimary(id){if(!["hero","entity","yoma"].includes(id))id="hero";primaryTabs.forEach(tab=>tab.setAttribute("aria-selected",String(tab.dataset.primary===id)));views.forEach(view=>view.classList.toggle("active",view.dataset.view===id));history.replaceState(null,"",location.pathname+location.search+"#"+id);}
 function openHeroTool(id){if(!["identity","locomotion","movement","profile"].includes(id))id="identity";heroTabs.forEach(tab=>tab.setAttribute("aria-selected",String(tab.dataset.hero===id)));heroFrames.forEach(frame=>frame.classList.toggle("active",frame.dataset.heroFrame===id));}
 primaryTabs.forEach(tab=>tab.addEventListener("click",()=>openPrimary(tab.dataset.primary)));heroTabs.forEach(tab=>tab.addEventListener("click",()=>openHeroTool(tab.dataset.hero)));
-function openEntityTool(id){if(!["registry","creature3d"].includes(id))id="registry";entityTabs.forEach(tab=>tab.setAttribute("aria-selected",String(tab.dataset.entity===id)));entityFrames.forEach(frame=>frame.classList.toggle("active",frame.dataset.entityFrame===id));}\nentityTabs.forEach(tab=>tab.addEventListener("click",()=>openEntityTool(tab.dataset.entity)));
+function openEntityTool(id){if(!["registry","creature3d"].includes(id))id="registry";entityTabs.forEach(tab=>tab.setAttribute("aria-selected",String(tab.dataset.entity===id)));entityFrames.forEach(frame=>frame.classList.toggle("active",frame.dataset.entityFrame===id));}
+entityTabs.forEach(tab=>tab.addEventListener("click",()=>openEntityTool(tab.dataset.entity)));
 const initial=location.hash.slice(1);if(["hero","entity","yoma"].includes(initial))openPrimary(initial);
 </script></body></html>
