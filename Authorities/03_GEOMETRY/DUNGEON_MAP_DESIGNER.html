@@ -173,10 +173,6 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
         <p id="falseDoorSequenceHelp" class="propertyNote">In Sequence mode, select candles in the required activation order. Uncheck and recheck to change their order.</p>
         <div id="falseDoorCandleList" class="propertyNote">Select the candles that unlock this door.</div>
       </div>
-      <div class="panelActions">
-        <button class="action primary" id="saveObjectState" type="button" disabled>SAVE STATE</button>
-        <button class="action" id="clearObjectState" type="button" disabled>RESET TRUE FORM</button>
-      </div>
       <p id="objectStateHelp" class="propertyNote">Select an object in Selection mode. Its supported state is edited here.</p>
     </section>
     <section class="propertyGroup" id="otherEditingProcesses">
@@ -480,8 +476,8 @@ function getSelectedStoredState(selection){
 }
 function renderObjectProperties(){
   const label=document.getElementById("propertySelection"),typeSelect=document.getElementById("chestAccessoryType"),raritySelect=document.getElementById("chestAccessoryRarity");
-  const objectStateLabel=document.getElementById("objectStateTarget"),objectStateSelect=document.getElementById("objectStateSelect"),applyButton=document.getElementById("saveObjectState"),clearButton=document.getElementById("clearObjectState"),toggleLabel=document.getElementById("objectStateToggleLabel"),toggle=document.getElementById("objectStateToggle"),toggleText=document.getElementById("objectStateToggleText"),legacyLabel=document.getElementById("objectStateLegacyLabel");
-  if(!label||!typeSelect||!raritySelect||!objectStateLabel||!objectStateSelect||!applyButton||!clearButton)return;
+  const objectStateLabel=document.getElementById("objectStateTarget"),objectStateSelect=document.getElementById("objectStateSelect"),toggleLabel=document.getElementById("objectStateToggleLabel"),toggle=document.getElementById("objectStateToggle"),toggleText=document.getElementById("objectStateToggleText"),legacyLabel=document.getElementById("objectStateLegacyLabel");
+  if(!label||!typeSelect||!raritySelect||!objectStateLabel||!objectStateSelect||!toggle)return;
   const selectedType=selectedPlacementKey&&placements.has(selectedPlacementKey)?placements.get(selectedPlacementKey):null,isChest=selectedType==="chest";
   label.textContent=!selectedType?"No placed object selected.":isChest?"Selected: Chest":"Selected: "+String(selectedType)+" · no chest loot properties.";
   typeSelect.disabled=!isChest;raritySelect.disabled=!isChest;
@@ -502,8 +498,6 @@ function renderObjectProperties(){
   if(legacyLabel)legacyLabel.hidden=!capability||!multiple||!enabled;
   objectStateSelect.hidden=!capability||!multiple||!enabled;
   objectStateSelect.disabled=!capability||!multiple||!enabled;
-  applyButton.hidden=!capability;applyButton.disabled=!capability;
-  clearButton.hidden=!capability||!enabled;clearButton.disabled=!capability||!enabled;
   const help=document.getElementById("objectStateHelp");
   if(help)help.textContent=capability?"This "+capability.label.toLowerCase()+" owns its false-form capability. Set the toggle and variant, then Save State to store it in its room.":selection?"This selected item has no false-form capability defined for its type.":"Select an object, door edge, or wall profile in Selection mode.";
   const candlePanel=document.getElementById("falseDoorCandleSettings"),modeSelect=document.getElementById("falseDoorCandleMode"),candleList=document.getElementById("falseDoorCandleList");
@@ -858,8 +852,7 @@ function writeRoomObjectState(selection,state){
   if(!rooms[roomId])rooms[roomId]={objects:{}};
   if(!rooms[roomId].objects||typeof rooms[roomId].objects!=="object")rooms[roomId].objects={};
   const type=selection.kind==="placement"?placements.get(selection.key):selection.kind==="edge"?"door":selection.kind==="wallSegment"?"wallSegment":"wall";
-  const detail=selection.kind==="placement"?{key:selection.key}:selection.kind==="edge"?{key:selection.key}:selection.kind==="wallSegment"?{key:selection.key}:{key:selection.key};
-  rooms[roomId].objects[selection.target]={type,...detail,state};
+  rooms[roomId].objects[selection.target]={target:selection.target,kind:selection.kind,roomId,key:selection.key,type,state};
   return roomId;
 }
 function saveSelectedObjectState(){
@@ -887,9 +880,8 @@ function saveSelectedObjectState(){
   render();
   document.getElementById("status").textContent=(enabled?state+" saved":"True form restored")+" for "+selection.label+" in room "+roomId+".";
 }
-document.getElementById("saveObjectState").addEventListener("click",saveSelectedObjectState);
-document.getElementById("clearObjectState").addEventListener("click",()=>{const toggle=document.getElementById("objectStateToggle");if(!toggle)return;toggle.checked=false;saveSelectedObjectState();});
-document.getElementById("objectStateToggle").addEventListener("change",()=>{const enabled=document.getElementById("objectStateToggle").checked,select=document.getElementById("objectStateSelect"),label=document.getElementById("objectStateLegacyLabel");if(label)label.hidden=!enabled||select.options.length<2;if(select){select.hidden=!enabled||select.options.length<2;select.disabled=!enabled||select.options.length<2;}const save=document.getElementById("saveObjectState");if(save)save.disabled=false;});
+document.getElementById("objectStateToggle").addEventListener("change",saveSelectedObjectState);
+document.getElementById("objectStateSelect").addEventListener("change",saveSelectedObjectState);
 function applyAt(event){
   const p=pointerCell(event);
   if(mode==="wall"&&wallSubtract&&(event.type==="pointerdown"||event.type==="pointermove")){const rect=canvas.getBoundingClientRect(),sx=canvas.width/rect.width,sy=canvas.height/rect.height,px=(event.clientX-rect.left)*sx,py=(event.clientY-rect.top)*sy;let hit=null,best=7;for(const [key,wall] of walls){if(wall?.kind!=="segment")continue;const x1=(wall.x1+.5)*CELL,y1=(wall.z1+.5)*CELL,x2=(wall.x2+.5)*CELL,y2=(wall.z2+.5)*CELL,dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy))),distance=Math.hypot(px-(x1+t*dx),py-(y1+t*dy));if(distance<best){best=distance;hit=key;}}if(hit){const wall=walls.get(hit);if(wall?.kind==="segment")removeDeceptionTarget("ws:"+[wall.x1,wall.z1,wall.x2,wall.z2].join(","));walls.delete(hit);render();return;}}
@@ -1040,8 +1032,6 @@ function migrateLegacyPlacementStates(){
     }
   }
 }
-function setSelectedItemStateDraft(){const save=document.getElementById("saveObjectState");if(save)save.disabled=false;}
-document.getElementById("objectStateToggle").addEventListener("change",setSelectedItemStateDraft);
 let mapMapLightEditorOpen=false;
 function renderMapMapControls(key){
   ensureMapMapObject(key);
