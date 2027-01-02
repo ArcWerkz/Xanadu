@@ -440,11 +440,24 @@ function makeRoomsCellAt(event){
   const rect=canvas.getBoundingClientRect(),px=(event.clientX-rect.left)*canvas.width/rect.width,py=(event.clientY-rect.top)*canvas.height/rect.height,x=Math.floor(px/CELL),z=Math.floor(py/CELL);
   return x>=0&&z>=0&&x<width&&z<height?{x,z}:null;
 }
+function makeRoomsPassageBlocked(p,dx,dz){
+  const x=p.x,z=p.z,edgeKey=dx===1?x+","+z+",E":dx===-1?x+","+z+",W":dz===1?x+","+z+",S":x+","+z+",N";
+  const oppositeKey=dx===1?(x+1)+","+z+",W":dx===-1?(x-1)+","+z+",E":dz===1?x+","+(z+1)+",N":x+","+(z-1)+",S";
+  if(edges.has(edgeKey)||edges.has(oppositeKey))return true;
+  const vertical=dx!==0,line=vertical?(dx===1?x+1:x):(dz===1?z+1:z),lo=vertical?z:x,hi=lo+1;
+  for(const wall of walls.values()){
+    if(wall?.kind!=="segment")continue;
+    const ax=wall.x1+.5,az=wall.z1+.5,bx=wall.x2+.5,bz=wall.z2+.5;
+    if(vertical&&Math.abs(ax-line)<0.001&&Math.abs(bx-line)<0.001&&Math.min(Math.max(az,bz),hi)-Math.max(Math.min(az,bz),lo)>0.001)return true;
+    if(!vertical&&Math.abs(az-line)<0.001&&Math.abs(bz-line)<0.001&&Math.min(Math.max(ax,bx),hi)-Math.max(Math.min(ax,bx),lo)>0.001)return true;
+  }
+  return false;
+}
 function makeRoomsFillAt(cell,eligible){
   if(!cell)return {valid:false,reason:"Select a floor tile inside the map.",component:[],polygon:null};
   const type=cells[keyCell(cell.x,cell.z)];if(!eligible.includes(type))return {valid:false,reason:"This floor tile is not among the selected eligible terrain types.",component:[],polygon:null};
   const queue=[cell],seen=new Set([keyCell(cell.x,cell.z)]),component=[];
-  while(queue.length){const p=queue.shift();component.push(p);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=p.x+dx,z=p.z+dz,k=keyCell(x,z);if(x<0||z<0||x>=width||z>=height||seen.has(k)||cells[k]!==type)continue;seen.add(k);queue.push({x,z});}}
+  while(queue.length){const p=queue.shift();component.push(p);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=p.x+dx,z=p.z+dz,k=keyCell(x,z);if(x<0||z<0||x>=width||z>=height||seen.has(k)||cells[k]!==type||makeRoomsPassageBlocked(p,dx,dz))continue;seen.add(k);queue.push({x,z});}}
   if(component.some(p=>roomBounds.some(r=>roomPolygonContains(r,p.x,p.z))))return {valid:false,reason:"This connected floor area overlaps an existing room.",component,polygon:null};
   const occupied=new Set(component.map(p=>p.x+","+p.z)),boundary=[],add=(a,b)=>boundary.push({a,b,used:false});
   for(const p of component){const x=p.x,z=p.z;if(!occupied.has(x+","+(z-1)))add({x,z},{x:x+1,z});if(!occupied.has((x+1)+","+z))add({x:x+1,z},{x:x+1,z:z+1});if(!occupied.has(x+","+(z+1)))add({x:x+1,z:z+1},{x,z:z+1});if(!occupied.has((x-1)+","+z))add({x,z:z+1},{x,z});}
