@@ -1838,7 +1838,7 @@ function initToolboxDock(){
   });
  });
  if(!compact())applyWeights();
- const secondary=[...document.querySelectorAll('.lower>div,.component-pane,.toolbar,.source-panel,.texture-panel,.uv-panel,.meta-curve-panel')];
+ const secondary=[...document.querySelectorAll('.lower>div,.component-pane,.toolbar,.source-panel,.texture-panel,.uv-panel,.meta-curve-panel')].filter(panel=>!panel.closest('.authoring-sidebar'));
  secondary.forEach(panel=>addPanelControls(panel));
  // Editor Rack remains detachable; System Layers is a header-only panel manager.
  rack.classList.add('workspace-panel');
@@ -1847,7 +1847,7 @@ function initToolboxDock(){
  rackGrip.insertBefore(rackLock,rackGrip.lastElementChild);
  rackLock.addEventListener('click',()=>{const locked=rack.classList.toggle('workspace-locked');rackLock.textContent=locked?'Unlock':'Lock';rackLock.setAttribute('aria-pressed',String(locked));});
  makeDockable(rack,rackGrip);
- const managedPanels=[...new Set(document.querySelectorAll('.workspace-primary,.lower>div,.component-pane,.source-panel,.texture-panel,.uv-panel,.meta-curve-panel,.toolbox'))].filter(panel=>!panel.closest('#system-layer-manager')&&panel!==rack);
+ const managedPanels=[...new Set(document.querySelectorAll('.workspace-primary,.lower>div,.component-pane,.source-panel,.texture-panel,.uv-panel,.meta-curve-panel,.toolbox'))].filter(panel=>!panel.closest('#system-layer-manager')&&panel!==rack&&!panel.closest('.authoring-sidebar'));
  const panelLabel=panel=>panel.getAttribute('aria-label')||panel.querySelector(':scope > .shelf-heading,:scope > h2,:scope > h3,:scope > .toolbox-label,:scope > summary')?.textContent?.trim()||panel.id||panel.className.split(' ')[0]||'Panel';
  managedPanels.forEach((panel,index)=>{
   panel.dataset.systemLayerId=panel.dataset.systemLayerId||('system-layer-'+index);
