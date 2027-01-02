@@ -2843,11 +2843,15 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             let inside = false;
             for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
                 const a = points[j], b = points[i];
+                const cross = (tileX - a.x) * (b.z - a.z) - (tileZ - a.z) * (b.x - a.x);
+                if (Math.abs(cross) < 1e-7 &&
+                    tileX >= Math.min(a.x, b.x) && tileX <= Math.max(a.x, b.x) &&
+                    tileZ >= Math.min(a.z, b.z) && tileZ <= Math.max(a.z, b.z)) {
+                    inside = true;
+                    break;
+                }
                 if (((a.z > tileZ) !== (b.z > tileZ)) &&
                     tileX < (b.x - a.x) * (tileZ - a.z) / (b.z - a.z) + a.x) inside = !inside;
-                if ((tileX - a.x) * (b.z - a.z) === (tileZ - a.z) * (b.x - a.x) &&
-                    tileX >= Math.min(a.x, b.x) && tileX <= Math.max(a.x, b.x) &&
-                    tileZ >= Math.min(a.z, b.z) && tileZ <= Math.max(a.z, b.z)) inside = true;
             }
             if (inside) return room.id || "room-" + (index + 1);
         }
@@ -2876,9 +2880,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             for (const [dx, dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
                 const x = current.x + dx, z = current.z + dz, key = tileKey(x, z);
                 if (parent.has(key) || getStalkerRoomId(x, z) !== encounter.roomId) continue;
-                const isPlayerTile = x === targetX && z === targetZ;
-                if (!isPlayerTile && !stalkerStepAllowed(current.x, current.z, x, z)) continue;
-                if (isPlayerTile && !worldFloorSet.has(key)) continue;
+                if (!stalkerStepAllowed(current.x, current.z, x, z)) continue;
                 parent.set(key, tileKey(current.x, current.z));
                 if (key === targetKey) {
                     let stepKey = key;
