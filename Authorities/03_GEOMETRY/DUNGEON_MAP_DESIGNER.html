@@ -1031,6 +1031,21 @@ function migrateLegacyPlacementStates(){
       deceptions.delete(target);
     }
   }
+  for(const [key,record] of Object.entries(mapMapData?.data?.objects||{})){
+    const state=record?.state,type=placements.get(key);
+    if(state&&type&&getObjectStateCapability({kind:"placement",key,target:"p:"+key})){
+      writeRoomObjectState({kind:"placement",key,target:"p:"+key},state);
+    }
+  }
+  for(const [target,value] of deceptions){
+    const state=deceptionState(value);
+    if(!state)continue;
+    let selection=null;
+    if(target.startsWith("e:"))selection={kind:"edge",key:target.slice(2),target};
+    else if(target.startsWith("w:"))selection={kind:"wall",key:target.slice(2),target};
+    else if(target.startsWith("ws:"))selection={kind:"wallSegment",key:target.slice(3),target};
+    if(selection&&getObjectStateCapability(selection))writeRoomObjectState(selection,state);
+  }
 }
 let mapMapLightEditorOpen=false;
 function renderMapMapControls(key){
