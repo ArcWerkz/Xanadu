@@ -39,6 +39,9 @@ test("Class & Skill Foundry loads live vocabulary and completes guided skill and
   await page.locator("#s-category").selectOption("discipline");
   await page.locator("#skill-next").click();
   await page.locator("#s-target").selectOption({index:1});
+  await page.locator("#s-gold").fill("125");
+  await page.locator("#s-delay-unit").selectOption("turns");
+  await page.locator("#s-delay").fill("2");
   await page.locator("#skill-next").click();
   await page.locator("#add-gambit").click();
   await page.locator('[data-rule-field="effect"]').last().selectOption({index:1});
@@ -51,6 +54,8 @@ test("Class & Skill Foundry loads live vocabulary and completes guided skill and
   assert.ok((await page.locator(".gambit-rule").first().getAttribute("class")).includes("disabled"));
   await page.locator("#s-mechanics").fill("After a successful evade, gain a brief counter window.");
   await page.locator("#skill-next").click();
+  assert.match(await page.locator("#skill-review").textContent(),/Gold 125/);
+  assert.match(await page.locator("#skill-review").textContent(),/Delay: 2 turns/);
   await page.locator("#skill-save").click();
   assert.match(await page.locator("#skill-status").textContent(),/Skill draft saved locally/);
 
