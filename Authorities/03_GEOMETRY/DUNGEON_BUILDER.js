@@ -295,7 +295,8 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
         }
         const stalkerRoomMarkers = new Set();
         for (const placement of placements.filter(item => item.type === "stalkerSpawnMarker")) {
-            const componentId = roomComponentByTile.get(placement.x + "," + placement.z);
+            const authoredRoom = roomBounds.find(room => inRoomPolygon(room, placement.x, placement.z));
+            const componentId = authoredRoom?.id || roomComponentByTile.get(placement.x + "," + placement.z);
             if (!componentId) throw new Error("[XANADU] Stalker marker must belong to an authored room.");
             if (stalkerRoomMarkers.has(componentId)) throw new Error("[XANADU] Only one Stalker marker may be placed in each room.");
             stalkerRoomMarkers.add(componentId);
