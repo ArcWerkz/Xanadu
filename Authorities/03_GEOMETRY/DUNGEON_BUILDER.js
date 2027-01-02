@@ -209,7 +209,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
     const profileKeys = walls.filter(wall => wall.kind !== "segment").map(wall => tileKey(wall.x, wall.z));
     if (new Set(profileKeys).size !== profileKeys.length) throw new Error("[XANADU] Dungeon object sidecar contains duplicate wall profiles.");
 
-    const validTypes = new Set(["torch", "candle", "chest", "pillar", "oldHag", "obelisk", "bossMarker", "mobMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
+    const validTypes = new Set(["torch", "candle", "chest", "pillar", "oldHag", "obelisk", "bossMarker", "mobMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey", "narrativeMcGuffin"]);
     const validSlots = new Set(["center", "edge", "corner"]);
     const validDirections = new Set(["north", "east", "south", "west", "NW", "NE", "SW", "SE"]);
     const seen = new Set();
@@ -226,7 +226,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
                 north: "north", east: "east", south: "south", west: "west"
             })[item.direction] || item.direction
             : item.direction;
-        const centerType = ["candle", "chest", "oldHag", "obelisk", "bossMarker", "mobMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type);
+        const centerType = ["candle", "chest", "oldHag", "obelisk", "bossMarker", "mobMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey", "narrativeMcGuffin"].includes(item.type);
         const validSlot = centerType
             ? item.slot === "center" && item.direction == null
             : item.type === "candle"
@@ -251,7 +251,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
         )) {
             throw new Error("[XANADU] Obelisk must be placed on light-pink safe-room terrain.");
         }
-        if (["bossMarker", "mobMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type)) {
+        if (["bossMarker", "mobMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey", "narrativeMcGuffin"].includes(item.type)) {
             const roomTile = Array.isArray(mapTiles) && mapTiles.some(tile =>
                 tile.x === item.x && tile.z === item.z && ["room", "startRoom"].includes(tile.terrain)
             );
