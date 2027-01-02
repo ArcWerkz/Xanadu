@@ -68,6 +68,14 @@ test("authoring suite navigation and Hero, Entity, and Yōma actions remain inte
   await foundry.locator("#class-audit .class-card").first().waitFor();
   assert.equal(await foundry.locator("#class-audit .class-card").count(),6);
 
+  await page.getByRole("button",{name:"LORE & FLAVOR"}).click();
+  const lore=page.frameLocator('iframe[title="Hero lore and flavor authoring"]');
+  await lore.locator("#hero").fill("dosa");
+  await lore.locator("#premise").fill("A narrative premise.");
+  await lore.locator("#save").click();
+  await lore.getByText("Lore record saved locally.",{exact:false}).waitFor();
+  assert.equal(await lore.locator("#hero").inputValue(),"dosa");
+
   assert.deepEqual(errors,[]);
  }finally{
   await browser.close();
