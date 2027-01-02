@@ -20,6 +20,8 @@ import {
   getSkillRules
 } from "./COMBAT/SKILL_LEDGER.js";
 
+import { COMBAT_LANGUAGE_POOL } from "./AUTHORING_LANGUAGE_POOL.mjs";
+
 export const AUTHORING_VOCABULARY_ID = "xanadu.character-combat-vocabulary";
 export const AUTHORING_VOCABULARY_VERSION = "1.0.0";
 
@@ -231,7 +233,8 @@ export function getAuthoringVocabulary() {
     ledgerOnlyRules: LEDGER_ONLY_RULES,
     conditions: CONDITION_CATALOGUE,
     observed: OBSERVED_VOCABULARY,
-    instructionHandlers: INSTRUCTION_HANDLER_CATALOGUE
+    instructionHandlers: INSTRUCTION_HANDLER_CATALOGUE,
+    languagePool: COMBAT_LANGUAGE_POOL
   };
 }
 
