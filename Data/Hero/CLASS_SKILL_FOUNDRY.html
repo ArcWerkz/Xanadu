@@ -137,7 +137,7 @@ function renderSkillContext(){
  $("skill-context").innerHTML='<div class="record"><b>'+esc(title(role))+'</b><small>'+esc(c?"Class context: "+c.name:"No class ownership selected")+'</small><small>'+matching.length+" canonical examples in current pool."+'</small></div>';
  $("skill-examples").innerHTML=matching.slice(0,6).map(s=>'<div class="record"><b>'+esc(s.name)+'</b><small>'+esc(s.id)+' · '+esc(ruleStatus(s))+'</small></div>').join("")||'<div class="empty">No exact classification match. See class membership and pool category for the nearest existing examples.</div>';
 }
-function setSkillStep(n){skillStep=Math.max(0,Math.min(3,n));document.querySelectorAll("[data-skill-pane]").forEach(p=>p.classList.toggle("active",Number(p.dataset.skillPane)===skillStep));document.querySelectorAll("[data-step]").forEach(b=>b.setAttribute("aria-current",String(Number(b.dataset.step)===skillStep)));$("skill-back").disabled=skillStep===0;$("skill-next").hidden=skillStep===4;$("skill-save").hidden=skillStep!==4;if(skillStep===4)reviewSkill();}
+function setSkillStep(n){skillStep=Math.max(0,Math.min(4,n));document.querySelectorAll("[data-skill-pane]").forEach(p=>p.classList.toggle("active",Number(p.dataset.skillPane)===skillStep));document.querySelectorAll("[data-step]").forEach(b=>b.setAttribute("aria-current",String(Number(b.dataset.step)===skillStep)));$("skill-back").disabled=skillStep===0;$("skill-next").hidden=skillStep===4;$("skill-save").hidden=skillStep!==4;if(skillStep===4)reviewSkill();}
 function readSkill(){
  const role=$("s-role").value;
  const effects=compileSkillGraph();
