@@ -430,16 +430,18 @@ function stampMapTemplateAt(centerX,centerZ){
 let makeRoomsPreview=null,makeRoomsHover=null;
 function makeRoomsNow(){
   const terrainSelect=document.getElementById("makeRoomsTerrain"),eligible=[...terrainSelect.selectedOptions].map(o=>o.value);
-  makeRoomsPreview={eligible,component:[],polygon:null,valid:false,reason:"Hover a wall segment to inspect its connected enclosure."};
+  makeRoomsPreview={eligible,component:[],polygon:null,valid:false,reason:"Hover a wall or door edge segment to inspect its connected enclosure."};
   makeRoomsHover=null;mode="roomBounds";active="makeRoomsSelect";
   document.getElementById("makeRoomsConfirm").disabled=true;document.getElementById("makeRoomsCancel").hidden=false;
-  document.getElementById("status").textContent="MAKE ROOMS · Click a connected wall enclosure. Closed boundaries may combine wall segments and door edges.";render();
+  document.getElementById("status").textContent="MAKE ROOMS · Click any wall or door edge segment. The full connected enclosure will be evaluated. Closed boundaries may combine wall segments and door edges.";render();
 }
 function cancelMakeRoomsPreview(){makeRoomsPreview=null;makeRoomsHover=null;const c=document.getElementById("makeRoomsConfirm"),x=document.getElementById("makeRoomsCancel");if(c)c.disabled=true;if(x)x.hidden=true;mode="select";active="select";render();document.getElementById("status").textContent="Room selection cancelled.";}
 function makeRoomsBoundaryAt(event){
   const rect=canvas.getBoundingClientRect(),px=(event.clientX-rect.left)*canvas.width/rect.width,py=(event.clientY-rect.top)*canvas.height/rect.height;
   let wallHit=null,wallDistance=12;
-  for(const [key,wall] of walls){let points;if(wall?.kind==="segment")points=[[(wall.x1+.5)*CELL,(wall.z1+.5)*CELL],[(wall.x2+.5)*CELL,(wall.z2+.5)*CELL]];else{const [x,z]=key.split(",").map(Number);points=wallProfilePoints(x,z,wall);}for(let i=1;i<points.length;i++){const d=pointSegmentDistance(px,py,points[i-1],points[i]);if(d<wallDistance){wallDistance=d;wallHit=key;}}}
+  // Make Rooms operates on boundary edge objects only. Return the same typed
+  // keys consumed by makeRoomsWallLoop so one click resolves the full enclosure.
+  for(const [key,wall] of walls){if(wall?.kind!=="segment")continue;const a=[(wall.x1+.5)*CELL,(wall.z1+.5)*CELL],b=[(wall.x2+.5)*CELL,(wall.z2+.5)*CELL],d=pointSegmentDistance(px,py,a,b);if(d<wallDistance){wallDistance=d;wallHit="wall:"+key;}}
   let doorHit=null,doorDistance=12;
   for(const [key,value] of edges){if(value!=="locked"&&value!=="unlocked")continue;const [x,z,side]=key.split(",").map(Number);const points=side==="N"?[[x*CELL,z*CELL],[(x+1)*CELL,z*CELL]]:side==="E"?[[(x+1)*CELL,z*CELL],[(x+1)*CELL,(z+1)*CELL]]:side==="S"?[[x*CELL,(z+1)*CELL],[(x+1)*CELL,(z+1)*CELL]]:[[x*CELL,z*CELL],[x*CELL,(z+1)*CELL]];const d=pointSegmentDistance(px,py,points[0],points[1]);if(d<doorDistance){doorDistance=d;doorHit="door:"+key;}}
   return doorHit&&doorDistance<wallDistance?doorHit:wallHit;
@@ -467,7 +469,7 @@ function updateMakeRoomsHover(event){
   const key=makeRoomsBoundaryAt(event);makeRoomsHover=key?{key,...makeRoomsWallLoop(key)}:null;render();
 }
 function inspectMakeRoomsRegion(event){
-  const key=makeRoomsBoundaryAt(event);if(!key){makeRoomsPreview={...makeRoomsPreview,component:[],wallKeys:[],doorEdgeKeys:[],boundaryKeys:[],polygon:null,valid:false,reason:"Click directly on a wall segment or door edge to select its enclosure."};}
+  const key=makeRoomsBoundaryAt(event);if(!key){makeRoomsPreview={...makeRoomsPreview,component:[],wallKeys:[],doorEdgeKeys:[],boundaryKeys:[],polygon:null,valid:false,reason:"Click directly on a wall or door edge segment to select its connected enclosure."};}
   else{const result=makeRoomsWallLoop(key);makeRoomsPreview={...makeRoomsPreview,component:result.interior||[],wallKeys:result.wallKeys||[],doorEdgeKeys:result.doorEdgeKeys||[],boundaryKeys:result.keys||[],polygon:result.polygon||null,valid:result.valid,reason:result.reason};}
   document.getElementById("makeRoomsConfirm").disabled=!makeRoomsPreview.valid;
   document.getElementById("status").textContent=(makeRoomsPreview.valid?"VALID ENCLOSURE · ":"INVALID WALL LOOP · ")+makeRoomsPreview.reason+(makeRoomsPreview.valid?" "+makeRoomsPreview.component.length+" interior cell(s). Confirm to assign room data.":"");
