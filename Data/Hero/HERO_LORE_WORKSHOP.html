@@ -3,18 +3,22 @@
 <style>
 :root{color-scheme:dark;--bg:#0b0e11;--panel:#151a20;--line:#343d46;--ink:#e8edf0;--muted:#9aa7b0;--gold:#c3a36d;--blue:#7898aa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,Arial,sans-serif}.head{padding:18px 22px;border-bottom:1px solid var(--line);background:#11161b}.eyebrow{font-size:10px;letter-spacing:.16em;color:var(--gold)}h1{font-size:20px;font-weight:500;margin:4px 0}p,.hint{color:var(--muted)}main{max-width:1200px;margin:auto;padding:18px;display:grid;gap:14px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wide{grid-column:1/-1}label{display:grid;gap:5px;color:var(--muted);font-size:12px}input,textarea,select{width:100%;background:#0d1217;border:1px solid var(--line);border-radius:6px;padding:9px;color:var(--ink);font:inherit}textarea{min-height:90px;resize:vertical}button{background:#202a32;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px 12px;cursor:pointer}button.primary{background:#d9c59d;color:#171614;border-color:#d9c59d;font-weight:650}.status{color:var(--blue);min-height:20px;font-size:12px}.section-title{font-size:13px;letter-spacing:.08em;color:var(--gold);margin:0 0 12px}.subtle{font-size:11px;color:var(--muted)}@media(max-width:700px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}}
 </style></head><body>
-<header class="head"><div class="eyebrow">XANADU / HERO WORKSHOP</div><h1>Lore & Supporting Flavor</h1><p>Author the narrative identity and supporting details that give a Hero context, voice, and presence. These records are authoring data, separate from combat and runtime mechanics.</p></header>
+<header class="head"><div class="eyebrow">XANADU / HERO WORKSHOP</div><h1>Hero Character Builder</h1><p>Build the Hero as a character: identity, background, physical description, personality, relationships, voice, story role, and supporting flavor. Gameplay mechanics are authored separately.</p></header>
 <main>
 <section class="panel"><div class="toolbar"><button id="new" type="button">New lore record</button><button id="save" class="primary" type="button">Save locally</button><button id="export" type="button">Export JSON</button><button id="import" type="button">Import JSON</button><input id="file" type="file" accept="application/json,.json" hidden></div><div id="status" class="status" role="status"></div>
 <div class="grid">
-<label>Record ID<input id="id" placeholder="hero_lore_id"></label><label>Hero ID<input id="hero" placeholder="Canonical Hero ID"></label>
-<label class="wide">Character premise / short lore<textarea id="premise" placeholder="The concise narrative premise of this Hero."></textarea></label>
-<label>Origin<textarea id="origin" placeholder="Place, upbringing, formative circumstances…"></textarea></label><label>Personal history<textarea id="history" placeholder="Important events and turning points…"></textarea></label>
-<label>Personality<textarea id="personality" placeholder="Temperament, habits, contradictions…"></textarea></label><label>Motivations & fears<textarea id="motivation" placeholder="Wants, needs, fears, unresolved tensions…"></textarea></label>
+<label>Record ID<input id="id" placeholder="hero_character_id"></label><label>Canonical Hero ID<input id="hero" placeholder="hero_id"></label>
+<label>Character name<input id="name" placeholder="Full character name"></label><label>Aliases / titles<input id="aliases" placeholder="Nicknames, titles, callsigns"></label>
+<label>Age / apparent age<input id="age" placeholder="Age or apparent age"></label><label>Pronouns<input id="pronouns" placeholder="Pronouns"></label>
+<label>Class / archetype<input id="class" placeholder="Narrative class or archetype"></label><label>Occupation / role<input id="occupation" placeholder="Occupation, role, social position"></label>
+<label>Affiliation<input id="affiliation" placeholder="Faction, group, institution"></label><label>Home / origin<input id="origin" placeholder="Place, upbringing, formative circumstances…"></label>
+<label>Character premise<textarea id="premise" placeholder="The concise narrative premise of this Hero."></textarea></label><label>Personal history<textarea id="history" placeholder="Important events and turning points…"></textarea></label>
+<label>Physical appearance<textarea id="appearance" placeholder="Build, face, hair, eyes, clothing, distinguishing features…"></textarea></label><label>Personality<textarea id="personality" placeholder="Temperament, habits, contradictions…"></textarea></label>
+<label>Motivations & fears<textarea id="motivation" placeholder="Wants, needs, fears, unresolved tensions…"></textarea></label><label>Values & beliefs<textarea id="beliefs" placeholder="Principles, convictions, taboos, worldview…"></textarea></label>
 <label>Voice & speech<textarea id="voice" placeholder="Cadence, vocabulary, verbal habits, things they avoid saying…"></textarea></label><label>Relationships<textarea id="relationships" placeholder="Important bonds, rivalries, loyalties…"></textarea></label>
-<label>Appearance & presence<textarea id="presence" placeholder="Mannerisms, posture, gestures, distinctive presence…"></textarea></label><label>Motifs & symbolism<textarea id="motifs" placeholder="Recurring imagery, objects, colors, themes…"></textarea></label>
-<label class="wide">Dialogue samples / signature lines<textarea id="dialogue" placeholder="One line per example. Keep voice samples distinct from canonical ability text."></textarea></label>
-<label>Trivia & small details<textarea id="trivia" placeholder="Preferences, rituals, likes, dislikes, small human details…"></textarea></label><label>Author notes<textarea id="notes" placeholder="Unresolved ideas, continuity notes, reference context…"></textarea></label>
+<label>Mannerisms & presence<textarea id="presence" placeholder="Posture, gestures, habits, distinctive presence…"></textarea></label><label>Motifs & symbolism<textarea id="motifs" placeholder="Recurring imagery, objects, colors, themes…"></textarea></label>
+<label class="wide">Dialogue samples / signature lines<textarea id="dialogue" placeholder="One line per example."></textarea></label>
+<label>Trivia & preferences<textarea id="trivia" placeholder="Likes, dislikes, rituals, small human details…"></textarea></label><label>Author notes<textarea id="notes" placeholder="Unresolved ideas, continuity notes, reference context…"></textarea></label>
 </div></section>
 <section class="panel"><h2 class="section-title">SUPPORTING FLAVOR DATA</h2><p class="subtle">Use these fields for narrative details that can support later dialogue, scenes, descriptions, codex entries, and presentation. They do not alter gameplay values.</p>
 <div class="grid">
@@ -28,7 +32,7 @@
 </main>
 <script>
 "use strict";
-(()=>{const keys=["id","hero","premise","origin","history","personality","motivation","voice","relationships","presence","motifs","dialogue","trivia","notes","intro","codex","ambient","responses","hooks","items"],store="xanadu.heroLore.v1";let records=[],selected=null;const $=id=>document.getElementById(id);
+(()=>{const keys=["id","hero","name","aliases","age","pronouns","class","occupation","affiliation","origin","premise","history","appearance","personality","motivation","beliefs","voice","relationships","presence","motifs","dialogue","trivia","notes","intro","codex","ambient","responses","hooks","items"],store="xanadu.heroLore.v1";let records=[],selected=null;const $=id=>document.getElementById(id);
 function read(){const r={};for(const k of keys)r[k]=$(k).value.trim();return r}
 function write(r={}){for(const k of keys)$(k).value=r[k]||""}
 function status(s){$("status").textContent=s}
