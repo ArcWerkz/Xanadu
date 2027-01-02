@@ -444,11 +444,13 @@ function makeRoomsPassageBlocked(p,dx,dz){
   const x=p.x,z=p.z,edgeKey=dx===1?x+","+z+",E":dx===-1?x+","+z+",W":dz===1?x+","+(z+1)+",N":x+","+z+",S";
   const oppositeKey=dx===1?(x+1)+","+z+",W":dx===-1?(x-1)+","+z+",E":dz===1?x+","+(z+1)+",N":x+","+(z-1)+",S";
   if(edges.has(edgeKey)||edges.has(oppositeKey))return true;
-  const vertical=dx!==0,line=vertical?(dx===1?x+1:x):(dz===1?z+1:z),lo=vertical?z:x,hi=lo+1;
-  const orient=(a,b,c)=>(b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x);
-  const on=(a,b,p)=>Math.abs(orient(a,b,p))<1e-7&&p.x>=Math.min(a.x,b.x)-1e-7&&p.x<=Math.max(a.x,b.x)+1e-7&&p.z>=Math.min(a.z,b.z)-1e-7&&p.z<=Math.max(a.z,b.z)+1e-7;
-  const intersects=(a,b,c,d)=>{const o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);return (o1*o2<0&&o3*o4<0)||on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b);};
-  const a=vertical?{x:line,z:lo}:{x:lo,z:line},b=vertical?{x:line,z:hi}:{x:hi,z:line};
+  // Flood pixels are represented by their tile centres. Test the centre-to-centre
+  // step against vector walls, rather than testing only the grid edge: authored
+  // wall vectors may run through tile centres or sit slightly off a tile edge.
+  const a={x:x+.5,z:z+.5},b={x:x+dx+.5,z:z+dz+.5};
+  const orient=(p1,p2,p3)=>(p2.x-p1.x)*(p3.z-p1.z)-(p2.z-p1.z)*(p3.x-p1.x);
+  const on=(p1,p2,q)=>Math.abs(orient(p1,p2,q))<1e-7&&q.x>=Math.min(p1.x,p2.x)-1e-7&&q.x<=Math.max(p1.x,p2.x)+1e-7&&q.z>=Math.min(p1.z,p2.z)-1e-7&&q.z<=Math.max(p1.z,p2.z)+1e-7;
+  const intersects=(p1,p2,p3,p4)=>{const o1=orient(p1,p2,p3),o2=orient(p1,p2,p4),o3=orient(p3,p4,p1),o4=orient(p3,p4,p2);return (o1*o2<0&&o3*o4<0)||on(p1,p2,p3)||on(p1,p2,p4)||on(p3,p4,p1)||on(p3,p4,p2);};
   for(const wall of walls.values()){
     const paths=wall?.kind==="solid"?wall.paths||[]:wall?.kind==="segment"?[[{x:wall.x1+.5,z:wall.z1+.5},{x:wall.x2+.5,z:wall.z2+.5}]]:[];
     for(const path of paths)for(let i=1;i<path.length;i++)if(intersects(a,b,path[i-1],path[i]))return true;
