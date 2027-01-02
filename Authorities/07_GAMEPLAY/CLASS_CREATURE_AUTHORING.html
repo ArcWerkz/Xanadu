@@ -17,6 +17,25 @@
 .comp-foundry-app .gambit-board{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid #34414a;background:#0d1317;background-image:radial-gradient(#35434b 1px,transparent 1px);background-size:18px 18px;margin-top:12px}.comp-foundry-app .gambit-toolbar{display:flex;align-items:center;gap:12px;margin:12px 0}.comp-foundry-app .stack{display:grid;gap:7px;margin-top:8px}.comp-foundry-app .stack-row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:9px;align-items:start;background:#191b1f;border:1px solid #37342d;padding:10px}.comp-foundry-app .stack-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.comp-foundry-app .stack-controls{display:flex;gap:4px;flex-wrap:wrap}
 @media(max-width:900px){.comp-foundry-app{grid-template-columns:1fr}.comp-foundry-aside{min-height:0;border-right:0;border-bottom:1px solid #34414a;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:9px;gap:4px}.comp-foundry-brand,.comp-foundry-foot{display:none}.comp-foundry-nav{text-align:center;padding:9px 5px}.comp-foundry-nav small{display:none}.comp-foundry-layout{grid-template-columns:1fr}.comp-foundry-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.comp-foundry-top{height:auto;align-items:flex-start;padding:12px;gap:10px;flex-direction:column}.comp-foundry-content{padding:15px 11px}.comp-foundry-app .grid,.comp-foundry-app .stack-fields{grid-template-columns:1fr}.comp-foundry-intro{display:block}}
+
+/* Companion Foundry: keep the internal navigation rail aligned with the Class & Skill Foundry shell. */
+.comp-foundry-app{width:100%;min-height:100vh;grid-template-columns:230px minmax(0,1fr);align-items:stretch;overflow:clip}
+.comp-foundry-app>.comp-foundry-aside{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;width:230px;min-width:230px;min-height:100vh;height:100%;padding:20px 14px;gap:6px;box-sizing:border-box}
+.comp-foundry-app>.comp-foundry-main{min-width:0;width:100%;align-self:stretch}
+.comp-foundry-app .comp-foundry-nav{display:block;width:100%;min-width:0;white-space:normal;line-height:1.45;text-align:left}
+.comp-foundry-app .comp-foundry-nav small{display:block}
+.comp-foundry-app .comp-foundry-foot{margin-top:auto}
+#cf-species-library,#cf-species-audit{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:stretch}
+#cf-species-library>.entry,#cf-species-audit>.entry{min-width:0;min-height:92px;padding:13px 14px;border:1px solid #34414a;background:#1b242b;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+#cf-species-library>.entry strong,#cf-species-audit>.entry strong{color:#c7a66e;font-weight:500;font-size:13px;overflow-wrap:anywhere}
+#cf-species-library>.entry small,#cf-species-audit>.entry small{color:#9aa8b1;font-size:10px;line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:900px){
+ .comp-foundry-app{grid-template-columns:1fr}
+ .comp-foundry-app>.comp-foundry-aside{width:100%;min-width:0;min-height:0;height:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:9px;gap:4px}
+ .comp-foundry-app .comp-foundry-nav{text-align:center;padding:9px 5px}
+ .comp-foundry-app .comp-foundry-nav small{display:none}
+}
+@media(max-width:600px){#cf-species-library,#cf-species-audit{grid-template-columns:1fr}}
 </style></head><body><main class="shell">
 <header class="top"><div><div class="eyebrow">Xanadu / Data / Hero</div><h1>CHARACTER AUTHORING STUDIO</h1><div class="hint" id="workspace-description">Playable character identity, classes and Hero roster.</div></div><div class="actions"><button class="btn primary" id="publish-authoring">SAVE TO HERO REPOSITORY</button><button class="btn" id="export">EXPORT AUTHORING PACKAGE</button><button class="btn" id="import">IMPORT</button><input id="file" type="file" accept=".json,application/json" hidden></div></header>
 <nav class="tabs" id="workspace-tabs" aria-label="Authoring sections"><button class="tab" data-tab="hero" aria-selected="true">HERO</button><button class="tab" data-tab="class">CLASS</button><button class="tab" data-tab="companion">COMPANION</button><button class="tab" data-tab="creature">ENEMY / CREATURE</button><button class="tab" data-tab="npc">NPC</button><button class="tab" data-tab="charm">YŌMA CHARMS</button><button class="tab" data-tab="ledger">SKILLS & CONDITIONS</button><button class="tab" data-tab="roster">ROSTER</button></nav>
