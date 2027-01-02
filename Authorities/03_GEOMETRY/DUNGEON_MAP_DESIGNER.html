@@ -159,17 +159,8 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
     <section class="propertyGroup" id="objectStateProperties">
       <h2>Object state</h2>
       <div id="objectStateTarget" class="propertyEmpty">Select a placed object, door edge, or wall profile to inspect its state.</div>
-      <label id="objectStateLegacyLabel">Structure state
-        <select id="objectStateSelect" disabled data-tip="Edit the selected door or wall state.">
-          <option value="">No special state</option>
-          <option value="falseWall">False Wall</option>
-          <option value="falseDoor">False Door</option>
-          <option value="falseCandle">False Candle</option>
-          <option value="boobyTrappedChest">Booby Trapped Chest</option>
-          <option value="boobyTrappedDoor">Booby Trapped Door</option>
-          <option value="magicallySealedDoor">Magically Sealed Door</option>
-          <option value="blockedDoor">Blocked Door</option>
-        </select>
+      <label id="objectStateLegacyLabel">False form
+        <select id="objectStateSelect" disabled data-tip="Choose the false form supported by this object type."></select>
       </label>
       <label id="objectStateToggleLabel" hidden><input id="objectStateToggle" type="checkbox" disabled> <span id="objectStateToggleText">Special state</span></label>
       <div id="falseDoorCandleSettings" hidden>
@@ -183,8 +174,8 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
         <div id="falseDoorCandleList" class="propertyNote">Select the candles that unlock this door.</div>
       </div>
       <div class="panelActions">
-        <button class="action" id="saveObjectState" type="button" disabled>SAVE STRUCTURE STATE</button>
-        <button class="action" id="clearObjectState" type="button" disabled>CLEAR STRUCTURE STATE</button>
+        <button class="action primary" id="saveObjectState" type="button" disabled>SAVE STATE</button>
+        <button class="action" id="clearObjectState" type="button" disabled>RESET TRUE FORM</button>
       </div>
       <p id="objectStateHelp" class="propertyNote">Select an object in Selection mode. Its supported state is edited here.</p>
     </section>
@@ -467,51 +458,66 @@ function renderTransitionRegistry(){syncActiveFloor();const list=document.getEle
 function updateStatus(){
   document.getElementById("status").textContent=width+" × "+height+" cells · "+(mode==="wall"?(active==="lineSegment"?"wall: smart trace · drag along grid points/edges": "wall: "+(wallSubtract?"subtract":active)+" · "+wallBrushSize+"×"+wallBrushSize):mode==="terrain"?"terrain: ":mode==="edge"?"edge: ":mode==="marker"?"marker: ":mode==="transition"?"transition: ":mode==="select"?"select objects":"object: ")+(mode==="select"||mode==="wall"&&active==="lineSegment"?"":active);
 }
+const OBJECT_STATE_CAPABILITIES={
+  candle:{label:"Candle",states:[{value:"falseCandle",label:"False Candle"}]},
+  chest:{label:"Chest",states:[{value:"boobyTrappedChest",label:"Booby-trapped Chest"}]},
+  door:{label:"Door",states:[{value:"falseDoor",label:"False Door"},{value:"boobyTrappedDoor",label:"Booby-trapped Door"},{value:"magicallySealedDoor",label:"Magically Sealed Door"},{value:"blockedDoor",label:"Blocked Door"}]},
+  wall:{label:"Wall",states:[{value:"falseWall",label:"False Wall"}]},
+  wallSegment:{label:"Wall Segment",states:[{value:"falseWall",label:"False Wall"}]}
+};
+function getObjectStateCapability(selection){
+  if(!selection)return null;
+  if(selection.kind==="placement")return OBJECT_STATE_CAPABILITIES[placements.get(selection.key)]||null;
+  if(selection.kind==="edge")return OBJECT_STATE_CAPABILITIES.door;
+  if(selection.kind==="wall")return OBJECT_STATE_CAPABILITIES.wall;
+  if(selection.kind==="wallSegment")return OBJECT_STATE_CAPABILITIES.wallSegment;
+  return null;
+}
+function getSelectedStoredState(selection){
+  if(!selection)return "";
+  if(selection.kind==="placement")return getMapMapObjectRecord(selection.key)?.state||"";
+  return deceptionState(deceptions.get(selection.target));
+}
 function renderObjectProperties(){
   const label=document.getElementById("propertySelection"),typeSelect=document.getElementById("chestAccessoryType"),raritySelect=document.getElementById("chestAccessoryRarity");
   const objectStateLabel=document.getElementById("objectStateTarget"),objectStateSelect=document.getElementById("objectStateSelect"),applyButton=document.getElementById("saveObjectState"),clearButton=document.getElementById("clearObjectState"),toggleLabel=document.getElementById("objectStateToggleLabel"),toggle=document.getElementById("objectStateToggle"),toggleText=document.getElementById("objectStateToggleText"),legacyLabel=document.getElementById("objectStateLegacyLabel");
   if(!label||!typeSelect||!raritySelect||!objectStateLabel||!objectStateSelect||!applyButton||!clearButton)return;
-  const selectedType=selectedPlacementKey&&placements.has(selectedPlacementKey)?placements.get(selectedPlacementKey):null;
-  const isChest=selectedType==="chest";
+  const selectedType=selectedPlacementKey&&placements.has(selectedPlacementKey)?placements.get(selectedPlacementKey):null,isChest=selectedType==="chest";
   label.textContent=!selectedType?"No placed object selected.":isChest?"Selected: Chest":"Selected: "+String(selectedType)+" · no chest loot properties.";
   typeSelect.disabled=!isChest;raritySelect.disabled=!isChest;
   const settings=isChest?(chestSettings.get(selectedPlacementKey)||{accessoryType:"random",accessoryRarity:"random"}):{accessoryType:"random",accessoryRarity:"random"};
   typeSelect.value=settings.accessoryType||"random";raritySelect.value=settings.accessoryRarity||"random";
   let selection=selectedStateTarget;
   if(!selection&&selectedType)selection={target:"p:"+selectedPlacementKey,kind:"placement",key:selectedPlacementKey,label:String(selectedType)+" at "+selectedPlacementKey.split(",").slice(0,2).join(", ")};
-  const isItemStateTarget=selection?.kind==="placement"&&(selectedType==="candle"||selectedType==="chest");
-  const itemRecord=isItemStateTarget?getMapMapObjectRecord(selection.key):null;
-  const itemState=itemRecord?.state||"";
-  const itemStateName=selectedType==="candle"?"falseCandle":"boobyTrappedChest";
-  const state=selection&&!isItemStateTarget?deceptionState(deceptions.get(selection.target)):"";
+  const capability=getObjectStateCapability(selection),storedState=getSelectedStoredState(selection),enabled=!!storedState;
   objectStateLabel.textContent=selection?"Selected object: "+selection.label:"Select an object, door edge, or wall profile in Selection mode.";
-  if(toggleLabel)toggleLabel.hidden=!isItemStateTarget;
-  if(toggle){toggle.disabled=!isItemStateTarget;toggle.checked=itemState===itemStateName;}
-  if(toggleText)toggleText.textContent=selectedType==="candle"?"False Candle":"Booby-trapped Chest";
-  if(legacyLabel)legacyLabel.hidden=!!isItemStateTarget||selection?.kind==="placement";
-  objectStateSelect.hidden=!!isItemStateTarget||selection?.kind==="placement";
-  objectStateSelect.disabled=!selection||selection.kind==="playerMarker"||selection.kind==="backdrop"||selection.kind==="placement";objectStateSelect.value=state;
-  applyButton.hidden=!!isItemStateTarget||selection?.kind==="placement";
-  clearButton.hidden=!!isItemStateTarget||selection?.kind==="placement";
-  applyButton.disabled=!selection||!objectStateSelect.value;
-  clearButton.disabled=!selection||!state;
+  if(toggleLabel)toggleLabel.hidden=!capability;
+  if(toggle){toggle.disabled=!capability;toggle.checked=enabled;}
+  if(toggleText)toggleText.textContent=capability?"False form":"False form";
+  objectStateSelect.replaceChildren();
+  for(const optionData of capability?.states||[]){const option=document.createElement("option");option.value=optionData.value;option.textContent=optionData.label;objectStateSelect.append(option);}
+  const currentOption=capability?.states.find(option=>option.value===storedState)||capability?.states[0];
+  if(currentOption)objectStateSelect.value=currentOption.value;
+  const multiple=(capability?.states.length||0)>1;
+  if(legacyLabel)legacyLabel.hidden=!capability||!multiple||!enabled;
+  objectStateSelect.hidden=!capability||!multiple||!enabled;
+  objectStateSelect.disabled=!capability||!multiple||!enabled;
+  applyButton.hidden=!capability;applyButton.disabled=!capability;
+  clearButton.hidden=!capability||!enabled;clearButton.disabled=!capability||!enabled;
   const help=document.getElementById("objectStateHelp");
-  if(help)help.textContent=isItemStateTarget?"This state belongs to the selected "+selectedType+". Toggle it to change the object immediately.":selection?"Current structure state: "+(state||"None")+". Save changes here.":"Select an object, door edge, or wall profile in Selection mode.";
-  
+  if(help)help.textContent=capability?"This "+capability.label.toLowerCase()+" owns its false-form capability. Set the toggle and variant, then Save State to store it in its room.":selection?"This selected item has no false-form capability defined for its type.":"Select an object, door edge, or wall profile in Selection mode.";
   const candlePanel=document.getElementById("falseDoorCandleSettings"),modeSelect=document.getElementById("falseDoorCandleMode"),candleList=document.getElementById("falseDoorCandleList");
-  const doorRecord=selection?deceptions.get(selection.target):null;
-  const requirements=doorRecord?.candleRequirements||{mode:"all",candles:[]};
-  const showCandleSettings=!!selection&&selection.kind==="edge"&&state==="falseDoor";
+  const doorRecord=selection?deceptions.get(selection.target):null,requirements=doorRecord?.candleRequirements||{mode:"all",candles:[]};
+  const showCandleSettings=!!selection&&selection.kind==="edge"&&storedState==="falseDoor";
   if(candlePanel)candlePanel.hidden=!showCandleSettings;
   if(modeSelect){modeSelect.value=requirements.mode||"all";modeSelect.disabled=!showCandleSettings;}
   const sequenceHelp=document.getElementById("falseDoorSequenceHelp");if(sequenceHelp)sequenceHelp.hidden=requirements.mode!=="sequence"||!showCandleSettings;
   if(candleList){
     candleList.replaceChildren();
     const candles=Object.entries(mapMapData?.data?.objects||{}).filter(([key,value])=>value?.state==="falseCandle"&&placements.get(key)==="candle").map(([key])=>["p:"+key,"falseCandle"]);
-    if(!candles.length)candleList.textContent="Place and mark False Candles before linking them to this door.";
-    for(const [target,value] of candles){
-      const key=target.slice(2),labelNode=document.createElement("label"),check=document.createElement("input");
-      const owner=[...deceptions.entries()].find(([otherTarget,value])=>otherTarget!==selection?.target&&value?.candleRequirements?.candles?.includes(target));
+    if(!candles.length)candleList.textContent="Place and save False Candles before linking them to this door.";
+    for(const [target] of candles){
+      const key=target.slice(2),labelNode=document.createElement("label"),check=document.createElement("input"),owner=[...deceptions.entries()].find(([otherTarget,value])=>otherTarget!==selection?.target&&value?.candleRequirements?.candles?.includes(target));
       check.type="checkbox";check.checked=(requirements.candles||[]).includes(target);check.disabled=!showCandleSettings||!!owner;
       check.addEventListener("change",()=>{if(!selection||!showCandleSettings||owner)return;snapshot();const current=deceptions.get(selection.target)||{state:"falseDoor"};const next=new Set(current.candleRequirements?.candles||[]);if(check.checked)next.add(target);else next.delete(target);deceptions.set(selection.target,next.size?{state:"falseDoor",candleRequirements:{mode:modeSelect.value,candles:[...next]}}:"falseDoor");render();});
       const sequenceIndex=(requirements.candles||[]).indexOf(target),orderLabel=requirements.mode==="sequence"&&sequenceIndex>=0?(sequenceIndex+1)+". ":"";
@@ -835,41 +841,55 @@ function commitWallTrace(){
   if(segments.length){snapshot();for(const segment of segments){let id="segment-"+(wallSegmentSerial++);while(walls.has(id))id="segment-"+(wallSegmentSerial++);walls.set(id,segment);}}
   wallSegmentStart=null;wallSegmentPreview=null;render();
 }
+function roomIdForStateTarget(selection){
+  if(selection.kind==="placement"){const [x,z]=selection.key.split(",").map(Number);return mapMapRoomIdAt(x,z);}
+  if(selection.kind==="edge"){const [x,z,side]=selection.key.split(",").map(Number);const sideCode=selection.key.split(",")[2];const px=x+(sideCode==="E"?1:sideCode==="W"?0:0.5),pz=z+(sideCode==="S"?1:sideCode==="N"?0:0.5);return mapMapRoomIdAt(px,pz);}
+  if(selection.kind==="wall"){const [x,z]=selection.key.split(",").map(Number);return mapMapRoomIdAt(x,z);}
+  if(selection.kind==="wallSegment"){const wall=walls.get(selection.key);return wall?mapMapRoomIdAt((wall.x1+wall.x2)/2,(wall.z1+wall.z2)/2):"unassigned";}
+  return "unassigned";
+}
+function writeRoomObjectState(selection,state){
+  if(!mapMapData)mapMapData={version:1,data:{}};
+  if(!mapMapData.data||typeof mapMapData.data!=="object")mapMapData.data={};
+  if(!mapMapData.data.roomStates||typeof mapMapData.data.roomStates!=="object")mapMapData.data.roomStates={};
+  const roomId=roomIdForStateTarget(selection),rooms=mapMapData.data.roomStates;
+  for(const [id,room] of Object.entries(rooms)){if(room?.objects)delete room.objects[selection.target];if(room?.objects&&!Object.keys(room.objects).length)delete rooms[id];}
+  if(!state)return roomId;
+  if(!rooms[roomId])rooms[roomId]={objects:{}};
+  if(!rooms[roomId].objects||typeof rooms[roomId].objects!=="object")rooms[roomId].objects={};
+  const type=selection.kind==="placement"?placements.get(selection.key):selection.kind==="edge"?"door":selection.kind==="wallSegment"?"wallSegment":"wall";
+  const detail=selection.kind==="placement"?{key:selection.key}:selection.kind==="edge"?{key:selection.key}:selection.kind==="wallSegment"?{key:selection.key}:{key:selection.key};
+  rooms[roomId].objects[selection.target]={type,...detail,state};
+  return roomId;
+}
 function saveSelectedObjectState(){
   const selection=selectedStateTarget||(selectedPlacementKey&&placements.has(selectedPlacementKey)?{target:"p:"+selectedPlacementKey,kind:"placement",key:selectedPlacementKey,label:String(placements.get(selectedPlacementKey))+" at "+selectedPlacementKey.split(",").slice(0,2).join(", ")}:null);
   if(!selection){document.getElementById("status").textContent="Select an object first.";return;}
-  const state=document.getElementById("objectStateSelect").value;
-  let valid=false;
-  if(selection.kind==="placement"){
-    const type=placements.get(selection.key);
-    valid=(state==="boobyTrappedChest"&&type==="chest")||(state==="falseCandle"&&type==="candle");
-  }else if(selection.kind==="edge"){
-    const edge=edges.get(selection.key);
-    valid=["falseDoor","boobyTrappedDoor","magicallySealedDoor","blockedDoor"].includes(state)&&(edge==="locked"||edge==="unlocked");
-    if(valid){
-      const [x,z,side]=selection.key.split(","),horizontal=side==="N"||side==="S",line=horizontal?(side==="N"?Number(z):Number(z)+1):(side==="W"?Number(x):Number(x)+1),index=Number(horizontal?x:z);
-      const runEdges=[...edges.entries()].filter(([key,value])=>{const [ex,ez,es]=key.split(","),h=es==="N"||es==="S",fixed=h?(es==="N"?Number(ez):Number(ez)+1):(es==="W"?Number(ex):Number(ex)+1);return value===edge&&h===horizontal&&fixed===line;}).map(([key])=>{const [ex,ez]=key.split(",");return Number(horizontal?ex:ez);}).sort((a,b)=>a-b);
-      let left=index,right=index;while(runEdges.includes(left-1))left--;while(runEdges.includes(right+1))right++;const width=right-left+1;
-      if(state==="blockedDoor")valid=edge==="locked"&&[1,3].includes(width);
-      else if(state==="magicallySealedDoor")valid=edge==="unlocked"&&[1,3].includes(width);
-      else if(state==="falseDoor"||state==="boobyTrappedDoor")valid=width===2;
-    }
-  }else if(selection.kind==="wall"){
-    valid=state==="falseWall"&&walls.has(selection.key)&&walls.get(selection.key)?.kind!=="segment";
-  }else if(selection.kind==="wallSegment"){
-    valid=state==="falseWall"&&walls.get(selection.key)?.kind==="segment";
+  const capability=getObjectStateCapability(selection),enabled=document.getElementById("objectStateToggle").checked;
+  if(!capability){document.getElementById("status").textContent="This object type does not support a false form.";return;}
+  const state=enabled?(capability.states.length===1?capability.states[0].value:document.getElementById("objectStateSelect").value):"";
+  if(enabled&&!capability.states.some(option=>option.value===state)){document.getElementById("status").textContent="Choose a supported false form.";return;}
+  if(enabled&&selection.kind==="edge"){
+    const edge=edges.get(selection.key);let valid=(edge==="locked"||edge==="unlocked");
+    if(valid){const [x,z,side]=selection.key.split(","),horizontal=side==="N"||side==="S",line=horizontal?(side==="N"?Number(z):Number(z)+1):(side==="W"?Number(x):Number(x)+1),index=Number(horizontal?x:z),runEdges=[...edges.entries()].filter(([key,value])=>{const [ex,ez,es]=key.split(","),h=es==="N"||es==="S",fixed=h?(es==="N"?Number(ez):Number(ez)+1):(es==="W"?Number(ex):Number(ex)+1);return value===edge&&h===horizontal&&fixed===line;}).map(([key])=>{const [ex,ez]=key.split(",");return Number(horizontal?ex:ez);}).sort((a,b)=>a-b);let left=index,right=index;while(runEdges.includes(left-1))left--;while(runEdges.includes(right+1))right++;const width=right-left+1;if(state==="blockedDoor")valid=edge==="locked"&&[1,3].includes(width);else if(state==="magicallySealedDoor")valid=edge==="unlocked"&&[1,3].includes(width);else if(state==="falseDoor"||state==="boobyTrappedDoor")valid=width===2;}
+    if(!valid){document.getElementById("status").textContent="Invalid door form for this edge. Blocked and magical seals require 1 or 3 edges; False and Booby-trapped Doors require exactly 2.";return;}
   }
-  if(!valid){
-    document.getElementById("status").textContent="Invalid target. Blocked: 1 or 3 red; magical seal: 1 or 3 green; lockpickable: exactly 2 red or green.";
-    return;
-  }
+  if(enabled&&selection.kind==="wall"&&(!walls.has(selection.key)||walls.get(selection.key)?.kind==="segment"))return;
+  if(enabled&&selection.kind==="wallSegment"&&walls.get(selection.key)?.kind!=="segment")return;
   snapshot();
-  deceptions.set(selection.target,state==="falseDoor"&&deceptions.get(selection.target)?.candleRequirements?{state,candleRequirements:deceptions.get(selection.target).candleRequirements}:state);
+  if(selection.kind==="placement"){
+    const object=ensureMapMapObject(selection.key);if(enabled)object.state=state;else delete object.state;
+  }else if(enabled){
+    const previous=deceptions.get(selection.target);
+    deceptions.set(selection.target,state==="falseDoor"&&previous?.candleRequirements?{state,candleRequirements:previous.candleRequirements}:state);
+  }else deceptions.delete(selection.target);
+  const roomId=writeRoomObjectState(selection,state);
   render();
-  document.getElementById("status").textContent=state+" applied to "+selection.label+".";
+  document.getElementById("status").textContent=(enabled?state+" saved":"True form restored")+" for "+selection.label+" in room "+roomId+".";
 }
 document.getElementById("saveObjectState").addEventListener("click",saveSelectedObjectState);
-document.getElementById("clearObjectState").addEventListener("click",()=>{const selection=selectedStateTarget||(selectedPlacementKey&&placements.has(selectedPlacementKey)?{target:"p:"+selectedPlacementKey,kind:"placement",key:selectedPlacementKey,label:String(placements.get(selectedPlacementKey))+" at "+selectedPlacementKey.split(",").slice(0,2).join(", ")}:null);if(!selection||!deceptions.has(selection.target))return;snapshot();removeDeceptionTarget(selection.target);render();document.getElementById("status").textContent="Object state cleared from "+selection.label+".";});
+document.getElementById("clearObjectState").addEventListener("click",()=>{const toggle=document.getElementById("objectStateToggle");if(!toggle)return;toggle.checked=false;saveSelectedObjectState();});
+document.getElementById("objectStateToggle").addEventListener("change",()=>{const enabled=document.getElementById("objectStateToggle").checked,select=document.getElementById("objectStateSelect"),label=document.getElementById("objectStateLegacyLabel");if(label)label.hidden=!enabled||select.options.length<2;if(select){select.hidden=!enabled||select.options.length<2;select.disabled=!enabled||select.options.length<2;}const save=document.getElementById("saveObjectState");if(save)save.disabled=false;});
 function applyAt(event){
   const p=pointerCell(event);
   if(mode==="wall"&&wallSubtract&&(event.type==="pointerdown"||event.type==="pointermove")){const rect=canvas.getBoundingClientRect(),sx=canvas.width/rect.width,sy=canvas.height/rect.height,px=(event.clientX-rect.left)*sx,py=(event.clientY-rect.top)*sy;let hit=null,best=7;for(const [key,wall] of walls){if(wall?.kind!=="segment")continue;const x1=(wall.x1+.5)*CELL,y1=(wall.z1+.5)*CELL,x2=(wall.x2+.5)*CELL,y2=(wall.z2+.5)*CELL,dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy))),distance=Math.hypot(px-(x1+t*dx),py-(y1+t*dy));if(distance<best){best=distance;hit=key;}}if(hit){const wall=walls.get(hit);if(wall?.kind==="segment")removeDeceptionTarget("ws:"+[wall.x1,wall.z1,wall.x2,wall.z2].join(","));walls.delete(hit);render();return;}}
@@ -985,7 +1005,7 @@ function refreshRoomAuthoringList(preferredId=null){
   const index=roomBounds.findIndex((room,i)=>(room.id||"room-"+(i+1))===previous);select.value=String(index>=0?index:0);if(edit)edit.value=roomBounds[Number(select.value)].id||"room-"+(Number(select.value)+1);
 }
 document.getElementById("roomAuthoringSelect")?.addEventListener("change",event=>{const index=Number(event.target.value),room=roomBounds[index];if(!room)return;document.getElementById("roomAuthoringEditId").value=room.id||"room-"+(index+1);});
-document.getElementById("roomAuthoringRename")?.addEventListener("click",()=>{const select=document.getElementById("roomAuthoringSelect"),index=Number(select?.value),room=roomBounds[index],nextId=(document.getElementById("roomAuthoringEditId")?.value||"").trim();if(!room)return;if(!/^[A-Za-z0-9_-]{1,48}$/.test(nextId)){alert("Room ID must use 1–48 letters, numbers, underscores, or hyphens.");return;}if(roomBounds.some((other,i)=>i!==index&&(other.id||"room-"+(i+1))===nextId)){alert("Room IDs must be unique.");return;}snapshot();const oldId=room.id||"room-"+(index+1);room.id=nextId;for(const record of Object.values(mapMapData?.data?.objects||{}))if(record.roomId===oldId)record.roomId=nextId;refreshRoomAuthoringList(nextId);render();document.getElementById("status").textContent="Room ID updated: "+oldId+" → "+nextId+".";});
+document.getElementById("roomAuthoringRename")?.addEventListener("click",()=>{const select=document.getElementById("roomAuthoringSelect"),index=Number(select?.value),room=roomBounds[index],nextId=(document.getElementById("roomAuthoringEditId")?.value||"").trim();if(!room)return;if(!/^[A-Za-z0-9_-]{1,48}$/.test(nextId)){alert("Room ID must use 1–48 letters, numbers, underscores, or hyphens.");return;}if(roomBounds.some((other,i)=>i!==index&&(other.id||"room-"+(i+1))===nextId)){alert("Room IDs must be unique.");return;}snapshot();const oldId=room.id||"room-"+(index+1);room.id=nextId;for(const record of Object.values(mapMapData?.data?.objects||{}))if(record.roomId===oldId)record.roomId=nextId;if(mapMapData?.data?.roomStates?.[oldId]){mapMapData.data.roomStates[nextId]={...(mapMapData.data.roomStates[nextId]||{}),...mapMapData.data.roomStates[oldId]};delete mapMapData.data.roomStates[oldId];}refreshRoomAuthoringList(nextId);render();document.getElementById("status").textContent="Room ID updated: "+oldId+" → "+nextId+".";});
 function mapMapRoomIdAt(x,z){
   const index=roomBounds.findIndex(room=>roomPolygonContains(room,x,z));
   return index>=0?(roomBounds[index].id||"room-"+(index+1)):"unassigned-"+x+"-"+z;
@@ -1020,19 +1040,8 @@ function migrateLegacyPlacementStates(){
     }
   }
 }
-function setSelectedItemState(enabled){
-  if(!selectedPlacementKey||!placements.has(selectedPlacementKey))return;
-  const type=placements.get(selectedPlacementKey),state=type==="candle"?"falseCandle":type==="chest"?"boobyTrappedChest":null;
-  if(!state)return;
-  const record=getMapMapObjectRecord(selectedPlacementKey);
-  if((record?.state===state)===enabled)return;
-  snapshot();
-  const object=ensureMapMapObject(selectedPlacementKey);
-  if(enabled)object.state=state;else delete object.state;
-  render();
-  document.getElementById("status").textContent=(enabled?(type==="candle"?"False Candle":"Booby-trapped Chest"):"Normal "+type)+" state applied to selected object.";
-}
-document.getElementById("objectStateToggle").addEventListener("change",event=>setSelectedItemState(event.target.checked));
+function setSelectedItemStateDraft(){const save=document.getElementById("saveObjectState");if(save)save.disabled=false;}
+document.getElementById("objectStateToggle").addEventListener("change",setSelectedItemStateDraft);
 let mapMapLightEditorOpen=false;
 function renderMapMapControls(key){
   ensureMapMapObject(key);
