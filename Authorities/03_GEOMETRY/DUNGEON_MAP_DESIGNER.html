@@ -358,8 +358,10 @@ function activateTool(button,id,kind){
 function skullIcon(color){
   return '<svg class="markerSkull" viewBox="0 0 24 24" aria-hidden="true"><path fill="'+color+'" stroke="#17120f" stroke-width="1.5" stroke-linejoin="round" d="M12 2.5c-5.1 0-8.8 3.8-8.8 8.5 0 3.1 1.5 5.2 3.7 6.5v3.1h3v-2h4.2v2h3v-3.1c2.2-1.3 3.7-3.4 3.7-6.5 0-4.7-3.7-8.5-8.8-8.5Z"/><path fill="#17120f" d="M8.1 9.2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7.8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM10.4 16l1.6-2 1.6 2v2h-3.2Z"/></svg>';
 }
+function refreshNarrativeRoomOptions(){const select=document.getElementById("narrativeEventRoom");if(!select)return;const current=select.value;select.replaceChildren(new Option("Auto-detect",""));for(let i=0;i<roomBounds.length;i++){const room=roomBounds[i];select.add(new Option(room.id||"room-"+(i+1),room.id||"room-"+(i+1)));}if([...select.options].some(option=>option.value===current))select.value=current;}
 function makeMarkerPalette(){
   const root=document.getElementById("markerPalette");
+  refreshNarrativeRoomOptions();
   const battlePlayer=document.createElement("button");battlePlayer.className="tool";battlePlayer.type="button";battlePlayer.dataset.tip="Place the player arrival position inside a yellow Battle Room. Enemy positions are resolved by runtime authorities.";battlePlayer.innerHTML='<span class="swatch" style="background:#fff1c7;clip-path:polygon(50% 0,100% 100%,50% 72%,0 100%)"></span><span>White · Battle Player</span>';activateTool(battlePlayer,"battlePlayer","marker");root.appendChild(battlePlayer);
   const previewPlayerTool=document.createElement("button");previewPlayerTool.className="tool";previewPlayerTool.type="button";previewPlayerTool.dataset.tip="Place the camera position and facing used for the map thumbnail. Separate from Player Position.";previewPlayerTool.innerHTML='<span class="swatch" style="background:#8fe4ff;border-radius:50%"></span><span>Cyan · Preview Player</span>';activateTool(previewPlayerTool,"previewPlayer","marker");root.appendChild(previewPlayerTool);
   const player=document.createElement("button");player.className="tool";player.type="button";player.dataset.tip=TOOL_TIPS.playerStart;
@@ -627,7 +629,7 @@ function drawWallProfileHighlight(x,z,profile){const points=wallProfilePoints(x,
 function pointSegmentDistance(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],length=dx*dx+dy*dy,t=length?Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/length)):0;return Math.hypot(px-(a[0]+t*dx),py-(a[1]+t*dy));}
 function wallProfileAt(event){const rect=canvas.getBoundingClientRect(),px=(event.clientX-rect.left)*canvas.width/rect.width,py=(event.clientY-rect.top)*canvas.height/rect.height;let hit=null,best=12;for(const [key,wall] of walls){let points;if(wall?.kind==="segment")points=[[(wall.x1+.5)*CELL,(wall.z1+.5)*CELL],[(wall.x2+.5)*CELL,(wall.z2+.5)*CELL]];else{const [x,z]=key.split(",").map(Number);points=wallProfilePoints(x,z,wall);}for(let i=1;i<points.length;i++){const distance=pointSegmentDistance(px,py,points[i-1],points[i]);if(distance<best){best=distance;hit=key;}}}return hit;}
 function render(){
-  updateRoomBoundsStatus();
+  updateRoomBoundsStatus();refreshNarrativeRoomOptions();
   canvas.width=width*CELL+1;canvas.height=height*CELL+1;
   ctx.fillStyle="#000";ctx.fillRect(0,0,canvas.width,canvas.height);
   for(let y=0;y<height;y++)for(let x=0;x<width;x++){
@@ -1044,6 +1046,7 @@ function applyAt(event){
         return;
       }
       const markerKey=[p.x,p.y,"center","",active].join(",");
+      if(active==="narrativeMcGuffin"){const detected=roomBounds.find(room=>roomPolygonContains(room,p.x,p.y))?.id||"";const selected=document.getElementById("narrativeEventRoom").value;const roomId=selected||detected;if(!roomId||roomId!==detected){document.getElementById("status").textContent="The McGuffin must be attached to the room containing its tile.";return;}if(!mapMapData)mapMapData={version:1,data:{}};mapMapData.data.objects=mapMapData.data.objects||{};mapMapData.data.objects[markerKey]={...(mapMapData.data.objects[markerKey]||{}),narrativeEvent:{eventType:document.getElementById("narrativeEventType").value,form:document.getElementById("narrativeEventForm").value,infinite:document.getElementById("narrativeEventInfinite").checked,roomId}};}
       placements.set(markerKey,active);
     }
     render();
