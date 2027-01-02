@@ -192,9 +192,9 @@ function renderRoster(){const el=$("roster-list");el.replaceChildren();const wor
 function unique(arr,id){return !arr.some(x=>x.id===id)}
 function addSkillTo(arr,id){if(id&&!arr.includes(id))arr.push(id);renderLists()}
 const workspaceMode=new URLSearchParams(location.search).get("workspace")||"all";
-const workspaceTabs=workspaceMode==="entity"?["companion","creature","npc","charm","ledger","roster"]:workspaceMode==="hero"?["hero","class","roster"]:["hero","class","companion","creature","npc","charm","ledger","roster"];
-document.title=workspaceMode==="entity"?"Xanadu — Entity Workshop":workspaceMode==="hero"?"Xanadu — Hero Workshop":"Xanadu — Character Authoring Studio";
-document.querySelector("h1").textContent=workspaceMode==="entity"?"ENTITY WORKSHOP":workspaceMode==="hero"?"HERO WORKSHOP":"CHARACTER AUTHORING STUDIO";
+const workspaceTabs=workspaceMode==="companion"?["companion"]:workspaceMode==="entity"?["creature","npc","charm","ledger","roster"]:workspaceMode==="hero"?["hero","class","roster"]:["hero","class","companion","creature","npc","charm","ledger","roster"];
+document.title=workspaceMode==="companion"?"Xanadu — Companion Workshop":workspaceMode==="entity"?"Xanadu — Entity Workshop":workspaceMode==="hero"?"Xanadu — Hero Workshop":"Xanadu — Character Authoring Studio";
+document.querySelector("h1").textContent=workspaceMode==="companion"?"COMPANION WORKSHOP":workspaceMode==="entity"?"ENTITY WORKSHOP":workspaceMode==="hero"?"HERO WORKSHOP":"CHARACTER AUTHORING STUDIO";
 $("workspace-description").textContent=workspaceMode==="entity"?"Non-player registration: Companions, enemy creatures, NPCs and Yōma Charm summon entries.":workspaceMode==="hero"?"Playable character identity, classes, Hero roster and character build data.":"Author Heroes, Companions, NPCs, creatures, Yōma Charm entries, skills and conditions.";
 document.querySelectorAll(".tab").forEach(b=>{b.hidden=!workspaceTabs.includes(b.dataset.tab);b.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",String(x===b)));document.querySelectorAll(".section").forEach(x=>x.classList.toggle("active",x.id==="section-"+b.dataset.tab))})});
 document.querySelectorAll(".tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===workspaceTabs[0])));
