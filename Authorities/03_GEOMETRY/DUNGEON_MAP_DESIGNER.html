@@ -286,7 +286,7 @@ let chestSettings = new Map();
 let startPosition = null, battlePosition = null, previewPosition = null;
 let voidSettings = {voidDepth:2,voidEdgeThickness:0.04,voidMaterial:"black"};
 let transitions=new Map(),selectedTransitionId=null,transitionPending=null,floorLayers=[],activeFloorIndex=0,transitionSerial=1;
-let deceptions=new Map(),selectedStateTarget=null;
+let deceptions=new Map(),selectedStateTarget=null,falseFormArmedTarget=null;
 const deceptionState=value=>typeof value==="string"?value:value?.state||"";
 let backdrops=new Map(),selectedBackdropKey=null;
 let mapMapData=null;
@@ -495,7 +495,7 @@ function renderObjectProperties(){
   typeSelect.value=settings.accessoryType||"random";raritySelect.value=settings.accessoryRarity||"random";
   let selection=selectedStateTarget;
   if(!selection&&selectedType)selection={target:"p:"+selectedPlacementKey,kind:"placement",key:selectedPlacementKey,label:String(selectedType)+" at "+selectedPlacementKey.split(",").slice(0,2).join(", ")};
-  const capability=getObjectStateCapability(selection),storedState=getSelectedStoredState(selection),enabled=!!storedState;
+  const capability=getObjectStateCapability(selection),storedState=getSelectedStoredState(selection),enabled=!!storedState||falseFormArmedTarget===selection?.target;
   objectStateLabel.textContent=selection?"Selected object: "+selection.label:"Select an object, door edge, or wall profile in Selection mode.";
   if(toggleLabel)toggleLabel.hidden=!capability;
   if(toggle){toggle.disabled=!capability;toggle.checked=enabled;}
@@ -865,12 +865,20 @@ function writeRoomObjectState(selection,state){
   return roomId;
 }
 function doorRunEdgeKeys(key){const [x0,z0,side]=key.split(","),horizontal=side==="N"||side==="S",fixed=horizontal?(side==="N"?Number(z0):Number(z0)+1):(side==="W"?Number(x0):Number(x0)+1),edgeType=edges.get(key);if(!["locked","unlocked"].includes(edgeType))return [key];const entries=[...edges.entries()].filter(([candidate,value])=>{const [x,z,s]=candidate.split(","),h=s==="N"||s==="S",line=h?(s==="N"?Number(z):Number(z)+1):(s==="W"?Number(x):Number(x)+1);return value===edgeType&&h===horizontal&&line===fixed;}).map(([candidate])=>candidate);const index=horizontal?Number(x0):Number(z0),run=[key];let left=index-1;while(true){const candidate=entries.find(candidate=>{const [x,z]=candidate.split(",");return Number(horizontal?x:z)===left;});if(!candidate)break;run.unshift(candidate);left--;}let right=index+1;while(true){const candidate=entries.find(candidate=>{const [x,z]=candidate.split(",");return Number(horizontal?x:z)===right;});if(!candidate)break;run.push(candidate);right++;}return run;}
-function saveSelectedObjectState(source="toggle"){uif(source==="toggle"&&enabled){renderObjectProperties();document.getElementById("status").textContent="False-form options enabled for "+selection.label+".";return;}if(source==="select"&&!enabled)return;const state=enabled?document.getElementById("objectStateSelect").value:"";
-  if(enabled&&!capability.states.some(option=>option.value===state)){document.getElementById("status").textContent="Choose a supported false form.";return;}
+function saveSelectedObjectState(source="toggle"){
+  const selection=selectedStateTarget||(selectedPlacementKey&&placements.has(selectedPlacementKey)?{target:"p:"+selectedPlacementKey,kind:"placement",key:selectedPlacementKey,label:String(placements.get(selectedPlacementKey))+" at "+selectedPlacementKey.split(",").slice(0,2).join(", ")}:null);
+  if(!selection){document.getElementById("status").textContent="Select an object first.";return;}
+  const capability=getObjectStateCapability(selection),toggle=document.getElementById("objectStateToggle"),enabled=toggle.checked;
+  if(!capability){document.getElementById("status").textContent="This object type does not support a false form.";return;}
+  if(source==="toggle"&&enabled){falseFormArmedTarget=selection.target;renderObjectProperties();document.getElementById("status").textContent="False-form options enabled for "+selection.label+".";return;}
+  if(source==="select"&&!enabled)return;
+  if(source==="toggle"&&!enabled)falseFormArmedTarget=null;
+  const state=enabled?document.getElementById("objectStateSelect").value:"";
+  if(enabled&&!capability.states.some(option=>option.value===state)){document.getElementById("status").textContent="Choose a supported false representation.";renderObjectProperties();return;}
   if(enabled&&selection.kind==="edge"){
     const edge=edges.get(selection.key),width=doorRunEdgeKeys(selection.key).length;let valid=(edge==="locked"||edge==="unlocked");
     if(valid){if(state==="blockedDoor"||state==="brokenDoor")valid=edge==="locked"&&[1,3].includes(width);else if(state==="magicallySealedDoor")valid=edge==="unlocked"&&[1,3].includes(width);else if(state==="falseDoor"||state==="boobyTrappedDoor")valid=edge==="locked"&&width===2;}
-    if(!valid){document.getElementById("status").textContent="Invalid door form for this edge. Blocked, broken, and magical doors require 1 or 3 edges; False and Booby-trapped Doors require exactly 2.";return;}
+    if(!valid){document.getElementById("status").textContent="This false representation is not valid for the selected door.";return;}
   }
   if(enabled&&selection.kind==="wall"&&(!walls.has(selection.key)||walls.get(selection.key)?.kind==="segment"))return;
   if(enabled&&selection.kind==="wallSegment"&&walls.get(selection.key)?.kind!=="segment")return;
@@ -1011,7 +1019,7 @@ function refreshRoomAuthoringList(preferredId=null){
   if(!entries.length){const option=document.createElement("option");option.value="";option.textContent="No active solid rooms";select.append(option);if(edit)edit.value="";return;}
   const match=entries.find(entry=>entry.id===previous),index=match?match.index:entries[0].index;select.value=String(index);if(edit)edit.value=roomBounds[index].id||"room-"+(index+1);
 }
-document.getElementById("roomAuthoringSelect")?.addEventListener("change",event=>{const index=Number(event.target.value),room=roomBounds[index];if(!room)return;selectedRoomIndex=index;document.getElementById("roomAuthoringEditId").value=room.id||"room-"+(index+1);render();});
+document.getElementById("roomAuthoringSelect")?.addEventListener("change",event=>{const index=Number(event.target.value),room=roomBounds[index];if(!room||!isActiveSolidRoom(room))return;selectedRoomIndex=index;document.getElementById("roomAuthoringEditId").value=room.id||"room-"+(index+1);render();});
 document.getElementById("selectedRoomId")?.addEventListener("change",event=>{const entry=activeSolidRoomEntries().find(item=>item.id===event.target.value);if(!entry)return;selectedRoomIndex=entry.index;render();});
 document.getElementById("roomAuthoringRename")?.addEventListener("click",()=>{const select=document.getElementById("roomAuthoringSelect"),index=Number(select?.value),room=roomBounds[index],nextId=(document.getElementById("roomAuthoringEditId")?.value||"").trim();if(!room)return;if(!/^[A-Za-z0-9_-]{1,48}$/.test(nextId)){alert("Room ID must use 1–48 letters, numbers, underscores, or hyphens.");return;}if(roomBounds.some((other,i)=>i!==index&&(other.id||"room-"+(i+1))===nextId)){alert("Room IDs must be unique.");return;}snapshot();const oldId=room.id||"room-"+(index+1);room.id=nextId;for(const record of Object.values(mapMapData?.data?.objects||{}))if(record.roomId===oldId)record.roomId=nextId;if(mapMapData?.data?.roomStates?.[oldId]){mapMapData.data.roomStates[nextId]={...(mapMapData.data.roomStates[nextId]||{}),...mapMapData.data.roomStates[oldId]};delete mapMapData.data.roomStates[oldId];}refreshRoomAuthoringList(nextId);render();document.getElementById("status").textContent="Room ID updated: "+oldId+" → "+nextId+".";});
 function mapMapRoomIdAt(x,z){
