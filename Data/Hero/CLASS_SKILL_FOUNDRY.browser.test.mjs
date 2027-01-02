@@ -40,7 +40,14 @@ test("Class & Skill Foundry loads live vocabulary and completes guided skill and
   await page.locator("#skill-next").click();
   await page.locator("#s-target").selectOption({index:1});
   await page.locator("#skill-next").click();
-  await page.locator("#s-effect").selectOption({index:1});
+  await page.locator('[data-add-node="event"]').click();
+  await page.locator('[data-node-field="trigger"]').last().selectOption({index:1});
+  await page.locator('[data-add-node="target"]').click();
+  await page.locator('[data-node-field="target"]').last().selectOption({index:1});
+  await page.locator('[data-add-node="effect"]').click();
+  await page.locator('[data-node-field="effect"]').last().selectOption({index:1});
+  await page.locator('[data-add-node="duration"]').click();
+  await page.locator('[data-node-field="durationAmount"]').fill("1");
   await page.locator("#s-mechanics").fill("After a successful evade, gain a brief counter window.");
   await page.locator("#skill-next").click();
   await page.locator("#skill-save").click();
