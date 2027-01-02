@@ -1792,7 +1792,7 @@ function initToolboxDock(){
  let columnWeights=Array(gridColumns()).fill(1),rowWeights=Array(gridRows).fill(1);
  const applyWeights=()=>{root.style.gridTemplateColumns=columnWeights.map(v=>'minmax(0, '+Math.max(.35,v)+'fr)').join(' ');root.style.gridTemplateRows=rowWeights.map(v=>'minmax(42px, '+Math.max(.35,v)+'fr)').join(' ')};
  primary.forEach((panel,i)=>{
-  addPanelControls(panel);panel.classList.add('workspace-primary');
+  if(!panel.classList.contains('authoring-sidebar'))addPanelControls(panel);panel.classList.add('workspace-primary');
   const mobile=compact();panel.dataset.gridSpan=String(primarySpans[i]||1);
   panel.style.gridColumn=mobile?(i===primary.length-1?'1 / -1':'span 1'):'span '+panel.dataset.gridSpan;
   panel.dataset.gridRowSpan=String(gridRows);panel.dataset.gridRowStart='1';panel.style.gridRow=mobile?'auto':'1 / span '+gridRows;
