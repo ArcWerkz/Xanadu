@@ -198,7 +198,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
     const profileKeys = walls.filter(wall => wall.kind !== "segment").map(wall => tileKey(wall.x, wall.z));
     if (new Set(profileKeys).size !== profileKeys.length) throw new Error("[XANADU] Dungeon object sidecar contains duplicate wall profiles.");
 
-    const validTypes = new Set(["torch", "candle", "chest", "pillar", "oldHag", "obelisk", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
+    const validTypes = new Set(["torch", "candle", "chest", "pillar", "oldHag", "obelisk", "bossMarker", "mobMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
     const validSlots = new Set(["center", "edge", "corner"]);
     const validDirections = new Set(["north", "east", "south", "west", "NW", "NE", "SW", "SE"]);
     const seen = new Set();
@@ -215,7 +215,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
                 north: "north", east: "east", south: "south", west: "west"
             })[item.direction] || item.direction
             : item.direction;
-        const centerType = ["candle", "chest", "oldHag", "obelisk", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type);
+        const centerType = ["candle", "chest", "oldHag", "obelisk", "bossMarker", "mobMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type);
         const validSlot = centerType
             ? item.slot === "center" && item.direction == null
             : item.type === "candle"
@@ -240,7 +240,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
         )) {
             throw new Error("[XANADU] Obelisk must be placed on light-pink safe-room terrain.");
         }
-        if (["bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type)) {
+        if (["bossMarker", "mobMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type)) {
             const roomTile = Array.isArray(mapTiles) && mapTiles.some(tile =>
                 tile.x === item.x && tile.z === item.z && ["room", "startRoom"].includes(tile.terrain)
             );
@@ -262,6 +262,33 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
             .filter(tile => ["room", "startRoom", "safeRoom"].includes(tile.terrain))
             .map(tile => [tile.x + "," + tile.z, tile]));
         const safeRoomCells = new Set();
+        const roomComponentByTile = new Map();
+        const roomComponentVisited = new Set();
+        let roomComponentNumber = 0;
+        for (const tile of roomTiles.values()) {
+            const componentStart = tile.x + "," + tile.z;
+            if (roomComponentVisited.has(componentStart)) continue;
+            const componentId = "room-component-" + (++roomComponentNumber);
+            const componentQueue = [tile];
+            roomComponentVisited.add(componentStart);
+            while (componentQueue.length) {
+                const current = componentQueue.shift();
+                roomComponentByTile.set(current.x + "," + current.z, componentId);
+                for (const [dx, dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
+                    const x = current.x + dx, z = current.z + dz, key = x + "," + z;
+                    if (roomComponentVisited.has(key) || !roomTiles.has(key)) continue;
+                    roomComponentVisited.add(key);
+                    componentQueue.push(roomTiles.get(key));
+                }
+            }
+        }
+        const stalkerRoomMarkers = new Set();
+        for (const placement of placements.filter(item => item.type === "stalkerSpawnMarker")) {
+            const componentId = roomComponentByTile.get(placement.x + "," + placement.z);
+            if (!componentId) throw new Error("[XANADU] Stalker marker must belong to an authored room.");
+            if (stalkerRoomMarkers.has(componentId)) throw new Error("[XANADU] Only one Stalker marker may be placed in each room.");
+            stalkerRoomMarkers.add(componentId);
+        }
         for (const tile of roomTiles.values()) {
             const startKey = tile.x + "," + tile.z;
             if (tile.terrain !== "safeRoom" || safeRoomCells.has(startKey)) continue;
@@ -279,7 +306,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
                 }
             }
         }
-        const enemySpawnMarkers = new Set(["bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
+        const enemySpawnMarkers = new Set(["bossMarker", "mobMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
         if (placements.some(item => enemySpawnMarkers.has(item.type) && safeRoomCells.has(item.x + "," + item.z))) {
             throw new Error("[XANADU] Enemy and Yōma key spawn markers cannot be placed in an Obelisk Safe Room.");
         }
