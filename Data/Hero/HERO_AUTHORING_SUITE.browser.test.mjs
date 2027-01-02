@@ -33,6 +33,11 @@ test("authoring suite navigation and Hero, Entity, and Yōma actions remain inte
   assert.equal(await page.locator('[data-view="entity"]').isVisible(),true);
   await page.getByRole("button",{name:"3D CREATURE WORKSHOP"}).click();
   assert.equal(await page.locator('iframe[title="Three-dimensional creature modeling and sculpting workshop"]').isVisible(),true);
+  const creature=page.frameLocator('iframe[title="Three-dimensional creature modeling and sculpting workshop"]');
+  await creature.locator("#toggle-authoring-sidebar").click();
+  assert.equal(await creature.locator("#toggle-authoring-sidebar").textContent(),"Expand");
+  await creature.locator("#turntable-toggle").click();
+  await creature.locator("#status").getByText(/rotation|viewport has not initialized/i).waitFor();
   await page.getByRole("button",{name:"ENTITY REGISTRY"}).click();
   const entity=page.frameLocator('iframe[title="Non-player entity registration"]');
   await entity.locator('[data-tab="npc"]').click();
