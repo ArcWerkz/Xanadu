@@ -31,6 +31,7 @@ test("Class & Skill Foundry loads live vocabulary and completes guided skill and
 
   await page.locator('[data-view="skill"]').click();
   await page.locator("#s-name").fill("Test Counterstep");
+  await page.locator("#skill-next").click();
   await page.locator("#s-role").selectOption("discipline_skill");
   await page.locator("#s-class").selectOption("dosa");
   assert.equal(await page.locator("#s-discipline option").count(),3);
@@ -39,7 +40,7 @@ test("Class & Skill Foundry loads live vocabulary and completes guided skill and
   await page.locator("#s-target").selectOption({index:1});
   await page.locator("#s-effect").selectOption({index:1});
   await page.locator("#s-mechanics").fill("After a successful evade, gain a brief counter window.");
-  for(let i=0;i<4;i++)await page.locator("#skill-next").click();
+  for(let i=0;i<3;i++)await page.locator("#skill-next").click();
   await page.locator("#skill-save").click();
   assert.match(await page.locator("#skill-status").textContent(),/Skill draft saved locally/);
 
