@@ -438,9 +438,11 @@ function makeRoomsNow(){
 function cancelMakeRoomsPreview(){makeRoomsPreview=null;makeRoomsHover=null;const c=document.getElementById("makeRoomsConfirm"),x=document.getElementById("makeRoomsCancel");if(c)c.disabled=true;if(x)x.hidden=true;mode="select";active="select";render();document.getElementById("status").textContent="Room selection cancelled.";}
 function makeRoomsBoundaryAt(event){
   const rect=canvas.getBoundingClientRect(),px=(event.clientX-rect.left)*canvas.width/rect.width,py=(event.clientY-rect.top)*canvas.height/rect.height;
-  const wallHit=wallProfileAt(event);let best=wallHit?0:12,doorHit=null;
-  for(const [key,value] of edges){if(value!=="locked"&&value!=="unlocked")continue;const [x,z,side]=key.split(",").map(Number);const points=side==="N"?[[x*CELL,z*CELL],[(x+1)*CELL,z*CELL]]:side==="E"?[[(x+1)*CELL,z*CELL],[(x+1)*CELL,(z+1)*CELL]]:side==="S"?[[x*CELL,(z+1)*CELL],[(x+1)*CELL,(z+1)*CELL]]:[[x*CELL,z*CELL],[x*CELL,(z+1)*CELL]];const distance=pointSegmentDistance(px,py,points[0],points[1]);if(distance<best){best=distance;doorHit="door:"+key;}}
-  return doorHit||wallHit;
+  let wallHit=null,wallDistance=12;
+  for(const [key,wall] of walls){let points;if(wall?.kind==="segment")points=[[(wall.x1+.5)*CELL,(wall.z1+.5)*CELL],[(wall.x2+.5)*CELL,(wall.z2+.5)*CELL]];else{const [x,z]=key.split(",").map(Number);points=wallProfilePoints(x,z,wall);}for(let i=1;i<points.length;i++){const d=pointSegmentDistance(px,py,points[i-1],points[i]);if(d<wallDistance){wallDistance=d;wallHit=key;}}}
+  let doorHit=null,doorDistance=12;
+  for(const [key,value] of edges){if(value!=="locked"&&value!=="unlocked")continue;const [x,z,side]=key.split(",").map(Number);const points=side==="N"?[[x*CELL,z*CELL],[(x+1)*CELL,z*CELL]]:side==="E"?[[(x+1)*CELL,z*CELL],[(x+1)*CELL,(z+1)*CELL]]:side==="S"?[[x*CELL,(z+1)*CELL],[(x+1)*CELL,(z+1)*CELL]]:[[x*CELL,z*CELL],[x*CELL,(z+1)*CELL]];const d=pointSegmentDistance(px,py,points[0],points[1]);if(d<doorDistance){doorDistance=d;doorHit="door:"+key;}}
+  return doorHit&&doorDistance<wallDistance?doorHit:wallHit;
 }
 function makeRoomsWallLoop(hitKey){
   const endpoint=(x,z)=>Number(x.toFixed(3))+","+Number(z.toFixed(3)),records=[];
