@@ -458,15 +458,18 @@ function makeRoomsPassageBlocked(p,dx,dz){
 function makeRoomsFillAt(cell,eligible){
   if(!cell)return {valid:false,reason:"Select a floor tile inside the map.",component:[],polygon:null};
   const type=cells[keyCell(cell.x,cell.z)];if(!eligible.includes(type))return {valid:false,reason:"This floor tile is not among the selected eligible terrain types.",component:[],polygon:null};
+  // Eligible terrain is the fill mask; vector wall paths are hard boundaries.
+  // Mixed approved floor types can belong to one room, but fill cannot cross a wall.
   const queue=[cell],seen=new Set([keyCell(cell.x,cell.z)]),component=[];
-  while(queue.length){const p=queue.shift();component.push(p);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=p.x+dx,z=p.z+dz,k=keyCell(x,z);if(x<0||z<0||x>=width||z>=height||seen.has(k)||cells[k]!==type||makeRoomsPassageBlocked(p,dx,dz))continue;seen.add(k);queue.push({x,z});}}
+  while(queue.length){const p=queue.shift();component.push(p);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=p.x+dx,z=p.z+dz,k=keyCell(x,z);if(x<0||z<0||x>=width||z>=height||seen.has(k)||!eligible.includes(cells[k])||makeRoomsPassageBlocked(p,dx,dz))continue;seen.add(k);queue.push({x,z});}}
   if(component.some(p=>roomBounds.some(r=>roomPolygonContains(r,p.x,p.z))))return {valid:false,reason:"This connected floor area overlaps an existing room.",component,polygon:null};
   const occupied=new Set(component.map(p=>p.x+","+p.z)),boundary=[],add=(a,b)=>boundary.push({a,b,used:false});
   for(const p of component){const x=p.x,z=p.z;if(!occupied.has(x+","+(z-1)))add({x,z},{x:x+1,z});if(!occupied.has((x+1)+","+z))add({x:x+1,z},{x:x+1,z:z+1});if(!occupied.has(x+","+(z+1)))add({x:x+1,z:z+1},{x,z:z+1});if(!occupied.has((x-1)+","+z))add({x,z:z+1},{x,z});}
   const pk=p=>p.x+","+p.z,first=boundary[0];if(!first)return {valid:false,reason:"No fill boundary could be generated.",component,polygon:null};
   const points=[{...first.a}];let edge=first;
   for(let guard=0;guard<=boundary.length;guard++){edge.used=true;const at=edge.b;if(pk(at)===pk(first.a))break;points.push({...at});edge=boundary.find(e=>!e.used&&pk(e.a)===pk(at));if(!edge)return {valid:false,reason:"The floor area has a disconnected or branching perimeter.",component,polygon:null};}
-  return {valid:true,reason:"Contiguous floor area detected.",component,polygon:{points},type};
+  const terrainTypes=[...new Set(component.map(p=>cells[keyCell(p.x,p.z)]))];
+  return {valid:true,reason:"Enclosed approved-tile area detected up to vector-wall boundaries.",component,polygon:{points},type:terrainTypes.length===1?terrainTypes[0]:"mixed",terrainTypes};
 }
 function updateMakeRoomsHover(event){if(!makeRoomsPreview||mode!=="roomBounds"||active!=="makeRoomsSelect")return;const cell=makeRoomsCellAt(event);makeRoomsHover=cell?{...makeRoomsFillAt(cell,makeRoomsPreview.eligible),cell}:null;render();}
 function inspectMakeRoomsRegion(event){
