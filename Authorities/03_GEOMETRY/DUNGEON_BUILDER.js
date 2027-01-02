@@ -364,7 +364,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
         }
         startPosition = Object.freeze({ x: marker.x, z: marker.z, direction: marker.direction ?? 0 });
     }
-    const validDeceptionStates = new Set(["falseWall","falseDoor","falseCandle","boobyTrappedChest","boobyTrappedDoor","magicallySealedDoor","blockedDoor"]);
+    const validDeceptionStates = new Set(["falseWall","falseDoor","falseCandle","boobyTrappedChest","boobyTrappedDoor","magicallySealedDoor","blockedDoor","brokenDoor"]);
     const deceptions = (Array.isArray(data.deceptions) ? data.deceptions : []).map((entry,index) => {
         if (!entry || typeof entry.target !== "string" || !validDeceptionStates.has(entry.state)) throw new TypeError("[XANADU] Invalid deceptive object state at entry " + index + ".");
         const target = entry.target;
@@ -375,14 +375,14 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
             const placement=placements.find(item=>[item.x,item.z,item.slot,item.direction||"",item.type].join(",")===parts.join(","));
             if(!placement||placement.type!==expectedType)throw new TypeError("[XANADU] Deceptive chest/candle state does not match its base placement.");
         }
-        if(["falseDoor","boobyTrappedDoor","magicallySealedDoor","blockedDoor"].includes(entry.state)){
+        if(["falseDoor","boobyTrappedDoor","magicallySealedDoor","blockedDoor","brokenDoor"].includes(entry.state)){
             if(!target.startsWith("e:")||parts.length!==3||!Number.isInteger(Number(parts[0]))||!Number.isInteger(Number(parts[1]))||Number(parts[0])<0||Number(parts[1])<0||Number(parts[0])>=mapWidth||Number(parts[1])>=mapHeight||!["N","E","S","W"].includes(parts[2]))throw new TypeError("[XANADU] Door deceptive states must target an in-bounds door edge.");
             const side=parts[2],x=Number(parts[0]),z=Number(parts[1]);
             const edge=mapEdges.find(item=>item.x===x&&item.z===z&&({north:"N",east:"E",south:"S",west:"W"}[item.direction]===side));
             const horizontal=side==="N"||side==="S",line=horizontal?(side==="N"?z:z+1):(side==="W"?x:x+1),index=horizontal?x:z;
             const sameRun=mapEdges.filter(item=>{const dir=String(item.direction||"").toLowerCase(),isHorizontal=dir==="north"||dir==="south",fixed=dir==="north"?item.z:dir==="south"?item.z+1:dir==="west"?item.x:item.x+1;return item.type===edge?.type&&isHorizontal===horizontal&&fixed===line;}).map(item=>horizontal?item.x:item.z).sort((a,b)=>a-b);
             let left=index,right=index;while(sameRun.includes(left-1))left--;while(sameRun.includes(right+1))right++;const runWidth=right-left+1;
-            if(entry.state==="blockedDoor"&&(edge?.type!=="locked"||![1,3].includes(runWidth)))throw new TypeError("[XANADU] Blocked doors require exactly 1 red segment or 3 consecutive red segments.");
+            if((entry.state==="blockedDoor"||entry.state==="brokenDoor")&&(edge?.type!=="locked"||![1,3].includes(runWidth)))throw new TypeError("[XANADU] Blocked and broken doors require exactly 1 red segment or 3 consecutive red segments.");
             if(entry.state==="magicallySealedDoor"&&(edge?.type!=="unlocked"||![1,3].includes(runWidth)))throw new TypeError("[XANADU] Magically sealed doors require exactly 1 green segment or 3 consecutive green segments.");
             if(["falseDoor","boobyTrappedDoor"].includes(entry.state)&&runWidth!==2)throw new TypeError("[XANADU] Lockpickable doors require exactly 2 consecutive red or green segments.");
         }
