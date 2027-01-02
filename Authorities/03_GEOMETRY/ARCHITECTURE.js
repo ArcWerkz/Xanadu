@@ -95,6 +95,7 @@ function createArchitecture(scene, options = {}) {
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.wrapS = THREE.RepeatWrapping;
         texture.wrapT = THREE.RepeatWrapping;
+        texture.repeat.set(4, 4);
         texture.magFilter = THREE.LinearFilter;
         texture.minFilter = THREE.LinearMipmapLinearFilter;
         texture.generateMipmaps = true;
@@ -313,9 +314,11 @@ function createArchitecture(scene, options = {}) {
             ? { width: 18, depth: 14, height: setting === "street" ? 7.2 : 6.3 }
             : setting === "parkingGarage" ? { width: 8.4, depth: 7.2, height: 3.2 }
             : { width: 8.4, depth: 7.2, height: HUMAN_SCALE.standardCeilingHeight };
-        const width = Math.max(3.6, Math.min(80, Number(spec.width) || defaultDimensions.width));
-        const depth = Math.max(3.6, Math.min(80, Number(spec.depth) || defaultDimensions.depth));
-        const height = Math.max(2.4, Math.min(18, Number(spec.height) || defaultDimensions.height));
+        const minimumPlanDimension = mode === "exterior" ? 8 : 3.6;
+        const minimumHeight = mode === "exterior" ? HUMAN_SCALE.streetlightHeight : 2.4;
+        const width = Math.max(minimumPlanDimension, Math.min(80, Number(spec.width) || defaultDimensions.width));
+        const depth = Math.max(minimumPlanDimension, Math.min(80, Number(spec.depth) || defaultDimensions.depth));
+        const height = Math.max(minimumHeight, Math.min(18, Number(spec.height) || defaultDimensions.height));
         const seed = Number.isFinite(Number(spec.seed)) ? Number(spec.seed) >>> 0 : 1;
         let randomState = seed || 1;
         const random = () => { randomState = (randomState * 1664525 + 1013904223) >>> 0; return randomState / 4294967296; };
@@ -368,7 +371,8 @@ function createArchitecture(scene, options = {}) {
                 const colX = Math.min(width * 0.28, 2.6), colZ = Math.min(depth * 0.28, 2.4);
                 for (const x of [-colX, colX]) for (const z of [-colZ, colZ]) addBox("Concrete support column", 0.42, height, 0.42, x, height / 2, z, urbanMaterials.parkingConcrete);
                 for (let x = -halfW + 0.8; x < halfW - 0.5; x += 2.6) addBox("Parking bay line", 0.035, 0.008, depth * 0.42, x, 0.006, 0, urbanLightMaterial, false);
-                addBox("Yellow clearance beam", width * 0.9, 0.12, 0.08, 0, height - 0.38, halfD - 0.45, urbanEmergencyMaterial, false);
+                const beamCenterY = HUMAN_SCALE.parkingGarageClearance + 0.06;
+                addBox("Yellow clearance beam", width * 0.9, 0.12, 0.08, 0, beamCenterY, halfD - 0.45, urbanEmergencyMaterial, false);
             }
             const rows = setting === "parkingGarage" ? 2 : Math.max(1, Math.min(3, Math.floor(width / 5)));
             const columns = setting === "parkingGarage" ? Math.max(2, Math.min(4, Math.floor(depth / 3))) : 2;
