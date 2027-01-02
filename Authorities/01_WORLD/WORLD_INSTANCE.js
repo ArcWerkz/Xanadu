@@ -1293,7 +1293,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
     if (mapData && previewOnly) {
         const markerColors = {
             bossMarker: 0xb72f39,
-            mobMarker: 0x4b2e1f,
+            mobMarker: 0x2f1b12,
             oldHag: 0x8750b7,
             stalkerSpawnMarker: 0xa84fce,
             stalkerMimicChestMarker: 0xc17bd1,
@@ -1346,8 +1346,14 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             } else if (type === "stalkerSpawnMarker") {
                 addMarkerPart(marker, new THREE.OctahedronGeometry(0.38, 0), material, 0, 0.55, 0);
             } else if (type === "mobMarker") {
-                addMarkerPart(marker, new THREE.SphereGeometry(0.25, 10, 8), material, 0, 0.42, 0);
-                addMarkerPart(marker, new THREE.ConeGeometry(0.12, 0.24, 6), material, 0, 0.68, 0);
+                // Deep-brown skull silhouette: cranium, tapered jaw, and dark eye/nose sockets.
+                addMarkerPart(marker, new THREE.SphereGeometry(0.29, 14, 12), material, 0, 0.62, 0, [0.92, 1, 0.78]);
+                addMarkerPart(marker, new THREE.BoxGeometry(0.34, 0.17, 0.25), material, 0, 0.39, 0, [1, 1, 0.82]);
+                const socketMaterial = new THREE.MeshStandardMaterial({ color: 0x100b08, roughness: 1, metalness: 0 });
+                authoredMarkerMaterials.push(socketMaterial);
+                addMarkerPart(marker, new THREE.SphereGeometry(0.082, 10, 8), socketMaterial, -0.115, 0.65, 0.205, [1, 1, 0.45]);
+                addMarkerPart(marker, new THREE.SphereGeometry(0.082, 10, 8), socketMaterial, 0.115, 0.65, 0.205, [1, 1, 0.45]);
+                addMarkerPart(marker, new THREE.ConeGeometry(0.055, 0.12, 3), socketMaterial, 0, 0.48, 0.22, [1, 1, 0.55]);
             } else if (type === "stalkerMimicChestMarker") {
                 addMarkerPart(marker, new THREE.BoxGeometry(0.48, 0.34, 0.42), material, 0, 0.28, 0);
                 addMarkerPart(marker, new THREE.BoxGeometry(0.5, 0.12, 0.44), material, 0, 0.51, 0);
