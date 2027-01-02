@@ -45,6 +45,7 @@ test("Class & Skill Foundry loads live vocabulary and completes guided skill and
 
   await page.locator('[data-view="class"]').click();
   await page.locator("#c-name").fill("Test Vanguard");
+  await page.locator("#class-next").click();
   await page.locator("#c-abilities input[value='lantern']").check();
   await page.locator("#class-next").click();
   await page.locator("#c-actions input[value='pummel']").check();
