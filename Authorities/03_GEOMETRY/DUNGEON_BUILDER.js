@@ -182,7 +182,18 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges
     if (data.backdrops != null && !Array.isArray(data.backdrops)) throw new TypeError("[XANADU] Dungeon object sidecar backdrops must be an array.");
     const wallProfiles = new Set(["slash", "backslash", "leftBracket", "rightBracket"]);
     if (data.roomBounds != null && !Array.isArray(data.roomBounds)) throw new TypeError("[XANADU] Authored room bounds must be an array.");
-    const roomBounds = (Array.isArray(data.roomBounds) ? data.roomBounds : []).map((room, index) => { if (Array.isArray(room?.points)) { if (room.points.length < 3 || room.points.some(p => !p || !Number.isInteger(p.x) || !Number.isInteger(p.z) || p.x < 0 || p.z < 0 || p.x >= mapWidth || p.z >= mapHeight)) throw new Error(`[XANADU] Invalid room polygon at entry ${index}.`); return Object.freeze({ points: Object.freeze(room.points.map(p => Object.freeze({x:p.x,z:p.z}))) }); } if (!room || ![room.x1,room.z1,room.x2,room.z2].every(Number.isInteger) || room.x1<0 || room.z1<0 || room.x2<0 || room.z2<0 || room.x1>=mapWidth || room.x2>=mapWidth || room.z1>=mapHeight || room.z2>=mapHeight || room.x1===room.x2 || room.z1===room.z2) throw new Error(`[XANADU] Invalid room bounding box at entry ${index}.`); return Object.freeze({x1:Math.min(room.x1,room.x2),z1:Math.min(room.z1,room.z2),x2:Math.max(room.x1,room.x2),z2:Math.max(room.z1,room.z2)}); });
+    const roomIds = new Set();
+    const roomBounds = (Array.isArray(data.roomBounds) ? data.roomBounds : []).map((room, index) => {
+        const id = room?.id == null || room.id === "" ? "room-" + (index + 1) : room.id;
+        if (typeof id !== "string" || !/^[A-Za-z0-9_-]{1,48}$/.test(id) || roomIds.has(id)) throw new Error("[XANADU] Authored Room IDs must be unique and use 1–48 letters, numbers, underscores, or hyphens.");
+        roomIds.add(id);
+        if (Array.isArray(room?.points)) {
+            if (room.points.length < 3 || room.points.some(p => !p || !Number.isInteger(p.x) || !Number.isInteger(p.z) || p.x < 0 || p.z < 0 || p.x >= mapWidth || p.z >= mapHeight)) throw new Error(`[XANADU] Invalid room polygon at entry ${index}.`);
+            return Object.freeze({ id, points: Object.freeze(room.points.map(p => Object.freeze({x:p.x,z:p.z}))) });
+        }
+        if (!room || ![room.x1,room.z1,room.x2,room.z2].every(Number.isInteger) || room.x1<0 || room.z1<0 || room.x2<0 || room.z2<0 || room.x1>=mapWidth || room.x2>=mapWidth || room.z1>=mapHeight || room.z2>=mapHeight || room.x1===room.x2 || room.z1===room.z2) throw new Error(`[XANADU] Invalid room bounding box at entry ${index}.`);
+        return Object.freeze({ id, x1:Math.min(room.x1,room.x2),z1:Math.min(room.z1,room.z2),x2:Math.max(room.x1,room.x2),z2:Math.max(room.z1,room.z2) });
+    });
     const inRoomPolygon=(r,x,z)=>{const q=r.points||[{x:r.x1,z:r.z1},{x:r.x2,z:r.z1},{x:r.x2,z:r.z2},{x:r.x1,z:r.z2}];let inside=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const a=q[j],b=q[i],cross=(x-a.x)*(b.z-a.z)-(z-a.z)*(b.x-a.x);if(Math.abs(cross)<1e-7&&x>=Math.min(a.x,b.x)&&x<=Math.max(a.x,b.x)&&z>=Math.min(a.z,b.z)&&z<=Math.max(a.z,b.z))return true;if(((a.z>z)!==(b.z>z))&&x<(b.x-a.x)*(z-a.z)/(b.z-a.z)+a.x)inside=!inside;}return inside;};
     for(let i=0;i<roomBounds.length;i++)for(let j=i+1;j<roomBounds.length;j++)for(let z=0;z<mapHeight;z++)for(let x=0;x<mapWidth;x++)if(inRoomPolygon(roomBounds[i],x,z)&&inRoomPolygon(roomBounds[j],x,z))throw new Error("[XANADU] Authored room polygons cannot overlap.");
     if(Array.isArray(mapTiles)){const terrain=new Map(mapTiles.map(tile=>[tile.x+","+tile.z,String(tile.terrain||"").toLowerCase()]));for(const r of roomBounds){const q=r.points||[{x:r.x1,z:r.z1},{x:r.x2,z:r.z1},{x:r.x2,z:r.z2},{x:r.x1,z:r.z2}],xs=q.map(p=>p.x),zs=q.map(p=>p.z);let count=0;for(let z=Math.max(0,Math.floor(Math.min(...zs)));z<=Math.min(mapHeight-1,Math.ceil(Math.max(...zs)));z++)for(let x=Math.max(0,Math.floor(Math.min(...xs)));x<=Math.min(mapWidth-1,Math.ceil(Math.max(...xs)));x++)if(inRoomPolygon(r,x,z)){count++;if(!["room","startroom","saferoom"].includes(terrain.get(x+","+z)))throw new Error("[XANADU] Authored room polygons must cover only room, start-room, or safe-room terrain.");}if(!count)throw new Error("[XANADU] Room polygon must enclose at least one room cell.");}}
@@ -868,8 +879,15 @@ function parseMapDataText(text, mapTiles = null, mapEdges = []) {
             walls.push({ x: Number(parts[0]), z: Number(parts[1]), profile: parts[2] });
         } else if (key === "roomBounds") {
             const parts = value.split("|");
-            if (parts.length !== 4) throw new Error("[XANADU] Room bounding box record requires x1|z1|x2|z2.");
-            roomBounds.push({ x1: Number(parts[0]), z1: Number(parts[1]), x2: Number(parts[2]), z2: Number(parts[3]) });
+            if (parts.length !== 4 && parts.length !== 5) throw new Error("[XANADU] Room bounding box record requires x1|z1|x2|z2 and optional Room ID.");
+            const [id, x1, z1, x2, z2] = parts.length === 5 ? parts : [null, ...parts];
+            roomBounds.push({ ...(id ? { id } : {}), x1: Number(x1), z1: Number(z1), x2: Number(x2), z2: Number(z2) });
+        } else if (key === "roomPolygon") {
+            const parts = value.split("|");
+            const id = parts[0].includes(",") ? null : parts.shift();
+            const points = parts.map(part => part.split(",")).map(pair => ({ x: Number(pair[0]), z: Number(pair[1]) }));
+            if (points.length < 3 || points.some(point => !Number.isInteger(point.x) || !Number.isInteger(point.z))) throw new Error("[XANADU] Invalid room polygon record.");
+            roomBounds.push({ ...(id ? { id } : {}), points });
         } else if (key === "wallSegment") {
             const parts = value.split("|");
             if (parts.length !== 4) throw new Error("[XANADU] Wall segment record requires x1|z1|x2|z2 finite map-boundary coordinates.");
