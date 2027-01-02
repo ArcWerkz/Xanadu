@@ -451,7 +451,7 @@ function makeRoomsNow(){
     const typeCounts={};for(const p of component)typeCounts[cells[keyCell(p.x,p.z)]]=(typeCounts[cells[keyCell(p.x,p.z)]]||0)+1;
     const dominant=Object.keys(typeCounts).sort((a,b)=>typeCounts[b]-typeCounts[a])[0]||"room";
     const label=dominant==="battleRoom"?"battle":dominant==="bossRoom"?"boss":dominant==="safeRoom"?"safe":dominant==="startRoom"?"start":dominant==="stalkerRoom"?"stalker":"room";
-    let id=prefix+"-"+label+"-"+(newRooms.length+1),suffix=2;while(existing.has(id)){id=prefix+"-"+label+"-"+(newRooms.length+1)+"-"+suffix++;}existing.add(id);
+    const center=component.reduce((sum,p)=>({x:sum.x+p.x/component.length,z:sum.z+p.z/component.length}),{x:0,z:0});let baseId=namingTemplate.split("{type}").join(label).split("{n}").join(String(newRooms.length+1)).split("{x}").join(String(Math.round(center.x))).split("{z}").join(String(Math.round(center.z))).replace(/[^A-Za-z0-9_-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,48)||"room-"+(newRooms.length+1);let id=baseId,suffix=2;while(existing.has(id)){const tail="-"+suffix++;id=baseId.slice(0,48-tail.length)+tail;}existing.add(id);
     newRooms.push({id,points,tileAligned:true});
   }
   if(!newRooms.length){status.textContent="No new room regions generated. "+skippedExisting+" region(s) already covered; "+skippedSmall+" too small; "+skippedComplex+" irregular/ambiguous outlines skipped. Check terrain selection and wall/door boundaries.";return;}
