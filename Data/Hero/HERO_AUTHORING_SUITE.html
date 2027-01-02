@@ -14,7 +14,7 @@
 <iframe data-hero-frame="movement" title="Hero movement card builder" src="./MOVEMENT_CARD_BUILDER.html"></iframe>
 <iframe data-hero-frame="profile" title="Hero character profile builder" src="./CHARACTER_PROFILE_BUILDER.html"></iframe><iframe data-hero-frame="lore" title="Hero lore and flavor authoring" src="./HERO_LORE_WORKSHOP.html"></iframe>
 </div></div>
-<div class="primary-view" data-view="companion"><div class="frame-area"><iframe class="active" title="Companion authoring workshop" src="../../Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.html?workspace=companion"></iframe></div></div>
+<div class="primary-view" data-view="companion"><nav class="subtabs" aria-label="Companion tools"><button class="tab" data-companion-tool="identity" aria-selected="true">IDENTITY & SPECIES</button><button class="tab" data-companion-tool="foundry">COMPANION SKILL FOUNDRY</button></nav><div class="frame-area"><iframe class="active" data-companion-frame="identity" title="Companion identity and species" src="../../Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.html?workspace=companion"></iframe><iframe data-companion-frame="foundry" title="Companion Skill Foundry" src="../../Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.html?workspace=companion-foundry"></iframe></div></div>
 <div class="primary-view" data-view="entity">
 <nav class="subtabs" aria-label="Entity tools"><button class="tab" data-entity="registry" aria-selected="true">ENTITY REGISTRY</button><button class="tab" data-entity="creature3d">3D CREATURE WORKSHOP</button></nav>
 <div class="frame-area">
@@ -31,5 +31,6 @@ function openHeroTool(id){if(!["identity","foundry","locomotion","movement","pro
 primaryTabs.forEach(tab=>tab.addEventListener("click",()=>openPrimary(tab.dataset.primary)));heroTabs.forEach(tab=>tab.addEventListener("click",()=>openHeroTool(tab.dataset.hero)));
 function openEntityTool(id){if(!["registry","creature3d"].includes(id))id="registry";entityTabs.forEach(tab=>tab.setAttribute("aria-selected",String(tab.dataset.entity===id)));entityFrames.forEach(frame=>frame.classList.toggle("active",frame.dataset.entityFrame===id));}
 entityTabs.forEach(tab=>tab.addEventListener("click",()=>openEntityTool(tab.dataset.entity)));
+const companionTabs=[...document.querySelectorAll("[data-companion-tool]")],companionFrames=[...document.querySelectorAll("[data-companion-frame]")];function openCompanionTool(id){if(!["identity","foundry"].includes(id))id="identity";companionTabs.forEach(tab=>tab.setAttribute("aria-selected",String(tab.dataset.companionTool===id)));companionFrames.forEach(frame=>frame.classList.toggle("active",frame.dataset.companionFrame===id));}companionTabs.forEach(tab=>tab.addEventListener("click",()=>openCompanionTool(tab.dataset.companionTool)));
 const initial=location.hash.slice(1);if(["hero","entity","yoma"].includes(initial))openPrimary(initial);
 </script></body></html>
