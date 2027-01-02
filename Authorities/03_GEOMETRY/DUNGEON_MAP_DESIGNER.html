@@ -441,12 +441,18 @@ function makeRoomsCellAt(event){
   return x>=0&&z>=0&&x<width&&z<height?{x,z}:null;
 }
 function makeRoomsPassageBlocked(p,dx,dz){
-  const x=p.x,z=p.z,edgeKey=dx===1?x+","+z+",E":dx===-1?x+","+z+",W":dz===1?x+","+z+",S":x+","+z+",N";
+  const x=p.x,z=p.z,edgeKey=dx===1?x+","+z+",E":dx===-1?x+","+z+",W":dz===1?x+","+(z+1)+",N":x+","+z+",S";
   const oppositeKey=dx===1?(x+1)+","+z+",W":dx===-1?(x-1)+","+z+",E":dz===1?x+","+(z+1)+",N":x+","+(z-1)+",S";
   if(edges.has(edgeKey)||edges.has(oppositeKey))return true;
   const vertical=dx!==0,line=vertical?(dx===1?x+1:x):(dz===1?z+1:z),lo=vertical?z:x,hi=lo+1;
-  const crosses=(ax,az,bx,bz)=>vertical&&Math.abs(ax-line)<0.001&&Math.abs(bx-line)<0.001&&Math.min(Math.max(az,bz),hi)-Math.max(Math.min(az,bz),lo)>0.001||!vertical&&Math.abs(az-line)<0.001&&Math.abs(bz-line)<0.001&&Math.min(Math.max(ax,bx),hi)-Math.max(Math.min(ax,bx),lo)>0.001;
-  for(const wall of walls.values()){if(wall?.kind==="segment"&&crosses(wall.x1+.5,wall.z1+.5,wall.x2+.5,wall.z2+.5))return true;if(wall?.kind==="solid")for(const path of wall.paths||[])for(let i=1;i<path.length;i++)if(crosses(path[i-1].x,path[i-1].z,path[i].x,path[i].z))return true;}
+  const orient=(a,b,c)=>(b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x);
+  const on=(a,b,p)=>Math.abs(orient(a,b,p))<1e-7&&p.x>=Math.min(a.x,b.x)-1e-7&&p.x<=Math.max(a.x,b.x)+1e-7&&p.z>=Math.min(a.z,b.z)-1e-7&&p.z<=Math.max(a.z,b.z)+1e-7;
+  const intersects=(a,b,c,d)=>{const o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);return (o1*o2<0&&o3*o4<0)||on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b);};
+  const a=vertical?{x:line,z:lo}:{x:lo,z:line},b=vertical?{x:line,z:hi}:{x:hi,z:line};
+  for(const wall of walls.values()){
+    const paths=wall?.kind==="solid"?wall.paths||[]:wall?.kind==="segment"?[[{x:wall.x1+.5,z:wall.z1+.5},{x:wall.x2+.5,z:wall.z2+.5}]]:[];
+    for(const path of paths)for(let i=1;i<path.length;i++)if(intersects(a,b,path[i-1],path[i]))return true;
+  }
   return false;
 }
 function makeRoomsFillAt(cell,eligible){
