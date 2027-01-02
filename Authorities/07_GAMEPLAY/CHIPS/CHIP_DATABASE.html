@@ -84,7 +84,11 @@ footer{max-width:1500px;margin:auto;padding:0 24px 24px;color:var(--muted);font-
 (function(){
 "use strict";
 const STORE="xanadu.chipDatabase.v1";
-const actions=["attack","summon","cast","nullify","reduce","evade"];
+const actions=["damage","heal","restore","drain","protect","reflect","evade","intercept","summon","consume","mark","halt","command","transfer","absorb","prime","detonate","crystallize","process","recover","increase","reduce","inflict","remove","counter","convert"];
+const targets=["self","player","enemy","single_enemy","all_enemies","enemy_party","single_friendly","all_friendly_companions","party","dog","hound","companion","living_companion","random_living_companion","marked_enemy","single_marked_enemy","hunter","hunter_indicated_enemy","all_living_enemies","friendly_yoma","single_friendly_yoma","companion_yoma","none"];
+const quantities=[0,1,2,3,4,5,6,8,9,12,20,30,40,50,65,75,100];
+const durationValues=[1,2,3,4,5,6,9,12];
+const durationUnits=["player_turns","player_rounds","yoma_rounds","utility_turns","successful_movement_steps","battles"];
 const $=id=>document.getElementById(id);
 const state={chips:[],selected:null};
 const makeId=()=> "chip_"+Date.now().toString(36);
@@ -106,10 +110,10 @@ function row(type,v={},i){
  const del='<button type="button" class="danger" data-remove="'+type+'" data-index="'+i+'" aria-label="Remove row">×</button>';
  const inp=(label,key,placeholder,typeAttr="text")=>'<label>'+label+'<input type="'+typeAttr+'" data-field="'+key+'" value="'+esc(v[key]??"")+'" placeholder="'+esc(placeholder||"")+'"></label>';
  if(type==="action")return '<div class="row-item"><label>Action<select data-field="type">'+optionList([...actions,...(v.type&&!actions.includes(v.type)?[v.type]:[])],v.type||"attack")+'</select></label>'+del+'</div>';
- if(type==="target")return '<div class="row-item target">'+inp("Target type","type","single")+inp("Target selector","value","enemy, ally, self, all enemies…")+del+'</div>';
+ if(type==="target")return '<div class="row-item target"><label>Target type<select data-field="type">'+optionList(["faction","unit","self","party"],v.type||"unit")+'</select></label><label>Target selector<select data-field="value">'+optionList([...targets,...(v.value&&!targets.includes(v.value)?[v.value]:[])],v.value||"single_enemy")+'</select></label>'+del+'</div>';
  if(type==="cost")return '<div class="row-item cost">'+inp("Resource","resource","MP, HP, item…")+inp("Amount","amount","0","number")+inp("Requirement (optional)","requirement","e.g. once_per_battle")+del+'</div>';
- if(type==="effect")return '<div class="row-item effect">'+inp("Effect type","type","damage, heal, status…")+inp("Amount","amount","0","number")+inp("Target","target","enemy")+inp("Details (optional)","details","effect details")+del+'</div>';
- if(type==="duration")return '<div class="row-item duration">'+inp("Duration value","value","0","number")+'<label>Unit<select data-field="unit">'+optionList(["turns","rounds","seconds","permanent","instant"],v.unit||"turns")+'</select></label>'+del+'</div>';
+ if(type==="effect")return '<div class="row-item effect"><label>Action instance<select data-field="type">'+optionList([...actions,...(v.type&&!actions.includes(v.type)?[v.type]:[])],v.type||"damage")+'</select></label><label>Quantity<select data-field="amount">'+optionList(quantities.map(String),String(v.amount??1))+'</select></label><label>Target<select data-field="target">'+optionList([...targets,...(v.target&&!targets.includes(v.target)?[v.target]:[])],v.target||"single_enemy")+'</select></label>'+inp("Details (optional)","details","additional detail")+del+'</div>';
+ if(type==="duration")return '<div class="row-item duration"><label>Duration (optional)<select data-field="value">'+optionList(durationValues.map(String),String(v.value??1))+'</select></label><label>Duration unit<select data-field="unit">'+optionList(durationUnits,v.unit||"player_rounds")+'</select></label>'+del+'</div>';
  return '<div class="row-item penalty">'+inp("Penalty type","type","recoil, weakness…")+inp("Amount","amount","0","number")+inp("Target","target","self")+inp("Details (optional)","details","penalty details")+del+'</div>';
 }
 function renderRows(type,items){$(containers[type]).innerHTML=items.map((v,i)=>row(type,v,i)).join("");}
@@ -174,7 +178,7 @@ function parseXml(text){
 $("new-chip").addEventListener("click",openNew);
 $("search").addEventListener("input",renderList);
 $("chip-list").addEventListener("click",e=>{const b=e.target.closest("[data-select]");if(b)edit(b.dataset.select);});
-document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.add,k=({action:"actions",target:"targets",cost:"costs",effect:"effects",duration:"durations",penalty:"penalties"})[t],c=current()||blank();const vals={action:{type:"attack"},target:{type:"single",value:"enemy"},cost:{resource:"MP",amount:0},effect:{type:"damage",amount:0,target:"enemy"},duration:{value:1,unit:"turns"},penalty:{type:"",amount:0,target:"self"}};const rows=readRows(t);rows.push(vals[t]);renderRows(t,rows);}));
+document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>{const t=b.dataset.add,k=({action:"actions",target:"targets",cost:"costs",effect:"effects",duration:"durations",penalty:"penalties"})[t],c=current()||blank();const vals={action:{type:"damage"},target:{type:"unit",value:"single_enemy"},cost:{resource:"MP",amount:0},effect:{type:"damage",amount:1,target:"single_enemy"},duration:{value:1,unit:"player_rounds"},penalty:{type:"",amount:0,target:"self"}};const rows=readRows(t);rows.push(vals[t]);renderRows(t,rows);}));
 Object.values(containers).forEach(id=>$(id).addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(!b)return;const t=b.dataset.remove,rows=readRows(t);rows.splice(Number(b.dataset.index),1);renderRows(t,rows);}));
 $("save-chip").addEventListener("click",save);
 $("delete-chip").addEventListener("click",()=>{if(!state.selected)return;if(!confirm("Delete this chip from this browser's library?"))return;state.chips=state.chips.filter(c=>c.id!==state.selected);state.selected=null;persist();renderList();renderEditor(null);setStatus("Chip deleted.");});
