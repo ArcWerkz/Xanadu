@@ -291,15 +291,31 @@ function createArchitecture(scene, options = {}) {
     }
 
 
+    // Xanadu world scale: one world unit is one metre; authored character height is 1.8u.
+    const CHARACTER_HEIGHT_UNITS = 1.8;
+    const HUMAN_SCALE = Object.freeze({
+        characterHeight: CHARACTER_HEIGHT_UNITS,
+        standardDoorWidth: 0.95,
+        standardDoorHeight: 2.1,
+        hospitalCrashRailHeight: 0.92,
+        standardCeilingHeight: 2.7,
+        parkingGarageClearance: 2.4,
+        streetlightHeight: 4.2
+    });
+
     // Modular interior/exterior scene builder with real practical fixtures and local lights.
     function buildUrbanEnvironment(spec = {}) {
         if (!state.initialized) throw new Error("[XANADU] Architecture has been shut down.");
         const mode = spec.mode === "exterior" ? "exterior" : "interior";
         const setting = ["hospital", "parkingGarage", "commercial", "residential", "street"].includes(spec.setting)
             ? spec.setting : (mode === "interior" ? "hospital" : "street");
-        const width = Math.max(6, Math.min(80, Number(spec.width) || 12));
-        const depth = Math.max(6, Math.min(80, Number(spec.depth) || 10));
-        const height = Math.max(2.6, Math.min(18, Number(spec.height) || (setting === "parkingGarage" ? 3.8 : 3.2)));
+        const defaultDimensions = mode === "exterior"
+            ? { width: 18, depth: 14, height: setting === "street" ? 7.2 : 6.3 }
+            : setting === "parkingGarage" ? { width: 8.4, depth: 7.2, height: 3.2 }
+            : { width: 8.4, depth: 7.2, height: HUMAN_SCALE.standardCeilingHeight };
+        const width = Math.max(3.6, Math.min(80, Number(spec.width) || defaultDimensions.width));
+        const depth = Math.max(3.6, Math.min(80, Number(spec.depth) || defaultDimensions.depth));
+        const height = Math.max(2.4, Math.min(18, Number(spec.height) || defaultDimensions.height));
         const seed = Number.isFinite(Number(spec.seed)) ? Number(spec.seed) >>> 0 : 1;
         let randomState = seed || 1;
         const random = () => { randomState = (randomState * 1664525 + 1013904223) >>> 0; return randomState / 4294967296; };
@@ -309,7 +325,7 @@ function createArchitecture(scene, options = {}) {
         const lightingPreset = ["auto", "clinical", "fluorescent", "sodium", "mixed"].includes(spec.lightingPreset) ? spec.lightingPreset : "auto";
         const group = new THREE.Group();
         group.name = "XANADU_URBAN_" + mode.toUpperCase() + "_" + setting.toUpperCase();
-        group.userData = { xanaduType: "urban-environment", mode, setting, seed, width, depth, height };
+        group.userData = { xanaduType: "urban-environment", mode, setting, seed, width, depth, height, units: "metres", characterHeightUnits: CHARACTER_HEIGHT_UNITS, scaleReference: "1.8u character" };
         let lightCount = 0;
         const addBox = (name, w, h, d, x, y, z, material, castShadow = true) => {
             const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
@@ -330,18 +346,18 @@ function createArchitecture(scene, options = {}) {
             : setting === "parkingGarage" ? urbanMaterials.parkingConcrete : urbanMaterials.paintedConcrete;
         const floorMat = spec.floorMaterial ? urbanMaterials[spec.floorMaterial] : defaultFloorMat;
         const wallMat = spec.wallMaterial ? urbanMaterials[spec.wallMaterial] : defaultWallMat;
-        const metal = urbanMaterials.stainlessSteel, halfW = width / 2, halfD = depth / 2, wallThickness = 0.18;
+        const metal = urbanMaterials.stainlessSteel, halfW = width / 2, halfD = depth / 2, wallThickness = 0.15;
 
         if (mode === "interior") {
             addBox("Interior floor slab", width, 0.16, depth, 0, -0.08, 0, floorMat, false);
             addBox("Rear wall", width, height, wallThickness, 0, height / 2, -halfD, wallMat);
             addBox("Left wall", wallThickness, height, depth, -halfW, height / 2, 0, wallMat);
             addBox("Right wall", wallThickness, height, depth, halfW, height / 2, 0, wallMat);
-            const doorWidth = Math.min(1.5, width * 0.22), frontSegment = (width - doorWidth) / 2;
+            const doorWidth = Math.min(HUMAN_SCALE.standardDoorWidth, width * 0.42), doorHeight = Math.min(HUMAN_SCALE.standardDoorHeight, height - 0.15), frontSegment = (width - doorWidth) / 2;
             addBox("Front wall left", frontSegment, height, wallThickness, -(doorWidth + frontSegment) / 2, height / 2, halfD, wallMat);
             addBox("Front wall right", frontSegment, height, wallThickness, (doorWidth + frontSegment) / 2, height / 2, halfD, wallMat);
-            const lintelH = Math.max(0.35, height * 0.16);
-            addBox("Door lintel", doorWidth, lintelH, wallThickness, 0, height - lintelH / 2, halfD, wallMat);
+            const lintelH = height - doorHeight;
+            addBox("Door lintel", doorWidth, lintelH, wallThickness, 0, doorHeight + lintelH / 2, halfD, wallMat);
             if (spec.includeCeiling !== false) addBox("Ceiling", width, 0.12, depth, 0, height + 0.06, 0, wallMat, false);
             if (setting === "hospital") {
                 addBox("Hospital crash rail", width * 0.92, 0.08, 0.08, 0, 0.92, halfD - 0.16, metal, false);
@@ -389,11 +405,11 @@ function createArchitecture(scene, options = {}) {
                 addBox("Storefront glazing", width * 0.56, height * 0.38, 0.05, 0, height * 0.19, facadeZ + 0.25, urbanGlassMaterial, false);
             }
             for (const x of [-width * 0.38, width * 0.38]) {
-                addBox("Streetlight post", 0.09, 4.2, 0.09, x, 2.1, halfD - 1.0, metal, false);
-                addBox("Streetlight arm", 0.9, 0.07, 0.07, x + (x < 0 ? 0.42 : -0.42), 4.1, halfD - 1.0, metal, false);
-                addBox("Streetlight luminaire", 0.42, 0.12, 0.24, x + (x < 0 ? 0.8 : -0.8), 4.02, halfD - 1.0, urbanLightMaterial, false);
+                addBox("Streetlight post", 0.09, HUMAN_SCALE.streetlightHeight, 0.09, x, HUMAN_SCALE.streetlightHeight / 2, halfD - 1.0, metal, false);
+                addBox("Streetlight arm", 0.9, 0.07, 0.07, x + (x < 0 ? 0.42 : -0.42), HUMAN_SCALE.streetlightHeight - 0.1, halfD - 1.0, metal, false);
+                addBox("Streetlight luminaire", 0.42, 0.12, 0.24, x + (x < 0 ? 0.8 : -0.8), HUMAN_SCALE.streetlightHeight - 0.18, halfD - 1.0, urbanLightMaterial, false);
                 const streetColor = lightingPreset === "clinical" ? 0xd9eaff : lightingPreset === "fluorescent" ? 0xd7f1dc : 0xffd9a3;
-                addLight("Streetlight practical", x + (x < 0 ? 0.8 : -0.8), 3.9, halfD - 1.0, streetColor, 1.4, 12, "spot");
+                addLight("Streetlight practical", x + (x < 0 ? 0.8 : -0.8), HUMAN_SCALE.streetlightHeight - 0.3, halfD - 1.0, streetColor, 1.4, 12, "spot");
             }
             for (let x = -width * 0.42; x < width * 0.42; x += 3.4) addBox("Road lane dash", 1.5, 0.012, 0.08, x, 0.008, 0, urbanLightMaterial, false);
             if (setting === "residential") {
@@ -405,7 +421,7 @@ function createArchitecture(scene, options = {}) {
             }
         }
         scene.add(group); state.groups.push(group);
-        return Object.freeze({ group, mode, setting, width, depth, height, lightCount, partCount: group.children.length });
+        return Object.freeze({ group, mode, setting, width, depth, height, lightCount, partCount: group.children.length, characterHeightUnits: CHARACTER_HEIGHT_UNITS, scaleReference: HUMAN_SCALE });
     }
 
     function createVoidSurfaces(descriptors, material) {
