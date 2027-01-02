@@ -84,7 +84,6 @@ function buildSkillRecords() {
   for (const cls of buildClassRecords()) {
     cls.classAbilityIds.forEach(skillId => addMembership(skillId, { type: "class_ability", classId: cls.id }));
     cls.combatActionIds.forEach(skillId => addMembership(skillId, { type: "combat_action", classId: cls.id }));
-    cls.passiveEffectIds.forEach(skillId => addMembership(skillId, { type: "passive_effect", classId: cls.id }));
     for (const discipline of cls.disciplines) {
       discipline.skillIds.forEach(skillId => addMembership(skillId, {
         type: "discipline_skill", classId: cls.id, disciplineId: discipline.id
@@ -244,7 +243,7 @@ export function validateAuthoringVocabulary() {
   if (classIds.size !== CLASS_CATALOGUE.length) errors.push("Duplicate Player class IDs.");
   for (const cls of CLASS_CATALOGUE) {
     for (const skillId of [
-      ...cls.classAbilityIds, ...cls.combatActionIds, ...cls.passiveEffectIds,
+      ...cls.classAbilityIds, ...cls.combatActionIds,
       ...cls.disciplines.flatMap(discipline => discipline.skillIds)
     ]) {
       if (!skillIds.has(skillId)) errors.push("Class " + cls.id + " references missing Skill Pool ID " + skillId + ".");
