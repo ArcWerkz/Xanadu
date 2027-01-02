@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>XANADU · Hero Lore & Flavor</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e11;--panel:#151a20;--line:#343d46;--ink:#e8edf0;--muted:#9aa7b0;--gold:#c3a36d;--blue:#7898aa}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,Arial,sans-serif}.head{padding:18px 22px;border-bottom:1px solid var(--line);background:#11161b}.eyebrow{font-size:10px;letter-spacing:.16em;color:var(--gold)}h1{font-size:20px;font-weight:500;margin:4px 0}p,.hint{color:var(--muted)}main{max-width:1200px;margin:auto;padding:18px;display:grid;gap:14px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wide{grid-column:1/-1}label{display:grid;gap:5px;color:var(--muted);font-size:12px}input,textarea,select{width:100%;background:#0d1217;border:1px solid var(--line);border-radius:6px;padding:9px;color:var(--ink);font:inherit}textarea{min-height:90px;resize:vertical}button{background:#202a32;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:9px 12px;cursor:pointer}button.primary{background:#d9c59d;color:#171614;border-color:#d9c59d;font-weight:650}.status{color:var(--blue);min-height:20px;font-size:12px}.section-title{font-size:13px;letter-spacing:.08em;color:var(--gold);margin:0 0 12px}.subtle{font-size:11px;color:var(--muted)}@media(max-width:700px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}}
+</style></head><body>
+<header class="head"><div class="eyebrow">XANADU / HERO WORKSHOP</div><h1>Lore & Supporting Flavor</h1><p>Author the narrative identity and supporting details that give a Hero context, voice, and presence. These records are authoring data, separate from combat and runtime mechanics.</p></header>
+<main>
+<section class="panel"><div class="toolbar"><button id="new" type="button">New lore record</button><button id="save" class="primary" type="button">Save locally</button><button id="export" type="button">Export JSON</button><button id="import" type="button">Import JSON</button><input id="file" type="file" accept="application/json,.json" hidden></div><div id="status" class="status" role="status"></div>
+<div class="grid">
+<label>Record ID<input id="id" placeholder="hero_lore_id"></label><label>Hero ID<input id="hero" placeholder="Canonical Hero ID"></label>
+<label class="wide">Character premise / short lore<textarea id="premise" placeholder="The concise narrative premise of this Hero."></textarea></label>
+<label>Origin<textarea id="origin" placeholder="Place, upbringing, formative circumstances…"></textarea></label><label>Personal history<textarea id="history" placeholder="Important events and turning points…"></textarea></label>
+<label>Personality<textarea id="personality" placeholder="Temperament, habits, contradictions…"></textarea></label><label>Motivations & fears<textarea id="motivation" placeholder="Wants, needs, fears, unresolved tensions…"></textarea></label>
+<label>Voice & speech<textarea id="voice" placeholder="Cadence, vocabulary, verbal habits, things they avoid saying…"></textarea></label><label>Relationships<textarea id="relationships" placeholder="Important bonds, rivalries, loyalties…"></textarea></label>
+<label>Appearance & presence<textarea id="presence" placeholder="Mannerisms, posture, gestures, distinctive presence…"></textarea></label><label>Motifs & symbolism<textarea id="motifs" placeholder="Recurring imagery, objects, colors, themes…"></textarea></label>
+<label class="wide">Dialogue samples / signature lines<textarea id="dialogue" placeholder="One line per example. Keep voice samples distinct from canonical ability text."></textarea></label>
+<label>Trivia & small details<textarea id="trivia" placeholder="Preferences, rituals, likes, dislikes, small human details…"></textarea></label><label>Author notes<textarea id="notes" placeholder="Unresolved ideas, continuity notes, reference context…"></textarea></label>
+</div></section>
+<section class="panel"><h2 class="section-title">SUPPORTING FLAVOR DATA</h2><p class="subtle">Use these fields for narrative details that can support later dialogue, scenes, descriptions, codex entries, and presentation. They do not alter gameplay values.</p>
+<div class="grid">
+<label>Intro / encounter description<textarea id="intro" placeholder="How the Hero is introduced or first encountered."></textarea></label>
+<label>Codex / archive entry<textarea id="codex" placeholder="In-world reference text about the Hero."></textarea></label>
+<label>Idle / ambient lines<textarea id="ambient" placeholder="Short contextual lines for quiet moments."></textarea></label>
+<label>Emotional responses<textarea id="responses" placeholder="How the Hero reacts to success, failure, fear, loss, trust…"></textarea></label>
+<label>Scene hooks<textarea id="hooks" placeholder="Potential scenes, conflicts, reveals, and story beats."></textarea></label>
+<label>Item / equipment flavor<textarea id="items" placeholder="Personal objects, keepsakes, and descriptive item text."></textarea></label>
+</div></section>
+</main>
+<script>
+"use strict";
+(()=>{const keys=["id","hero","premise","origin","history","personality","motivation","voice","relationships","presence","motifs","dialogue","trivia","notes","intro","codex","ambient","responses","hooks","items"],store="xanadu.heroLore.v1";let records=[],selected=null;const $=id=>document.getElementById(id);
+function read(){const r={};for(const k of keys)r[k]=$(k).value.trim();return r}
+function write(r={}){for(const k of keys)$(k).value=r[k]||""}
+function status(s){$("status").textContent=s}
+function persist(){localStorage.setItem(store,JSON.stringify(records))}
+function fresh(){selected=null;write();$("id").value="hero_lore_"+Date.now().toString(36);status("New unsaved lore record.")}
+$("new").addEventListener("click",fresh);
+$("save").addEventListener("click",()=>{const r=read();if(!r.id||!r.hero){status("Record ID and Hero ID are required.");return}const i=records.findIndex(x=>x.id===r.id);if(i<0)records.push(r);else records[i]=r;selected=r.id;persist();status("Lore record saved locally. Export JSON to share or commit it to the authoring data.");});
+$("export").addEventListener("click",()=>{const r=read();if(!r.id||!r.hero){status("Record ID and Hero ID are required before export.");return}const blob=new Blob([JSON.stringify({schema:"xanadu.hero_lore",version:1,record:r},null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=r.id+".json";a.click();URL.revokeObjectURL(url);status("Lore record exported.");});
+$("import").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text()),r=data.record||data;if(!r.id||!r.hero)throw Error("Missing record ID or Hero ID.");write(r);status("Imported lore record. Save locally to add it to this browser's library.");}catch(err){status("Import failed: "+err.message)}e.target.value="";});
+try{const saved=JSON.parse(localStorage.getItem(store)||"[]");records=Array.isArray(saved)?saved:[]}catch{records=[]}fresh();
+})();
+</script></body></html>
