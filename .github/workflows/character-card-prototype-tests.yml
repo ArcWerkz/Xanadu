@@ -15,6 +15,9 @@ on:
       - "Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.browser.test.mjs"
       - "Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.html"
       - "Authorities/07_GAMEPLAY/AUTHORING_CATALOGUE_SCHEMA.mjs"
+      - "Authorities/07_GAMEPLAY/AUTHORING_VOCABULARY.mjs"
+      - "Authorities/07_GAMEPLAY/AUTHORING_VOCABULARY.test.mjs"
+      - "Data/Hero/Skill/CLASS_SKILL_AUTHORING_MODEL.md"
       - "Authorities/07_GAMEPLAY/AUTHORING_CATALOGUE_SCHEMA.test.mjs"
       - "Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.browser.test.mjs"
       - "Authorities/07_GAMEPLAY/publish-character-authoring.mjs"
@@ -59,6 +62,8 @@ jobs:
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.test.mjs
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.browser.test.mjs
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/AUTHORING_CATALOGUE_SCHEMA.mjs
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/AUTHORING_VOCABULARY.mjs
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/AUTHORING_VOCABULARY.test.mjs
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/AUTHORING_CATALOGUE_SCHEMA.test.mjs
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/CLASS_CREATURE_AUTHORING.browser.test.mjs
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/publish-character-authoring.mjs
@@ -70,6 +75,7 @@ jobs:
           node --experimental-default-type=module --test Authorities/07_GAMEPLAY/MOVEMENT_CARD_SCHEMA.test.mjs
           node --experimental-default-type=module --test Authorities/07_GAMEPLAY/CHARACTER_CARD_SCHEMA.test.mjs
           node --experimental-default-type=module --test Authorities/07_GAMEPLAY/AUTHORING_CATALOGUE_SCHEMA.test.mjs
+          node --experimental-default-type=module --test Authorities/07_GAMEPLAY/AUTHORING_VOCABULARY.test.mjs
           node --experimental-default-type=module --test Authorities/07_GAMEPLAY/publish-character-authoring.test.mjs
       - name: Install Chromium test dependencies
         run: |
