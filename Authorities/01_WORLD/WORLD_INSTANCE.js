@@ -1293,7 +1293,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
     if (mapData && previewOnly) {
         const markerColors = {
             bossMarker: 0xb72f39,
-            mobMarker: 0x7cbd8a,
+            mobMarker: 0xf39c3d,
             oldHag: 0x8750b7,
             stalkerSpawnMarker: 0xa84fce,
             stalkerMimicChestMarker: 0xc17bd1,
