@@ -2,6 +2,8 @@
 
 Open HERO_AUTHORING_SUITE.html as the unified entry point for Hero, class, Companion, creature, skill, movement, and Character Profile authoring. The suite retains the domain-specific editors as workspaces and provides one consistent navigation surface.
 
+The Hero Workshop includes `CLASS_SKILL_FOUNDRY.html`, a guided class and skill authoring suite. It reads the canonical Skill Pool, Skill Ledger, and Player Class Hierarchy through `AUTHORING_VOCABULARY.mjs`. The tool separates combat actions, class abilities, passive effects, and discipline skills; audits conditions and observed mechanics; and saves new class/skill definitions as local authoring drafts. It does not register or compile new runtime mechanics.
+
 ## Runtime handoff
 
 1. In Hero / Class / Creature Studio, create a Hero, save the complete roster workspace to the Hero repository, and export its validated Character Identity JSON from the roster.
