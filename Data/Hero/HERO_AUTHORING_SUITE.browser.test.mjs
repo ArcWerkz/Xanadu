@@ -59,22 +59,16 @@ test("authoring suite navigation and Hero, Entity, and Yōma actions remain inte
   assert.equal(await yoma.locator("#draft-name").inputValue(),"");
 
   await page.getByRole("button",{name:"HERO WORKSHOP"}).click();
-  await page.getByRole("button",{name:"LOCOMOTION"}).click();
-  assert.equal(await page.locator('iframe[title="Hero locomotion tuner"]').isVisible(),true);
-  await page.getByRole("button",{name:"IDENTITY & CLASS"}).click();
-  assert.equal(await page.locator('iframe[title="Hero identity and class authoring"]').isVisible(),true);
-  await page.getByRole("button",{name:"CLASS & SKILL FOUNDRY"}).click();
-  const foundry=page.frameLocator('iframe[title="Class and skill foundry"]');
-  await foundry.locator("#class-audit .class-card").first().waitFor();
-  assert.equal(await foundry.locator("#class-audit .class-card").count(),6);
-
-  await page.getByRole("button",{name:"LORE & FLAVOR"}).click();
-  const lore=page.frameLocator('iframe[title="Hero lore and flavor authoring"]');
-  await lore.locator("#hero").fill("dosa");
-  await lore.locator("#premise").fill("A narrative premise.");
-  await lore.locator("#save").click();
-  await lore.getByText("Lore record saved locally.",{exact:false}).waitFor();
-  assert.equal(await lore.locator("#hero").inputValue(),"dosa");
+  const hero=page.frameLocator('iframe[title="Hero character, lore, and flavor builder"]');
+  await hero.locator("#hero").fill("dosa");
+  await hero.locator("#name").fill("Test Dosa");
+  await hero.locator("#appearance").fill("A distinctive silhouette.");
+  await hero.locator("#premise").fill("A narrative premise.");
+  await hero.locator("#save").click();
+  await hero.getByText("Lore record saved locally.",{exact:false}).waitFor();
+  assert.equal(await hero.locator("#hero").inputValue(),"dosa");
+  assert.equal(await hero.locator("#name").inputValue(),"Test Dosa");
+  assert.equal(await hero.locator("#appearance").inputValue(),"A distinctive silhouette.");
 
   assert.deepEqual(errors,[]);
  }finally{
