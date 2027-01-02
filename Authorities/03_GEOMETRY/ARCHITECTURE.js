@@ -4,7 +4,7 @@
 import * as THREE from
     "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
 
-const ARCHITECTURE_VERSION = "1.2.0";
+const ARCHITECTURE_VERSION = "1.2.1";
 
 const VOID_MATERIAL_PRESETS = Object.freeze([
     Object.freeze({ id: "black", label: "Black", stops: Object.freeze([[0, "#111318"], [1, "#000000"]]) }),
@@ -396,17 +396,53 @@ function createArchitecture(scene, options = {}) {
             addBox("Near sidewalk", width, 0.18, 1.5, 0, 0.02, halfD - 0.75, urbanMaterials.paintedConcrete, false);
             addBox("Far sidewalk", width, 0.18, 1.5, 0, 0.02, -halfD + 0.75, urbanMaterials.paintedConcrete, false);
             const facadeZ = -halfD + 2.0;
-            addBox("Street building facade", width * 0.94, height, 0.42, 0, height / 2, facadeZ, wallMat);
-            const bays = Math.max(2, Math.min(7, Math.floor(width / 2.4))), bayW = width * 0.78 / bays;
-            for (let i = 0; i < bays; i++) {
-                const x = -width * 0.39 + bayW * (i + 0.5), y = setting === "commercial" ? height * 0.53 : height * 0.66;
-                addBox("Facade window", bayW * 0.68, Math.max(0.8, height * 0.34), 0.045, x, y, facadeZ + 0.23, random() > 0.64 ? urbanWindowLightMaterial : urbanGlassMaterial, false);
-                addBox("Window sill", bayW * 0.76, 0.06, 0.12, x, y - Math.max(0.4, height * 0.17), facadeZ + 0.26, metal, false);
-                addBox("Window mullion", 0.045, Math.max(0.8, height * 0.34), 0.07, x, y, facadeZ + 0.27, metal, false);
-            }
+            const facadeWidth = width * 0.94, facadeHalf = facadeWidth / 2, facadeThickness = 0.42;
+            const entranceWidth = Math.min(setting === "commercial" ? 1.5 : HUMAN_SCALE.standardDoorWidth, facadeWidth * 0.2);
+            const entranceHeight = Math.min(HUMAN_SCALE.standardDoorHeight, height * 0.42);
+            const groundBandTop = Math.min(height * 0.52, 3.0);
+            const sideWidth = (facadeWidth - entranceWidth) / 2;
+            // Split the ground-floor facade around a real, walk-through entrance opening.
             if (setting === "commercial") {
-                addBox("Storefront fascia", width * 0.8, 0.38, 0.16, 0, height * 0.26, facadeZ + 0.28, metal, false);
-                addBox("Storefront glazing", width * 0.56, height * 0.38, 0.05, 0, height * 0.19, facadeZ + 0.25, urbanGlassMaterial, false);
+                const shopGlassWidth = sideWidth * 0.7, shopGlassHeight = Math.min(1.8, groundBandTop * 0.68);
+                for (const side of [-1, 1]) {
+                    const sideCenter = side * (entranceWidth / 2 + sideWidth / 2);
+                    const pierWidth = (sideWidth - shopGlassWidth) / 2;
+                    addBox("Storefront pier", pierWidth, groundBandTop, facadeThickness, sideCenter - side * (shopGlassWidth / 2 + pierWidth / 2), groundBandTop / 2, facadeZ, wallMat);
+                    addBox("Storefront pier", pierWidth, groundBandTop, facadeThickness, sideCenter + side * (shopGlassWidth / 2 + pierWidth / 2), groundBandTop / 2, facadeZ, wallMat);
+                    const glassBottom = 0.22, glassTop = glassBottom + shopGlassHeight;
+                    addBox("Storefront sill wall", shopGlassWidth, glassBottom, facadeThickness, sideCenter, glassBottom / 2, facadeZ, wallMat);
+                    addBox("Storefront head wall", shopGlassWidth, Math.max(0.08, groundBandTop - glassTop), facadeThickness, sideCenter, glassTop + Math.max(0.08, groundBandTop - glassTop) / 2, facadeZ, wallMat);
+                    addBox("Storefront glazing", shopGlassWidth, shopGlassHeight, 0.045, sideCenter, glassBottom + shopGlassHeight / 2, facadeZ + 0.23, urbanGlassMaterial, false);
+                    addBox("Storefront mullion", 0.045, shopGlassHeight, 0.07, sideCenter, glassBottom + shopGlassHeight / 2, facadeZ + 0.27, metal, false);
+                }
+            } else {
+                addBox("Lower facade left", sideWidth, groundBandTop, facadeThickness, -(entranceWidth + sideWidth) / 2, groundBandTop / 2, facadeZ, wallMat);
+                addBox("Lower facade right", sideWidth, groundBandTop, facadeThickness, (entranceWidth + sideWidth) / 2, groundBandTop / 2, facadeZ, wallMat);
+            }
+            const entranceLintelHeight = Math.max(0.08, groundBandTop - entranceHeight);
+            addBox("Entrance lintel", entranceWidth, entranceLintelHeight, facadeThickness, 0, entranceHeight + entranceLintelHeight / 2, facadeZ, wallMat);
+            addBox("Entrance jamb", 0.07, entranceHeight, 0.08, -entranceWidth / 2, entranceHeight / 2, facadeZ + 0.24, metal, false);
+            addBox("Entrance jamb", 0.07, entranceHeight, 0.08, entranceWidth / 2, entranceHeight / 2, facadeZ + 0.24, metal, false);
+            addBox("Entrance threshold", entranceWidth, 0.035, 0.34, 0, 0.018, facadeZ + 0.12, metal, false);
+            // Upper-floor window openings are built from separate jamb, sill and head pieces;
+            // glass is not hidden behind an opaque full-facade wall.
+            const upperBandHeight = Math.max(0.5, height - groundBandTop);
+            const bays = Math.max(2, Math.min(7, Math.floor(width / 2.4))), bayW = facadeWidth / bays;
+            const windowH = Math.min(1.55, upperBandHeight * 0.58);
+            const windowY = groundBandTop + upperBandHeight * 0.55;
+            const windowW = bayW * 0.62;
+            for (let i = 0; i < bays; i++) {
+                const x = -facadeHalf + bayW * (i + 0.5);
+                const pierW = (bayW - windowW) / 2;
+                const lowerH = Math.max(0.08, windowY - windowH / 2 - groundBandTop);
+                const upperH = Math.max(0.08, height - (windowY + windowH / 2));
+                addBox("Facade window pier", pierW, upperBandHeight, facadeThickness, x - (windowW + pierW) / 2, groundBandTop + upperBandHeight / 2, facadeZ, wallMat);
+                addBox("Facade window pier", pierW, upperBandHeight, facadeThickness, x + (windowW + pierW) / 2, groundBandTop + upperBandHeight / 2, facadeZ, wallMat);
+                addBox("Window sill wall", windowW, lowerH, facadeThickness, x, groundBandTop + lowerH / 2, facadeZ, wallMat);
+                addBox("Window head wall", windowW, upperH, facadeThickness, x, windowY + windowH / 2 + upperH / 2, facadeZ, wallMat);
+                addBox("Facade window", windowW, windowH, 0.045, x, windowY, facadeZ + 0.23, random() > 0.64 ? urbanWindowLightMaterial : urbanGlassMaterial, false);
+                addBox("Window sill", windowW * 1.08, 0.06, 0.12, x, windowY - windowH / 2, facadeZ + 0.26, metal, false);
+                addBox("Window mullion", 0.045, windowH, 0.07, x, windowY, facadeZ + 0.27, metal, false);
             }
             for (const x of [-width * 0.38, width * 0.38]) {
                 addBox("Streetlight post", 0.09, HUMAN_SCALE.streetlightHeight, 0.09, x, HUMAN_SCALE.streetlightHeight / 2, halfD - 1.0, metal, false);
