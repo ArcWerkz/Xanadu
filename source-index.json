@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "repository": "ArcWerkz/Xanadu",
-  "generatedAt": "2027-01-01T23:48:21.676Z",
+  "generatedAt": "2027-01-02T03:52:19.027Z",
   "branches": {
     "ACTOR/combat-creature-generator": {
       "commit": "96a188bf38dd88e94e94afe295e81f2750c772eb",
@@ -101,23 +101,24 @@
       "characterProfilePackages": []
     },
     "Designer/map-suite": {
-      "commit": "b24becfa523fbb0556415ca1aad1ecf06171c7e3",
+      "commit": "c17a578eaf56758dccdd222f391dd667caf20e27",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "b24becfa523fbb0556415ca1aad1ecf06171c7e3",
+      "mapSourceCommit": "c17a578eaf56758dccdd222f391dd667caf20e27",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "mapsize-backup.xmap",
         "mapsize-text.xmap",
+        "room-test-map.xmap",
         "xanadu-infinite-pleasure-dome.xmap"
       ],
       "legacyBmpMaps": [],
       "audioSourceRef": "Designer/map-suite",
-      "audioSourceCommit": "b24becfa523fbb0556415ca1aad1ecf06171c7e3",
+      "audioSourceCommit": "c17a578eaf56758dccdd222f391dd667caf20e27",
       "audioSourceAvailable": false,
       "audioModuleFiles": [],
       "audioAssetFiles": [],
       "heroSourceRef": "Designer/map-suite",
-      "heroSourceCommit": "b24becfa523fbb0556415ca1aad1ecf06171c7e3",
+      "heroSourceCommit": "c17a578eaf56758dccdd222f391dd667caf20e27",
       "heroSourceAvailable": false,
       "heroAuthoringPackageAvailable": false,
       "skillChipDatabaseAvailable": false,
@@ -179,13 +180,14 @@
       "characterProfilePackages": []
     },
     "Performance/garbage-collection": {
-      "commit": "3aecf727f62461512a87758119c3e775d0eade35",
+      "commit": "8c1901b76fc7f03306081e05bf9ff9572da5f536",
       "mapSourceRef": "Designer/map-suite",
-      "mapSourceCommit": "b24becfa523fbb0556415ca1aad1ecf06171c7e3",
+      "mapSourceCommit": "c17a578eaf56758dccdd222f391dd667caf20e27",
       "mapSourceAvailable": true,
       "xmapArchives": [
         "mapsize-backup.xmap",
         "mapsize-text.xmap",
+        "room-test-map.xmap",
         "xanadu-infinite-pleasure-dome.xmap"
       ],
       "legacyBmpMaps": [],
