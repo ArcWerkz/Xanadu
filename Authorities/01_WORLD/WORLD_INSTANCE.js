@@ -47,6 +47,7 @@ import { RectAreaLightUniformsLib } from
 
 RectAreaLightUniformsLib.init();
 import { createWorldActuation } from "./WORLD_ACTUATION.js";
+import ARCHITECTURE from "../03_GEOMETRY/ARCHITECTURE.js";
 
 /* =========================================================
    CANONICAL WORLD DATA
@@ -575,6 +576,34 @@ function applyMapMapEnvironment(settings = null) {
     if (scene.environmentRotation) scene.environmentRotation.set(0, rotation * Math.PI / 180, 0);
 }
 applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
+    let mapMapUrbanArchitecture = null;
+    let mapMapUrbanEnvironmentGroup = null;
+    function applyMapMapUrbanEnvironment(settings = null) {
+        if (mapMapUrbanEnvironmentGroup && mapMapUrbanArchitecture) {
+            mapMapUrbanArchitecture.remove(mapMapUrbanEnvironmentGroup);
+            mapMapUrbanEnvironmentGroup = null;
+        }
+        if (!settings || settings.enabled !== true) return;
+        const mode = settings.mode === "exterior" ? "exterior" : "interior";
+        const allowedSettings = ["hospital", "parkingGarage", "commercial", "residential", "street"];
+        const setting = allowedSettings.includes(settings.setting) ? settings.setting : (mode === "interior" ? "hospital" : "street");
+        const dimensions = [settings.width ?? 12, settings.depth ?? 10, settings.height ?? 3.2].map(Number);
+        const origin = [settings.originX ?? 0, settings.originY ?? 0, settings.originZ ?? 0, settings.rotationY ?? 0].map(Number);
+        if (!dimensions.every(Number.isFinite) || dimensions[0] < 6 || dimensions[0] > 80 || dimensions[1] < 6 || dimensions[1] > 80 || dimensions[2] < 2.6 || dimensions[2] > 18 ||
+            !origin.every(Number.isFinite) || origin.some(value => Math.abs(value) > 500) ||
+            (settings.includeCeiling !== undefined && typeof settings.includeCeiling !== "boolean")) {
+            throw new TypeError("[XANADU] Urban environment builder settings are outside their supported ranges.");
+        }
+        if (!mapMapUrbanArchitecture) mapMapUrbanArchitecture = ARCHITECTURE.create(scene);
+        const result = mapMapUrbanArchitecture.buildUrbanEnvironment({
+            mode, setting, width: dimensions[0], depth: dimensions[1], height: dimensions[2],
+            includeCeiling: settings.includeCeiling !== false, seed: Number(settings.seed) || 1
+        });
+        mapMapUrbanEnvironmentGroup = result.group;
+        mapMapUrbanEnvironmentGroup.position.set(origin[0], origin[1], origin[2]);
+        mapMapUrbanEnvironmentGroup.rotation.y = origin[3] * Math.PI / 180;
+    }
+    applyMapMapUrbanEnvironment(mapMapPayload?.data?.urbanEnvironment || null);
     let mapMapObjects = mapMapPayload?.data?.objects;
     const mapMapLights = new Map();
     const mapMapAoMeshes = new Map();
@@ -3182,6 +3211,7 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             throw new TypeError("[XANADU] Map-Map object settings must be an object.");
         }
         applyMapMapEnvironment(payload?.data?.environment || null);
+        applyMapMapUrbanEnvironment(payload?.data?.urbanEnvironment || null);
         for (const placement of mapData?.placements || []) {
             const key = [placement.x, placement.z, placement.slot || "center", placement.direction || "", placement.type].join(",");
             const settings = objects[key]?.light;
@@ -4074,6 +4104,9 @@ applyMapMapEnvironment(mapMapPayload?.data?.environment || null);
             mapMapAoTexture = null;
             stalkerFootprintTexture?.dispose();
             stalkerFootprintTexture = null;
+            mapMapUrbanArchitecture?.shutdown();
+            mapMapUrbanArchitecture = null;
+            mapMapUrbanEnvironmentGroup = null;
 
             scene.traverse(object => {
                 if (object.geometry) object.geometry.dispose();
