@@ -457,13 +457,34 @@ function makeRoomsPassageBlocked(p,dx,dz){
   }
   return false;
 }
+function makeRoomsWallOccludesCell(x,z){
+  // A solid wall is geometry, not terrain. Rasterize wall strokes against the
+  // interior of each candidate cell so a wall pixel cannot be swallowed by fill.
+  // Strokes lying exactly on a tile boundary remain passage barriers instead.
+  const left=x+1e-6,right=x+1-1e-6,top=z+1e-6,bottom=z+1-1e-6;
+  const inside=(p)=>p.x>left&&p.x<right&&p.z>top&&p.z<bottom;
+  const orient=(a,b,c)=>(b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x);
+  const crosses=(a,b,c,d)=>{const o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);return o1*o2<0&&o3*o4<0;};
+  for(const wall of walls.values()){
+    const paths=wall?.kind==="solid"?wall.paths||[]:wall?.kind==="segment"?[[{x:wall.x1+.5,z:wall.z1+.5},{x:wall.x2+.5,z:wall.z2+.5}]]:[];
+    for(const path of paths)for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i],dx=b.x-a.x,dz=b.z-a.z;
+      if(Math.max(a.x,b.x)<left||Math.min(a.x,b.x)>right||Math.max(a.z,b.z)<top||Math.min(a.z,b.z)>bottom)continue;
+      if(inside(a)||inside(b)||crosses(a,b,{x:left,z:top},{x:right,z:top})||crosses(a,b,{x:right,z:top},{x:right,z:bottom})||crosses(a,b,{x:right,z:bottom},{x:left,z:bottom})||crosses(a,b,{x:left,z:bottom},{x:left,z:top}))return true;
+      // Degenerate/short strokes wholly inside a cell.
+      if(dx*dx+dz*dz<1e-10&&inside(a))return true;
+    }
+  }
+  return false;
+}
 function makeRoomsFillAt(cell,eligible){
   if(!cell)return {valid:false,reason:"Select a floor tile inside the map.",component:[],polygon:null};
   const type=cells[keyCell(cell.x,cell.z)];if(!eligible.includes(type))return {valid:false,reason:"This floor tile is not among the selected eligible terrain types.",component:[],polygon:null};
-  // Eligible terrain is the fill mask; vector wall paths are hard boundaries.
-  // Mixed approved floor types can belong to one room, but fill cannot cross a wall.
-  const queue=[cell],seen=new Set([keyCell(cell.x,cell.z)]),component=[];
-  while(queue.length){const p=queue.shift();component.push(p);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=p.x+dx,z=p.z+dz,k=keyCell(x,z);if(x<0||z<0||x>=width||z>=height||seen.has(k)||!eligible.includes(cells[k])||makeRoomsPassageBlocked(p,dx,dz))continue;seen.add(k);queue.push({x,z});}}
+  if(makeRoomsWallOccludesCell(cell.x,cell.z))return {valid:false,reason:"The selected tile is occupied by a solid wall pixel.",component:[],polygon:null};
+  // Terrain eligibility and wall occupancy are separate masks. No sorting,
+  // hit-radius expansion, or smoothing is applied to the cell selection.
+  const queue=[cell],seen=new Set([keyCell(cell.x,cell.z)]),component=[];let head=0;
+  while(head<queue.length){const p=queue[head++];component.push(p);for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const x=p.x+dx,z=p.z+dz,k=keyCell(x,z);if(x<0||z<0||x>=width||z>=height||seen.has(k)||!eligible.includes(cells[k])||makeRoomsWallOccludesCell(x,z)||makeRoomsPassageBlocked(p,dx,dz))continue;seen.add(k);queue.push({x,z});}}
   if(component.some(p=>roomBounds.some(r=>roomPolygonContains(r,p.x,p.z))))return {valid:false,reason:"This connected floor area overlaps an existing room.",component,polygon:null};
   const occupied=new Set(component.map(p=>p.x+","+p.z)),boundary=[],add=(a,b)=>boundary.push({a,b,used:false});
   for(const p of component){const x=p.x,z=p.z;if(!occupied.has(x+","+(z-1)))add({x,z},{x:x+1,z});if(!occupied.has((x+1)+","+z))add({x:x+1,z},{x:x+1,z:z+1});if(!occupied.has(x+","+(z+1)))add({x:x+1,z:z+1},{x,z:z+1});if(!occupied.has((x-1)+","+z))add({x,z:z+1},{x,z});}
