@@ -404,10 +404,12 @@ function makeRoomsNow(){
     else if(nz===z+1){keyA=edgeKey(x,z,"S");keyB=edgeKey(nx,nz,"N");}
     else{keyA=edgeKey(x,z,"N");keyB=edgeKey(nx,nz,"S");}
     if(blockedEdges.has(keyA)||blockedEdges.has(keyB))return true;
-    const a=x+","+z,b=nx+","+nz;
+    let ex1,ez1,ex2,ez2;if(nx===x+1){ex1=x+1;ez1=z;ex2=x+1;ez2=z+1;}else if(nx===x-1){ex1=x;ez1=z;ex2=x;ez2=z+1;}else if(nz===z+1){ex1=x;ez1=z+1;ex2=x+1;ez2=z+1;}else{ex1=x;ez1=z;ex2=x+1;ez2=z;}
+    const orient=(ax,ay,bx,by,cx,cy)=>(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);
     for(const wall of walls.values())if(wall?.kind==="segment"){
-      const p=wall.x1+","+wall.z1,q=wall.x2+","+wall.z2;
-      if((p===a&&q===b)||(p===b&&q===a))return true;
+      const ax=wall.x1+.5,ay=wall.z1+.5,bx=wall.x2+.5,by=wall.z2+.5;
+      const o1=orient(ax,ay,bx,by,ex1,ez1),o2=orient(ax,ay,bx,by,ex2,ez2),o3=orient(ex1,ez1,ex2,ez2,ax,ay),o4=orient(ex1,ez1,ex2,ez2,bx,by);
+      if(o1*o2<=0&&o3*o4<=0)return true;
     }
     return false;
   };
