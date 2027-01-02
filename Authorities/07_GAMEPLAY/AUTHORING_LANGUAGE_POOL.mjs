@@ -41,7 +41,7 @@ export const COMBAT_LANGUAGE_POOL = freeze({
     state: ["active", "inactive", "primed", "crystallized", "frozen", "burned", "guarded", "neutral", "surviving", "consumed"],
     outcome: ["successful", "failed", "missed", "random", "independent", "conditional", "delayed", "immediate", "automatic"],
     quantity: ["remaining", "maximum", "minimum", "full", "empty", "vacant", "occupied", "consecutive", "additional", "opposing"],
-    theme: ["incendiary", "elemental", "unstable", "spiritual", "reflected", "dominant", "unstable"]
+    theme: ["incendiary", "elemental", "unstable", "spiritual", "reflected", "dominant"]
   },
   quantities: {
     resource: {
