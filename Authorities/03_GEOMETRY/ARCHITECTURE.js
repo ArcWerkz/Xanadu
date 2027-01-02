@@ -136,10 +136,10 @@ function createArchitecture(scene, options = {}) {
         color: 0xffffff, emissive: 0xdcecff, emissiveIntensity: 2.2,
         roughness: 0.25, metalness: 0
     });
-    const urbanEmergencyMaterial = new THREE.MeshStandardMaterial({
-        color: 0x8c1f20, emissive: 0xff1717, emissiveIntensity: 1.8
-    });
-    state.materials.push(urbanGlassMaterial, urbanFrameMaterial, urbanLightMaterial, urbanEmergencyMaterial);
+    const urbanEmergencyMaterial = new THREE.MeshStandardMaterial({ color: 0x8c1f20, emissive: 0xff1717, emissiveIntensity: 1.8 });
+    const urbanWindowLightMaterial = new THREE.MeshStandardMaterial({ color: 0x9d8b67, emissive: 0xffb65e, emissiveIntensity: 0.85, roughness: 0.45 });
+    const urbanTreeMaterial = new THREE.MeshStandardMaterial({ color: 0x354b3c, roughness: 0.95 });
+    state.materials.push(urbanGlassMaterial, urbanFrameMaterial, urbanLightMaterial, urbanEmergencyMaterial, urbanWindowLightMaterial, urbanTreeMaterial);
 
     function createGradientTexture(stops) {
         const height = 256;
@@ -301,6 +301,12 @@ function createArchitecture(scene, options = {}) {
         const depth = Math.max(6, Math.min(80, Number(spec.depth) || 10));
         const height = Math.max(2.6, Math.min(18, Number(spec.height) || (setting === "parkingGarage" ? 3.8 : 3.2)));
         const seed = Number.isFinite(Number(spec.seed)) ? Number(spec.seed) >>> 0 : 1;
+        let randomState = seed || 1;
+        const random = () => { randomState = (randomState * 1664525 + 1013904223) >>> 0; return randomState / 4294967296; };
+        const validMaterials = Object.keys(urbanMaterialSpecs);
+        if (spec.floorMaterial && !validMaterials.includes(spec.floorMaterial)) throw new TypeError("[XANADU] Unknown urban floor material: " + spec.floorMaterial);
+        if (spec.wallMaterial && !validMaterials.includes(spec.wallMaterial)) throw new TypeError("[XANADU] Unknown urban wall material: " + spec.wallMaterial);
+        const lightingPreset = ["auto", "clinical", "fluorescent", "sodium", "mixed"].includes(spec.lightingPreset) ? spec.lightingPreset : "auto";
         const group = new THREE.Group();
         group.name = "XANADU_URBAN_" + mode.toUpperCase() + "_" + setting.toUpperCase();
         group.userData = { xanaduType: "urban-environment", mode, setting, seed, width, depth, height };
@@ -316,12 +322,14 @@ function createArchitecture(scene, options = {}) {
             if (kind === "spot") light.target.position.set(x, 0, z + 2);
             group.add(light); if (kind === "spot") group.add(light.target); lightCount++; return light;
         };
-        const floorMat = setting === "hospital" ? urbanMaterials.hospitalVinyl
+        const defaultFloorMat = setting === "hospital" ? urbanMaterials.hospitalVinyl
             : setting === "parkingGarage" ? urbanMaterials.parkingConcrete
             : setting === "commercial" ? urbanMaterials.terrazzo
             : mode === "exterior" ? urbanMaterials.asphalt : urbanMaterials.paintedConcrete;
-        const wallMat = setting === "hospital" ? urbanMaterials.hospitalWall
+        const defaultWallMat = setting === "hospital" ? urbanMaterials.hospitalWall
             : setting === "parkingGarage" ? urbanMaterials.parkingConcrete : urbanMaterials.paintedConcrete;
+        const floorMat = spec.floorMaterial ? urbanMaterials[spec.floorMaterial] : defaultFloorMat;
+        const wallMat = spec.wallMaterial ? urbanMaterials[spec.wallMaterial] : defaultWallMat;
         const metal = urbanMaterials.stainlessSteel, halfW = width / 2, halfD = depth / 2, wallThickness = 0.18;
 
         if (mode === "interior") {
@@ -353,7 +361,11 @@ function createArchitecture(scene, options = {}) {
                 const z = columns === 1 ? 0 : -depth * 0.28 + iz * (depth * 0.56 / (columns - 1));
                 const strip = setting === "parkingGarage";
                 addBox("Overhead " + (strip ? "fluorescent strip" : "LED panel"), strip ? 1.8 : 1.15, 0.055, strip ? 0.18 : 0.62, x, height - 0.1, z, urbanLightMaterial, false);
-                addLight("Practical overhead " + (lightCount + 1), x, height - 0.2, z, setting === "hospital" ? 0xd9eaff : 0xffedcf, strip ? 1.25 : 1.45, strip ? 7.5 : 8);
+                const overheadColor = lightingPreset === "sodium" ? 0xffb45c
+                    : lightingPreset === "fluorescent" ? 0xd7f1dc
+                    : lightingPreset === "mixed" ? ((ix + iz) % 2 ? 0xd9eaff : 0xffa45c)
+                    : setting === "hospital" ? 0xd9eaff : 0xffedcf;
+                addLight("Practical overhead " + (lightCount + 1), x, height - 0.2, z, overheadColor, strip ? 1.25 : 1.45, strip ? 7.5 : 8);
             }
             if (setting === "hospital") {
                 addBox("Emergency indicator", 0.38, 0.16, 0.08, halfW - 0.28, height - 0.38, halfD - 0.22, urbanEmergencyMaterial, false);
@@ -368,7 +380,7 @@ function createArchitecture(scene, options = {}) {
             const bays = Math.max(2, Math.min(7, Math.floor(width / 2.4))), bayW = width * 0.78 / bays;
             for (let i = 0; i < bays; i++) {
                 const x = -width * 0.39 + bayW * (i + 0.5), y = setting === "commercial" ? height * 0.53 : height * 0.66;
-                addBox("Facade window", bayW * 0.68, Math.max(0.8, height * 0.34), 0.045, x, y, facadeZ + 0.23, urbanGlassMaterial, false);
+                addBox("Facade window", bayW * 0.68, Math.max(0.8, height * 0.34), 0.045, x, y, facadeZ + 0.23, random() > 0.64 ? urbanWindowLightMaterial : urbanGlassMaterial, false);
                 addBox("Window sill", bayW * 0.76, 0.06, 0.12, x, y - Math.max(0.4, height * 0.17), facadeZ + 0.26, metal, false);
                 addBox("Window mullion", 0.045, Math.max(0.8, height * 0.34), 0.07, x, y, facadeZ + 0.27, metal, false);
             }
@@ -380,14 +392,14 @@ function createArchitecture(scene, options = {}) {
                 addBox("Streetlight post", 0.09, 4.2, 0.09, x, 2.1, halfD - 1.0, metal, false);
                 addBox("Streetlight arm", 0.9, 0.07, 0.07, x + (x < 0 ? 0.42 : -0.42), 4.1, halfD - 1.0, metal, false);
                 addBox("Streetlight luminaire", 0.42, 0.12, 0.24, x + (x < 0 ? 0.8 : -0.8), 4.02, halfD - 1.0, urbanLightMaterial, false);
-                addLight("Streetlight practical", x + (x < 0 ? 0.8 : -0.8), 3.9, halfD - 1.0, 0xffd9a3, 1.4, 12, "spot");
+                const streetColor = lightingPreset === "clinical" ? 0xd9eaff : lightingPreset === "fluorescent" ? 0xd7f1dc : 0xffd9a3;
+                addLight("Streetlight practical", x + (x < 0 ? 0.8 : -0.8), 3.9, halfD - 1.0, streetColor, 1.4, 12, "spot");
             }
             for (let x = -width * 0.42; x < width * 0.42; x += 3.4) addBox("Road lane dash", 1.5, 0.012, 0.08, x, 0.008, 0, urbanLightMaterial, false);
             if (setting === "residential") {
-                const treeMaterial = new THREE.MeshStandardMaterial({ color: 0x354b3c, roughness: 0.95 }); state.materials.push(treeMaterial);
                 for (const x of [-width * 0.3, width * 0.3]) {
                     addBox("Tree trunk", 0.22, 1.6, 0.22, x, 0.9, halfD - 0.55, urbanMaterials.paintedConcrete, false);
-                    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(0.72, 1), treeMaterial);
+                    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(0.72, 1), urbanTreeMaterial);
                     crown.position.set(x, 2.0, halfD - 0.55); crown.name = "Street tree crown"; crown.castShadow = true; group.add(crown);
                 }
             }
